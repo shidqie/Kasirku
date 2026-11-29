@@ -22,20 +22,20 @@ export function TableSearchRow({
 }) {
   return (
     <div className="pt-4 flex items-center justify-between gap-4">
-      <div className="relative w-full max-w-sm">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-[#AAB7C8] pointer-events-none" />
+      <div className="relative w-full max-w-xs">
+        <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-[#AAB7C8] pointer-events-none" />
         <input
           type="text"
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full pl-10 pr-8 h-10 bg-white dark:bg-[#182333] border border-slate-200 dark:border-[#344256] rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-blue-500 dark:focus:border-[#398FE5] transition-colors shadow-2xs"
+          className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-[#344256] text-sm text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-blue-500 dark:focus:border-[#398FE5] transition-colors"
         />
         {value && (
           <button
             type="button"
             onClick={() => (onClear ? onClear() : onChange(""))}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
+            className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
             title="Hapus pencarian"
           >
             <X className="w-3.5 h-3.5" />

@@ -962,16 +962,25 @@ export default function KasirPOSPage() {
           <div className="flex items-center gap-3">
             {/* Search */}
             <div className="flex-1 relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 dark:text-[#AAB7C8] absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari barang atau scan barcode (tekan /)"
-                className="w-full pl-10 pr-4 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-[14px] text-sm font-medium text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all"
-                style={{ "--tw-ring-color": "var(--primary)" } as any}
+                className="w-full pl-6 pr-6 h-10 bg-transparent border-b border-slate-200 dark:border-[#344256] text-sm font-medium text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-blue-500 dark:focus:border-[#398FE5] transition-colors"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
+                  title="Hapus pencarian"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
             {/* Button Quick QRIS Dinamis */}
             <button
