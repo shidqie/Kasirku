@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil, Trash2, AlertCircle, CheckCircle, RefreshCw, X } from "lucide-react";
+import { Pencil, Trash2, RefreshCw, X } from "lucide-react";
 import { Pagination } from "@/components/shared/Pagination";
 import { TableSkeletonRows } from "@/components/shared/Skeleton";
 import { DataTable, DataTableContainer, DataTableHeader, DataTableHead, DataTableBody, DataTableRow, DataTableCell, DataTableEmpty } from "@/components/shared/DataTable";

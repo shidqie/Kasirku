@@ -13,7 +13,6 @@ import {
   ChevronDown,
   ShoppingBag,
   Barcode,
-  Receipt,
   Star,
   Coffee,
   Utensils,
@@ -99,54 +98,6 @@ interface MemberOption {
   telepon: string | null;
   batasKasbon: number;
   saldoUtangCache: number;
-}
-
-// Soft pastel card color palette
-const CARD_PALETTES = [
-  { bg: "#F0FDF4", text: "#166534" }, // soft green
-  { bg: "#EFF6FF", text: "#0369A1" }, // soft blue
-  { bg: "#FDF2F8", text: "#9D174D" }, // soft pink
-  { bg: "#F5F3FF", text: "#5B21B6" }, // soft purple
-  { bg: "#FFF7ED", text: "#9A3412" }, // soft orange
-  { bg: "#ECFEFF", text: "#0E7490" }, // soft cyan/teal
-  { bg: "#FEFCE8", text: "#854D0E" }, // soft yellow
-  { bg: "#FFF1F2", text: "#991B1B" }, // soft rose
-  { bg: "#F7FEE7", text: "#3F6212" }, // soft lime
-  { bg: "#EEF2FF", text: "#3730A3" }, // soft indigo
-  { bg: "#FAF5FF", text: "#6B21A8" }, // soft lavender
-  { bg: "#FEF2F2", text: "#B91C1C" }, // soft red
-];
-
-const CATEGORY_PALETTES: Record<string, { bg: string; text: string }> = {
-  Rokok: { bg: "#F0FDF4", text: "#166534" },
-  "Minuman Dingin": { bg: "#EFF6FF", text: "#0369A1" },
-  "Minuman Sachet": { bg: "#FFF7ED", text: "#9A3412" },
-  "Mie & Makanan": { bg: "#FDF2F8", text: "#9D174D" },
-  Sembako: { bg: "#F0FDF4", text: "#166534" },
-  "Beras & Biji": { bg: "#F7FEE7", text: "#3F6212" },
-  "Bumbu & Saus": { bg: "#FFF5F5", text: "#991B1B" },
-  "Bumbu Dapur": { bg: "#FEFCE8", text: "#854D0E" },
-  "Bahan Kue": { bg: "#FFF7ED", text: "#9A3412" },
-  "Obat & Kesehatan": { bg: "#ECFEFF", text: "#0E7490" },
-  "Perawatan Diri": { bg: "#FFF1F2", text: "#991B1B" },
-  "Pembersih & Pewangi": { bg: "#F5F3FF", text: "#5B21B6" },
-  "ATK & Perkakas": { bg: "#EEF2FF", text: "#3730A3" },
-  "Tisu & Plastik": { bg: "#ECFEFF", text: "#155E75" },
-};
-
-function getCategoryPalette(categoryName?: string | null): { bg: string; text: string } {
-  if (categoryName && CATEGORY_PALETTES[categoryName]) {
-    return CATEGORY_PALETTES[categoryName];
-  }
-  if (!categoryName) {
-    return CARD_PALETTES[0];
-  }
-  let hash = 0;
-  for (let i = 0; i < categoryName.length; i++) {
-    hash = categoryName.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const index = Math.abs(hash) % CARD_PALETTES.length;
-  return CARD_PALETTES[index];
 }
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {

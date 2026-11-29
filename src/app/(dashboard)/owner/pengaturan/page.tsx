@@ -4,21 +4,16 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { DataTable, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
 import {
-  Settings,
   Lock,
   CheckCircle,
   AlertCircle,
   Save,
-  UserCheck,
-  UserPlus,
   KeyRound,
   XCircle,
   RefreshCw,
-  Store,
   ShieldCheck,
   Palette,
   Check,
-  User,
   QrCode,
   Upload,
   Trash2,
@@ -436,7 +431,6 @@ function EditProfileCard() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [previewMode, setPreviewMode] = useState<"struk" | "bon">("struk");
 
   useEffect(() => {
     fetch("/api/auth/profile")
@@ -2021,7 +2015,6 @@ function TabPembayaran() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [previewMode, setPreviewMode] = useState<"struk" | "bon">("struk");
   const [qrisScanNote, setQrisScanNote] = useState<string | null>(null);
 
   useEffect(() => {

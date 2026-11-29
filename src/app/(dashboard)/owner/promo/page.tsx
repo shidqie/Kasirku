@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Plus,
   Search,
-  RefreshCw,
   Pencil,
   Trash2,
   X,
@@ -16,7 +15,6 @@ import {
   ScanBarcode,
 } from "lucide-react";
 import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
-import { formatRupiah } from "@/lib/formatters";
 import {
   PromoRuleDTO,
   TipePromo,

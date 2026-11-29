@@ -5,21 +5,15 @@ import { useSearchParams } from "next/navigation";
 import { TableSkeletonRows, DetailPageSkeleton } from "@/components/shared/Skeleton";
 import { PopupAlert } from "@/components/shared/ToastProvider";
 import {
-  Package,
   Plus,
   Pencil,
   Trash2,
   Search,
-  AlertCircle,
-  CheckCircle,
   RefreshCw,
   X,
   Barcode,
   Camera,
-  AlertTriangle,
-  Ban,
   Tag,
-  ListFilter,
   Save,
   FileText,
   TrendingUp,
@@ -55,7 +49,6 @@ import { Pagination } from "@/components/shared/Pagination";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { NumberInput } from "@/components/shared/NumberInput";
 import { DataTable, DataTableContainer, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
-import { TableSearchRow, TableFilterPills } from "@/components/shared/TableToolbar";
 import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
 import { HargaNaikModal } from "@/components/produk/HargaNaikModal";
 import { ImportProdukModal } from "@/components/produk/ImportProdukModal";
@@ -680,40 +673,6 @@ function TabProduk() {
     } finally {
       setSavingInDrawer(false);
     }
-  };
-
-  const openEditModal = (p: ProductItem) => {
-    setEditingProductId(p.id);
-    setNama(p.nama);
-    setMerek(p.merek || "");
-    setMerekTouched(true);
-    setSku(p.sku || "");
-    setKategoriId(p.kategori?.id || "");
-    setBarcode(p.barcode || "");
-    setSatuanDasar(p.satuanDasar);
-    setStokMinimum(Number(p.stokMinimum));
-    setStokKosong(Number(p.stokKosong || 0));
-    setIsRefill(p.isRefill ?? isRefillProduct(p.nama));
-    setAktif(p.aktif !== false);
-    const hasExplicitBuy = p.satuanProduk.some((s) => s.isDefaultBeli);
-    const largestIdx = p.satuanProduk.reduce(
-      (best, cur, i, arr) =>
-        Number(cur.faktorKeDasar) > Number(arr[best].faktorKeDasar) ? i : best,
-      0
-    );
-    setSatuanList(
-      p.satuanProduk.map((s, idx) => ({
-        id: s.id,
-        namaSatuan: s.namaSatuan,
-        faktorKeDasar: Number(s.faktorKeDasar),
-        hargaJual: s.hargaJual,
-        hargaBeli: s.hargaBeli ?? 0,
-        isDefault: s.isDefault,
-        isDefaultBeli: hasExplicitBuy ? Boolean(s.isDefaultBeli) : idx === largestIdx,
-      }))
-    );
-    setError(null);
-    setIsModalOpen(true);
   };
 
   const handleAddSatuanRow = () => {

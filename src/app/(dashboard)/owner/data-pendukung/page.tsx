@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Database, CreditCard, Receipt, Users } from "lucide-react";
+import { CreditCard, Receipt, Users } from "lucide-react";
 import { CardListSkeleton } from "@/components/shared/Skeleton";
 
 interface MetodeBayar {

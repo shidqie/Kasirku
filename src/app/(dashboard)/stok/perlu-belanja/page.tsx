@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Printer, RefreshCw, XCircle, AlertCircle } from "lucide-react";
+import { AlertTriangle, Printer, RefreshCw, XCircle } from "lucide-react";
 import { formatDecimal, formatRupiah, formatDateTime } from "@/lib/formatters";
 import { CardListSkeleton } from "@/components/shared/Skeleton";
 import { PopupAlert } from "@/components/shared/ToastProvider";

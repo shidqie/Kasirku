@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ShoppingCart,
   PackagePlus,
@@ -16,12 +16,10 @@ import {
   Settings,
   History,
   LogOut,
-  Upload,
   ShieldCheck,
   ChevronDown,
   X,
   Boxes,
-  Database,
   TrendingUp,
   PanelLeftClose,
   PanelLeftOpen,

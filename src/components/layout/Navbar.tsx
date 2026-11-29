@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { formatDateTime } from "@/lib/formatters";
 import { Menu, Sun, Moon } from "lucide-react";

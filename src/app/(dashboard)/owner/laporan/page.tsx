@@ -2,18 +2,8 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { DetailPageSkeleton } from "@/components/shared/Skeleton";
-import { useSearchParams, useRouter } from "next/navigation";
-import {
-  TrendingUp,
-  Users,
-  Calendar,
-  CalendarDays,
-  RefreshCw,
-  ArrowUpRight,
-  Banknote,
-  AlertCircle,
-  ChevronRight,
-} from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { RefreshCw } from "lucide-react";
 import { formatRupiah } from "@/lib/formatters";
 import { Pagination } from "@/components/shared/Pagination";
 import { DataTable, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";

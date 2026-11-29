@@ -4,13 +4,8 @@ import { useEffect, useState } from "react";
 import { TableSkeletonRows } from "@/components/shared/Skeleton";
 import { PopupAlert } from "@/components/shared/ToastProvider";
 import {
-  Receipt,
-  Search,
-  RefreshCw,
   Printer,
   Ban,
-  AlertCircle,
-  CheckCircle,
   X,
   Lock,
   FileText,
@@ -63,7 +58,6 @@ export default function RiwayatTransaksiPage() {
   const [voidAlasan, setVoidAlasan] = useState("");
   const [voidPin, setVoidPin] = useState("");
   const [submittingVoid, setSubmittingVoid] = useState(false);
-  const [currentUserRole, setCurrentUserRole] = useState<string>("STAFF");
   const [canVoidWithoutPin, setCanVoidWithoutPin] = useState<boolean>(false);
 
   // Pagination
@@ -91,7 +85,6 @@ export default function RiwayatTransaksiPage() {
       if (sRes.ok) setStoreInfo(sData.settings || {});
       if (uRes.ok) {
         const u = uData.user;
-        setCurrentUserRole(u?.role || "STAFF");
         const perms: string[] = Array.isArray(u?.permissions) ? u.permissions : [];
         setCanVoidWithoutPin(u?.role === "OWNER" || perms.includes("kasir:void"));
       }

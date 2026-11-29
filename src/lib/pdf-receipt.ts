@@ -43,14 +43,9 @@ export interface TransaksiForPDF {
 }
 
 // ─── Colors (R, G, B) ─────────────────────────────────────────────────────────
-const C_RED_TOP:    [number, number, number] = [193, 31, 31];   // #c11f1f
 const C_DARK:       [number, number, number] = [15, 23, 42];    // #0f172a
 const C_MUTED:      [number, number, number] = [100, 116, 139]; // #64748b
 const C_BORDER:     [number, number, number] = [203, 213, 225]; // #cbd5e1
-const C_GREEN_BG:   [number, number, number] = [220, 252, 231]; // #dcfce7
-const C_GREEN_TEXT: [number, number, number] = [22, 163, 74];   // #16a34a
-const C_TOTAL_RED:  [number, number, number] = [193, 31, 31];   // #c11f1f
-const C_FOOTER_BG:  [number, number, number] = [253, 240, 240]; // #fdf0f0
 
 // 80mm = ~226.77 pt
 const PW = 80;
@@ -69,15 +64,6 @@ function formatTanggalWIB(d: string | Date) {
   const jam = String(date.getHours()).padStart(2, "0");
   const mnt = String(date.getMinutes()).padStart(2, "0");
   return `${tglStr}, ${jam}.${mnt} WIB`;
-}
-
-function formatTanggalShort(d: string | Date) {
-  const date = new Date(d);
-  return date.toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
 }
 
 async function getLogoBase64(logoToko?: string | null): Promise<string | null> {

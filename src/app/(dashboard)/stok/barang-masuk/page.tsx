@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useMemo } from "react";
-import { PackagePlus, Plus, Trash2, CheckCircle, AlertCircle, RefreshCw, Search } from "lucide-react";
+import { Plus, Trash2, RefreshCw, Search } from "lucide-react";
 import { formatRupiah, formatDecimal, formatDateTime } from "@/lib/formatters";
 import { Pagination } from "@/components/shared/Pagination";
 import { Dropdown } from "@/components/shared/Dropdown";

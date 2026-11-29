@@ -10,11 +10,8 @@ import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
 import { DataTable, DataTableContainer, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
-  ClipboardCheck,
   Check,
   X,
-  AlertCircle,
-  CheckCircle,
   RefreshCw,
   ScanBarcode,
 } from "lucide-react";

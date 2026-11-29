@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RefreshCw, ShieldCheck, Store, Users, Activity, AlertTriangle } from "lucide-react";
+import { RefreshCw, Store, Users, Activity, AlertTriangle } from "lucide-react";
 import { formatDateTime } from "@/lib/formatters";
 import { getRoleLabel } from "@/lib/auth/permissions";
 import { PopupAlert } from "@/components/shared/ToastProvider";

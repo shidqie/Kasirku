@@ -9,8 +9,6 @@ import {
   Package,
   ShoppingCart,
   AlertTriangle,
-  PackagePlus,
-  ClipboardCheck,
   Database,
   ShieldCheck,
   Menu,

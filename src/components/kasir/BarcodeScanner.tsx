@@ -4,7 +4,6 @@ import React, {
   forwardRef,
   useCallback,
   useEffect,
-  useMemo,
   useImperativeHandle,
   useRef,
   useState,
@@ -119,11 +118,6 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
     const [manualCode, setManualCode] = useState<string>("");
     const [showManual, setShowManual] = useState<boolean>(false);
     const [engineLabel, setEngineLabel] = useState<string>("");
-
-    const activeFormats = useMemo(
-      () => (scanMode === "1D" ? FORMATS_1D : FORMATS_ALL),
-      [scanMode]
-    );
 
     const playBeep = useCallback(() => {
       try {

@@ -61,7 +61,6 @@ const C_BORDER: [number, number, number] = [226, 232, 240]; // slate-200
 const C_BG_CARD: [number, number, number] = [248, 250, 252]; // slate-50
 const C_BG_HEADER: [number, number, number] = [241, 245, 249]; // slate-100
 const C_RED_TEXT: [number, number, number] = [220, 38, 38]; // rose-600
-const C_RED_BG: [number, number, number] = [254, 242, 242]; // rose-50
 
 async function getBase64Image(url: string): Promise<string | null> {
   try {
@@ -115,9 +114,7 @@ async function renderMemberBonToDoc(
     "Rp " + Number(n).toLocaleString("id-ID", { minimumFractionDigits: 0 });
 
   const C_ACCENT: [number, number, number] = [225, 29, 42]; // #E11D2A
-  const C_PILL_DEBT_BG: [number, number, number] = [253, 232, 238];
   const C_PILL_DEBT_FG: [number, number, number] = [200, 22, 64];
-  const C_PILL_OK_BG: [number, number, number] = [227, 246, 238];
   const C_PILL_OK_FG: [number, number, number] = [10, 143, 90];
 
   const isLunas = Number(member.saldoUtangCache || 0) <= 0;
@@ -383,7 +380,6 @@ async function renderMemberBonToDoc(
     return { status: "BELUM_LUNAS" as const, paidAmt: 0, sisaAmt: amt };
   });
 
-  const C_AMBER_BG: [number, number, number] = [254, 243, 199];
   const C_AMBER_FG: [number, number, number] = [180, 83, 9];
 
   // Render each Bon Entry

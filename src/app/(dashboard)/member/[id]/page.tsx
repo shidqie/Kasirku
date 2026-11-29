@@ -9,20 +9,15 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
-  DollarSign,
   Receipt,
-  Scale,
   CheckCircle,
   AlertCircle,
   Pencil,
   Plus,
   Trash2,
-  ShoppingBag,
   FileText,
   X,
-  MoreHorizontal,
   ChevronDown,
-  ArrowUpDown,
   Lock,
   Search,
   Check,
@@ -60,7 +55,6 @@ export default function MemberDetailPage() {
 
   const [member, setMember] = useState<any>(null);
   const [storeInfo, setStoreInfo] = useState<any>({ namaToko: "Toko Sembako Berkah" });
-  const [currentUserRole, setCurrentUserRole] = useState<string>("STAFF");
   const [currentUserName, setCurrentUserName] = useState<string>("Kasir");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -80,8 +74,6 @@ export default function MemberDetailPage() {
   };
 
   // Centralized Action Menu State
-  const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
-  const actionMenuRef = useRef<HTMLDivElement>(null);
 
   // Auto-dismiss Toast Notifications
   useEffect(() => {
@@ -97,16 +89,6 @@ export default function MemberDetailPage() {
       return () => clearTimeout(timer);
     }
   }, [error]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (actionMenuRef.current && !actionMenuRef.current.contains(event.target as Node)) {
-        setIsActionMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   // Modal Bayar Utang (User Story D4)
   const [isPayOpen, setIsPayOpen] = useState(false);
@@ -194,9 +176,7 @@ export default function MemberDetailPage() {
 
   // Master Produk State untuk Pencarian di Kasbon Manual
   const [masterProducts, setMasterProducts] = useState<any[]>([]);
-  const [loadingMasterProducts, setLoadingMasterProducts] = useState(false);
   const [quickProductSearch, setQuickProductSearch] = useState("");
-  const [isQuickProductDropdownOpen, setIsQuickProductDropdownOpen] = useState(false);
   const [isManualScannerOpen, setIsManualScannerOpen] = useState(false);
   const quickSearchRef = useRef<HTMLDivElement>(null);
 
@@ -293,9 +273,6 @@ export default function MemberDetailPage() {
 
   useEffect(() => {
     const handleQuickSearchClickOutside = (e: MouseEvent) => {
-      if (quickSearchRef.current && !quickSearchRef.current.contains(e.target as Node)) {
-        setIsQuickProductDropdownOpen(false);
-      }
       if (pengambilDropdownRef.current && !pengambilDropdownRef.current.contains(e.target as Node)) {
         setIsPengambilDropdownOpen(false);
       }
@@ -326,7 +303,6 @@ export default function MemberDetailPage() {
         }
       }
       if (uRes.ok) {
-        setCurrentUserRole(uData.user?.role || "STAFF");
         setCurrentUserName(uData.user?.nama || "Kasir");
       }
     } catch (err: any) {
@@ -558,14 +534,6 @@ export default function MemberDetailPage() {
     return map;
   }, [member, allKasbonEntries]);
 
-  const bonStatusMap = useMemo(() => {
-    const map: Record<string, "LUNAS" | "CICIL" | "BELUM_LUNAS"> = {};
-    for (const [id, info] of Object.entries(bonPaymentInfoMap)) {
-      map[id] = info.status;
-    }
-    return map;
-  }, [bonPaymentInfoMap]);
-
   const handlePayDebtSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (payAmount <= 0) return;
@@ -645,10 +613,6 @@ export default function MemberDetailPage() {
   const [isReconcileOpen, setIsReconcileOpen] = useState(false);
   const [reconciling, setReconciling] = useState(false);
 
-  const handleReconcile = () => {
-    setIsReconcileOpen(true);
-  };
-
   const confirmReconcile = async () => {
     setReconciling(true);
     try {
@@ -690,7 +654,6 @@ export default function MemberDetailPage() {
   const fetchMasterProducts = async () => {
     if (masterProducts.length > 0) return;
     try {
-      setLoadingMasterProducts(true);
       const res = await fetch("/api/products");
       const data = await res.json();
       const list = Array.isArray(data) ? data : data?.products;
@@ -699,8 +662,6 @@ export default function MemberDetailPage() {
       }
     } catch (err) {
       console.error("Gagal load master products:", err);
-    } finally {
-      setLoadingMasterProducts(false);
     }
   };
 
@@ -727,7 +688,6 @@ export default function MemberDetailPage() {
     setManualCatatan("");
     setManualItems([{ nama: "", qty: 1, satuan: "pcs", harga: 0, subtotal: 0 }]);
     setQuickProductSearch("");
-    setIsQuickProductDropdownOpen(false);
     setError(null);
     fetchMasterProducts();
     setIsManualKasbonOpen(true);
@@ -760,7 +720,6 @@ export default function MemberDetailPage() {
     }
 
     setQuickProductSearch("");
-    setIsQuickProductDropdownOpen(false);
   };
 
   const handleQuickCreateProduct = async () => {
