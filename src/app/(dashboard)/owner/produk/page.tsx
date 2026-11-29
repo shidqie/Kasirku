@@ -1904,9 +1904,9 @@ function TabProduk() {
           </div>
         </div>
 
-        {/* Search bar compact + Reload ujung kanan */}
-        <div className="pt-4 flex items-center justify-between gap-4">
-          <div className="relative w-full max-w-xs">
+        {/* Toolbar Sejajar Minimalis: Search + Kategori Dropdown + Reload */}
+        <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative w-full sm:max-w-xs">
             <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
               type="text"
@@ -1932,75 +1932,48 @@ function TabProduk() {
               </button>
             )}
           </div>
-          <button
-            type="button"
-            onClick={fetchData}
-            className="h-8 w-8 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
-            title="Muat ulang"
-            aria-label="Muat ulang"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-500" : ""}`} />
-          </button>
-        </div>
 
-        {/* Category pills horizontal scroll */}
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-xs">
-          {[
-            { value: "", label: "Semua", count: activeProducts.length, accent: "default" as const },
-            ...(hargaNaikCount > 0
-              ? [{ value: "__HARGA_NAIK__", label: "Harga Naik", count: hargaNaikCount, accent: "amber" as const }]
-              : []),
-            ...(penyesuaianHargaCount > 0
-              ? [{ value: "__PENYESUAIAN_HARGA__", label: "Penyesuaian Harga", count: penyesuaianHargaCount, accent: "violet" as const }]
-              : []),
-            ...(updatedOrNewCount > 0
-              ? [{ value: "__UPDATED__", label: "Baru / Update", count: updatedOrNewCount, accent: "blue" as const }]
-              : []),
-            ...categories.map((c) => ({
-              value: c.id,
-              label: c.nama,
-              count: activeProducts.filter((p) => p.kategori?.id === c.id).length,
-              accent: "default" as const,
-            })),
-          ].map((cat) => {
-            const isSelected = selectedKategori === cat.value;
-            const pillStyle = isSelected
-              ? "bg-slate-900 dark:bg-white border-slate-900 dark:border-white text-white dark:text-zinc-900"
-              : cat.accent === "amber"
-              ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50"
-              : cat.accent === "violet"
-              ? "bg-violet-50 dark:bg-violet-950/30 border-violet-200 dark:border-violet-800/60 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-950/50"
-              : cat.accent === "blue"
-              ? "bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/50"
-              : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:border-slate-400 dark:hover:border-zinc-500 hover:text-slate-900 dark:hover:text-white";
-            return (
-              <button
-                key={cat.value}
-                type="button"
-                onClick={() => {
-                  setSelectedKategori(cat.value);
-                  setCurrentPage(1);
-                }}
-                className={`shrink-0 px-3.5 h-8 rounded-full border whitespace-nowrap transition-all cursor-pointer focus:outline-none text-xs font-medium inline-flex items-center gap-1.5 ${pillStyle}`}
-              >
-                {cat.accent === "amber" && <TrendingUp className="w-3.5 h-3.5 shrink-0" />}
-                <span>{cat.label}</span>
-                {cat.count > 0 && (
-                  <span className={`text-[10px] tabular-nums ${
-                    isSelected
-                      ? "text-white/70 dark:text-zinc-900/60"
-                      : cat.accent === "amber"
-                      ? "text-amber-600 dark:text-amber-400 font-semibold"
-                      : cat.accent === "violet"
-                      ? "text-violet-600 dark:text-violet-400 font-semibold"
-                      : cat.accent === "blue"
-                      ? "text-blue-600 dark:text-blue-400 font-semibold"
-                      : "text-slate-400 dark:text-zinc-500"
-                  }`}>{cat.count}</span>
-                )}
-              </button>
-            );
-          })}
+          <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+            <Dropdown
+              variant="underline"
+              ariaLabel="Filter kategori produk"
+              value={selectedKategori}
+              onChange={(val) => {
+                setSelectedKategori(val);
+                setCurrentPage(1);
+              }}
+              placeholder="Semua Kategori"
+              searchPlaceholder="Cari kategori..."
+              align="right"
+              className="!w-auto min-w-[160px]"
+              options={[
+                { value: "", label: `Semua Kategori (${activeProducts.length})` },
+                ...(hargaNaikCount > 0
+                  ? [{ value: "__HARGA_NAIK__", label: `Harga Naik (${hargaNaikCount})` }]
+                  : []),
+                ...(penyesuaianHargaCount > 0
+                  ? [{ value: "__PENYESUAIAN_HARGA__", label: `Penyesuaian Harga (${penyesuaianHargaCount})` }]
+                  : []),
+                ...(updatedOrNewCount > 0
+                  ? [{ value: "__UPDATED__", label: `Baru / Update (${updatedOrNewCount})` }]
+                  : []),
+                ...categories.map((c) => ({
+                  value: c.id,
+                  label: `${c.nama} (${activeProducts.filter((p) => p.kategori?.id === c.id).length})`,
+                })),
+              ]}
+            />
+
+            <button
+              type="button"
+              onClick={fetchData}
+              className="h-8 w-8 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+              title="Muat ulang"
+              aria-label="Muat ulang"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-500" : ""}`} />
+            </button>
+          </div>
         </div>
 
         {/* Filter stok tabs + count */}
