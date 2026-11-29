@@ -861,10 +861,10 @@ function TabProduk() {
 
     return (
       <>
-        {/* 1. INFORMASI PRODUK */}
+        {/* INFORMASI PRODUK */}
         <section className="space-y-3">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
-            1. Informasi Produk
+            Informasi Produk
           </h4>
 
           <div className="space-y-3">
@@ -1017,11 +1017,11 @@ function TabProduk() {
           </div>
         </section>
 
-        {/* 2. PENGATURAN SATUAN PRODUK */}
-        <section className="space-y-4 pt-4 border-t border-slate-100">
+        {/* PENGATURAN SATUAN PRODUK */}
+        <section className="space-y-4 pt-6 border-t border-slate-200 dark:border-[#344256]">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
-              2. Pengaturan Satuan Produk
+              Pengaturan Satuan Produk
             </h4>
           </div>
 
@@ -1032,10 +1032,10 @@ function TabProduk() {
             {renderUnitTemplates()}
           </div>
 
-          {/* A. Satuan Stok */}
+          {/* Satuan Stok */}
           <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2">
             <div className="text-[11px] font-bold text-slate-700 dark:text-[#CBD5E1]">
-              A. Satuan Stok
+              Satuan Stok
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
@@ -1056,10 +1056,10 @@ function TabProduk() {
             </div>
           </div>
 
-          {/* B. Satuan Pembelian */}
+          {/* Satuan Pembelian */}
           <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2.5">
             <div className="text-[11px] font-bold text-slate-700 dark:text-[#CBD5E1]">
-              B. Satuan Pembelian
+              Satuan Pembelian
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -1112,11 +1112,11 @@ function TabProduk() {
             )}
           </div>
 
-          {/* C. Satuan Penjualan */}
+          {/* Satuan Penjualan */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[11px] font-bold text-slate-700 dark:text-[#CBD5E1]">
-                C. Satuan Penjualan
+                Satuan Penjualan
               </div>
               <button
                 type="button"
@@ -1217,11 +1217,11 @@ function TabProduk() {
           </div>
         </section>
 
-        {/* 3. PENGATURAN HARGA */}
-        <section className="space-y-3 pt-4 border-t border-slate-100">
+        {/* PENGATURAN HARGA */}
+        <section className="space-y-3 pt-6 border-t border-slate-200 dark:border-[#344256]">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
-              3. Pengaturan Harga
+              Pengaturan Harga
             </h4>
             {canToggleCost && (
               <button
@@ -1363,10 +1363,10 @@ function TabProduk() {
           </div>
         </section>
 
-        {/* 4. PENGATURAN STOK */}
-        <section className="space-y-3 pt-4 border-t border-slate-100">
+        {/* PENGATURAN STOK */}
+        <section className="space-y-3 pt-6 border-t border-slate-200 dark:border-[#344256]">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
-            4. Pengaturan Stok
+            Pengaturan Stok
           </h4>
 
           <div>
