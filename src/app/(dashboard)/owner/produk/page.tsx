@@ -52,6 +52,7 @@ import { formatRupiah, formatDecimal, formatDateTime } from "@/lib/formatters";
 import { isRefillProduct } from "@/lib/refill";
 import { formatProductCode } from "@/lib/codification";
 import { downloadPriceListPdf, downloadPriceListCsv } from "@/lib/pdf-price-list";
+import { downloadProductsCsv } from "@/lib/product-export";
 import { Pagination } from "@/components/shared/Pagination";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { NumberInput } from "@/components/shared/NumberInput";
@@ -1840,6 +1841,27 @@ function TabProduk() {
                 )}
               </button>
             )}
+            {canManageProduct && (
+              <button
+                type="button"
+                onClick={() => setIsImportOpen(true)}
+                className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs cursor-pointer"
+                title="Import data barang dari CSV"
+              >
+                <Upload className="w-4 h-4 shrink-0 text-blue-600" />
+                <span className="hidden sm:inline">Import</span>
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={filteredProducts.length === 0}
+              onClick={() => downloadProductsCsv(filteredProducts, costMeta.showCost)}
+              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs cursor-pointer disabled:opacity-40"
+              title="Export data barang sesuai filter aktif ke CSV"
+            >
+              <Download className="w-4 h-4 shrink-0 text-emerald-600" />
+              <span className="hidden sm:inline">Export</span>
+            </button>
             <button
               onClick={() => {
                 setScannerTarget("SEARCH");
@@ -1893,6 +1915,19 @@ function TabProduk() {
                           <Upload className="w-3.5 h-3.5 text-blue-600" />
                           <span>Import Data (.csv)</span>
                         </button>
+                        <button
+                          type="button"
+                          disabled={filteredProducts.length === 0}
+                          onClick={() => {
+                            setIsDownloadMenuOpen(false);
+                            downloadProductsCsv(filteredProducts, costMeta.showCost);
+                          }}
+                          className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
+                          title="Sesuai filter aktif"
+                        >
+                          <Download className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Export Data Barang (.csv)</span>
+                        </button>
                       </>
                     )}
                     <button
@@ -1921,8 +1956,8 @@ function TabProduk() {
                       }}
                       className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
                     >
-                      <Download className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Download Excel (.csv)</span>
+                      <Download className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Download Harga (.csv)</span>
                     </button>
                     {(canManageProduct || canToggleCost) && (
                       <div className="my-1 border-t border-slate-100 dark:border-zinc-800" />
