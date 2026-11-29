@@ -117,63 +117,63 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Dark mode generic overrides for standard Tailwind utility cards */
+/* Dark mode generic overrides for standard Tailwind utility cards (when no explicit dark: class is set) */
 .dark body {
   background-color: #151C27;
   color: #F1F5F9;
 }
 
-.dark .bg-white {
+.dark .bg-white:not([class*="dark:bg-"]) {
   background-color: #202B3A !important;
   color: #F1F5F9;
 }
 
-.dark .bg-slate-50,
-.dark .bg-slate-50\/80,
-.dark .bg-slate-50\/70,
-.dark .bg-slate-50\/60,
-.dark .bg-slate-50\/50,
-.dark .bg-slate-50\/40 {
+.dark .bg-slate-50:not([class*="dark:bg-"]),
+.dark .bg-slate-50\/80:not([class*="dark:bg-"]),
+.dark .bg-slate-50\/70:not([class*="dark:bg-"]),
+.dark .bg-slate-50\/60:not([class*="dark:bg-"]),
+.dark .bg-slate-50\/50:not([class*="dark:bg-"]),
+.dark .bg-slate-50\/40:not([class*="dark:bg-"]) {
   background-color: #182333 !important;
 }
 
-.dark .bg-slate-100 {
+.dark .bg-slate-100:not([class*="dark:bg-"]) {
   background-color: #283548 !important;
   color: #F1F5F9;
 }
 
-.dark .text-slate-900,
-.dark .text-slate-800 {
+.dark .text-slate-900:not([class*="dark:text-"]),
+.dark .text-slate-800:not([class*="dark:text-"]) {
   color: #F1F5F9 !important;
 }
 
-.dark .text-slate-700,
-.dark .text-slate-600 {
+.dark .text-slate-700:not([class*="dark:text-"]),
+.dark .text-slate-600:not([class*="dark:text-"]) {
   color: #CBD5E1 !important;
 }
 
-.dark .text-slate-500,
-.dark .text-slate-400 {
+.dark .text-slate-500:not([class*="dark:text-"]),
+.dark .text-slate-400:not([class*="dark:text-"]) {
   color: #AAB7C8 !important;
 }
 
-.dark .border-slate-200,
-.dark .border-slate-200\/90,
-.dark .border-slate-200\/80,
-.dark .border-slate-100 {
+.dark .border-slate-200:not([class*="dark:border-"]),
+.dark .border-slate-200\/90:not([class*="dark:border-"]),
+.dark .border-slate-200\/80:not([class*="dark:border-"]),
+.dark .border-slate-100:not([class*="dark:border-"]) {
   border-color: #344256 !important;
 }
 
-.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
-.dark .divide-slate-200\/80 > :not([hidden]) ~ :not([hidden]) {
+.dark .divide-slate-100:not([class*="dark:divide-"]) > :not([hidden]) ~ :not([hidden]),
+.dark .divide-slate-200:not([class*="dark:divide-"]) > :not([hidden]) ~ :not([hidden]),
+.dark .divide-slate-200\/80:not([class*="dark:divide-"]) > :not([hidden]) ~ :not([hidden]) {
   border-color: #344256 !important;
 }
 
-.dark .hover\:bg-slate-50\/60:hover,
-.dark .hover\:bg-slate-50\/50:hover,
-.dark .hover\:bg-slate-50:hover,
-.dark .hover\:bg-slate-100:hover {
+.dark .hover\:bg-slate-50\/60:not([class*="dark:hover:bg-"]):hover,
+.dark .hover\:bg-slate-50\/50:not([class*="dark:hover:bg-"]):hover,
+.dark .hover\:bg-slate-50:not([class*="dark:hover:bg-"]):hover,
+.dark .hover\:bg-slate-100:not([class*="dark:hover:bg-"]):hover {
   background-color: #283548 !important;
 }
 
@@ -341,43 +341,43 @@ input.border-b:focus {
 
 /* Fallback utilities for older mobile WebViews (Android 5 / Chromium 37) */
 .bg-\[\#F0090F\] {
-  background-color: #F0090F !important;
+  background-color: #F0090F;
 }
 .hover\:bg-\[\#D6080E\]:hover {
-  background-color: #D6080E !important;
+  background-color: #D6080E;
 }
-.text-white {
-  color: #FFFFFF !important;
+.text-white:not([class*="dark:text-"]) {
+  color: #FFFFFF;
 }
-.bg-white {
-  background-color: #FFFFFF !important;
+:not(.dark) .bg-white {
+  background-color: #FFFFFF;
 }
-.bg-slate-50 {
-  background-color: #F8FAFC !important;
+:not(.dark) .bg-slate-50 {
+  background-color: #F8FAFC;
 }
-.bg-slate-100 {
-  background-color: #F1F5F9 !important;
+:not(.dark) .bg-slate-100 {
+  background-color: #F1F5F9;
 }
-.text-slate-900 {
-  color: #0F172A !important;
+:not(.dark) .text-slate-900 {
+  color: #0F172A;
 }
-.text-slate-700 {
-  color: #334155 !important;
+:not(.dark) .text-slate-700 {
+  color: #334155;
 }
-.text-slate-500 {
-  color: #64748B !important;
+:not(.dark) .text-slate-500 {
+  color: #64748B;
 }
-.text-slate-400 {
-  color: #94A3B8 !important;
+:not(.dark) .text-slate-400 {
+  color: #94A3B8;
 }
-.border-slate-100 {
-  border-color: #F1F5F9 !important;
+:not(.dark) .border-slate-100 {
+  border-color: #F1F5F9;
 }
-.border-slate-200 {
-  border-color: #E2E8F0 !important;
+:not(.dark) .border-slate-200 {
+  border-color: #E2E8F0;
 }
-.border-slate-200\/80 {
-  border-color: #E2E8F0 !important;
+:not(.dark) .border-slate-200\/80 {
+  border-color: #E2E8F0;
 }
 
 /* Smooth Slide Drawer Animations */
