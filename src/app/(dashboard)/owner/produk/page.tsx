@@ -1718,82 +1718,59 @@ function TabProduk() {
     <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
       {/* Header & Filter Fixed at Top */}
       <div className="shrink-0">
-        <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-                Daftar Produk &amp; Harga
-              </h2>
-              {!loading && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 tabular-nums">
-                  {activeProducts.length.toLocaleString("id-ID")} produk
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-              {costMeta.showCost
-                ? "Kelola produk sembako, SKU, multi-satuan, harga jual/beli, dan stok minimum."
-                : "Kelola produk sembako, SKU, multi-satuan, harga jual, dan ketersediaan stok."}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {canManageProduct && (
-              <button
-                onClick={openCreateModal}
-                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
-              >
-                <span className="hidden sm:inline">Tambah produk</span>
-                <span className="sm:hidden">Tambah</span>
-              </button>
-            )}
-            {!canManageProduct && canPropose && (
-              <button
-                onClick={() => {
-                  setProposalMode("PRODUK_BARU");
-                  setProposalTargetProduct(null);
-                  setProposalInitialBarcode(null);
-                  setProposalDrawerOpen(true);
-                }}
-                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Ajukan produk baru</span>
-                <span className="sm:hidden">Ajukan</span>
-              </button>
-            )}
-            {(canApproveProposal || canPropose) && (
-              <button
-                type="button"
-                onClick={() => setIsReviewProposalOpen(true)}
-                className="h-10 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
-                title={canApproveProposal ? "Tinjau pengajuan kasir" : "Lihat status pengajuan saya"}
-              >
-                <Inbox className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">Pengajuan</span>
-                {pendingProposalCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold tabular-nums">
-                    {pendingProposalCount}
+        {/* ── Toolbar row: judul + actions sejajar ── */}
+        <div className="pb-4 border-b border-slate-200 dark:border-zinc-800">
+          {/* Baris 1: Judul kiri + tombol kanan */}
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                  Daftar Produk &amp; Harga
+                </h2>
+                {!loading && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 tabular-nums">
+                    {activeProducts.length.toLocaleString("id-ID")} produk
                   </span>
                 )}
-              </button>
-            )}
-            <button
-              onClick={() => {
-                setScannerTarget("SEARCH");
-                setIsScannerOpen(true);
-              }}
-              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs cursor-pointer"
-              title="Scan barcode produk untuk mencari barang"
-            >
-              <Barcode className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Scan barcode</span>
-            </button>
-            <div className="relative">
+              </div>
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                {costMeta.showCost
+                  ? "Kelola produk, SKU, multi-satuan, harga jual/beli, dan stok minimum."
+                  : "Kelola produk, SKU, multi-satuan, harga jual, dan ketersediaan stok."}
+              </p>
+            </div>
+
+            {/* Action buttons — compact */}
+            <div className="flex items-center gap-2 shrink-0">
+              {canManageProduct && (
+                <button
+                  onClick={openCreateModal}
+                  className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
+                >
+                  <span className="hidden sm:inline">Tambah produk</span>
+                  <span className="sm:hidden">Tambah</span>
+                </button>
+              )}
+              {!canManageProduct && canPropose && (
+                <button
+                  onClick={() => {
+                    setProposalMode("PRODUK_BARU");
+                    setProposalTargetProduct(null);
+                    setProposalInitialBarcode(null);
+                    setProposalDrawerOpen(true);
+                  }}
+                  className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Ajukan produk</span>
+                  <span className="sm:hidden">Ajukan</span>
+                </button>
+              )}
+              <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsDownloadMenuOpen((prev) => !prev)}
-                className="h-10 w-10 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 active:scale-95 rounded-xl transition-all flex items-center justify-center cursor-pointer"
+                className="h-9 w-9 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 active:scale-95 rounded-xl transition-all flex items-center justify-center cursor-pointer"
                 title="Menu lainnya"
                 aria-label="Menu lainnya"
               >
@@ -1806,7 +1783,40 @@ function TabProduk() {
                     className="fixed inset-0 z-30"
                     onClick={() => setIsDownloadMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-1.5 w-60 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg py-1.5 z-40">
+                  <div className="absolute right-0 mt-1.5 w-64 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg py-1.5 z-40">
+                    {/* Scan barcode */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDownloadMenuOpen(false);
+                        setScannerTarget("SEARCH");
+                        setIsScannerOpen(true);
+                      }}
+                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <Barcode className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Scan Barcode</span>
+                    </button>
+                    {/* Pengajuan */}
+                    {(canApproveProposal || canPropose) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsDownloadMenuOpen(false);
+                          setIsReviewProposalOpen(true);
+                        }}
+                        className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <Inbox className="w-3.5 h-3.5 text-slate-500" />
+                        <span>{canApproveProposal ? "Tinjau Pengajuan" : "Status Pengajuan"}</span>
+                        {pendingProposalCount > 0 && (
+                          <span className="ml-auto px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold tabular-nums">
+                            {pendingProposalCount}
+                          </span>
+                        )}
+                      </button>
+                    )}
+                    <div className="my-1 border-t border-slate-100 dark:border-zinc-800" />
                     {canManageProduct && (
                       <>
                         <button
@@ -1833,6 +1843,7 @@ function TabProduk() {
                         </button>
                       </>
                     )}
+                    <div className="my-1 border-t border-slate-100 dark:border-zinc-800" />
                     <button
                       type="button"
                       disabled={downloadingPriceList || products.length === 0}
@@ -1901,69 +1912,37 @@ function TabProduk() {
                 </>
               )}
             </div>
-          </div>
-        </div>
+            </div>{/* end div.flex items-center gap-2 shrink-0 */}
+          </div>{/* end div.flex items-center justify-between */}
 
-        {/* Toolbar Sejajar Minimalis: Search + Kategori Dropdown + Reload */}
-        <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Cari nama, merek, SKU, atau barcode"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
+          {/* Baris 2: Search bar full width + Refresh */}
+          <div className="flex items-center gap-2 mt-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Cari nama, merek, SKU, atau barcode"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
-                title="Hapus pencarian"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-            <Dropdown
-              variant="underline"
-              ariaLabel="Filter kategori produk"
-              value={selectedKategori}
-              onChange={(val) => {
-                setSelectedKategori(val);
-                setCurrentPage(1);
-              }}
-              placeholder="Semua Kategori"
-              searchPlaceholder="Cari kategori..."
-              align="right"
-              className="!w-auto min-w-[160px]"
-              options={[
-                { value: "", label: `Semua Kategori (${activeProducts.length})` },
-                ...(hargaNaikCount > 0
-                  ? [{ value: "__HARGA_NAIK__", label: `Harga Naik (${hargaNaikCount})` }]
-                  : []),
-                ...(penyesuaianHargaCount > 0
-                  ? [{ value: "__PENYESUAIAN_HARGA__", label: `Penyesuaian Harga (${penyesuaianHargaCount})` }]
-                  : []),
-                ...(updatedOrNewCount > 0
-                  ? [{ value: "__UPDATED__", label: `Baru / Update (${updatedOrNewCount})` }]
-                  : []),
-                ...categories.map((c) => ({
-                  value: c.id,
-                  label: `${c.nama} (${activeProducts.filter((p) => p.kategori?.id === c.id).length})`,
-                })),
-              ]}
-            />
-
+                className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setCurrentPage(1);
+                  }}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
+                  title="Hapus pencarian"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={fetchData}
@@ -1974,6 +1953,66 @@ function TabProduk() {
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-500" : ""}`} />
             </button>
           </div>
+        </div>
+
+        {/* Category pills horizontal scroll */}
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-xs">
+          {[
+            { value: "", label: "Semua", count: activeProducts.length, accent: "default" as const },
+            ...(hargaNaikCount > 0
+              ? [{ value: "__HARGA_NAIK__", label: "Harga Naik", count: hargaNaikCount, accent: "amber" as const }]
+              : []),
+            ...(penyesuaianHargaCount > 0
+              ? [{ value: "__PENYESUAIAN_HARGA__", label: "Penyesuaian Harga", count: penyesuaianHargaCount, accent: "violet" as const }]
+              : []),
+            ...(updatedOrNewCount > 0
+              ? [{ value: "__UPDATED__", label: "Baru / Update", count: updatedOrNewCount, accent: "blue" as const }]
+              : []),
+            ...categories.map((c) => ({
+              value: c.id,
+              label: c.nama,
+              count: activeProducts.filter((p) => p.kategori?.id === c.id).length,
+              accent: "default" as const,
+            })),
+          ].map((cat) => {
+            const isSelected = selectedKategori === cat.value;
+            const pillStyle = isSelected
+              ? "bg-slate-900 dark:bg-white border-slate-900 dark:border-white text-white dark:text-zinc-900"
+              : cat.accent === "amber"
+              ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50"
+              : cat.accent === "violet"
+              ? "bg-violet-50 dark:bg-violet-950/30 border-violet-200 dark:border-violet-800/60 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-950/50"
+              : cat.accent === "blue"
+              ? "bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/50"
+              : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:border-slate-400 dark:hover:border-zinc-500 hover:text-slate-900 dark:hover:text-white";
+            return (
+              <button
+                key={cat.value}
+                type="button"
+                onClick={() => {
+                  setSelectedKategori(cat.value);
+                  setCurrentPage(1);
+                }}
+                className={`shrink-0 px-3.5 h-8 rounded-full border whitespace-nowrap transition-all cursor-pointer focus:outline-none text-xs font-medium inline-flex items-center gap-1.5 ${pillStyle}`}
+              >
+                {cat.accent === "amber" && <TrendingUp className="w-3.5 h-3.5 shrink-0" />}
+                <span>{cat.label}</span>
+                {cat.count > 0 && (
+                  <span className={`text-[10px] tabular-nums ${
+                    isSelected
+                      ? "text-white/70 dark:text-zinc-900/60"
+                      : cat.accent === "amber"
+                      ? "text-amber-600 dark:text-amber-400 font-semibold"
+                      : cat.accent === "violet"
+                      ? "text-violet-600 dark:text-violet-400 font-semibold"
+                      : cat.accent === "blue"
+                      ? "text-blue-600 dark:text-blue-400 font-semibold"
+                      : "text-slate-400 dark:text-zinc-500"
+                  }`}>{cat.count}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Filter stok tabs + count */}
