@@ -45,6 +45,13 @@ export const verifyPinSchema = z.object({
   pin: z.string().length(6, "PIN harus 6 digit angka").regex(/^\d+$/, "PIN hanya boleh berupa angka"),
 });
 
+export const resetMasterDataSchema = z.object({
+  pin: verifyPinSchema.shape.pin,
+  konfirmasi: z.literal("RESET", {
+    errorMap: () => ({ message: "Ketik RESET dengan huruf kapital untuk melanjutkan" }),
+  }),
+});
+
 export const updatePinSchema = z.object({
   oldPin: z.string().length(6, "PIN lama harus 6 digit angka"),
   newPin: z.string().length(6, "PIN baru harus 6 digit angka").regex(/^\d+$/, "PIN baru hanya boleh berupa angka"),

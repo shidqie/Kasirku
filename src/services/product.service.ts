@@ -837,6 +837,80 @@ export async function deleteProduct(id: string, userId: string, ip?: string) {
   return { ...updated, hasHistory };
 }
 
+/** Penanda produk yang sudah dihapus permanen tetapi masih disimpan untuk riwayat. */
+export const DELETED_PRODUCT_PREFIX = "[Dihapus] ";
+
+export function isPermanentlyDeletedProduct(nama: string): boolean {
+  return nama.startsWith(DELETED_PRODUCT_PREFIX);
+}
+
+/**
+ * Hapus produk nonaktif secara permanen.
+ * - Tanpa riwayat: baris produk benar-benar dihapus dari database.
+ * - Punya riwayat: identitas produk dibersihkan dan disembunyikan dari daftar,
+ *   sedangkan barisnya dipertahankan agar transaksi/laporan lama tetap utuh.
+ */
+export async function permanentlyDeleteProduct(id: string, userId: string, ip?: string) {
+  const product = await prisma.produk.findUnique({
+    where: { id },
+    select: { id: true, nama: true, sku: true, barcode: true, aktif: true },
+  });
+  if (!product) throw new Error("Produk tidak ditemukan");
+
+  const [txCount, masukCount, mutasiCount, opnameCount, promoCount] = await Promise.all([
+    prisma.transaksiItem.count({ where: { produkId: id } }),
+    prisma.barangMasukItem.count({ where: { produkId: id } }),
+    prisma.stokMutasi.count({ where: { produkId: id } }),
+    prisma.stokOpnameItem.count({ where: { produkId: id } }),
+    prisma.promoRule.count({ where: { produkId: id } }),
+  ]);
+
+  const hasHistory =
+    txCount > 0 || masukCount > 0 || mutasiCount > 0 || opnameCount > 0 || promoCount > 0;
+
+  const before = { ...product };
+  const counts = { txCount, masukCount, mutasiCount, opnameCount, promoCount };
+
+  if (!hasHistory) {
+    await prisma.produk.delete({ where: { id } });
+  } else {
+    // FK transaksi/stok bersifat restrict: bersihkan identitas agar SKU & barcode
+    // bisa dipakai ulang, dan sembunyikan produk dari semua daftar/arsip.
+    await prisma.$transaction([
+      prisma.productBarcode.deleteMany({ where: { productId: id } }),
+      prisma.produk.update({
+        where: { id },
+        data: {
+          aktif: false,
+          nama: `${DELETED_PRODUCT_PREFIX}${product.nama}`,
+          sku: null,
+          barcode: null,
+          merek: null,
+          groupId: null,
+          stokCache: 0,
+        },
+      }),
+    ]);
+  }
+
+  await logActivity({
+    userId,
+    role: "OWNER",
+    aksi: "HAPUS_PERMANEN_PRODUK",
+    entitas: "Produk",
+    entitasId: id,
+    sebelumJson: { ...before, ...counts },
+    sesudahJson: { aktif: false, dihapusPermanen: true, hasHistory },
+    ip,
+  });
+
+  return {
+    id,
+    nama: product.nama,
+    mode: hasHistory ? "arsip" : "hapus",
+  };
+}
+
 // 3. User Story B3: Cek Harga (Read-only untuk Staff dan Owner)
 export async function checkPrice(query: string) {
   const q = query.trim();

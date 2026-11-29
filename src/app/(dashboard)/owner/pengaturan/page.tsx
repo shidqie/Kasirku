@@ -34,6 +34,7 @@ import { formatRupiah, formatDate } from "@/lib/formatters";
 import { FormSkeleton, TableSkeletonRows } from "@/components/shared/Skeleton";
 import { PopupAlert } from "@/components/shared/ToastProvider";
 import { isValidQrisPayload, extractQrisMerchantName } from "@/lib/qris";
+import type { MasterDataCounts } from "@/services/master-data-reset.service";
 import { DELEGATABLE_PERMISSIONS, getRoleLabel } from "@/lib/auth/permissions";
 import {
   ACCENT_PRESETS,
@@ -2715,6 +2716,284 @@ function TabStruk() {
   );
 }
 
+function TabResetData() {
+  const [counts, setCounts] = useState<MasterDataCounts | null>(null);
+  const [loadingCounts, setLoadingCounts] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [pin, setPin] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [resetting, setResetting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const fetchCounts = async () => {
+    setLoadingCounts(true);
+    try {
+      const res = await fetch("/api/settings/reset-master-data");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal memuat ringkasan data master");
+      setCounts(data.counts);
+    } catch (err: any) {
+      setError(err.message || "Gagal memuat ringkasan data master");
+    } finally {
+      setLoadingCounts(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCounts();
+  }, []);
+
+  const closeModal = () => {
+    if (resetting) return;
+    setModalOpen(false);
+    setPin("");
+    setConfirmation("");
+    setError(null);
+  };
+
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(pin)) {
+      setError("PIN Owner harus berupa 6 digit angka");
+      return;
+    }
+    if (confirmation !== "RESET") {
+      setError('Ketik "RESET" dengan huruf kapital untuk melanjutkan');
+      return;
+    }
+
+    setResetting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/settings/reset-master-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin, konfirmasi: confirmation }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal mereset data master");
+
+      setSuccess(data.message || "Data master berhasil direset.");
+      closeModal();
+      await fetchCounts();
+    } catch (err: any) {
+      setError(err.message || "Gagal mereset data master");
+      setPin("");
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  const value = (n: number | undefined) =>
+    loadingCounts ? "…" : new Intl.NumberFormat("id-ID").format(n ?? 0);
+
+  const resetRows = [
+    { label: "Produk & harga", detail: "Semua produk aktif maupun nonaktif beserta harganya", count: counts?.produk },
+    { label: "Satuan & konversi", detail: "Satuan produk, faktor konversi, dan harga per satuan", count: counts?.satuanProduk },
+    { label: "Kategori", detail: "Daftar kategori produk", count: counts?.kategori },
+    { label: "Grup produk", detail: "Induk/varian produk", count: counts?.productGroup },
+    { label: "Aturan promo", detail: "Semua aturan beli X gratis Y, diskon, dan paket", count: counts?.promoRule },
+  ];
+
+  const safeRows = [
+    { label: "Data Piutang", detail: "Kasbon mutasi & pembayaran piutang", count: counts?.kasbonMutasi },
+    { label: "Transaksi", detail: "Riwayat penjualan, pembayaran, dan struk", count: counts?.transaksi },
+    { label: "Member", detail: "Data member dan saldo utangnya", count: counts?.member },
+  ];
+
+  return (
+    <div className="pt-2 space-y-5">
+      <PopupAlert type="error" message={error} onClear={() => setError(null)} />
+      <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
+
+      <div className="pb-4 border-b border-slate-200 dark:border-zinc-800">
+        <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">Reset data master</h3>
+        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+          Kosongkan data master produk &amp; harga, satuan &amp; konversi, kategori, grup produk, dan aturan promo. Data piutang sengaja dikecualikan.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/10 p-4">
+          <div className="flex items-center gap-2 pb-3">
+            <span className="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
+              <Trash2 className="w-4 h-4" />
+            </span>
+            <div>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">Akan direset</h4>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400">Data master yang akan dikosongkan</p>
+            </div>
+          </div>
+          <div className="divide-y divide-rose-100 dark:divide-rose-900/40">
+            {resetRows.map((row) => (
+              <div key={row.label} className="flex items-start justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-800 dark:text-zinc-100">{row.label}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug">{row.detail}</p>
+                </div>
+                <span className="shrink-0 rounded-lg bg-white dark:bg-zinc-900 border border-rose-100 dark:border-rose-900/50 px-2 py-1 text-xs font-bold tabular-nums text-rose-700 dark:text-rose-300">
+                  {value(row.count)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="pt-3 text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+            Produk yang sudah memiliki riwayat transaksi/stok tidak bisa dihapus dari database. Identitasnya dibersihkan dan disembunyikan dari daftar agar laporan lama tetap terbaca.
+          </p>
+        </section>
+
+        <section className="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/10 p-4">
+          <div className="flex items-center gap-2 pb-3">
+            <span className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </span>
+            <div>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">Tidak dihapus</h4>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400">Data ini tetap utuh setelah reset</p>
+            </div>
+          </div>
+          <div className="divide-y divide-emerald-100 dark:divide-emerald-900/40">
+            {safeRows.map((row) => (
+              <div key={row.label} className="flex items-start justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-800 dark:text-zinc-100">{row.label}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug">{row.detail}</p>
+                </div>
+                <span className="shrink-0 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-100 dark:border-emerald-900/50 px-2 py-1 text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                  {value(row.count)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="pt-3 text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+            Piutang pelanggan, riwayat transaksi, dan data member tidak ikut terhapus. Sistem memeriksa ulang jumlahnya sebelum perubahan disimpan.
+          </p>
+        </section>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
+            <Lock className="w-4 h-4" />
+          </span>
+          <div>
+            <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">Aksi sensitif — butuh otorisasi</p>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+              Reset hanya bisa dilakukan Pemilik Toko dengan PIN Owner dan konfirmasi tertulis. Proses ini tidak dapat dibatalkan.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            setSuccess(null);
+            setPin("");
+            setConfirmation("");
+            setModalOpen(true);
+          }}
+          disabled={loadingCounts || !counts}
+          className="shrink-0 h-10 px-5 rounded-xl bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          Mulai reset data master
+        </button>
+      </div>
+
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={closeModal}
+        >
+          <form
+            onSubmit={handleReset}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-2xl p-5 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <span className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">Reset data master?</h3>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                    Produk &amp; harga, satuan &amp; konversi, kategori, grup produk, dan promo akan dikosongkan. Data Piutang, transaksi, dan member tetap aman.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeModal}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                aria-label="Tutup"
+              >
+                <XCircle className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="field-label">
+                PIN Owner (6 digit) <span className="text-rose-600">*</span>
+              </label>
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={6}
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                placeholder="Masukkan PIN Owner"
+                className="ctl tracking-widest"
+                autoFocus
+              />
+            </div>
+
+            <div>
+              <label className="field-label">
+                Ketik <span className="font-bold text-slate-900 dark:text-zinc-100">RESET</span> untuk mengonfirmasi <span className="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+                placeholder="RESET"
+                className="ctl"
+              />
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-[11px] flex items-start gap-2">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={closeModal}
+                disabled={resetting}
+                className="h-10 px-4 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={resetting || !/^\d{6}$/.test(pin) || confirmation !== "RESET"}
+                className="h-10 px-4 rounded-xl bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white text-xs font-bold transition-all cursor-pointer"
+              >
+                {resetting ? "Mereset..." : "Ya, Reset Data Master"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PengaturanContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -2737,7 +3016,7 @@ function PengaturanContent() {
         <button
           onClick={() => router.push("/owner/pengaturan")}
           className={`pb-3 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
-            activeTab === "toko" || (!["pembayaran", "profil", "pin", "pengguna", "tema", "struk"].includes(activeTab))
+            activeTab === "toko" || (!["pembayaran", "profil", "pin", "pengguna", "tema", "struk", "reset-data"].includes(activeTab))
               ? "border-slate-900 text-slate-900 dark:border-white dark:text-white font-semibold"
               : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
           }`}
@@ -2804,6 +3083,16 @@ function PengaturanContent() {
         >
           Warna aksen
         </button>
+        <button
+          onClick={() => router.push("/owner/pengaturan?tab=reset-data")}
+          className={`pb-3 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
+            activeTab === "reset-data"
+              ? "border-rose-600 text-rose-600 dark:border-rose-400 dark:text-rose-300 font-semibold"
+              : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-300 font-medium"
+          }`}
+        >
+          Reset Data Master
+        </button>
       </div>
 
       {activeTab === "pembayaran" && <TabPembayaran />}
@@ -2812,7 +3101,8 @@ function PengaturanContent() {
       {activeTab === "pin" && <TabPin />}
       {activeTab === "pengguna" && <TabPengguna />}
       {activeTab === "tema" && <TabTema />}
-      {(activeTab === "toko" || (!["pembayaran", "profil", "pin", "pengguna", "tema", "struk"].includes(activeTab))) && <TabToko />}
+      {activeTab === "reset-data" && <TabResetData />}
+      {(activeTab === "toko" || (!["pembayaran", "profil", "pin", "pengguna", "tema", "struk", "reset-data"].includes(activeTab))) && <TabToko />}
     </div>
   );
 }

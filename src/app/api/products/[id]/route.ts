@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { hasAnyPermission } from "@/lib/auth/permissions";
-import { getProductById, updateProduct, deleteProduct } from "@/services/product.service";
+import {
+  getProductById,
+  updateProduct,
+  deleteProduct,
+  permanentlyDeleteProduct,
+} from "@/services/product.service";
 import { updateProductSchema } from "@/lib/validations/product.schema";
 import { getCostAccessContext, getLiveUserFromSession } from "@/lib/auth/cost-access";
 import { sanitizeProductCost } from "@/lib/product-visibility";
@@ -92,6 +97,19 @@ export async function DELETE(
 
   try {
     const ip = req.headers.get("x-forwarded-for") || req.ip || undefined;
+    const permanent = req.nextUrl.searchParams.get("permanent") === "true";
+
+    if (permanent) {
+      const deleted = await permanentlyDeleteProduct(params.id, session.userId, ip);
+      return NextResponse.json({
+        message:
+          deleted.mode === "arsip"
+            ? `Produk "${deleted.nama}" dihapus dari daftar. Riwayat transaksi tetap disimpan untuk laporan.`
+            : `Produk "${deleted.nama}" berhasil dihapus permanen`,
+        product: deleted,
+      });
+    }
+
     const product = await deleteProduct(params.id, session.userId, ip);
     return NextResponse.json({
       message: product.hasHistory
@@ -100,9 +118,10 @@ export async function DELETE(
       product,
     });
   } catch (error: any) {
+    const message = error?.message || "Gagal menonaktifkan produk";
     return NextResponse.json(
-      { error: error?.message || "Gagal menonaktifkan produk" },
-      { status: 400 }
+      { error: message },
+      { status: message.includes("tidak dapat dihapus permanen") ? 409 : 400 }
     );
   }
 }

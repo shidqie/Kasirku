@@ -35,6 +35,7 @@ import {
   Send,
   Inbox,
   Check,
+  RotateCcw,
 } from "lucide-react";
 import { groupProductsForDisplay, formatPriceRange } from "@/lib/product-grouping";
 import { parseScan } from "@/lib/barcode";
@@ -394,6 +395,9 @@ function TabProduk() {
   const [replaceBarcodeTarget, setReplaceBarcodeTarget] = useState<ProductItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProductItem | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [permanentDeleteTarget, setPermanentDeleteTarget] = useState<ProductItem | null>(null);
+  const [permanentDeleting, setPermanentDeleting] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const [scannerRowProductId, setScannerRowProductId] = useState<string | null>(null);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
@@ -1662,8 +1666,56 @@ function TabProduk() {
     }
   };
 
+  const handleRestore = async (p: ProductItem) => {
+    setRestoringId(p.id);
+    try {
+      const res = await fetch(`/api/products/${p.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aktif: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal mengaktifkan produk");
+      setSuccess(`Produk "${p.nama}" berhasil diaktifkan kembali.`);
+      if (detailProduct?.product.id === p.id) setDetailProduct(null);
+      fetchData();
+    } catch (err: any) {
+      setError(err.message || "Gagal mengaktifkan produk");
+    } finally {
+      setRestoringId(null);
+    }
+  };
+
+  const confirmPermanentDelete = async () => {
+    if (!permanentDeleteTarget) return;
+    setPermanentDeleting(true);
+    try {
+      const res = await fetch(
+        `/api/products/${permanentDeleteTarget.id}?permanent=true`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus produk permanen");
+
+      setSuccess(data.message || `Produk "${permanentDeleteTarget.nama}" berhasil dihapus permanen.`);
+      if (detailProduct?.product.id === permanentDeleteTarget.id) {
+        setDetailProduct(null);
+        setIsDrawerEditing(false);
+      }
+      setPermanentDeleteTarget(null);
+      fetchData();
+    } catch (err: any) {
+      setError(err.message || "Gagal menghapus produk permanen");
+      setPermanentDeleteTarget(null);
+    } finally {
+      setPermanentDeleting(false);
+    }
+  };
+
   const activeProducts = products.filter((p) => p.aktif !== false);
-  const archivedCount = products.filter((p) => p.aktif === false).length;
+  const archivedCount = products.filter(
+    (p) => p.aktif === false && !p.nama.startsWith("[Dihapus] ")
+  ).length;
   const hargaNaikCount = activeProducts.filter((p) => p.hargaNaik).length;
   const penyesuaianHargaCount = activeProducts.filter((p) => p.penyesuaianHarga).length;
   const updatedOrNewCount = activeProducts.filter((p) => p.isBaru || p.isDiperbarui).length;
@@ -1687,7 +1739,7 @@ function TabProduk() {
 
   const filteredProducts = products.filter((p) => {
     if (filterStok === "ARSIP") {
-      if (p.aktif !== false) return false;
+      if (p.aktif !== false || p.nama.startsWith("[Dihapus] ")) return false;
     } else if (p.aktif === false) {
       return false;
     }
@@ -2302,7 +2354,27 @@ function TabProduk() {
                                 <Tag className="w-3.5 h-3.5" />
                               </button>
                             )}
-                            {canManageProduct && (
+                            {canManageProduct && filterStok === "ARSIP" ? (
+                              <>
+                                <button
+                                  onClick={() => handleRestore(p)}
+                                  disabled={restoringId === p.id}
+                                  className="w-7 h-7 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors inline-flex items-center justify-center active:scale-95 cursor-pointer disabled:opacity-40"
+                                  title="Aktifkan kembali produk"
+                                  aria-label="Aktifkan kembali produk"
+                                >
+                                  <RotateCcw className={`w-3.5 h-3.5 ${restoringId === p.id ? "animate-spin" : ""}`} />
+                                </button>
+                                <button
+                                  onClick={() => setPermanentDeleteTarget(p)}
+                                  className="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors inline-flex items-center justify-center active:scale-95 cursor-pointer"
+                                  title="Hapus permanen produk"
+                                  aria-label="Hapus permanen produk"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            ) : canManageProduct ? (
                               <>
                                 <button
                                   onClick={() => handleDuplicate(p)}
@@ -2322,7 +2394,7 @@ function TabProduk() {
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </>
-                            )}
+                            ) : null}
                           </div>
                         </td>
                       </tr>
@@ -3741,6 +3813,21 @@ function TabProduk() {
         loading={deleting}
         onConfirm={confirmDelete}
         onCancel={() => !deleting && setDeleteTarget(null)}
+      />
+
+      <ConfirmModal
+        isOpen={Boolean(permanentDeleteTarget)}
+        title={permanentDeleteTarget ? `Hapus Permanen "${permanentDeleteTarget.nama}"?` : "Hapus Permanen Produk?"}
+        description={
+          permanentDeleteTarget
+            ? `Produk nonaktif "${permanentDeleteTarget.nama}" akan dihapus dari daftar beserta barcode-nya. Tindakan ini tidak dapat dibatalkan. Jika produk sudah punya riwayat transaksi/stok, datanya tetap disimpan untuk laporan dengan identitas tersembunyi.`
+            : ""
+        }
+        confirmText="Ya, Hapus Permanen"
+        variant="danger"
+        loading={permanentDeleting}
+        onConfirm={confirmPermanentDelete}
+        onCancel={() => !permanentDeleting && setPermanentDeleteTarget(null)}
       />
 
       <VariantGroupFormModal
