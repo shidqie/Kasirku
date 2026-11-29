@@ -10,7 +10,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   DollarSign,
-  Share2,
   Receipt,
   Scale,
   CheckCircle,
@@ -565,28 +564,6 @@ export default function MemberDetailPage() {
     }
     return map;
   }, [bonPaymentInfoMap]);
-
-  // User Story D6: Kirim Ringkasan ke WhatsApp Member
-  const handleShareWhatsApp = () => {
-    if (!member) return;
-
-    const text = `*${storeInfo.namaToko.toUpperCase()}*\nInformasi Tagihan Kasbon Member\n----------------------------------\nYth. Kak *${
-      member.nama
-    }*,\n\nBerikut ringkasan saldo utang kasbon belanja Anda saat ini:\n• *Total Tagihan: ${formatRupiah(
-      member.saldoUtangCache
-    )}*\n• Batas Limit: ${formatRupiah(member.batasKasbon)}\n• Sisa Limit: ${formatRupiah(
-      member.sisaLimit
-    )}\n----------------------------------\nPembayaran dapat dilakukan langsung di kasir toko atau transfer.\n${
-      storeInfo.footerStruk || "Terima kasih atas kepercayaannya."
-    }`;
-
-    const phone = member.telepon ? member.telepon.replace(/^0/, "62").replace(/\D/g, "") : "";
-    const url = phone
-      ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`
-      : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-
-    window.open(url, "_blank");
-  };
 
   const handlePayDebtSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1155,42 +1132,32 @@ export default function MemberDetailPage() {
               setPayUangDiterima(member.saldoUtangCache);
               setIsPayOpen(true);
             }}
-            className="h-9 px-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-40 text-white font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="h-9 px-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-40 text-white font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+            title="Terima Pembayaran"
           >
-            <span>Terima Pembayaran</span>
+            <span>Bayar</span>
           </button>
 
           {/* Tambah Kasbon Manual */}
           <button
             type="button"
             onClick={handleOpenManualKasbon}
-            className="h-9 px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            title="Tambah Kasbon Manual"
           >
             <Plus className="w-3.5 h-3.5 text-[#F0090F]" />
-            <span>Tambah Kasbon</span>
+            <span>Kasbon</span>
           </button>
 
           {/* Unduh Rincian Bon (PDF) */}
           <button
             type="button"
             onClick={handleDownloadPDF}
-            className="h-9 px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
             title="Unduh Rincian Bon (PDF)"
           >
             <FileText className="w-3.5 h-3.5 text-blue-500" />
-            <span>Unduh PDF</span>
-          </button>
-
-          {/* Kirim Rincian via WhatsApp */}
-          <button
-            type="button"
-            disabled={!member.telepon || !member.telepon.trim()}
-            onClick={handleShareWhatsApp}
-            className="h-9 px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 active:scale-95 disabled:opacity-40 cursor-pointer"
-            title="Kirim Rincian via WhatsApp"
-          >
-            <Share2 className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Kirim WA</span>
+            <span>PDF</span>
           </button>
         </div>
       </div>
