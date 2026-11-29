@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { TableSkeletonRows, DetailPageSkeleton } from "@/components/shared/Skeleton";
 import { PopupAlert } from "@/components/shared/ToastProvider";
@@ -34,6 +34,7 @@ import {
   History,
   Send,
   Inbox,
+  Check,
 } from "lucide-react";
 import { groupProductsForDisplay, formatPriceRange } from "@/lib/product-grouping";
 import { parseScan } from "@/lib/barcode";
@@ -191,6 +192,150 @@ const UNIT_TEMPLATES: UnitTemplate[] = [
     ],
   },
 ];
+
+function MerekCombobox({
+  value,
+  options,
+  onChange,
+}: {
+  value: string;
+  options: string[];
+  onChange: (val: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [open]);
+
+  const trimmedQuery = query.trim();
+  const normalizedQuery = trimmedQuery.toLowerCase();
+  const filteredOptions = normalizedQuery
+    ? options.filter((opt) => opt.toLowerCase().includes(normalizedQuery))
+    : options;
+  const hasExactMatch =
+    trimmedQuery.length > 0 &&
+    options.some((opt) => opt.toLowerCase() === normalizedQuery);
+
+  const handleSelect = (nextValue: string) => {
+    onChange(nextValue);
+    setQuery("");
+    setOpen(false);
+  };
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`w-44 py-0.5 bg-transparent border-b text-xs font-medium flex items-center justify-end gap-1.5 transition-colors cursor-pointer ${
+          open ? "border-slate-900" : "border-slate-200 hover:border-slate-400"
+        }`}
+      >
+        <span className={`truncate ${value ? "text-slate-900" : "text-slate-400"}`}>
+          {value || "Otomatis dari nama"}
+        </span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${
+            open ? "rotate-180 text-slate-700" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full mt-1.5 w-60 rounded-xl bg-white border border-slate-200 shadow-lg z-50 overflow-hidden">
+          <div className="flex items-center gap-1.5 px-2.5 py-2 border-b border-slate-100 bg-slate-50/60">
+            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && trimmedQuery) {
+                  e.preventDefault();
+                  handleSelect(filteredOptions[0] && filteredOptions[0].toLowerCase() === normalizedQuery ? filteredOptions[0] : trimmedQuery);
+                } else if (e.key === "Escape") {
+                  setOpen(false);
+                }
+              }}
+              placeholder="Cari atau ketik merek..."
+              className="w-full text-xs text-slate-900 placeholder:text-slate-400 bg-transparent focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                title="Bersihkan pencarian"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+
+          <div className="max-h-48 overflow-y-auto py-1">
+            {!trimmedQuery && (
+              <button
+                type="button"
+                onClick={() => handleSelect("")}
+                className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between hover:bg-slate-50 cursor-pointer ${
+                  !value ? "text-slate-900 font-semibold bg-slate-50/80" : "text-slate-500"
+                }`}
+              >
+                <span>Otomatis dari nama</span>
+                {!value && <Check className="w-3.5 h-3.5 text-slate-700" />}
+              </button>
+            )}
+
+            {filteredOptions.map((opt) => {
+              const isSelected = value.toLowerCase() === opt.toLowerCase();
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => handleSelect(opt)}
+                  className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between hover:bg-slate-50 cursor-pointer ${
+                    isSelected ? "text-slate-900 font-semibold bg-slate-50" : "text-slate-700"
+                  }`}
+                >
+                  <span className="truncate">{opt}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 text-slate-900 shrink-0" />}
+                </button>
+              );
+            })}
+
+            {trimmedQuery && !hasExactMatch && (
+              <button
+                type="button"
+                onClick={() => handleSelect(trimmedQuery)}
+                className="w-full px-3 py-1.5 text-left text-xs font-medium text-blue-600 hover:bg-blue-50/70 flex items-center gap-1.5 cursor-pointer border-t border-slate-100 mt-0.5 pt-2"
+              >
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Gunakan &ldquo;{trimmedQuery}&rdquo;</span>
+              </button>
+            )}
+
+            {filteredOptions.length === 0 && !trimmedQuery && (
+              <div className="px-3 py-2 text-[11px] text-slate-400 text-center">
+                Belum ada daftar merek
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function TabProduk() {
   const [products, setProducts] = useState<ProductItem[]>([]);
@@ -743,16 +888,13 @@ function TabProduk() {
             <div className="flex items-center justify-between py-2.5 gap-3">
               <span className="text-slate-400 text-xs">Merek</span>
               <div className="flex items-center justify-end gap-1.5">
-                <input
-                  type="text"
-                  list="preset-merek-toko"
+                <MerekCombobox
                   value={merek}
-                  onChange={(e) => {
-                    setMerek(e.target.value);
+                  options={merekOptions}
+                  onChange={(val) => {
+                    setMerek(val);
                     setMerekTouched(true);
                   }}
-                  placeholder="Otomatis dari nama"
-                  className="text-xs font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-40 text-right focus:outline-none focus:border-slate-900"
                 />
                 {!merek.trim() && detectBrandFromName(nama) && (
                   <button
@@ -3572,11 +3714,6 @@ function TabProduk() {
           fetchData();
         }}
       />
-      <datalist id="preset-merek-toko">
-        {merekOptions.map((m) => (
-          <option key={m} value={m} />
-        ))}
-      </datalist>
     </div>
   );
 }
