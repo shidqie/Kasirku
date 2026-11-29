@@ -378,7 +378,7 @@ export default function KasirPOSPage() {
 
     // Jika stok pas atau sudah melebihi, jangan tambahkan lagi
     if (currentBaseInCart + faktor > stokTersedia) {
-      playSound("error");
+      playSound("stockEmpty");
       return;
     }
 
@@ -406,7 +406,7 @@ export default function KasirPOSPage() {
         },
       ]);
     }
-    playSound("click");
+    playSound("productAdded");
   };
 
   const handleAddConfiguredProduct = () => {
@@ -428,7 +428,10 @@ export default function KasirPOSPage() {
 
     if (targetQty > maxAllowedQty) {
       const sisaBisaDitambah = Math.max(0, maxAllowedQty - currentQtyInExisting);
-      toast.error(`Stok tidak mencukupi. Sisa stok yang bisa ditambahkan: ${Math.floor(sisaBisaDitambah)} ${s.namaSatuan}`);
+      toast.error(
+        `Stok tidak mencukupi. Sisa stok yang bisa ditambahkan: ${Math.floor(sisaBisaDitambah)} ${s.namaSatuan}`,
+        "stockEmpty"
+      );
       return;
     }
 
@@ -456,7 +459,7 @@ export default function KasirPOSPage() {
       ]);
     }
     setConfigProduct(null);
-    playSound("click");
+    playSound("productAdded");
   };
 
   const removeFromCart = (index: number) => setCart(cart.filter((_, i) => i !== index));
@@ -506,7 +509,10 @@ export default function KasirPOSPage() {
       const stokTersedia = Number(found.stokCache);
 
       if (usedBase + faktor > stokTersedia) {
-        toast.error(`Stok produk ${found.nama} sudah pas/maksimal di keranjang (${stokTersedia} ${found.satuanDasar}).`);
+        toast.error(
+          `Stok produk ${found.nama} sudah pas/maksimal di keranjang (${stokTersedia} ${found.satuanDasar}).`,
+          "stockEmpty"
+        );
         return;
       }
 
@@ -535,8 +541,10 @@ export default function KasirPOSPage() {
       }
       setIsScannerOpen(false);
       setSearchQuery("");
+      playSound("scanSuccess");
     } else {
       // Barcode belum terdaftar -> Buka dialog untuk langsung daftarkan ke produk yang sudah ada!
+      playSound("scanNotFound");
       setIsScannerOpen(false);
       setUnregisteredBarcode(clean);
       setAssignSearch("");
@@ -608,7 +616,10 @@ export default function KasirPOSPage() {
 
       const assignedBarcode = unregisteredBarcode;
       setUnregisteredBarcode(null);
-      toast.success(`Barcode ${assignedBarcode} berhasil didaftarkan ke "${productToAssign.nama}" dan ditambahkan ke keranjang.`);
+      toast.success(
+        `Barcode ${assignedBarcode} berhasil didaftarkan ke "${productToAssign.nama}" dan ditambahkan ke keranjang.`,
+        "productAdded"
+      );
     } catch (err: any) {
       toast.error(err.message || "Terjadi kesalahan saat menghubungkan barcode");
     } finally {
@@ -792,7 +803,7 @@ export default function KasirPOSPage() {
       setQuickQrisBuktiKey(null);
       setQuickQrisSecondsLeft(60);
       setIsStrukOpen(true);
-      playSound("cash");
+      playSound("paymentSuccess");
     } catch (err: any) {
       setError(err?.message || "Gagal menyimpan transaksi Quick QRIS");
       playSound("error");
@@ -905,7 +916,7 @@ export default function KasirPOSPage() {
       setCachedPinOwner(undefined);
       initTransactionSession();
       loadInitialData();
-      playSound("cash");
+      playSound("transactionSuccess");
     } catch (err: any) {
       setError(err.message);
       playSound("error");
@@ -953,6 +964,7 @@ export default function KasirPOSPage() {
                 setQuickQrisConfirmed(false);
                 setQuickQrisSecondsLeft(30);
                 setIsQuickQrisOpen(true);
+                playSound("click");
               }}
               className="h-11 px-3 sm:px-3.5 rounded-[14px] text-xs font-semibold bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 shrink-0 transition-all hover:bg-slate-50 dark:hover:bg-zinc-700 active:scale-95 flex items-center gap-2 shadow-2xs cursor-pointer"
               title="Buat QRIS Dinamis Cepat"
@@ -962,7 +974,10 @@ export default function KasirPOSPage() {
             </button>
             {/* Mobile Quick Scan Button */}
             <button
-              onClick={() => setIsScannerOpen(true)}
+              onClick={() => {
+                setIsScannerOpen(true);
+                playSound("click");
+              }}
               className="md:hidden h-11 w-11 rounded-[14px] bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 shrink-0 flex items-center justify-center active:scale-95"
               title="Scan barcode barang"
               aria-label="Scan barcode barang"
@@ -985,7 +1000,10 @@ export default function KasirPOSPage() {
               return (
                 <button
                   key={cat}
-                  onClick={() => setSelectedCategory(cat)}
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    playSound("click");
+                  }}
                   className={`h-8 px-3.5 rounded-full text-xs font-medium shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${
                     isSelected
                       ? "bg-slate-900 text-white dark:bg-white dark:text-zinc-900 font-semibold"
@@ -1350,7 +1368,10 @@ export default function KasirPOSPage() {
 
           {/* Tombol Scan Barcode di Header Keranjang */}
           <button
-            onClick={() => setIsScannerOpen(true)}
+            onClick={() => {
+              setIsScannerOpen(true);
+              playSound("click");
+            }}
             className="w-full h-11 px-3 rounded-[14px] bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-750 text-slate-800 dark:text-zinc-200 font-semibold text-xs transition-colors flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700"
             title="Scan kemasan barang langsung dengan kamera"
           >

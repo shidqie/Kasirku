@@ -9,7 +9,63 @@ import React, {
   useState,
 } from "react";
 
-export type SoundType = "success" | "error" | "info" | "click" | "scan" | "cash";
+/** Jenis feedback suara. Enam nilai terakhir adalah alias lama untuk kompatibilitas. */
+export type SoundType =
+  | "click"
+  | "productAdded"
+  | "scanSuccess"
+  | "scanNotFound"
+  | "transactionSuccess"
+  | "paymentSuccess"
+  | "stockEmpty"
+  | "transactionCancelled"
+  | "success"
+  | "error"
+  | "info"
+  | "cash"
+  | "scan";
+
+export interface SoundEvent {
+  type: SoundType;
+  label: string;
+  desc: string;
+}
+
+/** Delapan feedback yang bisa diatur/dicoba pengguna di halaman pengaturan. */
+export const SOUND_EVENTS: SoundEvent[] = [
+  { type: "click", label: "Klik tombol", desc: "Klik pendek dan pelan saat menekan kontrol" },
+  {
+    type: "productAdded",
+    label: "Produk ditambahkan",
+    desc: "Nada naik singkat saat barang masuk keranjang",
+  },
+  { type: "scanSuccess", label: "Barcode terbaca", desc: "Beep cepat saat barcode ditemukan" },
+  {
+    type: "scanNotFound",
+    label: "Barcode tidak ditemukan",
+    desc: "Dua nada rendah lembut saat kode belum terdaftar",
+  },
+  {
+    type: "transactionSuccess",
+    label: "Transaksi berhasil",
+    desc: "Arpeggio naik saat transaksi berhasil disimpan",
+  },
+  {
+    type: "paymentSuccess",
+    label: "Pembayaran berhasil",
+    desc: "Nada “ka-ching” saat pembayaran tercatat",
+  },
+  {
+    type: "stockEmpty",
+    label: "Stok tidak cukup",
+    desc: "Dua nada pelan saat penambahan barang ditolak",
+  },
+  {
+    type: "transactionCancelled",
+    label: "Transaksi dibatalkan",
+    desc: "Nada turun saat transaksi berhasil di-void",
+  },
+];
 
 interface SoundContextValue {
   /** Apakah suara feedback sedang aktif. */
@@ -64,8 +120,43 @@ export interface ToneOptions {
   volume?: number;
 }
 
-/** Pola nada untuk setiap feedback. Diekspor agar bisa diuji tanpa AudioContext. */
+/**
+ * Pola nada tiap feedback. Sengaja pendek (< 0,4 detik) dan volume rendah agar
+ * tidak mengganggu kasir. Diekspor agar bisa diuji tanpa AudioContext.
+ */
 export const SOUND_PATTERNS: Record<SoundType, ToneOptions[]> = {
+  click: [{ frequency: 520, duration: 0.03, volume: 0.04 }],
+  productAdded: [
+    { frequency: 784, duration: 0.05, volume: 0.07 },
+    { frequency: 1046.5, duration: 0.06, startAt: 0.045, volume: 0.07 },
+  ],
+  scanSuccess: [
+    { frequency: 1046.5, duration: 0.07, volume: 0.12 },
+    { frequency: 1568, duration: 0.035, startAt: 0.02, volume: 0.05 },
+  ],
+  scanNotFound: [
+    { frequency: 392, duration: 0.07, type: "triangle", volume: 0.09 },
+    { frequency: 294, duration: 0.1, startAt: 0.07, type: "triangle", volume: 0.08 },
+  ],
+  transactionSuccess: [
+    { frequency: 659.25, duration: 0.06, volume: 0.08 },
+    { frequency: 830.61, duration: 0.06, startAt: 0.06, volume: 0.08 },
+    { frequency: 1046.5, duration: 0.1, startAt: 0.12, volume: 0.08 },
+  ],
+  paymentSuccess: [
+    { frequency: 987.77, duration: 0.07, type: "triangle", volume: 0.1 },
+    { frequency: 1318.5, duration: 0.12, startAt: 0.06, type: "triangle", volume: 0.11 },
+    { frequency: 1760, duration: 0.14, startAt: 0.12, volume: 0.06 },
+  ],
+  stockEmpty: [
+    { frequency: 311.13, duration: 0.1, type: "triangle", volume: 0.09 },
+    { frequency: 261.63, duration: 0.14, startAt: 0.09, type: "triangle", volume: 0.08 },
+  ],
+  transactionCancelled: [
+    { frequency: 587.33, duration: 0.08, volume: 0.08 },
+    { frequency: 392, duration: 0.12, startAt: 0.07, volume: 0.07 },
+  ],
+  // Alias lama: dipakai komponen/toast generik.
   success: [
     { frequency: 880, duration: 0.09, volume: 0.1 },
     { frequency: 1318.5, duration: 0.13, startAt: 0.09, volume: 0.1 },
@@ -75,15 +166,37 @@ export const SOUND_PATTERNS: Record<SoundType, ToneOptions[]> = {
     { frequency: 220, duration: 0.18, startAt: 0.12, type: "triangle", volume: 0.11 },
   ],
   info: [{ frequency: 660, duration: 0.09, volume: 0.08 }],
-  click: [{ frequency: 520, duration: 0.04, volume: 0.05 }],
-  scan: [{ frequency: 1046.5, duration: 0.11, volume: 0.16 }],
-  // "Ka-ching" saat transaksi / pembayaran selesai.
   cash: [
-    { frequency: 987.77, duration: 0.07, type: "triangle", volume: 0.12 },
-    { frequency: 1318.5, duration: 0.16, startAt: 0.07, type: "triangle", volume: 0.13 },
-    { frequency: 1760, duration: 0.18, startAt: 0.13, volume: 0.07 },
+    { frequency: 987.77, duration: 0.07, type: "triangle", volume: 0.1 },
+    { frequency: 1318.5, duration: 0.12, startAt: 0.06, type: "triangle", volume: 0.11 },
+    { frequency: 1760, duration: 0.14, startAt: 0.12, volume: 0.06 },
+  ],
+  scan: [
+    { frequency: 1046.5, duration: 0.07, volume: 0.12 },
+    { frequency: 1568, duration: 0.035, startAt: 0.02, volume: 0.05 },
   ],
 };
+
+/** Jarak minimal antar suara jenis yang sama (ms) untuk mencegah suara bertumpuk. */
+export const SOUND_COOLDOWN_MS: Partial<Record<SoundType, number>> = {
+  click: 60,
+  productAdded: 120,
+  scanSuccess: 250,
+  scanNotFound: 300,
+  transactionSuccess: 400,
+  paymentSuccess: 400,
+  stockEmpty: 250,
+  transactionCancelled: 400,
+  success: 250,
+  error: 200,
+  info: 150,
+  cash: 400,
+  scan: 250,
+};
+
+export function getSoundCooldown(type: SoundType): number {
+  return SOUND_COOLDOWN_MS[type] ?? 100;
+}
 
 export function getSoundNotes(type: SoundType): ToneOptions[] {
   return SOUND_PATTERNS[type] ?? [];
@@ -111,10 +224,7 @@ function playTone(ctx: AudioContext, options: ToneOptions) {
   oscillator.type = type;
   oscillator.frequency.setValueAtTime(frequency, now);
   if (endFrequency) {
-    oscillator.frequency.exponentialRampToValueAtTime(
-      endFrequency,
-      now + duration
-    );
+    oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
   }
 
   gain.gain.setValueAtTime(0.0001, now);
@@ -146,6 +256,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
   const [volume, setVolumeState] = useState<number>(1);
   const enabledRef = useRef<boolean>(true);
   const volumeRef = useRef<number>(1);
+  const lastPlayedRef = useRef<Partial<Record<SoundType, number>>>({});
 
   // Baca preferensi tersimpan saat pertama kali mount.
   useEffect(() => {
@@ -199,6 +310,12 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
 
   const play = useCallback((type: SoundType) => {
     if (!enabledRef.current) return;
+
+    // Cegah suara sejenis bertumpuk (misal barcode dipindai berulang kali).
+    const now = Date.now();
+    if (now - (lastPlayedRef.current[type] ?? 0) < getSoundCooldown(type)) return;
+    lastPlayedRef.current[type] = now;
+
     playSound(type, volumeRef.current);
   }, []);
 

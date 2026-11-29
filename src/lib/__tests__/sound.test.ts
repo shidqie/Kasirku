@@ -1,48 +1,85 @@
 import { describe, expect, it } from "vitest";
 import {
+  SOUND_EVENTS,
   SOUND_PATTERNS,
+  getSoundCooldown,
   getSoundNotes,
   scaleVolume,
   type SoundType,
 } from "@/components/shared/SoundProvider";
 
-const ALL_TYPES: SoundType[] = ["success", "error", "info", "click", "scan", "cash"];
+const ALL_TYPES = Object.keys(SOUND_PATTERNS) as SoundType[];
+const EVENT_TYPES = SOUND_EVENTS.map((event) => event.type);
 
 describe("sound feedback patterns", () => {
+  it("menyediakan delapan feedback yang diminta", () => {
+    expect(EVENT_TYPES).toEqual([
+      "click",
+      "productAdded",
+      "scanSuccess",
+      "scanNotFound",
+      "transactionSuccess",
+      "paymentSuccess",
+      "stockEmpty",
+      "transactionCancelled",
+    ]);
+  });
+
   it("memiliki pola untuk setiap jenis suara", () => {
     for (const type of ALL_TYPES) {
       expect(getSoundNotes(type).length).toBeGreaterThan(0);
     }
   });
 
-  it("semua nada memiliki frekuensi, durasi, dan volume yang valid", () => {
+  it("semua nada valid, pendek, dan tidak terlalu keras", () => {
     for (const type of ALL_TYPES) {
       for (const note of getSoundNotes(type)) {
         expect(note.frequency).toBeGreaterThan(0);
         expect(note.duration).toBeGreaterThan(0);
+        expect(note.duration).toBeLessThan(0.4);
         expect(note.volume).toBeGreaterThan(0);
-        expect(note.volume).toBeLessThanOrEqual(1);
+        expect(note.volume).toBeLessThanOrEqual(0.16);
       }
     }
   });
 
-  it("suara sukses naik dan suara error turun", () => {
-    const success = getSoundNotes("success");
-    const error = getSoundNotes("error");
-
-    expect(success[success.length - 1].frequency).toBeGreaterThan(success[0].frequency);
-    expect(error[error.length - 1].frequency).toBeLessThan(error[0].frequency);
+  it("setiap feedback memiliki karakter yang berbeda", () => {
+    const signatures = EVENT_TYPES.map((type) =>
+      getSoundNotes(type)
+        .map((note) => `${note.frequency}:${note.type ?? "sine"}`)
+        .join("|")
+    );
+    expect(new Set(signatures).size).toBe(signatures.length);
   });
 
-  it("suara cash adalah nada bertahap untuk transaksi selesai", () => {
-    const cash = SOUND_PATTERNS.cash;
-    expect(cash).toHaveLength(3);
-    expect(cash[1].startAt ?? 0).toBeGreaterThan(cash[0].startAt ?? 0);
-    expect(cash[2].startAt ?? 0).toBeGreaterThan(cash[1].startAt ?? 0);
+  it("suara sukses naik, sedangkan gagal/batal turun", () => {
+    const ascending = (type: SoundType) => {
+      const notes = getSoundNotes(type);
+      return notes[notes.length - 1].frequency > notes[0].frequency;
+    };
+    expect(ascending("productAdded")).toBe(true);
+    expect(ascending("transactionSuccess")).toBe(true);
+    expect(ascending("paymentSuccess")).toBe(true);
+    expect(ascending("scanNotFound")).toBe(false);
+    expect(ascending("stockEmpty")).toBe(false);
+    expect(ascending("transactionCancelled")).toBe(false);
   });
 
   it("mengembalikan array kosong untuk jenis suara yang tidak dikenal", () => {
     expect(getSoundNotes("unknown" as SoundType)).toEqual([]);
+  });
+});
+
+describe("cooldown suara", () => {
+  it("memberi jeda lebih lama pada scan daripada klik", () => {
+    expect(getSoundCooldown("scanSuccess")).toBeGreaterThan(getSoundCooldown("click"));
+    expect(getSoundCooldown("scanSuccess")).toBeGreaterThanOrEqual(250);
+  });
+
+  it("memberi jeda pada semua feedback", () => {
+    for (const type of EVENT_TYPES) {
+      expect(getSoundCooldown(type)).toBeGreaterThan(0);
+    }
   });
 });
 

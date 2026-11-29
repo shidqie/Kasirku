@@ -1789,7 +1789,7 @@ function TabTema() {
           onClick={() => {
             const next = !soundEnabled;
             setSoundEnabled(next);
-            if (next) playSound("success");
+            if (next) playSound("productAdded");
           }}
           className={`relative w-12 h-7 rounded-full transition-colors shrink-0 cursor-pointer ${
             soundEnabled ? "bg-[#0F9D78]" : "bg-slate-300 dark:bg-zinc-700"

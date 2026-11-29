@@ -19,7 +19,6 @@ import {
   SwitchCamera,
 } from "lucide-react";
 import { Dropdown } from "@/components/shared/Dropdown";
-import { useSound } from "@/components/shared/SoundProvider";
 import { parseScan } from "@/lib/barcode";
 
 export type ScanMode = "1D" | "ALL";
@@ -99,7 +98,6 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
     const lastHitRef = useRef<{ code: string; time: number }>({ code: "", time: 0 });
     const mountedRef = useRef<boolean>(true);
     const isActiveRef = useRef<boolean>(false);
-    const { play: playSound } = useSound();
 
     const [scanMode, setScanMode] = useState<ScanMode>(() => {
       if (typeof window !== "undefined") {
@@ -121,8 +119,9 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
     const [showManual, setShowManual] = useState<boolean>(false);
     const [engineLabel, setEngineLabel] = useState<string>("");
 
+    // Suara diputar oleh halaman kasir setelah barcode diverifikasi (ketemu / tidak),
+    // agar tidak ada suara ganda dan tidak berbunyi saat komponen render ulang.
     const triggerSuccessFeedback = useCallback(() => {
-      playSound("scan");
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
         try {
           navigator.vibrate(70);
@@ -132,7 +131,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
       setTimeout(() => {
         if (mountedRef.current) setFlashHit(false);
       }, 280);
-    }, [playSound]);
+    }, []);
 
     const stop = useCallback(() => {
       isActiveRef.current = false;

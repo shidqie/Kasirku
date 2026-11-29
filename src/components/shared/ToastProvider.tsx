@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AlertCircle, CheckCircle, Info, X } from "lucide-react";
-import { useSound } from "@/components/shared/SoundProvider";
+import { useSound, type SoundType } from "@/components/shared/SoundProvider";
 
 type ToastType = "success" | "error" | "info";
 
@@ -14,10 +14,10 @@ interface ToastItem {
 }
 
 interface ToastContextValue {
-  showToast: (type: ToastType, message: string) => void;
-  success: (message: string) => void;
-  error: (message: string) => void;
-  info: (message: string) => void;
+  showToast: (type: ToastType, message: string, soundType?: SoundType) => void;
+  success: (message: string, soundType?: SoundType) => void;
+  error: (message: string, soundType?: SoundType) => void;
+  info: (message: string, soundType?: SoundType) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -31,9 +31,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const showToast = useCallback(
-    (type: ToastType, message: string) => {
+    (type: ToastType, message: string, soundType?: SoundType) => {
       if (!message) return;
-      play(type);
+      // Suara dipicu oleh aksi yang memanggil toast, bukan oleh render ulang.
+      play(soundType ?? type);
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setToasts((prev) => [...prev, { id, type, message }]);
       setTimeout(() => {
@@ -43,9 +44,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [play, removeToast]
   );
 
-  const success = useCallback((msg: string) => showToast("success", msg), [showToast]);
-  const error = useCallback((msg: string) => showToast("error", msg), [showToast]);
-  const info = useCallback((msg: string) => showToast("info", msg), [showToast]);
+  const success = useCallback(
+    (msg: string, soundType?: SoundType) => showToast("success", msg, soundType),
+    [showToast]
+  );
+  const error = useCallback(
+    (msg: string, soundType?: SoundType) => showToast("error", msg, soundType),
+    [showToast]
+  );
+  const info = useCallback(
+    (msg: string, soundType?: SoundType) => showToast("info", msg, soundType),
+    [showToast]
+  );
 
   return (
     <ToastContext.Provider value={{ showToast, success, error, info }}>
@@ -156,17 +166,19 @@ export function useToast(): ToastContextValue {
 export function PopupAlert({
   type,
   message,
+  soundType,
   onClear,
 }: {
   type: ToastType;
   message: string | null | undefined;
+  soundType?: SoundType;
   onClear?: () => void;
 }) {
   const { showToast } = useToast();
 
   useEffect(() => {
     if (message) {
-      showToast(type, message);
+      showToast(type, message, soundType);
       onClear?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

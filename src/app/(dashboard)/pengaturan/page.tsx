@@ -7,33 +7,41 @@ import {
   BadgeCheck,
   CircleAlert,
   MousePointerClick,
+  ShoppingBasket,
+  PackageX,
+  Ban,
   Info,
+  type LucideIcon,
 } from "lucide-react";
-import { useSound, type SoundType } from "@/components/shared/SoundProvider";
+import {
+  useSound,
+  SOUND_EVENTS,
+  type SoundType,
+} from "@/components/shared/SoundProvider";
 
-const PREVIEW_SOUNDS: {
-  type: SoundType;
-  label: string;
-  desc: string;
-  icon: typeof Volume2;
-}[] = [
-  { type: "scan", label: "Scan barcode", desc: "Beep saat barcode terbaca", icon: ScanLine },
-  { type: "cash", label: "Transaksi berhasil", desc: "Nada saat pembayaran selesai", icon: BadgeCheck },
-  { type: "error", label: "Aksi gagal", desc: "Nada saat transaksi/aksi ditolak", icon: CircleAlert },
-  {
-    type: "click",
-    label: "Keranjang & tombol",
-    desc: "Klik halus saat menambah barang",
-    icon: MousePointerClick,
-  },
-];
+const EVENT_ICONS: Record<SoundType, LucideIcon> = {
+  click: MousePointerClick,
+  productAdded: ShoppingBasket,
+  scanSuccess: ScanLine,
+  scanNotFound: PackageX,
+  transactionSuccess: BadgeCheck,
+  paymentSuccess: BadgeCheck,
+  stockEmpty: PackageX,
+  transactionCancelled: Ban,
+  // Alias lama (tetap disediakan untuk komponen generik).
+  success: BadgeCheck,
+  error: CircleAlert,
+  info: Info,
+  cash: BadgeCheck,
+  scan: ScanLine,
+};
 
 export default function PengaturanPage() {
   const { enabled, setEnabled, volume, setVolume, play } = useSound();
 
   const preview = (next: boolean) => {
     setEnabled(next);
-    if (next) play("cash");
+    if (next) play("productAdded");
   };
 
   return (
@@ -126,27 +134,38 @@ export default function PengaturanPage() {
           </p>
         </div>
 
-        {/* Preview tiap jenis suara */}
-        <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {PREVIEW_SOUNDS.map(({ type, label, desc, icon: Icon }) => (
-            <button
-              key={type}
-              type="button"
-              disabled={!enabled}
-              onClick={() => play(type)}
-              className="flex items-center gap-3 text-left p-3 rounded-xl border border-slate-200 dark:border-[#344256] bg-white dark:bg-[#182333] hover:bg-slate-50 dark:hover:bg-[#202B3A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <Icon className="w-4 h-4 text-[#0F9D78] dark:text-[#34C99A] shrink-0" />
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-slate-800 dark:text-zinc-100">
-                  {label}
+        {/* Test Sound untuk delapan jenis feedback */}
+        <div className="px-4 sm:px-5 pt-4 pb-1 flex items-center justify-between gap-3">
+          <h3 className="text-xs font-bold text-slate-700 dark:text-zinc-200">
+            Test Sound
+          </h3>
+          <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+            Ketuk salah satu untuk mendengarnya
+          </span>
+        </div>
+        <div className="px-4 sm:px-5 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {SOUND_EVENTS.map(({ type, label, desc }) => {
+            const Icon = EVENT_ICONS[type];
+            return (
+              <button
+                key={type}
+                type="button"
+                disabled={!enabled}
+                onClick={() => play(type)}
+                className="flex items-center gap-3 text-left p-3 rounded-xl border border-slate-200 dark:border-[#344256] bg-white dark:bg-[#182333] hover:bg-slate-50 dark:hover:bg-[#202B3A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <Icon className="w-4 h-4 text-[#0F9D78] dark:text-[#34C99A] shrink-0" />
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold text-slate-800 dark:text-zinc-100">
+                    {label}
+                  </span>
+                  <span className="block text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                    {desc}
+                  </span>
                 </span>
-                <span className="block text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
-                  {desc}
-                </span>
-              </span>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </section>
 

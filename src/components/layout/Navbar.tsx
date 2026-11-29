@@ -129,7 +129,7 @@ export function Navbar({ storeName, onMenuToggle }: NavbarProps) {
           onClick={() => {
             const next = !soundEnabled;
             setSoundEnabled(next);
-            if (next) playSound("success");
+            if (next) playSound("productAdded");
           }}
           aria-label={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
           aria-pressed={soundEnabled}

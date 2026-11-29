@@ -204,7 +204,12 @@ export default function RiwayatTransaksiPage() {
         </div>
 
         <PopupAlert type="error" message={error} onClear={() => setError(null)} />
-        <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
+        <PopupAlert
+          type="success"
+          message={success}
+          soundType="transactionCancelled"
+          onClear={() => setSuccess(null)}
+        />
       </div>
 
       {/* Tabel Transaksi Minimalist */}

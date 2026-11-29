@@ -585,7 +585,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
               onClick={() => {
                 const next = !soundEnabled;
                 setSoundEnabled(next);
-                if (next) playSound("success");
+                if (next) playSound("productAdded");
               }}
               title={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
               aria-label={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
@@ -626,7 +626,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
                 onClick={() => {
                   const next = !soundEnabled;
                   setSoundEnabled(next);
-                  if (next) playSound("success");
+                  if (next) playSound("productAdded");
                 }}
                 title={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
                 aria-label={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
