@@ -9,6 +9,7 @@ import {
   createProductGroupSchema,
   splitProductSchema,
 } from "../validations/product-group.schema";
+import { createProductSchema, satuanProdukSchema } from "../validations/product.schema";
 
 describe("Product Grouping Helpers", () => {
   it("builds full variant name without duplicating group prefix", () => {
@@ -126,5 +127,24 @@ describe("Product Group & Split Zod Validation", () => {
       ],
     });
     expect(res.success).toBe(true);
+  });
+
+  it("mengisi harga jual 0 secara default saat harga tidak diinput", () => {
+    const res = satuanProdukSchema.safeParse({ namaSatuan: "pcs", faktorKeDasar: 1 });
+    expect(res.success).toBe(true);
+    if (res.success) expect(res.data.hargaJual).toBe(0);
+  });
+
+  it("menerima produk baru tanpa barcode dan tanpa harga", () => {
+    const res = createProductSchema.safeParse({
+      nama: "Produk tanpa barcode dan harga",
+      satuanDasar: "pcs",
+      satuanList: [{ namaSatuan: "pcs", faktorKeDasar: 1 }],
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.barcode).toBeUndefined();
+      expect(res.data.satuanList[0].hargaJual).toBe(0);
+    }
   });
 });

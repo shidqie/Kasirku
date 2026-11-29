@@ -346,7 +346,9 @@ function TabProduk() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedKategori, setSelectedKategori] = useState("");
-  const [filterStok, setFilterStok] = useState<"SEMUA" | "MENIPIS" | "HABIS" | "TANPA_BARCODE" | "ARSIP">("SEMUA");
+  const [filterStok, setFilterStok] = useState<
+    "SEMUA" | "MENIPIS" | "HABIS" | "TANPA_BARCODE" | "TANPA_HARGA" | "ARSIP"
+  >("SEMUA");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -970,7 +972,7 @@ function TabProduk() {
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Input manual atau tekan ikon kamera untuk scan.
+                  Opsional — boleh dikosongkan. Input manual atau tekan ikon kamera untuk scan.
                 </p>
               </div>
 
@@ -1316,7 +1318,6 @@ function TabProduk() {
                         <input
                           type="text"
                           inputMode="numeric"
-                          required
                           placeholder="0"
                           value={s.hargaJual ? s.hargaJual.toLocaleString("id-ID") : ""}
                           onChange={(e) => {
@@ -1365,6 +1366,9 @@ function TabProduk() {
               </tbody>
             </table>
           </div>
+          <p className="text-[11px] text-slate-400">
+            Harga jual boleh dikosongkan. Produk tetap bisa disimpan dengan harga Rp 0 dan akan muncul pada filter <span className="font-semibold text-slate-500">Tanpa harga</span> sampai harga diisi.
+          </p>
         </section>
 
         {/* PENGATURAN STOK */}
@@ -1737,6 +1741,11 @@ function TabProduk() {
     )
   ).sort((a, b) => a.localeCompare(b, "id"));
 
+  const hasBarcode = (p: ProductItem) =>
+    Boolean(p.barcode?.trim() || p.barcodes?.some((b) => b.code.trim()));
+  const hasPrice = (p: ProductItem) =>
+    Boolean(p.satuanProduk?.some((s) => Number(s.hargaJual) > 0));
+
   const filteredProducts = products.filter((p) => {
     if (filterStok === "ARSIP") {
       if (p.aktif !== false || p.nama.startsWith("[Dihapus] ")) return false;
@@ -1762,7 +1771,8 @@ function TabProduk() {
     const min = Number(p.stokMinimum);
     if (filterStok === "HABIS") return stok <= 0;
     if (filterStok === "MENIPIS") return stok > 0 && stok <= min;
-    if (filterStok === "TANPA_BARCODE") return !p.barcode;
+    if (filterStok === "TANPA_BARCODE") return !hasBarcode(p);
+    if (filterStok === "TANPA_HARGA") return !hasPrice(p);
     return true;
   });
 
@@ -2063,6 +2073,7 @@ function TabProduk() {
               { id: "MENIPIS", label: "Stok menipis" },
               { id: "HABIS", label: "Stok habis" },
               { id: "TANPA_BARCODE", label: "Tanpa barcode" },
+              { id: "TANPA_HARGA", label: "Tanpa harga" },
               ...(archivedCount > 0
                 ? [{ id: "ARSIP", label: `Nonaktif (${archivedCount})` }]
                 : [{ id: "ARSIP", label: "Nonaktif" }]),

@@ -11,7 +11,7 @@ export const variantItemInputSchema = z.object({
   isRefill: z.boolean().optional(),
   satuanList: z
     .array(satuanProdukSchema)
-    .min(1, "Minimal harus ada satu satuan dan harga"),
+    .min(1, "Minimal harus ada satu satuan"),
 });
 
 export const createProductGroupSchema = z

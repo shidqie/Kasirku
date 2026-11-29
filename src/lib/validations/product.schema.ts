@@ -8,7 +8,11 @@ export const satuanProdukSchema = z.object({
   id: z.string().optional(),
   namaSatuan: z.string().min(1, "Nama satuan wajib diisi"), // misal: "kg", "karung 25kg", "dus"
   faktorKeDasar: z.number().positive("Faktor konversi harus lebih dari 0"), // misal: 25 untuk karung 25kg
-  hargaJual: z.number().int().nonnegative("Harga jual tidak boleh negatif"),
+  hargaJual: z
+    .number()
+    .int()
+    .nonnegative("Harga jual tidak boleh negatif")
+    .default(0), // harga boleh kosong saat tambah barang; disimpan sebagai 0 (belum ada harga)
   hargaBeli: z.number().int().nonnegative("Harga beli tidak boleh negatif").optional(),
   isDefault: z.boolean().default(false),
   isDefaultBeli: z.boolean().default(false),
@@ -27,7 +31,7 @@ export const createProductSchema = z.object({
   stokKosong: z.number().nonnegative("Stok kosong tidak boleh negatif").optional(),
   isRefill: z.boolean().optional(),
   aktif: z.boolean().default(true),
-  satuanList: z.array(satuanProdukSchema).min(1, "Minimal harus ada satu satuan dan harga"),
+  satuanList: z.array(satuanProdukSchema).min(1, "Minimal harus ada satu satuan"),
 });
 
 export const updateProductSchema = z.object({
