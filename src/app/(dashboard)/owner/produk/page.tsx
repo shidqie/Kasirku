@@ -233,26 +233,28 @@ function MerekCombobox({
   };
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative w-full">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-44 py-0.5 bg-transparent border-b text-xs font-medium flex items-center justify-end gap-1.5 transition-colors cursor-pointer ${
-          open ? "border-slate-900" : "border-slate-200 hover:border-slate-400"
+        className={`w-full h-10 px-3 rounded-xl bg-white border text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+          open
+            ? "border-slate-900 ring-2 ring-slate-900/10"
+            : "border-slate-200 hover:border-slate-300"
         }`}
       >
         <span className={`truncate ${value ? "text-slate-900" : "text-slate-400"}`}>
           {value || "Otomatis dari nama"}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${
+          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
             open ? "rotate-180 text-slate-700" : ""
           }`}
         />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1.5 w-60 rounded-xl bg-white border border-slate-200 shadow-lg z-50 overflow-hidden">
+        <div className="absolute left-0 right-0 top-full mt-1.5 min-w-[220px] rounded-xl bg-white border border-slate-200 shadow-lg z-50 overflow-hidden">
           <div className="flex items-center gap-1.5 px-2.5 py-2 border-b border-slate-100 bg-slate-50/60">
             <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <input
@@ -860,15 +862,16 @@ function TabProduk() {
     return (
       <>
         {/* 1. IDENTITAS PRODUK */}
-        <section className="space-y-2">
+        <section className="space-y-3">
           <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             1. Identitas Produk
           </h4>
-          <div className="divide-y divide-slate-100">
-            <div className="py-2.5 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400 text-xs">Nama produk *</span>
-              </div>
+
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                Nama produk <span className="text-rose-500">*</span>
+              </label>
               <input
                 type="text"
                 required
@@ -880,14 +883,26 @@ function TabProduk() {
                     setMerek(detectBrandFromName(val) || "");
                   }
                 }}
-                placeholder="Nama produk..."
-                className="w-full py-1 text-sm font-semibold text-slate-900 bg-transparent border-b border-slate-200 focus:outline-none focus:border-slate-900 transition-colors"
+                placeholder="Contoh: Indomie Goreng Original"
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
               />
             </div>
 
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">Merek</span>
-              <div className="flex items-center justify-end gap-1.5">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-medium text-slate-600">Merek</label>
+                  {!merek.trim() && detectBrandFromName(nama) && (
+                    <button
+                      type="button"
+                      onClick={() => setMerek(detectBrandFromName(nama) || "")}
+                      className="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                      title={`Isi otomatis: ${detectBrandFromName(nama)}`}
+                    >
+                      Isi: {detectBrandFromName(nama)}
+                    </button>
+                  )}
+                </div>
                 <MerekCombobox
                   value={merek}
                   options={merekOptions}
@@ -896,66 +911,20 @@ function TabProduk() {
                     setMerekTouched(true);
                   }}
                 />
-                {!merek.trim() && detectBrandFromName(nama) && (
-                  <button
-                    type="button"
-                    onClick={() => setMerek(detectBrandFromName(nama) || "")}
-                    className="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
-                    title={`Isi otomatis: ${detectBrandFromName(nama)}`}
-                  >
-                    Auto
-                  </button>
-                )}
               </div>
-            </div>
 
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">Barcode</span>
-              <div className="flex items-center justify-end gap-2">
-                <input
-                  type="text"
-                  value={barcode}
-                  onChange={(e) => setBarcode(e.target.value)}
-                  placeholder="Manual / scan"
-                  className="text-xs font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 font-mono w-36 text-right focus:outline-none focus:border-slate-900"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScannerTarget("FORM");
-                    setIsScannerOpen(true);
-                  }}
-                  className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
-                  title="Scan kamera"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">SKU otomatis</span>
-              <input
-                type="text"
-                value={sku}
-                onChange={(e) => setSku(e.target.value)}
-                placeholder="Otomatis (PRD-...)"
-                className="text-xs font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 font-mono w-40 text-right focus:outline-none focus:border-slate-900"
-              />
-            </div>
-
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">Kategori produk</span>
-              <div className="flex justify-end">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  Kategori produk
+                </label>
                 <Dropdown
-                  variant="underline"
+                  variant="box"
                   ariaLabel="Pilih kategori produk"
                   value={kategoriId}
                   onChange={setKategoriId}
-                  placeholder="-- Pilih Kategori --"
+                  placeholder="Pilih kategori"
                   searchPlaceholder="Cari kategori..."
-                  align="right"
-                  className="!w-auto"
+                  className="w-full"
                   options={[
                     { value: "", label: "-- Pilih Kategori --" },
                     ...categories.map((c) => ({ value: c.id, label: c.nama })),
@@ -964,8 +933,54 @@ function TabProduk() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">Status produk</span>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  Barcode
+                </label>
+                <div className="relative flex items-center">
+                  <input
+                    type="text"
+                    value={barcode}
+                    onChange={(e) => setBarcode(e.target.value)}
+                    placeholder="Manual / scan"
+                    className="w-full h-10 pl-3 pr-9 rounded-xl border border-slate-200 bg-white text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScannerTarget("FORM");
+                      setIsScannerOpen(true);
+                    }}
+                    className="absolute right-2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer transition-colors"
+                    title="Scan barcode dengan kamera"
+                  >
+                    <Camera className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  SKU otomatis
+                </label>
+                <input
+                  type="text"
+                  value={sku}
+                  onChange={(e) => setSku(e.target.value)}
+                  placeholder="Otomatis (PRD-...)"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60">
+              <div>
+                <div className="text-xs font-semibold text-slate-800">Status Produk</div>
+                <div className="text-[11px] text-slate-500">
+                  {aktif ? "Aktif & tampil di kasir" : "Nonaktif (diarsipkan)"}
+                </div>
+              </div>
               <button
                 type="button"
                 role="switch"
@@ -973,17 +988,14 @@ function TabProduk() {
                 onClick={() => setAktif(!aktif)}
                 className="inline-flex items-center gap-2 cursor-pointer"
               >
-                <span className="text-xs font-medium text-slate-600">
-                  {aktif ? "Aktif" : "Nonaktif (Arsip)"}
-                </span>
                 <span
-                  className={`w-10 h-5.5 rounded-full transition-colors relative ${
-                    aktif ? "bg-emerald-500" : "bg-slate-200 dark:bg-zinc-700"
+                  className={`w-11 h-6 rounded-full transition-colors relative inline-flex items-center ${
+                    aktif ? "bg-emerald-500" : "bg-slate-300"
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 left-0.5 w-4.5 h-4.5 bg-white rounded-full shadow transition-transform ${
-                      aktif ? "translate-x-4.5" : "translate-x-0"
+                    className={`w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${
+                      aktif ? "translate-x-5" : "translate-x-0.5"
                     }`}
                   />
                 </span>
@@ -1008,9 +1020,18 @@ function TabProduk() {
             </button>
           </div>
 
-          <div className="divide-y divide-slate-100">
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">Satuan dasar stok</span>
+          <div>
+            <div className="text-[11px] font-medium text-slate-500 mb-1.5">
+              Pilih cepat template satuan
+            </div>
+            {renderUnitTemplates()}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                Satuan dasar stok <span className="text-rose-500">*</span>
+              </label>
               <input
                 type="text"
                 required
@@ -1018,35 +1039,34 @@ function TabProduk() {
                 value={satuanDasar}
                 onChange={(e) => setSatuanDasar(e.target.value)}
                 placeholder="pcs / kg / botol"
-                className="text-xs font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-32 text-right focus:outline-none focus:border-slate-900"
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
               />
             </div>
 
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">Satuan pembelian</span>
-              <div className="flex justify-end">
-                <Dropdown
-                  variant="underline"
-                  searchable={false}
-                  ariaLabel="Pilih satuan pembelian"
-                  value={String(selectedBuyIdx)}
-                  onChange={(val) => handleSetDefaultBeliSatuan(Number(val))}
-                  align="right"
-                  className="!w-auto"
-                  options={satuanList.map((s, idx) => ({
-                    value: String(idx),
-                    label: s.namaSatuan || `Satuan ${idx + 1}`,
-                  }))}
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                Satuan pembelian
+              </label>
+              <Dropdown
+                variant="box"
+                searchable={false}
+                ariaLabel="Pilih satuan pembelian"
+                value={String(selectedBuyIdx)}
+                onChange={(val) => handleSetDefaultBeliSatuan(Number(val))}
+                className="w-full"
+                options={satuanList.map((s, idx) => ({
+                  value: String(idx),
+                  label: s.namaSatuan || `Satuan ${idx + 1}`,
+                }))}
+              />
             </div>
 
             {buyUnit && (
-              <div className="flex items-center justify-between py-2.5 gap-3">
-                <span className="text-slate-400 text-xs">
-                  Isi per kemasan ({buyUnit.namaSatuan || baseUnitLabel})
-                </span>
-                <div className="flex items-center justify-end gap-1.5">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  Isi per {buyUnit.namaSatuan || baseUnitLabel}
+                </label>
+                <div className="relative flex items-center">
                   <NumberInput
                     min={0.001}
                     emptyFallback={1}
@@ -1056,38 +1076,38 @@ function TabProduk() {
                       updated[selectedBuyIdx].faktorKeDasar = val;
                       setSatuanList(updated);
                     }}
-                    className="text-xs font-mono font-semibold py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-20 text-right focus:outline-none focus:border-slate-900"
+                    className="w-full h-10 pl-3 pr-12 rounded-xl border border-slate-200 bg-white text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
                   />
-                  <span className="text-xs text-slate-500">{baseUnitLabel}</span>
+                  <span className="absolute right-3 text-xs text-slate-400 pointer-events-none">
+                    {baseUnitLabel}
+                  </span>
                 </div>
               </div>
             )}
 
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">Satuan penjualan</span>
-              <div className="flex justify-end">
-                <Dropdown
-                  variant="underline"
-                  searchable={false}
-                  ariaLabel="Pilih satuan penjualan utama"
-                  value={String(selectedSellIdx)}
-                  onChange={(val) => handleSetDefaultSatuan(Number(val))}
-                  align="right"
-                  className="!w-auto"
-                  options={satuanList.map((s, idx) => ({
-                    value: String(idx),
-                    label: s.namaSatuan || `Satuan ${idx + 1}`,
-                  }))}
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                Satuan penjualan
+              </label>
+              <Dropdown
+                variant="box"
+                searchable={false}
+                ariaLabel="Pilih satuan penjualan utama"
+                value={String(selectedSellIdx)}
+                onChange={(val) => handleSetDefaultSatuan(Number(val))}
+                className="w-full"
+                options={satuanList.map((s, idx) => ({
+                  value: String(idx),
+                  label: s.namaSatuan || `Satuan ${idx + 1}`,
+                }))}
+              />
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] font-medium text-slate-400 mb-2">
-              Template &amp; konversi multi-satuan
+            <div className="text-[11px] font-medium text-slate-500 mb-1.5">
+              Daftar konversi multi-satuan
             </div>
-            {renderUnitTemplates()}
             <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="text-slate-500 border-b border-slate-200 bg-slate-50">
@@ -1190,12 +1210,12 @@ function TabProduk() {
           </div>
 
           {costMeta.showCost && buyUnit && (
-            <div className="flex items-center justify-between py-2 border-b border-slate-100 gap-3">
-              <span className="text-slate-500 text-xs">
+            <div className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 gap-3">
+              <span className="text-slate-600 text-xs">
                 Harga beli per{" "}
-                <strong className="text-slate-800">{buyUnit.namaSatuan || baseUnitLabel}</strong>
+                <strong className="text-slate-900">{buyUnit.namaSatuan || baseUnitLabel}</strong>
               </span>
-              <div className="flex items-center justify-end gap-1">
+              <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 h-9 focus-within:border-slate-900">
                 <span className="text-xs text-slate-400">Rp</span>
                 <input
                   type="text"
@@ -1208,7 +1228,7 @@ function TabProduk() {
                     updated[selectedBuyIdx].hargaBeli = digits ? parseInt(digits, 10) : 0;
                     setSatuanList(updated);
                   }}
-                  className="text-xs font-semibold py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-28 text-right focus:outline-none focus:border-slate-900 tabular-nums"
+                  className="text-xs font-semibold bg-transparent text-slate-900 w-24 text-right focus:outline-none tabular-nums"
                 />
               </div>
             </div>
@@ -1306,79 +1326,91 @@ function TabProduk() {
         </section>
 
         {/* 4. PENGELOLAAN PERSEDIAAN */}
-        <section className="space-y-2 pt-4 border-t border-slate-100">
+        <section className="space-y-3 pt-4 border-t border-slate-100">
           <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             4. Pengelolaan Persediaan
           </h4>
-          <div className="divide-y divide-slate-100">
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">Stok minimum</span>
-              <NumberInput
-                min={0}
-                emptyFallback={0}
-                value={stokMinimum}
-                onChange={setStokMinimum}
-                className="text-xs font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-24 text-right focus:outline-none focus:border-slate-900 tabular-nums"
-              />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                Stok minimum
+              </label>
+              <div className="relative flex items-center">
+                <NumberInput
+                  min={0}
+                  emptyFallback={0}
+                  value={stokMinimum}
+                  onChange={setStokMinimum}
+                  className="w-full h-10 pl-3 pr-12 rounded-xl border border-slate-200 bg-white text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all tabular-nums"
+                />
+                <span className="absolute right-3 text-xs text-slate-400 pointer-events-none">
+                  {baseUnitLabel}
+                </span>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between py-2.5 gap-3">
-              <span className="text-slate-400 text-xs">Satuan stok</span>
-              <span className="font-medium text-slate-900 text-xs capitalize text-right">
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                Satuan stok
+              </label>
+              <div className="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center text-xs font-semibold text-slate-700 capitalize">
                 {baseUnitLabel}
-              </span>
+              </div>
             </div>
-
-            {mode === "EDIT" && product && (
-              <>
-                <div className="flex items-center justify-between py-2.5 gap-3">
-                  <span className="text-slate-400 text-xs">
-                    {isRefill ? "Stok terisi tersedia" : "Stok tersedia"}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900 text-xs tabular-nums">
-                      {formatDecimal(availableStock)} {product.satuanDasar}
-                    </span>
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${stockBadge.cls}`}>
-                      {stockBadge.label}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between py-2.5 gap-3">
-                  <span className="text-slate-400 text-xs">Mode Isi Ulang (Galon)</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={isRefill}
-                    onClick={() => setIsRefill(!isRefill)}
-                    className={`w-10 h-5.5 rounded-full transition-colors relative cursor-pointer ${
-                      isRefill ? "bg-blue-500" : "bg-slate-200"
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0.5 left-0.5 w-4.5 h-4.5 bg-white rounded-full shadow transition-transform ${
-                        isRefill ? "translate-x-4.5" : "translate-x-0"
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {isRefill && (
-                  <div className="flex items-center justify-between py-2.5 gap-3">
-                    <span className="text-slate-400 text-xs">Stok kosong</span>
-                    <NumberInput
-                      min={0}
-                      emptyFallback={0}
-                      value={stokKosong}
-                      onChange={setStokKosong}
-                      className="text-xs font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-24 text-right focus:outline-none focus:border-slate-900 tabular-nums"
-                    />
-                  </div>
-                )}
-              </>
-            )}
           </div>
+
+          {mode === "EDIT" && product && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                <span className="text-slate-600 text-xs font-medium">
+                  {isRefill ? "Stok terisi tersedia" : "Stok tersedia"}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-slate-900 text-xs tabular-nums">
+                    {formatDecimal(availableStock)} {product.satuanDasar}
+                  </span>
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${stockBadge.cls}`}>
+                    {stockBadge.label}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                <span className="text-slate-600 text-xs font-medium">Mode Isi Ulang (Galon)</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isRefill}
+                  onClick={() => setIsRefill(!isRefill)}
+                  className={`w-11 h-6 rounded-full transition-colors relative inline-flex items-center cursor-pointer ${
+                    isRefill ? "bg-blue-500" : "bg-slate-300"
+                  }`}
+                >
+                  <span
+                    className={`w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${
+                      isRefill ? "translate-x-5" : "translate-x-0.5"
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {isRefill && (
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Stok kosong
+                  </label>
+                  <NumberInput
+                    min={0}
+                    emptyFallback={0}
+                    value={stokKosong}
+                    onChange={setStokKosong}
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all tabular-nums"
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         {/* 5. TOMBOL AKSI */}
