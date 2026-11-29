@@ -22,11 +22,38 @@ interface CategoryOption {
 }
 
 export interface VariantRowDraft {
+  /** Terisi saat mengedit varian yang sudah ada. */
+  id?: string;
   variantName: string;
   barcode: string;
   hargaJual: number;
   hargaBeli: number;
   stokAwal: number;
+  /** Stok minimum milik varian lama; varian baru memakai nilai global. */
+  stokMinimum?: number;
+  /** Satuan dasar milik varian lama; varian baru memakai nilai global. */
+  satuanDasar?: string;
+}
+
+export interface EditableVariantGroup {
+  id: string;
+  nama: string;
+  brand?: string | null;
+  kategoriId?: string | null;
+  variants: {
+    id: string;
+    variantName?: string | null;
+    barcode?: string | null;
+    satuanDasar: string;
+    stokMinimum: string | number;
+    satuanProduk: {
+      namaSatuan: string;
+      faktorKeDasar: string | number;
+      hargaJual: number;
+      hargaBeli?: number;
+      isDefault?: boolean;
+    }[];
+  }[];
 }
 
 export function VariantGroupFormModal({
@@ -34,12 +61,15 @@ export function VariantGroupFormModal({
   onClose,
   categories,
   showHargaBeli = true,
+  group = null,
   onSuccess,
 }: {
   isOpen: boolean;
   onClose: () => void;
   categories: CategoryOption[];
   showHargaBeli?: boolean;
+  /** Jika diisi, modal berubah menjadi form edit grup + seluruh variannya. */
+  group?: EditableVariantGroup | null;
   onSuccess: (message: string) => void;
 }) {
   const [namaInduk, setNamaInduk] = useState("");
@@ -55,20 +85,54 @@ export function VariantGroupFormModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isEdit = Boolean(group);
+
   useEffect(() => {
-    if (isOpen) {
-      setNamaInduk("");
-      setBrand("");
-      setKategoriId("");
-      setSatuanDasar("pcs");
-      setStokMinimum(5);
-      setRows([
-        { variantName: "", barcode: "", hargaJual: 0, hargaBeli: 0, stokAwal: 0 },
-        { variantName: "", barcode: "", hargaJual: 0, hargaBeli: 0, stokAwal: 0 },
-      ]);
-      setError(null);
+    if (!isOpen) return;
+    setError(null);
+    if (group) {
+      const firstVariant = group.variants[0];
+      const unitOf = (v: EditableVariantGroup["variants"][number]) =>
+        v.satuanProduk.find((s) => s.isDefault) ||
+        [...v.satuanProduk].sort(
+          (a, b) => Number(a.faktorKeDasar) - Number(b.faktorKeDasar)
+        )[0];
+      setNamaInduk(group.nama);
+      setBrand(group.brand || "");
+      setKategoriId(group.kategoriId || "");
+      setSatuanDasar(
+        firstVariant?.satuanDasar ||
+          (firstVariant ? unitOf(firstVariant)?.namaSatuan : undefined) ||
+          "pcs"
+      );
+      setStokMinimum(Number(firstVariant?.stokMinimum ?? 0));
+      setRows(
+        group.variants.map((v) => {
+          const unit = unitOf(v);
+          return {
+            id: v.id,
+            variantName: v.variantName || "",
+            barcode: v.barcode || "",
+            hargaJual: Number(unit?.hargaJual ?? 0),
+            hargaBeli: Number(unit?.hargaBeli ?? 0),
+            stokAwal: 0,
+            stokMinimum: Number(v.stokMinimum ?? 0),
+            satuanDasar: v.satuanDasar || "pcs",
+          };
+        })
+      );
+      return;
     }
-  }, [isOpen]);
+    setNamaInduk("");
+    setBrand("");
+    setKategoriId("");
+    setSatuanDasar("pcs");
+    setStokMinimum(5);
+    setRows([
+      { variantName: "", barcode: "", hargaJual: 0, hargaBeli: 0, stokAwal: 0 },
+      { variantName: "", barcode: "", hargaJual: 0, hargaBeli: 0, stokAwal: 0 },
+    ]);
+  }, [isOpen, group]);
 
   if (!isOpen) return null;
 
@@ -87,7 +151,12 @@ export function VariantGroupFormModal({
     const src = rows[idx];
     setRows((prev) => [
       ...prev.slice(0, idx + 1),
-      { ...src, variantName: `${src.variantName} (2)`.trim(), barcode: "" },
+      {
+        ...src,
+        id: undefined, // duplikat selalu menjadi varian baru
+        variantName: `${src.variantName} (2)`.trim(),
+        barcode: "",
+      },
       ...prev.slice(idx + 1),
     ]);
   };
@@ -122,34 +191,55 @@ export function VariantGroupFormModal({
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/product-groups", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nama: namaInduk.trim(),
-          brand: brand.trim() || null,
-          kategoriId: kategoriId || null,
-          variants: validRows.map((r) => ({
-            variantName: r.variantName.trim(),
-            barcode: r.barcode.trim() || null,
-            satuanDasar: satuanDasar.trim() || "pcs",
-            stokMinimum: Number(stokMinimum) || 0,
-            stokAwal: Number(r.stokAwal) || 0,
-            satuanList: [
-              {
-                namaSatuan: satuanDasar.trim() || "pcs",
-                faktorKeDasar: 1,
-                hargaJual: Math.round(r.hargaJual || 0),
-                ...(showHargaBeli ? { hargaBeli: Math.round(r.hargaBeli || 0) } : {}),
-                isDefault: true,
-              },
-            ],
-          })),
-        }),
-      });
+      const commonVariants = validRows.map((r) => ({
+        ...(r.id ? { id: r.id } : {}),
+        variantName: r.variantName.trim(),
+        barcode: r.barcode.trim() || null,
+        satuanDasar: r.id
+          ? r.satuanDasar || satuanDasar.trim() || "pcs"
+          : satuanDasar.trim() || "pcs",
+        stokMinimum: r.id ? Number(r.stokMinimum ?? stokMinimum) || 0 : Number(stokMinimum) || 0,
+        // Stok varian lama tidak boleh ditimpa; stok awal hanya untuk varian baru.
+        stokAwal: r.id ? 0 : Number(r.stokAwal) || 0,
+        hargaJual: Math.round(r.hargaJual || 0),
+        ...(showHargaBeli ? { hargaBeli: Math.round(r.hargaBeli || 0) } : {}),
+      }));
+
+      const res = isEdit
+        ? await fetch(`/api/product-groups/${group!.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              nama: namaInduk.trim(),
+              brand: brand.trim() || null,
+              kategoriId: kategoriId || null,
+              variants: commonVariants,
+            }),
+          })
+        : await fetch("/api/product-groups", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              nama: namaInduk.trim(),
+              brand: brand.trim() || null,
+              kategoriId: kategoriId || null,
+              variants: commonVariants.map((v) => ({
+                ...v,
+                satuanList: [
+                  {
+                    namaSatuan: v.satuanDasar,
+                    faktorKeDasar: 1,
+                    hargaJual: v.hargaJual,
+                    ...(v.hargaBeli !== undefined ? { hargaBeli: v.hargaBeli } : {}),
+                    isDefault: true,
+                  },
+                ],
+              })),
+            }),
+          });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan produk varian");
-      onSuccess(data.message || "Produk varian berhasil dibuat");
+      onSuccess(data.message || (isEdit ? "Grup varian diperbarui" : "Produk varian berhasil dibuat"));
       onClose();
     } catch (err: any) {
       setError(err.message);
@@ -174,10 +264,12 @@ export function VariantGroupFormModal({
             </div>
             <div>
               <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
-                Tambah Produk Bervarian
+                {isEdit ? "Edit Produk Bervarian" : "Tambah Produk Bervarian"}
               </h3>
               <p className="text-[11px] text-slate-400">
-                Satu grup induk (mis. Cimory Fresh Milk) dengan banyak rasa/ukuran dan barcode masing-masing.
+                {isEdit
+                  ? `Ubah nama induk, merek, kategori, serta nama/barcode/harga tiap varian. Stok berjalan tidak diubah.`
+                  : "Satu grup induk (mis. Cimory Fresh Milk) dengan banyak rasa/ukuran dan barcode masing-masing."}
               </p>
             </div>
           </div>
@@ -248,7 +340,7 @@ export function VariantGroupFormModal({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-                  Satuan Dasar
+                  {isEdit ? "Satuan Dasar (varian baru)" : "Satuan Dasar"}
                 </label>
                 <input
                   type="text"
@@ -260,7 +352,7 @@ export function VariantGroupFormModal({
               </div>
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-                  Stok Minimum
+                  {isEdit ? "Stok Minimum (varian baru)" : "Stok Minimum"}
                 </label>
                 <NumberInput
                   min={0}
@@ -306,7 +398,9 @@ export function VariantGroupFormModal({
                       <th className="py-2.5 px-3">Barcode</th>
                       <th className="py-2.5 px-3 text-right">Harga Jual</th>
                       {showHargaBeli && <th className="py-2.5 px-3 text-right">Harga Beli</th>}
-                      <th className="py-2.5 px-3 text-right">Stok Awal</th>
+                      <th className="py-2.5 px-3 text-right">
+                        {isEdit ? "Stok Awal (varian baru)" : "Stok Awal"}
+                      </th>
                       <th className="py-2.5 px-3 text-center w-20">Aksi</th>
                     </tr>
                   </thead>
@@ -369,13 +463,22 @@ export function VariantGroupFormModal({
                           </td>
                         )}
                         <td className="p-2">
-                          <NumberInput
-                            min={0}
-                            emptyFallback={0}
-                            value={r.stokAwal}
-                            onChange={(val) => updateRow(idx, { stokAwal: val })}
-                            className="w-20 h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-right tabular-nums"
-                          />
+                          {isEdit && r.id ? (
+                            <div
+                              className="w-20 h-8 px-2.5 rounded-lg border border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/50 text-right text-slate-400 flex items-center justify-end"
+                              title="Stok berjalan tidak diubah saat edit"
+                            >
+                              —
+                            </div>
+                          ) : (
+                            <NumberInput
+                              min={0}
+                              emptyFallback={0}
+                              value={r.stokAwal}
+                              onChange={(val) => updateRow(idx, { stokAwal: val })}
+                              className="w-20 h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-right tabular-nums"
+                            />
+                          )}
                         </td>
                         <td className="p-2 text-center whitespace-nowrap">
                           <button
@@ -386,12 +489,16 @@ export function VariantGroupFormModal({
                           >
                             <Copy className="w-3.5 h-3.5" />
                           </button>
-                          {rows.length > 1 && (
+                          {rows.length > 1 && !(isEdit && r.id) && (
                             <button
                               type="button"
                               onClick={() => removeRow(idx)}
                               className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
-                              title="Hapus baris"
+                              title={
+                                isEdit
+                                  ? "Hapus baris varian baru"
+                                  : "Hapus baris (varian lama tetap aman)"
+                              }
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -418,7 +525,11 @@ export function VariantGroupFormModal({
               disabled={submitting}
               className="flex-[2] sm:flex-none h-10 sm:h-9 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold disabled:opacity-50 cursor-pointer"
             >
-              {submitting ? "Menyimpan..." : "Simpan Semua Varian"}
+              {submitting
+                ? "Menyimpan..."
+                : isEdit
+                ? "Simpan Perubahan Varian"
+                : "Simpan Semua Varian"}
             </button>
           </div>
         </form>

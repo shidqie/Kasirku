@@ -42,7 +42,11 @@ import { parseScan } from "@/lib/barcode";
 import { detectBrandFromName } from "@/lib/brand-detector";
 import { calculateMargin } from "@/lib/product-visibility";
 import { hasPermission, hasAnyPermission } from "@/lib/auth/permissions";
-import { VariantGroupFormModal, SplitProductModal } from "@/components/produk/ProductVariantModals";
+import {
+  VariantGroupFormModal,
+  SplitProductModal,
+  type EditableVariantGroup,
+} from "@/components/produk/ProductVariantModals";
 import {
   CreateProposalDrawer,
   ProposalReviewDrawer,
@@ -421,6 +425,7 @@ function TabProduk() {
   const [viewMode, setViewMode] = useState<"flat" | "grouped">("grouped");
   const [expandedGroupIds, setExpandedGroupIds] = useState<Record<string, boolean>>({});
   const [isVariantGroupOpen, setIsVariantGroupOpen] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<EditableVariantGroup | null>(null);
   const [splitTarget, setSplitTarget] = useState<ProductItem | null>(null);
   const [satuanList, setSatuanList] = useState<SatuanInput[]>([
     { namaSatuan: "kg", faktorKeDasar: 1, hargaJual: 0, hargaBeli: 0, isDefault: true },
@@ -2555,12 +2560,41 @@ function TabProduk() {
                           </span>
                         </td>
                         <td className="py-3 px-4 text-center whitespace-nowrap">
-                          <button
-                            type="button"
-                            className="h-7 px-2.5 rounded-lg font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            {isExpanded ? "Tutup" : "Lihat varian"}
-                          </button>
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              className="h-7 px-2.5 rounded-lg font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              {isExpanded ? "Tutup" : "Lihat varian"}
+                            </button>
+                            {canManageProduct && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setEditingGroup({
+                                    id: entry.group.id,
+                                    nama: entry.group.nama,
+                                    brand: entry.group.brand,
+                                    kategoriId: entry.group.kategoriId,
+                                    variants: entry.variants.map((v) => ({
+                                      id: v.id,
+                                      variantName: v.variantName,
+                                      barcode: v.barcode,
+                                      satuanDasar: v.satuanDasar,
+                                      stokMinimum: v.stokMinimum,
+                                      satuanProduk: v.satuanProduk,
+                                    })),
+                                  });
+                                }}
+                                className="h-7 px-2.5 rounded-lg font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs inline-flex items-center gap-1 cursor-pointer"
+                                title="Edit nama grup dan seluruh varian"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                                Edit varian
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -3883,6 +3917,19 @@ function TabProduk() {
         showHargaBeli={costMeta.showCost}
         onSuccess={(msg) => {
           setSuccess(msg);
+          fetchData();
+        }}
+      />
+
+      <VariantGroupFormModal
+        isOpen={Boolean(editingGroup)}
+        group={editingGroup}
+        onClose={() => setEditingGroup(null)}
+        categories={categories}
+        showHargaBeli={costMeta.showCost}
+        onSuccess={(msg) => {
+          setSuccess(msg);
+          setEditingGroup(null);
           fetchData();
         }}
       />

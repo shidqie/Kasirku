@@ -42,11 +42,43 @@ export const createProductGroupSchema = z
     });
   });
 
-export const updateProductGroupSchema = z.object({
-  nama: z.string().min(2, "Nama produk induk minimal 2 karakter").optional(),
-  brand: z.string().nullable().optional(),
-  kategoriId: z.string().nullable().optional(),
+/** Baris varian saat edit grup: `id` ada untuk varian lama, kosong untuk varian baru. */
+export const updateVariantInputSchema = z.object({
+  id: z.string().optional(),
+  variantName: z.string().min(1, "Nama varian/rasa wajib diisi"),
+  barcode: z.string().nullable().optional(),
+  satuanDasar: z.string().min(1, "Satuan dasar wajib diisi").default("pcs"),
+  stokMinimum: z.number().nonnegative("Stok minimum tidak boleh negatif").default(0),
+  stokAwal: z.number().nonnegative("Stok awal tidak boleh negatif").default(0),
+  hargaJual: z.number().int().nonnegative("Harga jual tidak boleh negatif"),
+  hargaBeli: z.number().int().nonnegative("Harga beli tidak boleh negatif").optional(),
 });
+
+export const updateProductGroupSchema = z
+  .object({
+    nama: z.string().min(2, "Nama produk induk minimal 2 karakter").optional(),
+    brand: z.string().nullable().optional(),
+    kategoriId: z.string().nullable().optional(),
+    variants: z.array(updateVariantInputSchema).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.variants) return;
+    const seen = new Set<string>();
+    data.variants.forEach((v, idx) => {
+      const clean = v.barcode?.trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Barcode "${clean}" duplikat pada varian #${idx + 1}`,
+          path: ["variants", idx, "barcode"],
+        });
+      } else {
+        seen.add(key);
+      }
+    });
+  });
 
 export const moveProductToGroupSchema = z.object({
   groupId: z.string().nullable(),

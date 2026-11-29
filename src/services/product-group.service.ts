@@ -6,6 +6,7 @@ import { isRefillProduct } from "@/lib/refill";
 import { generateUniqueSku } from "./product.service";
 import { getSettings } from "./settings.service";
 import { detectBrandFromName } from "@/lib/brand-detector";
+import { recordPriceChanges } from "./price-history.service";
 
 export interface VariantItemInput {
   sku?: string | null;
@@ -282,24 +283,200 @@ export async function addVariantToGroup(
   return variant;
 }
 
+export interface UpdateVariantInput {
+  /** Ada pada varian lama; kosong pada varian yang baru ditambahkan. */
+  id?: string;
+  variantName: string;
+  barcode?: string | null;
+  satuanDasar: string;
+  stokMinimum: number;
+  /** Hanya dipakai saat membuat varian baru — stok lama tidak pernah ditimpa. */
+  stokAwal: number;
+  hargaJual: number;
+  hargaBeli?: number;
+}
+
+export interface UpdateProductGroupInput {
+  nama?: string;
+  brand?: string | null;
+  kategoriId?: string | null;
+  variants?: UpdateVariantInput[];
+}
+
 export async function updateProductGroup(
   id: string,
-  input: { nama?: string; brand?: string | null; kategoriId?: string | null },
+  input: UpdateProductGroupInput,
   userId: string,
-  ip?: string
+  ip?: string,
+  options?: { allowEditHargaBeli?: boolean }
 ) {
-  const existing = await prisma.productGroup.findUnique({ where: { id } });
+  const existing = await prisma.productGroup.findUnique({
+    where: { id },
+    include: { produk: { include: { satuanProduk: true } } },
+  });
   if (!existing) throw new Error("Grup produk tidak ditemukan");
 
-  const updated = await prisma.productGroup.update({
-    where: { id },
-    data: {
-      ...(input.nama !== undefined ? { nama: input.nama.trim() } : {}),
-      ...(input.brand !== undefined ? { brand: input.brand?.trim() || null } : {}),
-      ...(input.kategoriId !== undefined ? { kategoriId: input.kategoriId || null } : {}),
-    },
-    include: { kategori: true },
-  });
+  const nextNama = input.nama?.trim() || existing.nama;
+  const nextBrand = input.brand !== undefined ? input.brand?.trim() || null : existing.brand;
+  const nextKategoriId =
+    input.kategoriId !== undefined ? input.kategoriId || null : existing.kategoriId;
+
+  const variants = input.variants;
+  const existingIds = new Set(existing.produk.map((p) => p.id));
+  if (variants) {
+    for (const v of variants) {
+      if (v.id && !existingIds.has(v.id)) {
+        throw new Error("Ada varian yang tidak termasuk grup ini");
+      }
+    }
+  }
+
+  const barcodes = variants
+    ?.map((v) => v.barcode?.trim())
+    .filter((b): b is string => Boolean(b));
+  if (barcodes?.length) {
+    await assertUniqueBarcodes(barcodes, variants?.map((v) => v.id).filter(Boolean) as string[]);
+  }
+
+  const settings = await getSettings();
+  const canEditCost = (options?.allowEditHargaBeli ?? true) && settings.aktifkanHargaBeli;
+
+  const beforeSnapshot = existing.produk.map((p) => ({
+    id: p.id,
+    nama: p.nama,
+    variantName: p.variantName,
+    barcode: p.barcode,
+    hargaBeli: Number((p.satuanProduk.find((s) => s.isDefault) || p.satuanProduk[0])?.hargaBeli ?? 0),
+  }));
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const group = await tx.productGroup.update({
+      where: { id },
+      data: {
+        ...(input.nama !== undefined ? { nama: input.nama.trim() } : {}),
+        ...(input.brand !== undefined ? { brand: input.brand?.trim() || null } : {}),
+        ...(input.kategoriId !== undefined ? { kategoriId: input.kategoriId || null } : {}),
+      },
+      include: { kategori: true },
+    });
+
+    if (variants) {
+      for (const v of variants) {
+        const cleanBarcode = v.barcode?.trim() || null;
+
+        if (v.id) {
+          const before = existing.produk.find((p) => p.id === v.id)!;
+          const beforeUnit =
+            before.satuanProduk.find((s) => s.isDefault) || before.satuanProduk[0];
+          const preservedHargaBeli = Number(beforeUnit?.hargaBeli ?? 0);
+          const nextHargaBeli =
+            canEditCost && typeof v.hargaBeli === "number" ? v.hargaBeli : preservedHargaBeli;
+          const nama = buildVariantFullName(nextNama, v.variantName);
+
+          await tx.produk.update({
+            where: { id: v.id },
+            data: {
+              nama,
+              merek: detectBrandFromName(nama, nextBrand),
+              kategoriId: nextKategoriId,
+              variantName: v.variantName.trim(),
+              barcode: cleanBarcode,
+              satuanDasar: v.satuanDasar.trim(),
+              stokMinimum: new Prisma.Decimal(v.stokMinimum ?? 0),
+            },
+          });
+
+          if (cleanBarcode) {
+            await tx.productBarcode.upsert({
+              where: { code: cleanBarcode },
+              update: { productId: v.id },
+              create: { productId: v.id, code: cleanBarcode, source: "manual" },
+            });
+          }
+
+          if (beforeUnit) {
+            await tx.satuanProduk.update({
+              where: { id: beforeUnit.id },
+              data: {
+                namaSatuan: v.satuanDasar.trim(),
+                hargaJual: v.hargaJual,
+                hargaBeli: nextHargaBeli,
+              },
+            });
+          }
+
+          await recordPriceChanges({
+            tx,
+            produkId: v.id,
+            namaProduk: nama,
+            beforeUnits: before.satuanProduk.map((s) => ({
+              namaSatuan: s.namaSatuan,
+              hargaJual: s.hargaJual,
+              hargaBeli: Number(s.hargaBeli),
+            })),
+            afterUnits: before.satuanProduk.map((s) => ({
+              namaSatuan: s.id === beforeUnit?.id ? v.satuanDasar.trim() : s.namaSatuan,
+              hargaJual: s.id === beforeUnit?.id ? v.hargaJual : s.hargaJual,
+              hargaBeli: s.id === beforeUnit?.id ? nextHargaBeli : Number(s.hargaBeli),
+            })),
+            userId,
+            keterangan: "Edit varian produk",
+          });
+          continue;
+        }
+
+        // Varian baru: stok awal dicatat sebagai saldo awal, bukan penimpaan stok lama.
+        const stokAwal = Number(v.stokAwal ?? 0);
+        const fullName = buildVariantFullName(nextNama, v.variantName);
+        const sku = await generateUniqueSku(tx, nextKategoriId);
+        const created = await tx.produk.create({
+          data: {
+            sku,
+            nama: fullName,
+            merek: detectBrandFromName(fullName, nextBrand),
+            kategoriId: nextKategoriId,
+            groupId: id,
+            variantName: v.variantName.trim(),
+            barcode: cleanBarcode,
+            satuanDasar: v.satuanDasar.trim(),
+            stokMinimum: new Prisma.Decimal(v.stokMinimum ?? 0),
+            stokCache: new Prisma.Decimal(stokAwal),
+            stokKosong: new Prisma.Decimal(0),
+            isRefill: isRefillProduct(fullName),
+            satuanProduk: {
+              create: {
+                namaSatuan: v.satuanDasar.trim(),
+                faktorKeDasar: new Prisma.Decimal(1),
+                hargaJual: v.hargaJual,
+                hargaBeli: canEditCost ? (v.hargaBeli ?? 0) : 0,
+                isDefault: true,
+                isDefaultBeli: true,
+              },
+            },
+            ...(cleanBarcode
+              ? { barcodes: { create: { code: cleanBarcode, source: "manual" } } }
+              : {}),
+          },
+        });
+
+        if (stokAwal > 0) {
+          await tx.stokMutasi.create({
+            data: {
+              produkId: created.id,
+              tipe: "SALDO_AWAL",
+              qtyDasar: new Prisma.Decimal(stokAwal),
+              refTipe: "PRODUK_VARIAN",
+              refId: id,
+              userId,
+              catatan: `Stok awal varian ${v.variantName.trim()}`,
+            },
+          });
+        }
+      }
+    }
+
+    return group;
+  }, { timeout: 20000 });
 
   await logActivity({
     userId,
@@ -307,8 +484,21 @@ export async function updateProductGroup(
     aksi: "UBAH_GRUP_PRODUK",
     entitas: "ProductGroup",
     entitasId: id,
-    sebelumJson: { nama: existing.nama, brand: existing.brand },
-    sesudahJson: { nama: updated.nama, brand: updated.brand },
+    sebelumJson: {
+      nama: existing.nama,
+      brand: existing.brand,
+      variants: beforeSnapshot,
+    },
+    sesudahJson: {
+      nama: updated.nama,
+      brand: updated.brand,
+      variants: variants?.map((v) => ({
+        id: v.id ?? null,
+        variantName: v.variantName.trim(),
+        barcode: v.barcode?.trim() || null,
+        hargaJual: v.hargaJual,
+      })),
+    },
     ip,
   });
 

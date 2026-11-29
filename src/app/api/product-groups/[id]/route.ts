@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
-import { hasLiveAnyPermission } from "@/lib/auth/cost-access";
+import { getCostAccessContext, hasLiveAnyPermission } from "@/lib/auth/cost-access";
 import {
   deleteProductGroup,
   updateProductGroup,
@@ -28,7 +28,10 @@ export async function PATCH(
     }
 
     const ip = req.headers.get("x-forwarded-for") || req.ip || undefined;
-    const group = await updateProductGroup(id, validated.data, session.userId, ip);
+    const costCtx = await getCostAccessContext(session);
+    const group = await updateProductGroup(id, validated.data, session.userId, ip, {
+      allowEditHargaBeli: costCtx.canViewHargaBeli,
+    });
     return NextResponse.json({ message: "Grup produk diperbarui", group });
   } catch (error: any) {
     return NextResponse.json(

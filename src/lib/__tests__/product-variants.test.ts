@@ -8,6 +8,7 @@ import {
 import {
   createProductGroupSchema,
   splitProductSchema,
+  updateProductGroupSchema,
 } from "../validations/product-group.schema";
 import { createProductSchema, satuanProdukSchema } from "../validations/product.schema";
 
@@ -146,5 +147,35 @@ describe("Product Group & Split Zod Validation", () => {
       expect(res.data.barcode).toBeUndefined();
       expect(res.data.satuanList[0].hargaJual).toBe(0);
     }
+  });
+
+  it("menerima edit grup dengan varian lama dan varian baru", () => {
+    const res = updateProductGroupSchema.safeParse({
+      nama: "Cimory Fresh Milk",
+      variants: [
+        {
+          id: "varian-lama",
+          variantName: "Cokelat",
+          barcode: "899001",
+          hargaJual: 8000,
+        },
+        { variantName: "Matcha", barcode: "899002", hargaJual: 9000, stokAwal: 12 },
+      ],
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.variants?.[0].id).toBe("varian-lama");
+      expect(res.data.variants?.[1].stokAwal).toBe(12);
+    }
+  });
+
+  it("menolak barcode duplikat saat edit varian", () => {
+    const res = updateProductGroupSchema.safeParse({
+      variants: [
+        { variantName: "Cokelat", barcode: "899001", hargaJual: 8000 },
+        { variantName: "Matcha", barcode: "899001", hargaJual: 9000 },
+      ],
+    });
+    expect(res.success).toBe(false);
   });
 });
