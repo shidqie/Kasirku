@@ -23,8 +23,12 @@ import {
   Upload,
   Trash2,
   Pencil,
+  Sun,
+  Moon,
+  Monitor,
 } from "lucide-react";
 import Link from "next/link";
+import { useTheme, type ThemeMode } from "@/components/shared/ThemeProvider";
 import { NumberInput } from "@/components/shared/NumberInput";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
@@ -1525,6 +1529,7 @@ function TabPengguna() {
 }
 
 function TabTema() {
+  const { themeMode, resolvedTheme, setThemeMode } = useTheme();
   const [currentAccent, setCurrentAccent] = useState<AccentColor>("red");
   const [customHex, setCustomHex] = useState<string>("#0EA5E9");
   const [hexInput, setHexInput] = useState<string>("#0EA5E9");
@@ -1623,8 +1628,132 @@ function TabTema() {
   const activeDef = getAccentDefinition(activeAccent, activeHex);
   const customPreviewDef = buildCustomAccentDefinition(hexInput);
 
+  const themeOptions: Array<{
+    id: ThemeMode;
+    title: string;
+    desc: string;
+    icon: typeof Sun;
+    previewBg: string;
+    previewCard: string;
+    previewText: string;
+  }> = [
+    {
+      id: "light",
+      title: "Light Mode",
+      desc: "Tampilan terang dan bersih untuk penggunaan siang hari.",
+      icon: Sun,
+      previewBg: "#F5F7FA",
+      previewCard: "#FFFFFF",
+      previewText: "#263445",
+    },
+    {
+      id: "dark",
+      title: "Dark Mode",
+      desc: "Tampilan gelap nyaman di mata pada pencahayaan redup.",
+      icon: Moon,
+      previewBg: "#151C27",
+      previewCard: "#202B3A",
+      previewText: "#F1F5F9",
+    },
+    {
+      id: "system",
+      title: "System Default",
+      desc: `Mengikuti tema perangkat (${resolvedTheme === "dark" ? "Dark" : "Light"} aktif).`,
+      icon: Monitor,
+      previewBg: resolvedTheme === "dark" ? "#151C27" : "#F5F7FA",
+      previewCard: resolvedTheme === "dark" ? "#202B3A" : "#FFFFFF",
+      previewText: resolvedTheme === "dark" ? "#F1F5F9" : "#263445",
+    },
+  ];
+
   return (
-    <div className="pt-2 space-y-6">
+    <div className="pt-2 space-y-8">
+      {/* Mode Tampilan (Light / Dark / System Default) */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#344256] pb-4">
+          <div>
+            <h3 className="font-bold text-slate-900 dark:text-[#F1F5F9] text-sm">
+              Mode tampilan aplikasi
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-[#AAB7C8] mt-0.5">
+              Pilih Light Mode, Dark Mode, atau ikuti preferensi sistem perangkat Anda.
+            </p>
+          </div>
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#202B3A] text-slate-700 dark:text-[#F1F5F9] border border-slate-200 dark:border-[#344256]">
+            Aktif: {themeMode === "system" ? `System (${resolvedTheme === "dark" ? "Dark" : "Light"})` : themeMode === "dark" ? "Dark Mode" : "Light Mode"}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {themeOptions.map((opt) => {
+            const Icon = opt.icon;
+            const isSelected = themeMode === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setThemeMode(opt.id);
+                  setSuccess(`Tema berhasil diubah ke ${opt.title}`);
+                }}
+                className={`p-4 rounded-2xl border-2 text-left transition-all flex flex-col gap-3 relative cursor-pointer ${
+                  isSelected
+                    ? "border-[#1675D1] dark:border-[#398FE5] bg-blue-50/40 dark:bg-[#202B3A] shadow-sm"
+                    : "border-slate-200 dark:border-[#344256] bg-white dark:bg-[#202B3A]/60 hover:border-slate-300 dark:hover:border-[#475870]"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                        isSelected
+                          ? "bg-[#1675D1] dark:bg-[#398FE5] text-white"
+                          : "bg-slate-100 dark:bg-[#182333] text-slate-600 dark:text-[#AAB7C8]"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <span className="font-bold text-xs text-slate-900 dark:text-[#F1F5F9]">
+                      {opt.title}
+                    </span>
+                  </div>
+                  {isSelected && (
+                    <span className="w-5 h-5 rounded-full bg-[#0F9D78] dark:bg-[#34C99A] text-white flex items-center justify-center">
+                      <Check className="w-3 h-3" />
+                    </span>
+                  )}
+                </div>
+
+                {/* Mini theme preview swatch */}
+                <div
+                  className="rounded-xl p-2.5 border border-slate-200/70 dark:border-[#344256] flex items-center gap-2"
+                  style={{ backgroundColor: opt.previewBg }}
+                >
+                  <div
+                    className="w-6 h-8 rounded-md border border-black/5"
+                    style={{ backgroundColor: opt.previewCard }}
+                  />
+                  <div className="flex-1 space-y-1.5">
+                    <div
+                      className="h-2 w-16 rounded-full opacity-80"
+                      style={{ backgroundColor: opt.previewText }}
+                    />
+                    <div
+                      className="h-1.5 w-24 rounded-full opacity-35"
+                      style={{ backgroundColor: opt.previewText }}
+                    />
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-slate-500 dark:text-[#AAB7C8] leading-relaxed">
+                  {opt.desc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
           <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">Warna aksen aplikasi</h3>

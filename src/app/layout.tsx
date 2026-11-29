@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/shared/ToastProvider";
+import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { OfflineProvider } from "@/components/offline/OfflineProvider";
 import { MobileViewportGuard } from "@/components/shared/MobileViewportGuard";
 
@@ -36,10 +37,29 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={jakartaSans.variable}>
+    <html lang="id" className={jakartaSans.variable} suppressHydrationWarning>
       <head>
         {/* Polyfill esensial untuk Android 5.0.2 / Chrome 37+ */}
         <script src="/polyfills.js" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var mode = localStorage.getItem('kasirku_theme_active') || localStorage.getItem('app_theme') || 'system';
+                  if (mode !== 'light' && mode !== 'dark' && mode !== 'system') mode = 'system';
+                  var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  var resolved = mode === 'system' ? (sysDark ? 'dark' : 'light') : mode;
+                  var r = document.documentElement;
+                  if (resolved === 'dark') { r.classList.add('dark'); } else { r.classList.remove('dark'); }
+                  r.setAttribute('data-theme', resolved);
+                  r.setAttribute('data-theme-mode', mode);
+                  r.style.colorScheme = resolved;
+                } catch(e) {}
+              })();
+            `,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -84,11 +104,13 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-[100dvh] bg-slate-50 text-slate-900 antialiased font-sans selection:bg-red-100 selection:text-red-900">
+      <body className="min-h-[100dvh] bg-[#F5F7FA] text-[#263445] dark:bg-[#151C27] dark:text-[#F1F5F9] antialiased font-sans selection:bg-red-100 selection:text-red-900">
         <MobileViewportGuard />
-        <ToastProvider>
-          <OfflineProvider>{children}</OfflineProvider>
-        </ToastProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <OfflineProvider>{children}</OfflineProvider>
+          </ToastProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

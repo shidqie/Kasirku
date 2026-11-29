@@ -22,6 +22,7 @@ import {
   X,
   Sun,
   Moon,
+  Monitor,
   Boxes,
   Database,
   TrendingUp,
@@ -32,6 +33,7 @@ import {
 import { SessionPayload } from "@/lib/auth/session";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { useTheme } from "@/components/shared/ThemeProvider";
 
 interface SidebarProps {
   user: SessionPayload;
@@ -62,34 +64,10 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
   const [lowStockCount, setLowStockCount] = useState<number>(0);
   const [pendingOpnameCount, setPendingOpnameCount] = useState<number>(0);
   const [goLiveDone, setGoLiveDone] = useState<boolean>(false);
-  const [themeMode, setThemeMode] = useState<"light" | "dark">("light");
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const { themeMode, resolvedTheme, setThemeMode, toggleTheme } = useTheme();
 
   const isOwner = user.role === "OWNER";
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const saved = localStorage.getItem("app_theme") as "light" | "dark" | null;
-    const initial = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    setThemeMode(initial);
-    document.documentElement.setAttribute("data-theme", initial);
-    if (initial === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, []);
-
-  const toggleTheme = (mode: "light" | "dark") => {
-    setThemeMode(mode);
-    localStorage.setItem("app_theme", mode);
-    document.documentElement.setAttribute("data-theme", mode);
-    if (mode === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  };
 
   const groups: NavGroupConfig[] = (() => {
     if (user.role === "SUPER_ADMIN") {
@@ -624,22 +602,23 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
         {compact ? (
           <button
             type="button"
-            onClick={() => toggleTheme(themeMode === "light" ? "dark" : "light")}
-            title={themeMode === "light" ? "Ganti ke Mode Gelap" : "Ganti ke Mode Terang"}
-            className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+            onClick={toggleTheme}
+            title={resolvedTheme === "light" ? "Ganti ke Mode Gelap" : "Ganti ke Mode Terang"}
+            className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#182333] flex items-center justify-center text-slate-600 dark:text-[#AAB7C8] hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
           >
-            {themeMode === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            {resolvedTheme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#F6BC51]" />}
           </button>
         ) : (
-          <div className="flex items-center bg-slate-100 dark:bg-zinc-800 rounded-2xl p-1 gap-1">
+          <div className="flex items-center bg-slate-100 dark:bg-[#182333] rounded-2xl p-1 gap-1">
             {/* Sun / Terang */}
             <button
-              onClick={() => toggleTheme("light")}
-              title="Mode Terang"
-              className={`flex-1 flex items-center justify-center gap-1.5 h-8 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              type="button"
+              onClick={() => setThemeMode("light")}
+              title="Light Mode"
+              className={`flex-1 flex items-center justify-center gap-1 h-8 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
                 themeMode === "light"
-                  ? "bg-white dark:bg-zinc-700 text-slate-900 dark:text-zinc-100 shadow-sm"
-                  : "text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-zinc-300"
+                  ? "bg-white text-[#263445] shadow-sm"
+                  : "text-slate-400 dark:text-[#AAB7C8] hover:text-slate-600 dark:hover:text-white"
               }`}
             >
               <Sun className="w-3.5 h-3.5" />
@@ -647,16 +626,31 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
             </button>
             {/* Moon / Gelap */}
             <button
-              onClick={() => toggleTheme("dark")}
-              title="Mode Gelap"
-              className={`flex-1 flex items-center justify-center gap-1.5 h-8 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              type="button"
+              onClick={() => setThemeMode("dark")}
+              title="Dark Mode"
+              className={`flex-1 flex items-center justify-center gap-1 h-8 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
                 themeMode === "dark"
-                  ? "bg-zinc-900 text-white shadow-sm"
-                  : "text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-zinc-300"
+                  ? "bg-[#202B3A] text-[#F1F5F9] shadow-sm border border-[#344256]"
+                  : "text-slate-400 dark:text-[#AAB7C8] hover:text-slate-600 dark:hover:text-white"
               }`}
             >
               <Moon className="w-3.5 h-3.5" />
               <span>Gelap</span>
+            </button>
+            {/* System Default */}
+            <button
+              type="button"
+              onClick={() => setThemeMode("system")}
+              title="System Default"
+              className={`flex-1 flex items-center justify-center gap-1 h-8 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
+                themeMode === "system"
+                  ? "bg-white dark:bg-[#202B3A] text-[#263445] dark:text-[#F1F5F9] shadow-sm border border-[#E5EAF0] dark:border-[#344256]"
+                  : "text-slate-400 dark:text-[#AAB7C8] hover:text-slate-600 dark:hover:text-white"
+              }`}
+            >
+              <Monitor className="w-3.5 h-3.5" />
+              <span>Sistem</span>
             </button>
           </div>
         )}

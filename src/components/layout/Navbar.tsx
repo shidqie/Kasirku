@@ -3,8 +3,9 @@
 import { useEffect, useState, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { formatDateTime } from "@/lib/formatters";
-import { Menu } from "lucide-react";
+import { Menu, Sun, Moon } from "lucide-react";
 import { OfflineIndicator } from "@/components/offline/OfflineIndicator";
+import { useTheme } from "@/components/shared/ThemeProvider";
 
 interface NavbarProps {
   storeName: string;
@@ -33,6 +34,7 @@ const PAGE_TITLES: Record<string, string> = {
 
 export function Navbar({ storeName, onMenuToggle }: NavbarProps) {
   const [currentDate, setCurrentDate] = useState<Date | null>(null);
+  const { themeMode, resolvedTheme, toggleTheme } = useTheme();
   const [logoSrc, setLogoSrc] = useState<string>("/logo.png");
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -119,6 +121,25 @@ export function Navbar({ storeName, onMenuToggle }: NavbarProps) {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 text-xs text-slate-500 dark:text-zinc-400 font-sans">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={resolvedTheme === "dark" ? "Aktifkan Light Mode" : "Aktifkan Dark Mode"}
+          title={
+            themeMode === "system"
+              ? `Tema: System Default (${resolvedTheme === "dark" ? "Dark" : "Light"}) — klik untuk ganti`
+              : resolvedTheme === "dark"
+              ? "Tema: Dark Mode — klik ke Light Mode"
+              : "Tema: Light Mode — klik ke Dark Mode"
+          }
+          className="w-8 h-8 rounded-xl bg-white dark:bg-[#202B3A] border border-[#E5EAF0] dark:border-[#344256] text-[#263445] dark:text-[#F1F5F9] hover:bg-slate-50 dark:hover:bg-[#283548] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+        >
+          {resolvedTheme === "dark" ? (
+            <Sun className="w-4 h-4 text-[#F6BC51]" />
+          ) : (
+            <Moon className="w-4 h-4 text-[#718096]" />
+          )}
+        </button>
         <OfflineIndicator />
         <span className="hidden sm:inline px-2 py-1 text-slate-500 dark:text-zinc-400">
           {currentDate ? formatDateTime(currentDate) : "Memuat jam..."}

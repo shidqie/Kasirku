@@ -6,6 +6,7 @@ import { MotionConfig, motion } from "motion/react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import { BottomNavbar } from "@/components/layout/BottomNavbar";
+import { useTheme } from "@/components/shared/ThemeProvider";
 import { SessionPayload } from "@/lib/auth/session";
 
 interface DashboardShellProps {
@@ -17,6 +18,11 @@ interface DashboardShellProps {
 export function DashboardShell({ user, storeName, children }: DashboardShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { bindUserId } = useTheme();
+
+  useEffect(() => {
+    bindUserId(user.userId);
+  }, [user.userId, bindUserId]);
 
   useEffect(() => {
     if (!user.exp) return;
@@ -61,7 +67,7 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-[100dvh] w-full bg-white dark:bg-[#121214] flex flex-col transition-colors overflow-x-hidden pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+      <div className="min-h-[100dvh] w-full bg-[#F5F7FA] dark:bg-[#151C27] flex flex-col transition-colors overflow-x-hidden pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         {/* Full Page Shell Container */}
         <div className="w-full h-[100dvh] flex overflow-hidden">
           {/* Sidebar Component */}
@@ -73,7 +79,7 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
           />
 
           {/* Main Content Area */}
-          <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-white dark:bg-[#121214]">
+          <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#F5F7FA] dark:bg-[#151C27]">
             <Navbar
               storeName={storeName}
               onMenuToggle={() => setMobileMenuOpen((prev) => !prev)}

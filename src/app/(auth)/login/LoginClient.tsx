@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Lock, User, AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, CheckCircle2, ArrowLeft } from "lucide-react";
+import { Lock, User, AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, CheckCircle2, ArrowLeft, Sun, Moon } from "lucide-react";
 import { getDefaultLandingRoute } from "@/lib/auth/permissions";
+import { useTheme } from "@/components/shared/ThemeProvider";
 
 export function LoginClient({
   storeName,
@@ -11,6 +12,7 @@ export function LoginClient({
   storeName: string;
   logoToko?: string;
 }) {
+  const { resolvedTheme, toggleTheme } = useTheme();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -276,11 +278,25 @@ export function LoginClient({
           aria-hidden="true"
         />
 
-        {/* Kartu Login Gelap */}
+        {/* Theme Toggle on Login */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={resolvedTheme === "dark" ? "Aktifkan Light Mode" : "Aktifkan Dark Mode"}
+          title={resolvedTheme === "dark" ? "Ganti ke Light Mode" : "Ganti ke Dark Mode"}
+          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-xl bg-white/90 dark:bg-[#202B3A]/90 border border-white/40 dark:border-[#344256] text-[#263445] dark:text-[#F1F5F9] shadow-sm flex items-center justify-center hover:scale-105 transition-all cursor-pointer"
+        >
+          {resolvedTheme === "dark" ? (
+            <Sun className="w-4 h-4 text-[#F6BC51]" />
+          ) : (
+            <Moon className="w-4 h-4 text-[#263445]" />
+          )}
+        </button>
+
+        {/* Kartu Login */}
         <div
-          className="relative z-10 w-full max-w-[380px] rounded-2xl p-7 sm:p-8 shadow-2xl space-y-6"
+          className="relative z-10 w-full max-w-[380px] rounded-2xl p-7 sm:p-8 shadow-2xl space-y-6 bg-[#111827] dark:bg-[#202B3A] border border-transparent dark:border-[#344256]"
           style={{
-            backgroundColor: "#111827",
             boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.45)",
           }}
         >
