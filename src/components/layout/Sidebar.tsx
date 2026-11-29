@@ -506,7 +506,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
                             window.dispatchEvent(new CustomEvent("sidebar-navigated"));
                           }
                         }}
-                        className={`group relative flex items-center ${
+                        className={`group relative flex items-center focus:outline-none ${
                           compact ? "justify-center px-0 h-10" : "justify-between px-3 h-11"
                         } rounded-2xl text-[13px] font-medium transition-all duration-150 ${
                           isActive
