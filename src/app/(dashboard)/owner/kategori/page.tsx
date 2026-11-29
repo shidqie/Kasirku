@@ -126,24 +126,24 @@ export default function CategoriesPage() {
       <div className="shrink-0">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Master Kategori Produk
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Kelompokkan sembako (Beras, Minyak, Gula, Telur, Mie, dll.) untuk memudahkan pencarian di kasir.
             </p>
           </div>
 
           <button
             onClick={openCreateModal}
-            className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-xs shrink-0 self-start sm:self-auto cursor-pointer"
+            className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-caption shrink-0 self-start sm:self-auto cursor-pointer"
           >
             Tambah kategori
           </button>
         </div>
 
         <div className="py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400">
             Daftar kategori ({categories.length})
           </span>
           <button
@@ -191,7 +191,7 @@ export default function CategoriesPage() {
                       <div className="inline-flex items-center justify-center gap-1">
                         <button
                           onClick={() => openEditModal(cat)}
-                          className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                          className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
                           title="Ubah nama kategori"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -199,7 +199,7 @@ export default function CategoriesPage() {
                         </button>
                         <button
                           onClick={() => handleDelete(cat)}
-                          className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                          className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
                           title="Hapus kategori"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -237,10 +237,10 @@ export default function CategoriesPage() {
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
               <div>
-                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                   {editingCategory ? "Ubah Kategori" : "Tambah Kategori Baru"}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                   Contoh: Beras, Minyak Goreng, Bumbu Dapur, Makanan Ringan.
                 </p>
               </div>
@@ -275,14 +275,14 @@ export default function CategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-xs cursor-pointer"
+                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-1/2 h-11 text-white font-bold rounded-[14px] text-xs shadow-sm hover:opacity-95 active:scale-95 disabled:opacity-50 transition-all cursor-pointer"
+                  className="w-1/2 h-11 text-white font-bold rounded-[14px] text-caption shadow-sm hover:opacity-95 active:scale-95 disabled:opacity-50 transition-all cursor-pointer"
                   style={{ background: "var(--primary)" }}
                 >
                   {submitting ? "Menyimpan..." : "Simpan"}

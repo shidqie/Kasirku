@@ -148,14 +148,14 @@ export default function RiwayatTransaksiPage() {
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+              <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
                 Riwayat Penjualan
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 tabular-nums">
+              <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 tabular-nums">
                 {transactions.length} Transaksi
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Daftar transaksi kasir, cetak ulang struk, dan pembatalan (void).
             </p>
           </div>
@@ -174,7 +174,7 @@ export default function RiwayatTransaksiPage() {
         />
 
         <div className="mt-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar text-xs">
+          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar text-caption">
             {[
               { id: "", label: "Semua Status" },
               { id: "SELESAI", label: "Selesai" },
@@ -198,7 +198,7 @@ export default function RiwayatTransaksiPage() {
             ))}
           </div>
 
-          <span className="hidden sm:inline text-xs text-slate-400 dark:text-zinc-500 pb-2.5 whitespace-nowrap tabular-nums">
+          <span className="hidden sm:inline text-caption text-slate-400 dark:text-zinc-500 pb-2.5 whitespace-nowrap tabular-nums">
             {transactions.length} transaksi
           </span>
         </div>
@@ -218,9 +218,9 @@ export default function RiwayatTransaksiPage() {
           {/* Mobile Card List (< md) */}
           <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800">
             {loading ? (
-              <div className="py-8 text-center text-xs text-slate-400">Memuat transaksi...</div>
+              <div className="py-8 text-center text-caption text-slate-400">Memuat transaksi...</div>
             ) : transactions.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-400">
+              <div className="py-10 text-center text-caption text-slate-400">
                 Tidak ada transaksi ditemukan.
               </div>
             ) : (
@@ -239,33 +239,33 @@ export default function RiwayatTransaksiPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-xs text-slate-900 dark:text-zinc-100">
+                            <span className="font-mono font-bold text-caption text-slate-900 dark:text-zinc-100">
                               {t.nomorStruk}
                             </span>
                             {isBatal ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                              <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-rose-50 text-rose-600 border border-rose-200">
                                 Batal
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
+                              <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
                                 Selesai
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
                             <span>{formatDateTime(t.dibuatPada)} · {bayar?.metode || "TUNAI"}</span>
                             {t.buktiKey && (
-                              <span className="px-1.5 py-0.2 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[10px] font-semibold">
+                              <span className="px-1.5 py-0.2 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-micro font-semibold">
                                 Bukti ✓
                               </span>
                             )}
                           </p>
-                          <p className="text-[11px] text-slate-600 dark:text-zinc-300 mt-0.5">
+                          <p className="text-caption text-slate-600 dark:text-zinc-300 mt-0.5">
                             Kasir: <strong>{t.kasir?.nama || "Kasir"}</strong> ·{" "}
                             {t.member ? t.member.nama : "Umum"}
                           </p>
                         </div>
-                        <span className="font-black text-sm text-slate-900 dark:text-zinc-100 tabular-nums shrink-0">
+                        <span className="font-black text-body text-slate-900 dark:text-zinc-100 tabular-nums shrink-0">
                           {formatRupiah(t.total)}
                         </span>
                       </div>
@@ -273,14 +273,14 @@ export default function RiwayatTransaksiPage() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setDetailTrx(t)}
-                          className="h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <FileText className="w-3.5 h-3.5" />
                           <span>Detail</span>
                         </button>
                         <button
                           onClick={() => handleOpenStruk(t)}
-                          className="flex-1 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="flex-1 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <Printer className="w-3.5 h-3.5" />
                           <span>Cetak Struk</span>
@@ -288,7 +288,7 @@ export default function RiwayatTransaksiPage() {
                         {!isBatal && (
                           <button
                             onClick={() => handleOpenVoidModal(t)}
-                            className="h-10 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="h-10 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <Ban className="w-3.5 h-3.5" />
                             <span>Void</span>
@@ -360,11 +360,11 @@ export default function RiwayatTransaksiPage() {
                         </td>
                         <td className="py-3.5 px-3 whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
-                            <span className="text-xs font-medium text-slate-700 dark:text-zinc-300 uppercase">
+                            <span className="text-caption font-medium text-slate-700 dark:text-zinc-300 uppercase">
                               {bayar?.metode || "TUNAI"}
                             </span>
                             {t.buktiKey && (
-                              <span className="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[10px] font-semibold">
+                              <span className="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-micro font-semibold">
                                 Bukti ✓
                               </span>
                             )}
@@ -372,11 +372,11 @@ export default function RiwayatTransaksiPage() {
                         </td>
                         <td className="py-3.5 px-3 text-center whitespace-nowrap">
                           {isBatal ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                            <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-rose-50 text-rose-600 border border-rose-200">
                               Batal
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
+                            <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
                               Selesai
                             </span>
                           )}
@@ -385,7 +385,7 @@ export default function RiwayatTransaksiPage() {
                           <div className="inline-flex items-center justify-center gap-1">
                             <button
                               onClick={() => setDetailTrx(t)}
-                              className="h-7 px-2 rounded-lg text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
+                              className="h-7 px-2 rounded-lg text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
                               title="Lihat Detail & Bukti Pembayaran"
                             >
                               <FileText className="w-3.5 h-3.5" />
@@ -393,7 +393,7 @@ export default function RiwayatTransaksiPage() {
                             </button>
                             <button
                               onClick={() => handleOpenStruk(t)}
-                              className="h-7 px-2 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
+                              className="h-7 px-2 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
                               title="Cetak Ulang Struk"
                             >
                               <Printer className="w-3.5 h-3.5" />
@@ -402,7 +402,7 @@ export default function RiwayatTransaksiPage() {
                             {!isBatal && (
                               <button
                                 onClick={() => handleOpenVoidModal(t)}
-                                className="h-7 px-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
+                                className="h-7 px-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
                                 title="Batalkan Transaksi (Void)"
                               >
                                 <Ban className="w-3.5 h-3.5" />
@@ -429,7 +429,7 @@ export default function RiwayatTransaksiPage() {
             onPageChange={setCurrentPage}
             onPageSizeChange={setPageSize}
           />
-          <span className="hidden sm:inline text-xs text-slate-400 dark:text-zinc-500 whitespace-nowrap tabular-nums">
+          <span className="hidden sm:inline text-caption text-slate-400 dark:text-zinc-500 whitespace-nowrap tabular-nums">
             Total <strong className="text-slate-700 dark:text-zinc-200">{transactions.length}</strong> transaksi · {pageSize}/hal
           </span>
         </div>
@@ -440,7 +440,7 @@ export default function RiwayatTransaksiPage() {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-lg text-rose-600 flex items-center gap-2">
+              <h3 className="font-bold text-title text-rose-600 flex items-center gap-2">
                 <Ban className="w-5 h-5" />
                 Batalkan Transaksi (Void)
               </h3>
@@ -449,14 +449,14 @@ export default function RiwayatTransaksiPage() {
               </button>
             </div>
 
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-caption text-slate-500 leading-relaxed">
               Anda akan membatalkan transaksi <strong>{voidTrx.nomorStruk}</strong> ({formatRupiah(voidTrx.total)}).
               Stok barang akan otomatis dikembalikan ke gudang melalui mutasi lawan.
             </p>
 
             <form onSubmit={handleConfirmVoid} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
                   Alasan Pembatalan (Wajib):
                 </label>
                 <textarea
@@ -465,13 +465,13 @@ export default function RiwayatTransaksiPage() {
                   value={voidAlasan}
                   onChange={(e) => setVoidAlasan(e.target.value)}
                   placeholder="Contoh: Pembeli keliru memilih varian barang / salah hitung"
-                  className="w-full mt-1.5 p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                  className="w-full mt-1.5 p-3 bg-slate-50 border border-slate-200 rounded-xl text-body"
                 />
               </div>
 
               {!canVoidWithoutPin && (
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans flex items-center gap-1.5">
+                  <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5 text-primary-600" />
                     PIN Pemilik Toko (Diperlukan):
                   </label>
@@ -482,7 +482,7 @@ export default function RiwayatTransaksiPage() {
                     value={voidPin}
                     onChange={(e) => setVoidPin(e.target.value)}
                     placeholder="Masukkan 6 angka PIN Owner"
-                    className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-sm font-sans tracking-widest"
+                    className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-body font-sans tracking-widest"
                   />
                 </div>
               )}
@@ -491,14 +491,14 @@ export default function RiwayatTransaksiPage() {
                 <button
                   type="button"
                   onClick={() => setVoidTrx(null)}
-                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm"
+                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-body"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingVoid || !voidAlasan.trim() || (!canVoidWithoutPin && voidPin.length !== 6)}
-                  className="w-1/2 h-11 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-sm shadow-md"
+                  className="w-1/2 h-11 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-body shadow-md"
                 >
                   {submittingVoid ? "Memproses..." : "Konfirmasi Void"}
                 </button>

@@ -60,10 +60,10 @@ export default function PerluBelanjaPage() {
       <div className="shrink-0 print:hidden">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Daftar Perlu Belanja
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Produk yang stok fisiknya sudah habis atau kurang dari batas stok minimum yang telah ditentukan.
             </p>
           </div>
@@ -80,7 +80,7 @@ export default function PerluBelanjaPage() {
             </button>
             <button
               onClick={handlePrint}
-              className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-2 text-xs cursor-pointer"
+              className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-2 text-caption cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>Cetak daftar belanja</span>
@@ -95,10 +95,10 @@ export default function PerluBelanjaPage() {
       <div className="flex-1 min-h-0 overflow-y-auto print:overflow-visible">
         {/* Header Khusus Print */}
         <div className="hidden print:block border-b-2 border-slate-800 pb-4 mb-6">
-          <h1 className="text-2xl font-black uppercase tracking-tight text-slate-900">
+          <h1 className="text-heading font-black uppercase tracking-tight text-slate-900">
             Daftar Belanja Restock Sembako
           </h1>
-          <p className="text-xs text-slate-500 mt-1 font-sans">
+          <p className="text-caption text-slate-500 mt-1 font-sans">
             Waktu Cetak: {formatDateTime(new Date())} · Total Barang Perlu Belanja: {items.length} item
           </p>
         </div>
@@ -107,8 +107,8 @@ export default function PerluBelanjaPage() {
           <CardListSkeleton count={5} />
         ) : items.length === 0 ? (
           <div className="text-center py-12 text-slate-500">
-            <p className="text-sm font-bold text-emerald-600">Alhamdulillah, Semua Stok Aman!</p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-body font-bold text-emerald-600">Alhamdulillah, Semua Stok Aman!</p>
+            <p className="text-caption text-slate-400 mt-1">
               Tidak ada produk yang habis atau berada di bawah batas stok minimum.
             </p>
           </div>
@@ -131,19 +131,19 @@ export default function PerluBelanjaPage() {
                   <tr key={item.id} className="hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150">
                     <td className="py-3.5 pr-3">
                       {item.status === "HABIS" ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600">
+                        <span className="inline-flex items-center gap-1 text-caption font-semibold text-rose-600">
                           <XCircle className="w-3.5 h-3.5 shrink-0" />
                           Habis
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600">
+                        <span className="inline-flex items-center gap-1 text-caption font-semibold text-amber-600">
                           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                           Menipis
                         </span>
                       )}
                     </td>
                     <td className="py-3.5 px-3 font-semibold text-slate-900 dark:text-zinc-100">{item.nama}</td>
-                    <td className="py-3.5 px-3 text-xs text-slate-500 dark:text-zinc-400">{item.kategori}</td>
+                    <td className="py-3.5 px-3 text-caption text-slate-500 dark:text-zinc-400">{item.kategori}</td>
                     <td className="py-3.5 px-3 text-center font-semibold text-rose-600 tabular-nums">
                       {formatDecimal(item.stokSaatIni)} {item.satuanDasar}
                     </td>
@@ -159,12 +159,12 @@ export default function PerluBelanjaPage() {
                   </tr>
                 ))}
               </DataTableBody>
-              <tfoot className="border-t border-slate-200 dark:border-zinc-800 font-sans text-xs">
+              <tfoot className="border-t border-slate-200 dark:border-zinc-800 font-sans text-caption">
                 <tr>
                   <td colSpan={5} className="py-4 px-3 font-semibold text-slate-700 dark:text-zinc-300 text-right">
                     Total estimasi belanja:
                   </td>
-                  <td colSpan={2} className="py-4 pl-3 font-bold text-right text-base text-rose-600 tabular-nums">
+                  <td colSpan={2} className="py-4 pl-3 font-bold text-right text-body-lg text-rose-600 tabular-nums">
                     {formatRupiah(totalEstimasi)}
                   </td>
                 </tr>

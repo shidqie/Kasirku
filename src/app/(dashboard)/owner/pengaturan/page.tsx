@@ -147,12 +147,12 @@ function TabToko() {
     <div className="pt-2 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-zinc-800">
         <div>
-          <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">Informasi toko &amp; aturan kasir</h3>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Pengaturan profil toko, pembulatan transaksi, dan kebijakan kasir.</p>
+          <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body">Informasi toko &amp; aturan kasir</h3>
+          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">Pengaturan profil toko, pembulatan transaksi, dan kebijakan kasir.</p>
         </div>
         <Link
           href="/owner/go-live"
-          className="text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-4 self-start sm:self-auto"
+          className="text-caption font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-4 self-start sm:self-auto"
         >
           Buka checklist Go-Live
         </Link>
@@ -174,15 +174,15 @@ function TabToko() {
                 />
               </div>
               <div>
-                <h4 className="font-bold text-sm text-slate-900 dark:text-zinc-100">Logo Toko</h4>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                <h4 className="font-bold text-body text-slate-900 dark:text-zinc-100">Logo Toko</h4>
+                <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                   Tampil di sidebar, navbar, struk belanja, dan dokumen PDF.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <label className="h-10 px-4 rounded-[14px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-xs font-semibold text-slate-700 dark:text-zinc-200 flex items-center gap-2 cursor-pointer transition-colors">
+              <label className="h-10 px-4 rounded-[14px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-caption font-semibold text-slate-700 dark:text-zinc-200 flex items-center gap-2 cursor-pointer transition-colors">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Ubah Logo</span>
                 <input
@@ -237,7 +237,7 @@ function TabToko() {
                 <button
                   type="button"
                   onClick={() => setSettings({ ...settings, logoToko: null })}
-                  className="h-10 px-3 rounded-[14px] border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-10 px-3 rounded-[14px] border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-caption font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                   title="Kembalikan ke logo default"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -332,7 +332,7 @@ function TabToko() {
                 Batas diskon staff tanpa PIN Owner
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none select-none">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-caption font-bold text-slate-400 pointer-events-none select-none">
                   Rp
                 </span>
                 <input
@@ -347,7 +347,7 @@ function TabToko() {
                   className="ctl pl-10 font-semibold text-right"
                 />
               </div>
-              <span className="text-xs text-slate-400 mt-1 block">
+              <span className="text-caption text-slate-400 mt-1 block">
                 Diskon melebihi nominal ini ({formatRupiah(settings.batasDiskonStaff)}) memerlukan PIN Owner.
               </span>
             </div>
@@ -366,7 +366,7 @@ function TabToko() {
                 }
                 className="ctl"
               />
-              <span className="text-xs text-slate-400 mt-1 block">
+              <span className="text-caption text-slate-400 mt-1 block">
                 Kasbon yang belum lunas lebih dari {settings.ambangUtangLamaHari} hari akan ditandai di laporan.
               </span>
             </div>
@@ -381,10 +381,10 @@ function TabToko() {
                 className="w-5 h-5 text-[#F0090F] rounded-md border-slate-300 focus:ring-red-500"
               />
               <div>
-                <span className="text-sm font-bold text-slate-800 block">
+                <span className="text-body font-bold text-slate-800 block">
                   Izinkan Penjualan Saat Stok 0 (Stok Negatif)
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-caption text-slate-500">
                   Default tidak boleh. Jika diaktifkan, kasir tetap dapat checkout barang meskipun stok sistem sudah habis.
                 </span>
               </div>
@@ -398,10 +398,10 @@ function TabToko() {
                 className="w-5 h-5 text-[#F0090F] rounded-md border-slate-300 focus:ring-red-500"
               />
               <div>
-                <span className="text-sm font-bold text-slate-800 block">
+                <span className="text-body font-bold text-slate-800 block">
                   Aktifkan Pencatatan Harga Beli &amp; Margin Keuntungan
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-caption text-slate-500">
                   Menampilkan kolom modal, input harga beli, dan margin keuntungan bagi pemilik atau staf berizin khusus. Jika dinonaktifkan, data harga beli lama tetap aman tersimpan di database.
                 </span>
               </div>
@@ -412,7 +412,7 @@ function TabToko() {
             <button
               type="submit"
               disabled={savingSettings}
-              className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer"
+              className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center gap-2 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{savingSettings ? "Menyimpan..." : "Simpan pengaturan"}</span>
@@ -508,15 +508,15 @@ function EditProfileCard() {
     <div className="pt-2 pb-6 border-b border-slate-200 dark:border-zinc-800 space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">
+          <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
             Profil akun saya
           </h3>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
             Kelola nama profil, username login, dan ubah kata sandi akun yang sedang aktif.
           </p>
         </div>
         {profile && (
-          <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
+          <span className="text-caption font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
             {profile.role}
           </span>
         )}
@@ -556,8 +556,8 @@ function EditProfileCard() {
         </div>
 
         <div className="pt-3 border-t border-slate-200 dark:border-zinc-800">
-          <p className="text-xs font-bold text-slate-800 dark:text-zinc-200 mb-1">Ubah kata sandi (opsional)</p>
-          <p className="text-xs text-slate-400 mb-3">
+          <p className="text-caption font-bold text-slate-800 dark:text-zinc-200 mb-1">Ubah kata sandi (opsional)</p>
+          <p className="text-caption text-slate-400 mb-3">
             Kosongkan kolom password jika tidak ingin mengganti kata sandi.
           </p>
 
@@ -601,7 +601,7 @@ function EditProfileCard() {
           <button
             type="submit"
             disabled={saving}
-            className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer"
+            className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center gap-2 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{saving ? "Menyimpan..." : "Simpan profil akun"}</span>
@@ -661,22 +661,22 @@ function TabPin() {
   return (
     <div className="pt-2 pb-6 border-b border-slate-200 dark:border-zinc-800 space-y-5">
       <div>
-        <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">
+        <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
           Ubah PIN Pemilik (Owner PIN)
         </h3>
-        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+        <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
           PIN 6-digit digunakan untuk otorisasi aksi sensitif staff (Void transaksi, penyesuaian stok, diskon khusus).
         </p>
       </div>
 
       {pinError && (
-        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl flex items-center gap-2 text-sm">
+        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl flex items-center gap-2 text-body">
           <AlertCircle className="w-5 h-5 shrink-0" />
           <span>{pinError}</span>
         </div>
       )}
       {pinSuccess && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl flex items-center gap-2 text-sm">
+        <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl flex items-center gap-2 text-body">
           <CheckCircle className="w-5 h-5 shrink-0" />
           <span>{pinSuccess}</span>
         </div>
@@ -732,7 +732,7 @@ function TabPin() {
           <button
             type="submit"
             disabled={savingPin}
-            className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer"
+            className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center gap-2 cursor-pointer"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>{savingPin ? "Mengubah PIN..." : "Perbarui PIN Owner"}</span>
@@ -1004,17 +1004,17 @@ function TabPengguna() {
       {/* Kelola Pengguna & Akun Staff */}
       <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+          <h3 className="text-body font-bold text-slate-900 dark:text-zinc-100">
             Kelola pengguna &amp; akun toko
           </h3>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
             Kelola role Pemilik, Kepala Toko, dan Kasir beserta izin akses khususnya.
           </p>
         </div>
 
         <button
           onClick={() => setIsAddOpen(true)}
-          className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-2 shrink-0 self-start sm:self-auto text-xs cursor-pointer"
+          className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-2 shrink-0 self-start sm:self-auto text-caption cursor-pointer"
         >
           <span>Tambah pengguna</span>
         </button>
@@ -1026,10 +1026,10 @@ function TabPengguna() {
       {legacyGudangUsers.length > 0 && (
         <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 space-y-3">
           <div>
-            <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
+            <p className="text-caption font-bold text-amber-900 dark:text-amber-200">
               Akun Petugas Gudang Lama Perlu Dipindahkan Role ({legacyGudangUsers.length})
             </p>
-            <p className="text-[11px] text-amber-800/90 dark:text-amber-300/80 mt-0.5 leading-relaxed">
+            <p className="text-caption text-amber-800/90 dark:text-amber-300/80 mt-0.5 leading-relaxed">
               Role Petugas Gudang telah dihapus dan seluruh pekerjaan persediaan dipindahkan ke Kepala Toko. Riwayat aktivitas dan transaksi lama tidak dihapus; pindahkan role akun berikut agar kembali aktif.
             </p>
           </div>
@@ -1039,16 +1039,16 @@ function TabPengguna() {
                 key={u.id}
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white dark:bg-zinc-900 px-3 py-2 rounded-lg border border-amber-200/70 dark:border-zinc-800"
               >
-                <div className="text-xs">
+                <div className="text-caption">
                   <span className="font-semibold text-slate-900 dark:text-zinc-100">{u.nama}</span>{" "}
-                  <span className="font-mono text-[11px] text-slate-500">@{u.username}</span>
+                  <span className="font-mono text-caption text-slate-500">@{u.username}</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     disabled={migratingUserId === u.id}
                     onClick={() => handleMigrateLegacyRole(u, "KEPALA_TOKO")}
-                    className="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-[11px] font-semibold disabled:opacity-50 cursor-pointer"
+                    className="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-caption font-semibold disabled:opacity-50 cursor-pointer"
                   >
                     Jadikan Kepala Toko
                   </button>
@@ -1056,7 +1056,7 @@ function TabPengguna() {
                     type="button"
                     disabled={migratingUserId === u.id}
                     onClick={() => handleMigrateLegacyRole(u, "STAFF_KASIR")}
-                    className="h-7 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[11px] font-semibold disabled:opacity-50 cursor-pointer"
+                    className="h-7 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-semibold disabled:opacity-50 cursor-pointer"
                   >
                     Jadikan Kasir
                   </button>
@@ -1069,7 +1069,7 @@ function TabPengguna() {
 
       <div className="pt-2">
         <div className="pb-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-          <h4 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">Daftar akun pengguna ({users.length})</h4>
+          <h4 className="font-bold text-slate-900 dark:text-zinc-100 text-body">Daftar akun pengguna ({users.length})</h4>
           <button
             onClick={fetchUsers}
             className="h-8 w-8 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
@@ -1103,10 +1103,10 @@ function TabPengguna() {
                 users.map((user) => (
                   <tr key={user.id} className="hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150">
                     <td className="py-3.5 pr-4 font-semibold text-slate-900 dark:text-zinc-100">{user.nama}</td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500 dark:text-zinc-400">@{user.username}</td>
+                    <td className="py-3.5 px-4 font-mono text-caption text-slate-500 dark:text-zinc-400">@{user.username}</td>
                     <td className="py-3.5 px-4">
                       <span
-                        className={`text-xs font-semibold ${
+                        className={`text-caption font-semibold ${
                           user.role === "OWNER"
                             ? "text-blue-600"
                             : user.role === "KEPALA_TOKO"
@@ -1119,14 +1119,14 @@ function TabPengguna() {
                         {getRoleLabel(user.role)}
                       </span>
                       {Array.isArray((user as any).permissions) && (user as any).permissions.length > 0 && (
-                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-[10px] font-medium text-slate-600 dark:text-zinc-300">
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-micro font-medium text-slate-600 dark:text-zinc-300">
                           +{(user as any).permissions.length} izin
                         </span>
                       )}
                     </td>
                     <td className="py-3.5 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                        className={`inline-flex items-center gap-1.5 text-caption font-semibold ${
                           user.aktif
                             ? "text-emerald-600"
                             : "text-slate-400"
@@ -1135,14 +1135,14 @@ function TabPengguna() {
                         {user.aktif ? "Aktif" : "Nonaktif"}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-zinc-400">
+                    <td className="py-3.5 px-4 text-caption text-slate-500 dark:text-zinc-400">
                       {formatDate(user.createdAt)}
                     </td>
                     <td className="py-3.5 pl-4 text-center whitespace-nowrap">
                       <div className="inline-flex items-center justify-center gap-1">
                         <button
                           onClick={() => handleOpenEditUser(user)}
-                          className="h-7 px-2.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
+                          className="h-7 px-2.5 text-caption font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
                           title="Edit nama, username, atau peran"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -1155,7 +1155,7 @@ function TabPengguna() {
                               setDelegatedPerms(Array.isArray((user as any).permissions) ? (user as any).permissions : []);
                               setDelegationError(null);
                             }}
-                            className="h-7 px-2.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
+                            className="h-7 px-2.5 text-caption font-semibold text-blue-600 hover:bg-blue-50 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
                             title="Atur delegasi izin"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
@@ -1167,7 +1167,7 @@ function TabPengguna() {
                             setSelectedUserForReset(user);
                             setResetPasswordValue("");
                           }}
-                          className="h-7 px-2.5 text-xs font-semibold text-amber-600 hover:bg-amber-50 rounded-lg transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                          className="h-7 px-2.5 text-caption font-semibold text-amber-600 hover:bg-amber-50 rounded-lg transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                           title="Ganti password pengguna"
                         >
                           <KeyRound className="w-3.5 h-3.5" />
@@ -1175,7 +1175,7 @@ function TabPengguna() {
                         </button>
                         <button
                           onClick={() => handleToggleAktif(user)}
-                          className={`h-7 px-2.5 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                          className={`h-7 px-2.5 text-caption font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
                             user.aktif
                               ? "text-rose-600 hover:bg-rose-50"
                               : "text-emerald-600 hover:bg-emerald-50"
@@ -1196,7 +1196,7 @@ function TabPengguna() {
                         {user.role !== "OWNER" && (
                           <button
                             onClick={() => setDeletingUser(user)}
-                            className="h-7 px-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
+                            className="h-7 px-2 text-caption font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
                             title="Hapus akun pengguna"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1216,14 +1216,14 @@ function TabPengguna() {
       {isAddOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95">
-            <h3 className="font-bold text-lg text-slate-800 mb-1">Tambah Pengguna Baru</h3>
-            <p className="text-xs text-slate-500 mb-5">
+            <h3 className="font-bold text-title text-slate-800 mb-1">Tambah Pengguna Baru</h3>
+            <p className="text-caption text-slate-500 mb-5">
               Akun baru dibuat langsung oleh Pemilik. Peran Kasir dapat dibuat lebih dari 1 akun (mis. Kasir 1, Kasir 2).
             </p>
 
             <form onSubmit={handleCreateUser} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
                   Nama Lengkap
                 </label>
                 <input
@@ -1232,12 +1232,12 @@ function TabPengguna() {
                   value={newNama}
                   onChange={(e) => setNewNama(e.target.value)}
                   placeholder="Contoh: Budi Santoso"
-                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
+                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-body focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
                   Username
                 </label>
                 <input
@@ -1246,12 +1246,12 @@ function TabPengguna() {
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
                   placeholder="Contoh: budi"
-                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
+                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-body focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
                   Password Awal (Min. 6 Karakter)
                 </label>
                 <input
@@ -1261,12 +1261,12 @@ function TabPengguna() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Masukkan password aman"
-                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
+                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-body focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
                   Peran / Hak Akses
                 </label>
                 <div className="mt-1.5">
@@ -1289,14 +1289,14 @@ function TabPengguna() {
                 <button
                   type="button"
                   onClick={() => setIsAddOpen(false)}
-                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm"
+                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-body"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingAdd}
-                  className="w-1/2 h-11 bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-sm shadow-md"
+                  className="w-1/2 h-11 bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-body shadow-md"
                 >
                   {submittingAdd ? "Menyimpan..." : "Simpan Pengguna"}
                 </button>
@@ -1309,16 +1309,16 @@ function TabPengguna() {
       {editingUser && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-zinc-800 animate-in fade-in zoom-in-95">
-            <h3 className="font-bold text-lg text-slate-800 dark:text-zinc-100 mb-1">
+            <h3 className="font-bold text-title text-slate-800 dark:text-zinc-100 mb-1">
               Edit Pengguna
             </h3>
-            <p className="text-xs text-slate-500 mb-5">
+            <p className="text-caption text-slate-500 mb-5">
               Ubah nama lengkap, username, atau peran akun @{editingUser.username}.
             </p>
 
             <form onSubmit={handleUpdateUser} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider font-sans">
                   Nama Lengkap
                 </label>
                 <input
@@ -1326,12 +1326,12 @@ function TabPengguna() {
                   required
                   value={editNama}
                   onChange={(e) => setEditNama(e.target.value)}
-                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-sm focus:outline-none focus:border-[#F0090F]"
+                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-body focus:outline-none focus:border-[#F0090F]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider font-sans">
                   Username
                 </label>
                 <input
@@ -1339,12 +1339,12 @@ function TabPengguna() {
                   required
                   value={editUsername}
                   onChange={(e) => setEditUsername(e.target.value)}
-                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-sm focus:outline-none focus:border-[#F0090F]"
+                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-body focus:outline-none focus:border-[#F0090F]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider font-sans">
                   Peran / Hak Akses
                 </label>
                 <div className="mt-1.5">
@@ -1367,14 +1367,14 @@ function TabPengguna() {
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}
-                  className="w-1/2 h-11 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-700 dark:text-zinc-300 font-semibold rounded-xl text-sm"
+                  className="w-1/2 h-11 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-700 dark:text-zinc-300 font-semibold rounded-xl text-body"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingEdit}
-                  className="w-1/2 h-11 bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-sm shadow-md"
+                  className="w-1/2 h-11 bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-body shadow-md"
                 >
                   {submittingEdit ? "Menyimpan..." : "Simpan Perubahan"}
                 </button>
@@ -1399,10 +1399,10 @@ function TabPengguna() {
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-4">
             <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                 Delegasi Izin: {delegatingUser.nama}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+              <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                 Peran: <strong>{getRoleLabel(delegatingUser.role)}</strong>. Pilih kewenangan tambahan yang didelegasikan oleh Pemilik Toko.
               </p>
             </div>
@@ -1427,9 +1427,9 @@ function TabPengguna() {
                       }}
                       className="mt-0.5 rounded border-slate-300"
                     />
-                    <div className="text-xs">
+                    <div className="text-caption">
                       <p className="font-semibold text-slate-900 dark:text-zinc-100">{item.label}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{item.description}</p>
+                      <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">{item.description}</p>
                     </div>
                   </label>
                 );
@@ -1437,7 +1437,7 @@ function TabPengguna() {
             </div>
 
             {delegationError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-caption font-medium">
                 {delegationError}
               </div>
             )}
@@ -1446,7 +1446,7 @@ function TabPengguna() {
               <button
                 type="button"
                 onClick={() => setDelegatingUser(null)}
-                className="h-9 px-4 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-semibold cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-semibold cursor-pointer"
               >
                 Batal
               </button>
@@ -1454,7 +1454,7 @@ function TabPengguna() {
                 type="button"
                 disabled={savingDelegation}
                 onClick={handleSaveDelegation}
-                className="h-9 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-caption font-semibold disabled:opacity-50 cursor-pointer"
               >
                 {savingDelegation ? "Menyimpan..." : "Simpan Delegasi Izin"}
               </button>
@@ -1466,14 +1466,14 @@ function TabPengguna() {
       {selectedUserForReset && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95">
-            <h3 className="font-bold text-lg text-slate-800 mb-1">Reset Password</h3>
-            <p className="text-xs text-slate-500 mb-4">
+            <h3 className="font-bold text-title text-slate-800 mb-1">Reset Password</h3>
+            <p className="text-caption text-slate-500 mb-4">
               Atur ulang password untuk akun <strong>@{selectedUserForReset.username}</strong> ({selectedUserForReset.nama}).
             </p>
 
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
                   Password Baru (Min. 6 Karakter)
                 </label>
                 <input
@@ -1483,7 +1483,7 @@ function TabPengguna() {
                   value={resetPasswordValue}
                   onChange={(e) => setResetPasswordValue(e.target.value)}
                   placeholder="Masukkan password baru"
-                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
+                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-body focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
                 />
               </div>
 
@@ -1491,14 +1491,14 @@ function TabPengguna() {
                 <button
                   type="button"
                   onClick={() => setSelectedUserForReset(null)}
-                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm"
+                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-body"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingReset}
-                  className="w-1/2 h-11 bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-sm shadow-md"
+                  className="w-1/2 h-11 bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-body shadow-md"
                 >
                   {submittingReset ? "Menyimpan..." : "Reset Password"}
                 </button>
@@ -1675,14 +1675,14 @@ function TabTema() {
       <div className="space-y-4">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#344256] pb-4">
           <div>
-            <h3 className="font-bold text-slate-900 dark:text-[#F1F5F9] text-sm">
+            <h3 className="font-bold text-slate-900 dark:text-[#F1F5F9] text-body">
               Mode tampilan aplikasi
             </h3>
-            <p className="text-xs text-slate-500 dark:text-[#AAB7C8] mt-0.5">
+            <p className="text-caption text-slate-500 dark:text-[#AAB7C8] mt-0.5">
               Pilih Light Mode, Dark Mode, atau ikuti preferensi sistem perangkat Anda.
             </p>
           </div>
-          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#202B3A] text-slate-700 dark:text-[#F1F5F9] border border-slate-200 dark:border-[#344256]">
+          <span className="text-caption font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#202B3A] text-slate-700 dark:text-[#F1F5F9] border border-slate-200 dark:border-[#344256]">
             Aktif: {themeMode === "system" ? `System (${resolvedTheme === "dark" ? "Dark" : "Light"})` : themeMode === "dark" ? "Dark Mode" : "Light Mode"}
           </span>
         </div>
@@ -1716,7 +1716,7 @@ function TabTema() {
                     >
                       <Icon className="w-4 h-4" />
                     </span>
-                    <span className="font-bold text-xs text-slate-900 dark:text-[#F1F5F9]">
+                    <span className="font-bold text-caption text-slate-900 dark:text-[#F1F5F9]">
                       {opt.title}
                     </span>
                   </div>
@@ -1748,7 +1748,7 @@ function TabTema() {
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-500 dark:text-[#AAB7C8] leading-relaxed">
+                <p className="text-caption text-slate-500 dark:text-[#AAB7C8] leading-relaxed">
                   {opt.desc}
                 </p>
               </button>
@@ -1774,10 +1774,10 @@ function TabTema() {
             )}
           </span>
           <div className="min-w-0">
-            <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">
+            <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
               Suara feedback
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
               Bunyi singkat saat transaksi berhasil, gagal, atau scan barcode. Bisa dimatikan kapan saja.
             </p>
           </div>
@@ -1806,19 +1806,19 @@ function TabTema() {
 
       <Link
         href="/pengaturan"
-        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1675D1] dark:text-[#398FE5] hover:underline -mt-2"
+        className="inline-flex items-center gap-1 text-caption font-semibold text-[#1675D1] dark:text-[#398FE5] hover:underline -mt-2"
       >
         Atur volume dan uji suara di Pengaturan Suara →
       </Link>
 
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
-          <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">Warna aksen aplikasi</h3>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+          <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body">Warna aksen aplikasi</h3>
+          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
             Pilih warna aksen utama sistem atau tentukan warna kustom Anda sendiri.
           </p>
         </div>
-        <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium">
+        <span className="text-caption text-slate-500 dark:text-zinc-400 font-medium">
           Berlaku di semua halaman
         </span>
       </div>
@@ -1850,7 +1850,7 @@ function TabTema() {
                   >
                     {isSelected && <CheckCircle className="w-4 h-4" />}
                   </span>
-                  <span className="font-bold text-sm text-slate-800">{preset.label}</span>
+                  <span className="font-bold text-body text-slate-800">{preset.label}</span>
                 </div>
               </div>
 
@@ -1879,7 +1879,7 @@ function TabTema() {
               </div>
 
               {isSelected && (
-                <div className="text-[11px] font-bold text-slate-900 tracking-wide uppercase mt-1 inline-flex items-center gap-1">
+                <div className="text-caption font-bold text-slate-900 tracking-wide uppercase mt-1 inline-flex items-center gap-1">
                   <Check className="w-3 h-3" />
                   <span>{pendingTheme ? "Pratinjau" : "Sedang Aktif"}</span>
                 </div>
@@ -1910,15 +1910,15 @@ function TabTema() {
               )}
             </span>
             <div>
-              <h4 className="font-bold text-sm text-slate-900">Warna Kustom Sendiri</h4>
-              <p className="text-xs text-slate-500">
+              <h4 className="font-bold text-body text-slate-900">Warna Kustom Sendiri</h4>
+              <p className="text-caption text-slate-500">
                 Pilih warna bebas menggunakan pemilih warna atau masukkan kode HEX.
               </p>
             </div>
           </div>
 
           {activeAccent === "custom" && (
-            <span className="text-[11px] font-bold text-slate-900 tracking-wide uppercase inline-flex items-center gap-1">
+            <span className="text-caption font-bold text-slate-900 tracking-wide uppercase inline-flex items-center gap-1">
               <Check className="w-3 h-3" />
               <span>{pendingTheme ? "Pratinjau" : "Sedang Aktif"}</span>
             </span>
@@ -1934,7 +1934,7 @@ function TabTema() {
               className="w-7 h-7 rounded-lg border-0 p-0 bg-transparent cursor-pointer"
               aria-label="Pilih warna kustom"
             />
-            <span className="text-xs font-semibold text-slate-700">Pilih Warna</span>
+            <span className="text-caption font-semibold text-slate-700">Pilih Warna</span>
           </label>
 
           <input
@@ -1943,7 +1943,7 @@ function TabTema() {
             onChange={(e) => setHexInput(e.target.value.toUpperCase())}
             placeholder="#0EA5E9"
             maxLength={7}
-            className="w-32 h-11 px-3.5 rounded-[14px] border border-slate-200 bg-white text-sm font-mono font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:border-transparent"
+            className="w-32 h-11 px-3.5 rounded-[14px] border border-slate-200 bg-white text-body font-mono font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:border-transparent"
             style={{ "--tw-ring-color": customPreviewDef.primary } as any}
           />
 
@@ -1973,7 +1973,7 @@ function TabTema() {
           <button
             type="button"
             onClick={() => requestThemeChange("custom", hexInput)}
-            className="h-11 px-5 rounded-[14px] font-bold text-xs text-white shadow-sm hover:opacity-90 active:scale-95 transition-all ml-auto"
+            className="h-11 px-5 rounded-[14px] font-bold text-caption text-white shadow-sm hover:opacity-90 active:scale-95 transition-all ml-auto"
             style={{ backgroundColor: customPreviewDef.primary }}
           >
             Terapkan Warna Kustom
@@ -1983,19 +1983,19 @@ function TabTema() {
 
       {/* Interactive Preview Box */}
       <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-3">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 font-sans">
+        <h4 className="text-caption font-bold uppercase tracking-wider text-slate-500 font-sans">
           Pratinjau Komponen dengan Aksen Terpilih:
         </h4>
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className="h-10 px-5 rounded-xl font-bold text-xs text-white shadow-sm flex items-center gap-2"
+            className="h-10 px-5 rounded-xl font-bold text-caption text-white shadow-sm flex items-center gap-2"
             style={{ backgroundColor: activeDef.primary }}
           >
             <span>Tombol Utama</span>
           </button>
           <div
-            className="px-3.5 py-1.5 rounded-full text-xs font-bold border"
+            className="px-3.5 py-1.5 rounded-full text-caption font-bold border"
             style={{
               backgroundColor: activeDef.primaryLight,
               color: activeDef.primary,
@@ -2005,7 +2005,7 @@ function TabTema() {
             Badge Status Aksen
           </div>
           <div
-            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border"
+            className="px-3.5 py-1.5 rounded-xl text-caption font-semibold bg-white border"
             style={{ borderColor: activeDef.primary }}
           >
             Input Berfokus Aksen
@@ -2025,10 +2025,10 @@ function TabTema() {
                 <Palette className="w-5 h-5" />
               </span>
               <div className="flex-1 min-w-0">
-                <h4 className="text-base font-bold text-slate-900">
+                <h4 className="text-body-lg font-bold text-slate-900">
                   Konfirmasi Ganti Warna Aksen?
                 </h4>
-                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                <p className="text-caption text-slate-500 mt-1 leading-relaxed">
                   Anda sedang mencoba warna <strong className="text-slate-800">{activeDef.label}</strong>.
                   Jika tidak dikonfirmasi, tema akan otomatis kembali ke warna awal dalam{" "}
                   <strong className="text-slate-900 tabular-nums">{countdown} detik</strong>.
@@ -2051,14 +2051,14 @@ function TabTema() {
               <button
                 type="button"
                 onClick={handleRevertTheme}
-                className="h-11 px-4 rounded-[14px] border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="h-11 px-4 rounded-[14px] border border-slate-200 bg-white text-caption font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 Batal (Kembalikan)
               </button>
               <button
                 type="button"
                 onClick={handleConfirmTheme}
-                className="h-11 px-5 rounded-[14px] text-xs font-bold text-white shadow-sm hover:opacity-90 active:scale-95 transition-all"
+                className="h-11 px-5 rounded-[14px] text-caption font-bold text-white shadow-sm hover:opacity-90 active:scale-95 transition-all"
                 style={{ backgroundColor: activeDef.primary }}
               >
                 Ya, Simpan Tema ({countdown}s)
@@ -2217,10 +2217,10 @@ function TabPembayaran() {
     <div className="pt-2 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-zinc-800">
         <div>
-          <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">
+          <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
             Pembayaran QRIS Toko (Statis &amp; Dinamis)
           </h3>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
             Upload foto kartu QRIS Statis warung Anda agar tampil di layar kasir &amp; bisa diubah ke QRIS Dinamis otomatis.
           </p>
         </div>
@@ -2256,7 +2256,7 @@ function TabPembayaran() {
             <div>
               <label className="field-label">Foto / Gambar Kartu QRIS Statis</label>
               <div className="flex items-center gap-2">
-                <label className="flex-1 h-11 px-4 rounded-[14px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-xs font-semibold text-slate-700 dark:text-zinc-200 flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                <label className="flex-1 h-11 px-4 rounded-[14px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-caption font-semibold text-slate-700 dark:text-zinc-200 flex items-center justify-center gap-2 cursor-pointer transition-colors">
                   <Upload className="w-4 h-4" />
                   <span>{settings.qrisStaticImage ? "Ganti Foto QRIS" : "Upload Foto QRIS"}</span>
                   <input
@@ -2270,7 +2270,7 @@ function TabPembayaran() {
                   <button
                     type="button"
                     onClick={() => setSettings({ ...settings, qrisStaticImage: null })}
-                    className="h-11 px-3 rounded-[14px] border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                    className="h-11 px-3 rounded-[14px] border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-caption font-semibold flex items-center gap-1.5 transition-colors"
                     title="Hapus gambar QRIS"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -2288,11 +2288,11 @@ function TabPembayaran() {
                 value={settings.qrisPayload || ""}
                 onChange={(e) => setSettings({ ...settings, qrisPayload: e.target.value })}
                 placeholder="Otomatis terisi saat upload foto QRIS yang jelas, atau tempel kode QRIS (diawali 000201...)"
-                className="ctl-ta font-mono text-xs"
+                className="ctl-ta font-mono text-caption"
               />
               {settings.qrisPayload?.trim() && (
                 <p
-                  className={`text-xs mt-1 font-medium ${
+                  className={`text-caption mt-1 font-medium ${
                     isValidQrisPayload(settings.qrisPayload)
                       ? "text-emerald-600"
                       : "text-amber-600"
@@ -2319,7 +2319,7 @@ function TabPembayaran() {
               ) : (
                 <div className="text-center text-slate-400 space-y-1">
                   <QrCode className="w-7 h-7 mx-auto opacity-50" />
-                  <p className="text-[11px]">Belum ada foto QRIS</p>
+                  <p className="text-caption">Belum ada foto QRIS</p>
                 </div>
               )}
             </div>
@@ -2329,7 +2329,7 @@ function TabPembayaran() {
             <button
               type="submit"
               disabled={saving}
-              className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer"
+              className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center gap-2 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? "Menyimpan..." : "Simpan pengaturan pembayaran"}</span>
@@ -2414,10 +2414,10 @@ function TabStruk() {
     <div className="pt-2 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-zinc-800">
         <div>
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+          <h2 className="text-body font-bold text-slate-900 dark:text-white">
             Pengaturan Struk, E-Struk & Bon Kasbon
           </h2>
-          <p className="text-xs text-slate-500 dark:text-zinc-400">
+          <p className="text-caption text-slate-500 dark:text-zinc-400">
             Sesuaikan teks header, footer, dan catatan kebijakan pada struk kasir, e-struk PDF, dan dokumen bon piutang.
           </p>
         </div>
@@ -2439,10 +2439,10 @@ function TabStruk() {
               className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/40 space-y-4"
             >
               <div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                <h3 className="text-caption font-bold text-slate-900 dark:text-white">
                   Struk & E-Struk Kasir
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                   Tampil pada struk belanja kasir (modal & cetak PDF). Nama, alamat, telepon, dan logo toko diambil dari tab Toko.
                 </p>
               </div>
@@ -2456,7 +2456,7 @@ function TabStruk() {
                   placeholder="Contoh: Melayani Kebutuhan Harian Anda • Buka 07.00 - 21.00"
                   className="ctl"
                 />
-                <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">
+                <p className="text-caption text-slate-400 dark:text-zinc-500 mt-1">
                   Ditampilkan tepat di bawah alamat dan nomor telepon toko pada header struk & e-struk.
                 </p>
               </div>
@@ -2470,7 +2470,7 @@ function TabStruk() {
                   placeholder="Terima kasih telah berbelanja!"
                   className="ctl-ta"
                 />
-                <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">
+                <p className="text-caption text-slate-400 dark:text-zinc-500 mt-1">
                   Kosongkan untuk menggunakan teks default (&ldquo;Terima kasih telah berbelanja!&rdquo;).
                 </p>
               </div>
@@ -2493,10 +2493,10 @@ function TabStruk() {
               className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/40 space-y-4"
             >
               <div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                <h3 className="text-caption font-bold text-slate-900 dark:text-white">
                   Bon Kasbon / Piutang (PDF)
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                   Tampil pada dokumen PDF rincian bon piutang member.
                 </p>
               </div>
@@ -2510,7 +2510,7 @@ function TabStruk() {
                   placeholder="RINCIAN BON PIUTANG"
                   className="ctl"
                 />
-                <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">
+                <p className="text-caption text-slate-400 dark:text-zinc-500 mt-1">
                   Kosongkan untuk menggunakan judul default (&ldquo;RINCIAN BON PIUTANG&rdquo;).
                 </p>
               </div>
@@ -2524,7 +2524,7 @@ function TabStruk() {
                   placeholder={"Harap simpan bukti transaksi ini sebagai arsip pembayaran.\nTerima kasih atas kepercayaan Anda."}
                   className="ctl-ta"
                 />
-                <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">
+                <p className="text-caption text-slate-400 dark:text-zinc-500 mt-1">
                   Mendukung beberapa baris (tekan Enter untuk baris baru). Kosongkan untuk menggunakan teks default.
                 </p>
               </div>
@@ -2534,7 +2534,7 @@ function TabStruk() {
               <button
                 type="submit"
                 disabled={saving}
-                className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer"
+                className="h-10 px-5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{saving ? "Menyimpan..." : "Simpan pengaturan struk & dokumen"}</span>
@@ -2545,10 +2545,10 @@ function TabStruk() {
           {/* Live Preview Panel */}
           <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">
+              <span className="text-caption font-bold text-slate-900 dark:text-zinc-100">
                 Preview Langsung
               </span>
-              <div className="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px]">
+              <div className="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-caption">
                 <button
                   type="button"
                   onClick={() => setPreviewMode("struk")}
@@ -2575,7 +2575,7 @@ function TabStruk() {
             </div>
 
             {previewMode === "struk" ? (
-              <div className="bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3 text-xs">
+              <div className="bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3 text-caption">
                 {/* Store Header */}
                 <div className="text-center space-y-1 pb-3 border-b border-dashed border-slate-300">
                   {settings.logoToko && (
@@ -2585,24 +2585,24 @@ function TabStruk() {
                       className="w-10 h-10 object-contain mx-auto mb-1.5 rounded-lg"
                     />
                   )}
-                  <p className="font-bold text-sm uppercase tracking-tight text-slate-900">
+                  <p className="font-bold text-body uppercase tracking-tight text-slate-900">
                     {settings.namaToko || "TOKO"}
                   </p>
                   {settings.alamat && (
-                    <p className="text-[11px] text-slate-500 leading-snug">{settings.alamat}</p>
+                    <p className="text-caption text-slate-500 leading-snug">{settings.alamat}</p>
                   )}
                   {settings.telepon && (
-                    <p className="text-[11px] text-slate-500">{settings.telepon}</p>
+                    <p className="text-caption text-slate-500">{settings.telepon}</p>
                   )}
                   {headerStruk.trim() && (
-                    <p className="text-[11px] font-medium text-slate-700 italic pt-1">
+                    <p className="text-caption font-medium text-slate-700 italic pt-1">
                       {headerStruk.trim()}
                     </p>
                   )}
                 </div>
 
                 {/* Meta & Sample Items */}
-                <div className="flex justify-between text-[11px] text-slate-500">
+                <div className="flex justify-between text-caption text-slate-500">
                   <span>No: TR-20261125-0001</span>
                   <span>25 Nov 2026, 16.30</span>
                 </div>
@@ -2611,37 +2611,37 @@ function TabStruk() {
                   <div className="flex justify-between">
                     <div>
                       <p className="font-medium text-slate-800">Beras Ramos 5kg</p>
-                      <p className="text-[11px] text-slate-400">1 zak × Rp 68.000</p>
+                      <p className="text-caption text-slate-400">1 zak × Rp 68.000</p>
                     </div>
                     <span className="font-semibold tabular-nums">Rp 68.000</span>
                   </div>
                   <div className="flex justify-between">
                     <div>
                       <p className="font-medium text-slate-800">Minyak Goreng 1L</p>
-                      <p className="text-[11px] text-slate-400">2 pcs × Rp 18.000</p>
+                      <p className="text-caption text-slate-400">2 pcs × Rp 18.000</p>
                     </div>
                     <span className="font-semibold tabular-nums">Rp 36.000</span>
                   </div>
                 </div>
 
-                <div className="flex justify-between font-bold text-sm pt-0.5">
+                <div className="flex justify-between font-bold text-body pt-0.5">
                   <span>Total</span>
                   <span className="tabular-nums">Rp 104.000</span>
                 </div>
 
                 {/* Footer & Return Note */}
                 <div className="pt-3 border-t border-dashed border-slate-300 text-center space-y-2">
-                  <p className="text-[11px] text-slate-600 whitespace-pre-line">
+                  <p className="text-caption text-slate-600 whitespace-pre-line">
                     {footerStruk.trim() || "Terima kasih telah berbelanja!"}
                   </p>
-                  <div className="bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5 text-[10px] text-slate-500">
+                  <div className="bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5 text-micro text-slate-500">
                     {catatanRetur.trim() ||
                       "Barang yang sudah dibeli tidak dapat ditukar atau dikembalikan."}
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3 text-xs">
+              <div className="bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3 text-caption">
                 {/* PDF Header */}
                 <div className="text-center space-y-1 pb-3 border-b border-slate-200">
                   {settings.logoToko && (
@@ -2651,21 +2651,21 @@ function TabStruk() {
                       className="w-9 h-9 object-contain mx-auto mb-1 rounded-lg"
                     />
                   )}
-                  <p className="font-bold text-sm uppercase tracking-wide text-slate-900">
+                  <p className="font-bold text-body uppercase tracking-wide text-slate-900">
                     {settings.namaToko || "TOKO"}
                   </p>
                   {(settings.alamat || settings.telepon) && (
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-micro text-slate-500">
                       {[settings.alamat, settings.telepon].filter(Boolean).join(" · ")}
                     </p>
                   )}
                 </div>
 
                 <div className="text-center py-1 border-b border-slate-200">
-                  <p className="font-bold text-xs tracking-wide text-slate-900 uppercase">
+                  <p className="font-bold text-caption tracking-wide text-slate-900 uppercase">
                     {headerBon.trim() || "RINCIAN BON PIUTANG"}
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
+                  <p className="text-micro text-slate-400 mt-0.5">
                     Dicetak - Rabu, 25 November 2026
                   </p>
                 </div>
@@ -2673,21 +2673,21 @@ function TabStruk() {
                 {/* Sample Member & Bon */}
                 <div className="flex justify-between items-baseline border-b border-slate-200 pb-2">
                   <div>
-                    <p className="text-[10px] text-slate-400">Pelanggan</p>
-                    <p className="font-bold text-xs text-slate-900">Pak Budi</p>
+                    <p className="text-micro text-slate-400">Pelanggan</p>
+                    <p className="font-bold text-caption text-slate-900">Pak Budi</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] text-slate-400">Total utang</p>
-                    <p className="font-bold text-sm text-rose-600 tabular-nums">Rp 45.000</p>
+                    <p className="text-micro text-slate-400">Total utang</p>
+                    <p className="font-bold text-body text-rose-600 tabular-nums">Rp 45.000</p>
                   </div>
                 </div>
 
-                <div className="space-y-1.5 text-[11px]">
+                <div className="space-y-1.5 text-caption">
                   <div className="flex justify-between font-semibold text-slate-800">
                     <span>Bon 1 · #A1B2C3</span>
                     <span className="text-rose-600">· Belum Lunas</span>
                   </div>
-                  <p className="text-[10px] text-slate-500">
+                  <p className="text-micro text-slate-500">
                     Diambil oleh Pak Budi · Jam 09.15 WIB
                   </p>
                   <div className="flex justify-between border-t border-slate-100 pt-1 text-slate-700">
@@ -2702,7 +2702,7 @@ function TabStruk() {
 
                 {/* PDF Footer */}
                 <div className="pt-3 border-t border-slate-200 text-center">
-                  <p className="text-[10px] text-slate-500 whitespace-pre-line leading-relaxed">
+                  <p className="text-micro text-slate-500 whitespace-pre-line leading-relaxed">
                     {footerBon.trim() ||
                       "Harap simpan bukti transaksi ini sebagai arsip pembayaran.\nTerima kasih atas kepercayaan Anda."}
                   </p>
@@ -2808,8 +2808,8 @@ function TabResetData() {
       <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
 
       <div className="pb-4 border-b border-slate-200 dark:border-zinc-800">
-        <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">Reset data master</h3>
-        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+        <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body">Reset data master</h3>
+        <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
           Kosongkan data master produk &amp; harga, satuan &amp; konversi, kategori, grup produk, dan aturan promo. Data piutang sengaja dikecualikan.
         </p>
       </div>
@@ -2821,24 +2821,24 @@ function TabResetData() {
               <Trash2 className="w-4 h-4" />
             </span>
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">Akan direset</h4>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400">Data master yang akan dikosongkan</p>
+              <h4 className="text-body font-bold text-slate-900 dark:text-zinc-100">Akan direset</h4>
+              <p className="text-caption text-slate-500 dark:text-zinc-400">Data master yang akan dikosongkan</p>
             </div>
           </div>
           <div className="divide-y divide-rose-100 dark:divide-rose-900/40">
             {resetRows.map((row) => (
               <div key={row.label} className="flex items-start justify-between gap-3 py-2.5">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800 dark:text-zinc-100">{row.label}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug">{row.detail}</p>
+                  <p className="text-caption font-semibold text-slate-800 dark:text-zinc-100">{row.label}</p>
+                  <p className="text-caption text-slate-500 dark:text-zinc-400 leading-snug">{row.detail}</p>
                 </div>
-                <span className="shrink-0 rounded-lg bg-white dark:bg-zinc-900 border border-rose-100 dark:border-rose-900/50 px-2 py-1 text-xs font-bold tabular-nums text-rose-700 dark:text-rose-300">
+                <span className="shrink-0 rounded-lg bg-white dark:bg-zinc-900 border border-rose-100 dark:border-rose-900/50 px-2 py-1 text-caption font-bold tabular-nums text-rose-700 dark:text-rose-300">
                   {value(row.count)}
                 </span>
               </div>
             ))}
           </div>
-          <p className="pt-3 text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+          <p className="pt-3 text-caption text-slate-500 dark:text-zinc-400 leading-relaxed">
             Produk yang sudah memiliki riwayat transaksi/stok tidak bisa dihapus dari database. Identitasnya dibersihkan dan disembunyikan dari daftar agar laporan lama tetap terbaca.
           </p>
         </section>
@@ -2849,24 +2849,24 @@ function TabResetData() {
               <ShieldCheck className="w-4 h-4" />
             </span>
             <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">Tidak dihapus</h4>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400">Data ini tetap utuh setelah reset</p>
+              <h4 className="text-body font-bold text-slate-900 dark:text-zinc-100">Tidak dihapus</h4>
+              <p className="text-caption text-slate-500 dark:text-zinc-400">Data ini tetap utuh setelah reset</p>
             </div>
           </div>
           <div className="divide-y divide-emerald-100 dark:divide-emerald-900/40">
             {safeRows.map((row) => (
               <div key={row.label} className="flex items-start justify-between gap-3 py-2.5">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800 dark:text-zinc-100">{row.label}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug">{row.detail}</p>
+                  <p className="text-caption font-semibold text-slate-800 dark:text-zinc-100">{row.label}</p>
+                  <p className="text-caption text-slate-500 dark:text-zinc-400 leading-snug">{row.detail}</p>
                 </div>
-                <span className="shrink-0 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-100 dark:border-emerald-900/50 px-2 py-1 text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                <span className="shrink-0 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-100 dark:border-emerald-900/50 px-2 py-1 text-caption font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                   {value(row.count)}
                 </span>
               </div>
             ))}
           </div>
-          <p className="pt-3 text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+          <p className="pt-3 text-caption text-slate-500 dark:text-zinc-400 leading-relaxed">
             Piutang pelanggan, riwayat transaksi, dan data member tidak ikut terhapus. Sistem memeriksa ulang jumlahnya sebelum perubahan disimpan.
           </p>
         </section>
@@ -2878,8 +2878,8 @@ function TabResetData() {
             <Lock className="w-4 h-4" />
           </span>
           <div>
-            <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">Aksi sensitif — butuh otorisasi</p>
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-caption font-bold text-slate-900 dark:text-zinc-100">Aksi sensitif — butuh otorisasi</p>
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
               Reset hanya bisa dilakukan Pemilik Toko dengan PIN Owner dan konfirmasi tertulis. Proses ini tidak dapat dibatalkan.
             </p>
           </div>
@@ -2894,7 +2894,7 @@ function TabResetData() {
             setModalOpen(true);
           }}
           disabled={loadingCounts || !counts}
-          className="shrink-0 h-10 px-5 rounded-xl bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="shrink-0 h-10 px-5 rounded-xl bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white text-caption font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           Mulai reset data master
@@ -2917,8 +2917,8 @@ function TabResetData() {
                   <AlertCircle className="w-4 h-4" />
                 </span>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">Reset data master?</h3>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                  <h3 className="text-body font-bold text-slate-900 dark:text-zinc-100">Reset data master?</h3>
+                  <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
                     Produk &amp; harga, satuan &amp; konversi, kategori, grup produk, dan promo akan dikosongkan. Data Piutang, transaksi, dan member tetap aman.
                   </p>
                 </div>
@@ -2964,7 +2964,7 @@ function TabResetData() {
             </div>
 
             {error && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-[11px] flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-caption flex items-start gap-2">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -2975,14 +2975,14 @@ function TabResetData() {
                 type="button"
                 onClick={closeModal}
                 disabled={resetting}
-                className="h-10 px-4 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer"
+                className="h-10 px-4 rounded-xl border border-slate-200 dark:border-zinc-700 text-caption font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={resetting || !/^\d{6}$/.test(pin) || confirmation !== "RESET"}
-                className="h-10 px-4 rounded-xl bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white text-xs font-bold transition-all cursor-pointer"
+                className="h-10 px-4 rounded-xl bg-[#F0090F] hover:bg-[#D6080E] active:scale-95 disabled:opacity-50 text-white text-caption font-bold transition-all cursor-pointer"
               >
                 {resetting ? "Mereset..." : "Ya, Reset Data Master"}
               </button>
@@ -3003,16 +3003,16 @@ function PengaturanContent() {
     <div className="space-y-4 w-full pb-12 select-none">
       {/* Header Flat */}
       <div className="pb-6 border-b border-slate-200 dark:border-zinc-800">
-        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+        <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
           Pengaturan Sistem &amp; Pengguna
         </h2>
-        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+        <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
           Pusat kendali operasional toko, manajemen staf kasir, dan keamanan otorisasi Owner.
         </p>
       </div>
 
       {/* Tabs Garis Bawah */}
-      <div className="flex items-center gap-6 overflow-x-auto border-b border-slate-200 dark:border-zinc-800 text-xs">
+      <div className="flex items-center gap-6 overflow-x-auto border-b border-slate-200 dark:border-zinc-800 text-caption">
         <button
           onClick={() => router.push("/owner/pengaturan")}
           className={`pb-3 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${

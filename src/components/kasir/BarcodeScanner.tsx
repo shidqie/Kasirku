@@ -473,7 +473,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
           <button
             type="button"
             onClick={() => handleModeChange("1D")}
-            className={`flex-1 h-8 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex-1 h-8 rounded-lg text-caption font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               scanMode === "1D"
                 ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs"
                 : "text-slate-500 dark:text-zinc-400 hover:text-slate-800"
@@ -485,7 +485,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
           <button
             type="button"
             onClick={() => handleModeChange("ALL")}
-            className={`flex-1 h-8 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex-1 h-8 rounded-lg text-caption font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               scanMode === "ALL"
                 ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs"
                 : "text-slate-500 dark:text-zinc-400 hover:text-slate-800"
@@ -527,7 +527,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
               </div>
 
               {engineLabel && (
-                <span className="absolute top-2.5 left-3 px-2 py-0.5 rounded-full bg-black/50 text-[10px] font-semibold text-white/80 backdrop-blur-xs">
+                <span className="absolute top-2.5 left-3 px-2 py-0.5 rounded-full bg-black/50 text-micro font-semibold text-white/80 backdrop-blur-xs">
                   {engineLabel}
                 </span>
               )}
@@ -538,7 +538,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
           {status === "starting" && (
             <div className="absolute inset-0 bg-zinc-950/80 flex flex-col items-center justify-center gap-2 text-white">
               <RefreshCw className="w-6 h-6 animate-spin text-emerald-400" />
-              <span className="text-xs font-medium">Menyalakan kamera...</span>
+              <span className="text-caption font-medium">Menyalakan kamera...</span>
             </div>
           )}
 
@@ -546,13 +546,13 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
           {status === "error" && (
             <div className="absolute inset-0 bg-zinc-950/90 p-5 flex flex-col items-center justify-center text-center gap-3 text-white">
               <AlertCircle className="w-8 h-8 text-rose-400" />
-              <p className="text-xs text-slate-200 max-w-xs leading-relaxed">
+              <p className="text-caption text-slate-200 max-w-xs leading-relaxed">
                 {errorMessage}
               </p>
               <button
                 type="button"
                 onClick={() => start()}
-                className="h-10 px-4 rounded-xl bg-white text-zinc-900 text-xs font-semibold cursor-pointer active:scale-95"
+                className="h-10 px-4 rounded-xl bg-white text-zinc-900 text-caption font-semibold cursor-pointer active:scale-95"
               >
                 Coba Lagi
               </button>
@@ -566,7 +566,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
                 <button
                   type="button"
                   onClick={handleSwitchCamera}
-                  className="h-10 px-3 rounded-xl bg-black/60 hover:bg-black/75 text-white text-xs font-semibold backdrop-blur-xs flex items-center gap-1.5 cursor-pointer"
+                  className="h-10 px-3 rounded-xl bg-black/60 hover:bg-black/75 text-white text-caption font-semibold backdrop-blur-xs flex items-center gap-1.5 cursor-pointer"
                   title="Ganti kamera"
                 >
                   <SwitchCamera className="w-4 h-4" />
@@ -578,7 +578,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
                 <button
                   type="button"
                   onClick={toggleTorch}
-                  className={`h-10 px-3 rounded-xl text-xs font-semibold backdrop-blur-xs flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`h-10 px-3 rounded-xl text-caption font-semibold backdrop-blur-xs flex items-center gap-1.5 cursor-pointer transition-colors ${
                     torchOn
                       ? "bg-amber-400 text-zinc-950"
                       : "bg-black/60 hover:bg-black/75 text-white"
@@ -615,7 +615,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
               <button
                 type="button"
                 onClick={() => setShowManual((v) => !v)}
-                className="h-10 px-3 rounded-xl bg-black/60 hover:bg-black/75 text-white text-xs font-semibold backdrop-blur-xs flex items-center gap-1.5 cursor-pointer"
+                className="h-10 px-3 rounded-xl bg-black/60 hover:bg-black/75 text-white text-caption font-semibold backdrop-blur-xs flex items-center gap-1.5 cursor-pointer"
                 title="Ketik kode manual"
               >
                 <Keyboard className="w-4 h-4" />
@@ -626,7 +626,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
                 <button
                   type="button"
                   onClick={() => start()}
-                  className="h-10 px-3 rounded-xl bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="h-10 px-3 rounded-xl bg-emerald-500 text-white text-caption font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Camera className="w-4 h-4" />
                   <span>Mulai</span>
@@ -644,12 +644,12 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
               placeholder="Ketik angka barcode lalu tekan Enter..."
-              className="flex-1 h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-body font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
               autoFocus
             />
             <button
               type="submit"
-              className="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-caption font-semibold cursor-pointer"
             >
               Gunakan
             </button>

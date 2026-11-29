@@ -1111,7 +1111,7 @@ export default function MemberDetailPage() {
       <div className="pb-2">
         <button
           onClick={() => router.push("/member")}
-          className="inline-flex items-center gap-1.5 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white font-medium text-caption transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Kembali ke Daftar Pelanggan</span>
@@ -1121,10 +1121,10 @@ export default function MemberDetailPage() {
       {/* Header Profil Member (Flat Editorial Style) */}
       <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+          <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
             {member.nama}
           </h2>
-          <p className="text-xs font-sans text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-caption font-sans text-slate-500 dark:text-zinc-400 mt-1">
             No. HP: {member.telepon || "-"} · Alamat: {member.alamat || "-"}
           </p>
         </div>
@@ -1140,7 +1140,7 @@ export default function MemberDetailPage() {
               setPayUangDiterima(member.saldoUtangCache);
               setIsPayOpen(true);
             }}
-            className="h-9 px-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-40 text-white font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="h-9 px-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-40 text-white font-semibold rounded-xl text-caption transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
             title="Terima Pembayaran"
           >
             <span>Bayar</span>
@@ -1150,7 +1150,7 @@ export default function MemberDetailPage() {
           <button
             type="button"
             onClick={handleOpenManualKasbon}
-            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-caption transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
             title="Tambah Kasbon Manual"
           >
             <Plus className="w-3.5 h-3.5 text-[#F0090F]" />
@@ -1161,7 +1161,7 @@ export default function MemberDetailPage() {
           <button
             type="button"
             onClick={handleDownloadPDF}
-            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-xs transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-caption transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
             title="Unduh Rincian Bon (PDF)"
           >
             <FileText className="w-3.5 h-3.5 text-blue-500" />
@@ -1177,7 +1177,7 @@ export default function MemberDetailPage() {
             <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-100 dark:border-emerald-800/40">
               <CheckCircle className="w-4 h-4" />
             </div>
-            <div className="flex-1 text-xs">
+            <div className="flex-1 text-caption">
               <p className="font-bold text-slate-900 dark:text-zinc-100 mb-0.5">Berhasil!</p>
               <p className="text-slate-600 dark:text-zinc-300 leading-relaxed font-medium">{success}</p>
             </div>
@@ -1196,7 +1196,7 @@ export default function MemberDetailPage() {
             <div className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5 border border-rose-100 dark:border-rose-800/40">
               <AlertCircle className="w-4 h-4" />
             </div>
-            <div className="flex-1 text-xs">
+            <div className="flex-1 text-caption">
               <p className="font-bold text-slate-900 dark:text-zinc-100 mb-0.5">Terjadi Kendala</p>
               <p className="text-slate-600 dark:text-zinc-300 leading-relaxed font-medium">{error}</p>
             </div>
@@ -1217,30 +1217,30 @@ export default function MemberDetailPage() {
           {/* 1. Nama member */}
           <div className="py-5 md:pr-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+              <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
                 Nama Pelanggan
               </span>
               <button
                 type="button"
                 onClick={handleOpenManageMembers}
-                className="text-xs text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white font-medium underline underline-offset-4 cursor-pointer"
+                className="text-caption text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white font-medium underline underline-offset-4 cursor-pointer"
               >
                 {member.subMembers && member.subMembers.length > 0 ? "Kelola Anggota" : "+ Tambah Anggota"}
               </button>
             </div>
-            <p className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1">
+            <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1">
               {member.nama}
             </p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               {member.telepon || "Tanpa No HP"} {member.alamat ? `· ${member.alamat}` : ""}
             </p>
             {member.subMembers && member.subMembers.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                <span className="text-[11px] text-slate-400">Anggota:</span>
+                <span className="text-caption text-slate-400">Anggota:</span>
                 {member.subMembers.map((subName: string) => (
                   <span
                     key={subName}
-                    className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-[11px] font-medium text-slate-700 dark:text-zinc-300"
+                    className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-caption font-medium text-slate-700 dark:text-zinc-300"
                   >
                     {subName}
                   </span>
@@ -1252,7 +1252,7 @@ export default function MemberDetailPage() {
           {/* 2. Limit semua maks + Progress Bar */}
           <div className="py-5 md:px-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+              <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
                 Limit Kasbon
               </span>
               <button
@@ -1261,12 +1261,12 @@ export default function MemberDetailPage() {
                   setNewLimitKasbon(limitMax);
                   setIsEditLimitOpen(true);
                 }}
-                className="text-xs text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white font-medium underline underline-offset-4 cursor-pointer"
+                className="text-caption text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white font-medium underline underline-offset-4 cursor-pointer"
               >
                 Ubah Limit Kasbon
               </button>
             </div>
-            <p className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
+            <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
               {formatRupiah(limitMax)}
             </p>
             <div className="w-full h-1 bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden mt-2.5">
@@ -1275,7 +1275,7 @@ export default function MemberDetailPage() {
                 style={{ width: `${limitUsagePct}%` }}
               />
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1.5">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1.5">
               Sisa limit{" "}
               <strong className="text-slate-800 dark:text-zinc-200 font-semibold tabular-nums">
                 {formatRupiah(sisaLimit)}
@@ -1285,13 +1285,13 @@ export default function MemberDetailPage() {
 
           {/* 3. Total hutang */}
           <div className="py-5 md:pl-6">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+            <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
               Total hutang
             </span>
-            <p className="text-2xl font-bold text-rose-600 dark:text-rose-500 mt-1 tabular-nums">
+            <p className="text-heading font-bold text-rose-600 dark:text-rose-500 mt-1 tabular-nums">
               {formatRupiah(member.saldoUtangCache)}
             </p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               {member.saldoUtangCache > 0 ? "Belum lunas" : "Lunas"}
             </p>
           </div>
@@ -1304,7 +1304,7 @@ export default function MemberDetailPage() {
           <div className="flex items-center gap-6">
             <button
               onClick={() => setActiveTab("KASBON")}
-              className={`pb-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+              className={`pb-3 text-caption font-semibold border-b-2 transition-colors cursor-pointer ${
                 activeTab === "KASBON"
                   ? "border-slate-900 text-slate-900 dark:border-white dark:text-white"
                   : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
@@ -1314,7 +1314,7 @@ export default function MemberDetailPage() {
             </button>
             <button
               onClick={() => setActiveTab("PEMBAYARAN")}
-              className={`pb-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+              className={`pb-3 text-caption font-semibold border-b-2 transition-colors cursor-pointer ${
                 activeTab === "PEMBAYARAN"
                   ? "border-slate-900 text-slate-900 dark:border-white dark:text-white"
                   : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
@@ -1324,7 +1324,7 @@ export default function MemberDetailPage() {
             </button>
             <button
               onClick={() => setActiveTab("LOG")}
-              className={`pb-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+              className={`pb-3 text-caption font-semibold border-b-2 transition-colors cursor-pointer ${
                 activeTab === "LOG"
                   ? "border-slate-900 text-slate-900 dark:border-white dark:text-white"
                   : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
@@ -1341,7 +1341,7 @@ export default function MemberDetailPage() {
                 setSortOrder((prev) => (prev === "ASC" ? "DESC" : "ASC"));
                 setBonPage(1);
               }}
-              className="pb-3 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="pb-3 inline-flex items-center gap-1 text-caption font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               title="Klik untuk mengubah urutan tanggal nota"
             >
               <span>{sortOrder === "ASC" ? "Terlama dulu ↓" : "Terbaru dulu ↑"}</span>
@@ -1357,8 +1357,8 @@ export default function MemberDetailPage() {
               {allKasbonEntries.length === 0 ? (
                 <div className="text-center py-12 text-slate-400">
                   <Receipt className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                  <p className="text-xs font-semibold">Belum ada transaksi kasbon yang tercatat.</p>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-caption font-semibold">Belum ada transaksi kasbon yang tercatat.</p>
+                  <p className="text-caption text-slate-400 mt-1">
                     Catat kasbon dari Kasir (POS) atau klik tombol &quot;Tambah Kasbon Manual&quot; di atas.
                   </p>
                 </div>
@@ -1394,32 +1394,32 @@ export default function MemberDetailPage() {
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-bold text-xs text-slate-900 dark:text-zinc-100">
+                                  <span className="font-bold text-caption text-slate-900 dark:text-zinc-100">
                                     {bonCode}
                                   </span>
-                                  <span className="text-[11px] font-mono text-slate-400">
+                                  <span className="text-caption font-mono text-slate-400">
                                     {cleanLabel}
                                   </span>
                                   {payStatus === "LUNAS" ? (
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/80">
+                                    <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/80">
                                       Lunas
                                     </span>
                                   ) : payStatus === "CICIL" ? (
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-600 border border-amber-200/80">
+                                    <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-amber-50 text-amber-600 border border-amber-200/80">
                                       Cicilan{payInfo && payInfo.terbayar > 0 ? ` · Sisa Tagihan ${formatRupiah(sisaTagihan)}` : ""}
                                     </span>
                                   ) : (
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-600 border border-rose-200/80">
+                                    <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-rose-50 text-rose-600 border border-rose-200/80">
                                       Belum Lunas
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-slate-500 mt-1">
+                                <p className="text-caption text-slate-500 mt-1">
                                   {formatDayDate(bon.dibuatPada)} · {totalBarang} barang
                                 </p>
                               </div>
                               <div className="text-right shrink-0 flex items-center gap-2">
-                                <span className="font-bold text-sm text-slate-900 dark:text-zinc-100 tabular-nums">
+                                <span className="font-bold text-body text-slate-900 dark:text-zinc-100 tabular-nums">
                                   {formatRupiah(bon.sisa > 0 ? bon.sisa : bon.total)}
                                 </span>
                                 <ChevronDown
@@ -1432,7 +1432,7 @@ export default function MemberDetailPage() {
 
                             {isExpanded && (
                               <div className="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800 space-y-2.5 bg-slate-50/60 dark:bg-zinc-900/60">
-                                <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-3 space-y-2 text-xs">
+                                <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-3 space-y-2 text-caption">
                                   <div className="flex items-center justify-between">
                                     <span className="font-bold text-slate-900 dark:text-zinc-100">{bonCode}</span>
                                     <span className="text-slate-600 dark:text-zinc-300 font-medium">{formatDayDate(bon.dibuatPada)}</span>
@@ -1448,17 +1448,17 @@ export default function MemberDetailPage() {
                                   return (
                                     <div
                                       key={sub.id || sIdx}
-                                      className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-3 space-y-2 text-xs"
+                                      className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-3 space-y-2 text-caption"
                                     >
                                       <div className="flex items-center justify-between gap-2">
                                         <span className="font-bold text-slate-900 dark:text-zinc-100">
                                           Pengambilan {sIdx + 1}
                                         </span>
-                                        <span className="text-[11px] font-medium text-slate-500 tabular-nums">
+                                        <span className="text-caption font-medium text-slate-500 tabular-nums">
                                           {subJam} WIB
                                         </span>
                                       </div>
-                                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 pb-2 border-b border-slate-100 dark:border-zinc-800">
+                                      <p className="text-caption text-slate-500 dark:text-zinc-400 pb-2 border-b border-slate-100 dark:border-zinc-800">
                                         Diambil oleh{" "}
                                         <strong className="font-semibold text-slate-900 dark:text-zinc-100">
                                           {sub.pengambil}
@@ -1476,7 +1476,7 @@ export default function MemberDetailPage() {
                                         )}
                                       </p>
                                       <div className="overflow-x-auto">
-                                        <table className="w-full text-[11px]">
+                                        <table className="w-full text-caption">
                                           <thead>
                                             <tr className="text-slate-400 border-b border-slate-100 dark:border-zinc-800">
                                               <th className="py-1.5 text-left font-semibold">Barang</th>
@@ -1507,7 +1507,7 @@ export default function MemberDetailPage() {
                                   );
                                 })}
                                 <div className="flex items-center justify-between pt-1">
-                                  <div className="text-xs text-slate-500 space-y-0.5">
+                                  <div className="text-caption text-slate-500 space-y-0.5">
                                     <div>
                                       Total Bon: <strong className="text-slate-900 dark:text-zinc-100 tabular-nums">{formatRupiah(bon.total)}</strong>
                                     </div>
@@ -1525,7 +1525,7 @@ export default function MemberDetailPage() {
                                     type="button"
                                     disabled={member.saldoUtangCache <= 0}
                                     onClick={() => handleOpenPayForBon(bon)}
-                                    className="h-9 px-3.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold disabled:opacity-40"
+                                    className="h-9 px-3.5 rounded-xl bg-emerald-600 text-white text-caption font-semibold disabled:opacity-40"
                                   >
                                     Bayar bon ini
                                   </button>
@@ -1537,8 +1537,8 @@ export default function MemberDetailPage() {
                       })}
                   </div>
 
-                  <table className="hidden md:table w-full text-left text-xs text-slate-600 dark:text-zinc-300">
-                    <thead className="sticky top-0 z-10 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 text-xs font-medium text-slate-500 dark:text-zinc-400">
+                  <table className="hidden md:table w-full text-left text-caption text-slate-600 dark:text-zinc-300">
+                    <thead className="sticky top-0 z-10 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 text-caption font-medium text-slate-500 dark:text-zinc-400">
                       <tr>
                         <th className="py-3 pr-4">ID Bon</th>
                         <th className="py-3 px-4">Tanggal</th>
@@ -1577,7 +1577,7 @@ export default function MemberDetailPage() {
                                 <span className="font-semibold text-slate-900 dark:text-zinc-100">
                                   {bonCode}
                                 </span>
-                                <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-500 ml-1.5">
+                                <span className="text-caption font-mono text-slate-400 dark:text-zinc-500 ml-1.5">
                                   {cleanLabel}
                                 </span>
                               </td>
@@ -1590,22 +1590,22 @@ export default function MemberDetailPage() {
                               <td className="py-3.5 px-4 text-right font-bold text-slate-900 dark:text-zinc-100 tabular-nums whitespace-nowrap">
                                 <div>{formatRupiah(bon.sisa > 0 ? bon.sisa : bon.total)}</div>
                                 {payStatus === "CICIL" && payInfo && payInfo.terbayar > 0 && (
-                                  <div className="text-[10px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">
+                                  <div className="text-micro font-medium text-amber-600 dark:text-amber-400 mt-0.5">
                                     Sudah Dibayar {formatRupiah(totalSudahDibayar)} · Sisa Tagihan {formatRupiah(sisaTagihan)}
                                   </div>
                                 )}
                               </td>
                               <td className="py-3.5 px-4 text-center whitespace-nowrap">
                                 {payStatus === "LUNAS" ? (
-                                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/80">
+                                  <span className="px-2 py-0.5 rounded-full text-caption font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/80">
                                     Lunas
                                   </span>
                                 ) : payStatus === "CICIL" ? (
-                                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-600 border border-amber-200/80">
+                                  <span className="px-2 py-0.5 rounded-full text-caption font-semibold bg-amber-50 text-amber-600 border border-amber-200/80">
                                     Cicilan
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200/80">
+                                  <span className="px-2 py-0.5 rounded-full text-caption font-semibold bg-rose-50 text-rose-600 border border-rose-200/80">
                                     Belum Lunas
                                   </span>
                                 )}
@@ -1617,7 +1617,7 @@ export default function MemberDetailPage() {
                                     e.stopPropagation();
                                     toggleExpandBon(bon.id);
                                   }}
-                                  className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
+                                  className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
                                 >
                                   <span>{isExpanded ? "Tutup" : "Detail"}</span>
                                   <ChevronDown
@@ -1641,24 +1641,24 @@ export default function MemberDetailPage() {
                                     {/* Header Standar Format Bon */}
                                     <div className="space-y-2 pb-3 border-b border-slate-200 dark:border-zinc-800">
                                       <div className="flex items-center justify-between gap-3">
-                                        <span className="text-sm font-extrabold text-slate-900 dark:text-zinc-100 tracking-wide">
+                                        <span className="text-body font-extrabold text-slate-900 dark:text-zinc-100 tracking-wide">
                                           {bonCode}
                                         </span>
                                         {payStatus === "LUNAS" ? (
-                                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/80">
+                                          <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/80">
                                             Lunas
                                           </span>
                                         ) : payStatus === "CICIL" ? (
-                                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-600 border border-amber-200/80">
+                                          <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-amber-50 text-amber-600 border border-amber-200/80">
                                             Cicilan
                                           </span>
                                         ) : (
-                                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200/80">
+                                          <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-rose-50 text-rose-600 border border-rose-200/80">
                                             Belum Lunas
                                           </span>
                                         )}
                                       </div>
-                                      <div className="flex items-center justify-between text-xs">
+                                      <div className="flex items-center justify-between text-caption">
                                         <span className="text-slate-500 dark:text-zinc-400">Tanggal</span>
                                         <span className="font-semibold text-slate-900 dark:text-zinc-100">
                                           {formatDayDate(bon.dibuatPada)}
@@ -1681,7 +1681,7 @@ export default function MemberDetailPage() {
                                             className="py-3.5 first:pt-0 last:pb-0 space-y-2.5"
                                           >
                                             <div className="flex items-center justify-between gap-2">
-                                              <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">
+                                              <span className="text-caption font-bold text-slate-900 dark:text-zinc-100">
                                                 Pengambilan {sIdx + 1}
                                               </span>
                                               <div className="flex items-center gap-2.5">
@@ -1689,19 +1689,19 @@ export default function MemberDetailPage() {
                                                   <button
                                                     type="button"
                                                     onClick={() => handleRequestEditBon(sub)}
-                                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 hover:text-amber-700 underline underline-offset-2 cursor-pointer"
+                                                    className="inline-flex items-center gap-1 text-caption font-medium text-amber-600 hover:text-amber-700 underline underline-offset-2 cursor-pointer"
                                                   >
                                                     <Pencil className="w-3 h-3" />
                                                     <span>Edit</span>
                                                   </button>
                                                 )}
-                                                <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 tabular-nums">
+                                                <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 tabular-nums">
                                                   {subJam} WIB
                                                 </span>
                                               </div>
                                             </div>
 
-                                            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                                            <p className="text-caption text-slate-500 dark:text-zinc-400">
                                               Diambil oleh{" "}
                                               <strong className="font-semibold text-slate-900 dark:text-zinc-100">
                                                 {sub.pengambil}
@@ -1721,7 +1721,7 @@ export default function MemberDetailPage() {
 
                                             {/* Tabel Barang, Qty, Harga Satuan, Subtotal */}
                                             <div className="overflow-x-auto">
-                                              <table className="w-full text-xs">
+                                              <table className="w-full text-caption">
                                                 <thead>
                                                   <tr className="text-slate-500 dark:text-zinc-400 border-b border-slate-100 dark:border-zinc-800">
                                                     <th className="py-2 text-left font-semibold">Barang</th>
@@ -1760,7 +1760,7 @@ export default function MemberDetailPage() {
                                             </div>
 
                                             {(sub.keterangan || (bon.subEntries?.length > 1)) && (
-                                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-caption">
                                                 <div className="text-slate-500 dark:text-zinc-400 italic">
                                                   {sub.keterangan ? `Catatan: "${sub.keterangan}"` : ""}
                                                 </div>
@@ -1780,7 +1780,7 @@ export default function MemberDetailPage() {
                                     </div>
 
                                     {/* Ringkasan Perhitungan Konsisten */}
-                                    <div className="pt-3 border-t border-slate-200 dark:border-zinc-800 space-y-1.5 text-xs max-w-xs ml-auto">
+                                    <div className="pt-3 border-t border-slate-200 dark:border-zinc-800 space-y-1.5 text-caption max-w-xs ml-auto">
                                       <div className="flex justify-between text-slate-500 dark:text-zinc-400">
                                         <span>Subtotal</span>
                                         <span className="font-medium text-slate-800 dark:text-zinc-200 tabular-nums">
@@ -1801,7 +1801,7 @@ export default function MemberDetailPage() {
                                       </div>
                                       <div className="flex justify-between items-baseline pt-2 mt-2 border-t border-slate-200 dark:border-zinc-800">
                                         <span
-                                          className={`text-xs font-semibold ${
+                                          className={`text-caption font-semibold ${
                                             sisaTagihan <= 0
                                               ? "text-emerald-600 dark:text-emerald-400"
                                               : "text-rose-600 dark:text-rose-500"
@@ -1810,7 +1810,7 @@ export default function MemberDetailPage() {
                                           Sisa Tagihan
                                         </span>
                                         <span
-                                          className={`text-sm font-bold tabular-nums ${
+                                          className={`text-body font-bold tabular-nums ${
                                             sisaTagihan <= 0
                                               ? "text-emerald-600 dark:text-emerald-400"
                                               : "text-rose-600 dark:text-rose-500"
@@ -1822,13 +1822,13 @@ export default function MemberDetailPage() {
                                     </div>
 
                                     {/* Footer Aksi Bon */}
-                                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-caption">
                                       <div>
                                         {isManual ? (
                                           <button
                                             type="button"
                                             onClick={() => handleRequestEditBon(bon)}
-                                            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white underline underline-offset-4 cursor-pointer"
+                                            className="inline-flex items-center gap-1 text-caption font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white underline underline-offset-4 cursor-pointer"
                                           >
                                             <Lock className="w-3 h-3 text-amber-500" />
                                             <span>Edit Bon (PIN Owner)</span>
@@ -1844,7 +1844,7 @@ export default function MemberDetailPage() {
                                         type="button"
                                         disabled={member.saldoUtangCache <= 0}
                                         onClick={() => handleOpenPayForBon(bon)}
-                                        className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 underline underline-offset-4 disabled:opacity-40 disabled:no-underline cursor-pointer"
+                                        className="text-caption font-semibold text-emerald-600 hover:text-emerald-700 underline underline-offset-4 disabled:opacity-40 disabled:no-underline cursor-pointer"
                                       >
                                         Bayar bon ini
                                       </button>
@@ -1876,8 +1876,8 @@ export default function MemberDetailPage() {
           {activeTab === "PEMBAYARAN" && (
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
             <div className="flex-1 min-h-0 overflow-auto">
-              <table className="w-full text-left text-xs text-slate-600 dark:text-zinc-300">
-                <thead className="sticky top-0 z-10 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 text-xs font-medium text-slate-500 dark:text-zinc-400">
+              <table className="w-full text-left text-caption text-slate-600 dark:text-zinc-300">
+                <thead className="sticky top-0 z-10 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 text-caption font-medium text-slate-500 dark:text-zinc-400">
                   <tr>
                     <th className="py-3 pr-4">No. Bukti</th>
                     <th className="py-3 px-4">Waktu</th>
@@ -1919,7 +1919,7 @@ export default function MemberDetailPage() {
                             <button
                               type="button"
                               onClick={() => setPreviewBuktiUrl(p.buktiUrl)}
-                              className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
+                              className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
                             >
                               <ImageIcon className="w-3.5 h-3.5" />
                               <span>Lihat</span>
@@ -1955,12 +1955,12 @@ export default function MemberDetailPage() {
                 {loadingLog ? (
                   <div className="flex items-center justify-center py-16 text-slate-400 dark:text-zinc-500">
                     <div className="animate-spin w-5 h-5 border-2 border-current border-t-transparent rounded-full mr-2" />
-                    <span className="text-sm">Memuat riwayat...</span>
+                    <span className="text-body">Memuat riwayat...</span>
                   </div>
                 ) : activityLogs.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-400 dark:text-zinc-500">
                     <History className="w-10 h-10 opacity-30" />
-                    <p className="text-sm">Belum ada riwayat perubahan tercatat.</p>
+                    <p className="text-body">Belum ada riwayat perubahan tercatat.</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-slate-100 dark:divide-zinc-800">
@@ -2006,20 +2006,20 @@ export default function MemberDetailPage() {
                           <div className="flex-1 min-w-0">
                             {/* Aksi + waktu */}
                             <div className="flex items-start justify-between gap-2">
-                              <span className={`text-xs font-semibold ${
+                              <span className={`text-caption font-semibold ${
                                 isDestructive ? "text-rose-600 dark:text-rose-400"
                                 : isCreate ? "text-emerald-700 dark:text-emerald-400"
                                 : "text-slate-800 dark:text-zinc-200"
                               }`}>{label}</span>
-                              <span className="text-[11px] text-slate-400 dark:text-zinc-500 whitespace-nowrap shrink-0">{waktuStr}</span>
+                              <span className="text-caption text-slate-400 dark:text-zinc-500 whitespace-nowrap shrink-0">{waktuStr}</span>
                             </div>
 
                             {/* Oleh siapa */}
-                            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 flex items-center gap-1">
+                            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5 flex items-center gap-1">
                               <UserIcon className="w-3 h-3" />
                               <span>{log.user?.nama || "Sistem"}</span>
                               {log.role && (
-                                <span className="ml-1 px-1.5 py-px rounded bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-[10px] font-medium">
+                                <span className="ml-1 px-1.5 py-px rounded bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-micro font-medium">
                                   {log.role}
                                 </span>
                               )}
@@ -2027,7 +2027,7 @@ export default function MemberDetailPage() {
 
                             {/* Detail perubahan jika ada sesudahJson */}
                             {log.sesudahJson && typeof log.sesudahJson === "object" && Object.keys(log.sesudahJson).length > 0 && (
-                              <div className="mt-1.5 p-2 rounded-lg bg-slate-50 dark:bg-zinc-800/60 text-[11px] text-slate-600 dark:text-zinc-300 space-y-0.5">
+                              <div className="mt-1.5 p-2 rounded-lg bg-slate-50 dark:bg-zinc-800/60 text-caption text-slate-600 dark:text-zinc-300 space-y-0.5">
                                 {Object.entries(log.sesudahJson as Record<string, unknown>).map(([k, v]) => {
                                   const before = log.sebelumJson && typeof log.sebelumJson === "object"
                                     ? (log.sebelumJson as Record<string, unknown>)[k]
@@ -2092,10 +2092,10 @@ export default function MemberDetailPage() {
             {/* Header Drawer */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-zinc-800 shrink-0">
               <div>
-                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                   Terima Pembayaran
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-caption text-slate-500 mt-0.5">
                   <span className="font-medium text-slate-700 dark:text-zinc-300">{member.nama}</span>
                   {" · "}
                   <span>Total Utang: <strong className="text-rose-600">{formatRupiah(member.saldoUtangCache)}</strong></span>
@@ -2123,7 +2123,7 @@ export default function MemberDetailPage() {
                   const sudahBayar = bonInfo?.terbayar ?? 0;
                   const sisaBon = bonInfo?.sisaBon ?? totalBon;
                   return (
-                    <div className="rounded-xl bg-slate-50/90 dark:bg-zinc-800/70 border border-slate-200/80 dark:border-zinc-700 p-3 space-y-1.5 text-xs">
+                    <div className="rounded-xl bg-slate-50/90 dark:bg-zinc-800/70 border border-slate-200/80 dark:border-zinc-700 p-3 space-y-1.5 text-caption">
                       <div className="flex items-center justify-between">
                         <span className="text-slate-500">
                           Membayar <strong className="text-slate-800 dark:text-zinc-200">{selectedBonToPay.label}</strong>
@@ -2134,7 +2134,7 @@ export default function MemberDetailPage() {
                       </div>
                       {sudahBayar > 0 && (
                         <>
-                          <div className="flex items-center justify-between text-[11px] text-emerald-600 dark:text-emerald-400">
+                          <div className="flex items-center justify-between text-caption text-emerald-600 dark:text-emerald-400">
                             <span>Sudah dibayar (Cicilan)</span>
                             <span className="font-semibold tabular-nums">-{formatRupiah(sudahBayar)}</span>
                           </div>
@@ -2152,13 +2152,13 @@ export default function MemberDetailPage() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[11px] font-medium text-slate-500">
+                    <label className="text-caption font-medium text-slate-500">
                       Jumlah bayar
                     </label>
-                    <span className="text-[11px] text-slate-400">Bisa dicicil</span>
+                    <span className="text-caption text-slate-400">Bisa dicicil</span>
                   </div>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-caption font-semibold text-slate-400">
                       Rp
                     </span>
                     <input
@@ -2173,7 +2173,7 @@ export default function MemberDetailPage() {
                         setPayUangDiterima(val);
                       }}
                       placeholder="0"
-                      className="w-full pl-10 pr-3.5 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-sm font-bold text-right focus:outline-none focus:border-emerald-500"
+                      className="w-full pl-10 pr-3.5 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-body font-bold text-right focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
@@ -2204,7 +2204,7 @@ export default function MemberDetailPage() {
                                 setPayAmount(p.amount);
                                 setPayUangDiterima(p.amount);
                               }}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-lg text-caption font-medium border transition-colors cursor-pointer ${
                                 isSelected
                                   ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold"
                                   : "bg-slate-50/70 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border-slate-200/80 dark:border-zinc-700 hover:bg-slate-100"
@@ -2219,21 +2219,21 @@ export default function MemberDetailPage() {
                   })()}
 
                   {payAmount > member.saldoUtangCache && (
-                    <p className="text-[11px] font-medium text-rose-600 mt-1.5">
+                    <p className="text-caption font-medium text-rose-600 mt-1.5">
                       Nominal melebihi total utang ({formatRupiah(member.saldoUtangCache)})
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1.5">
+                  <label className="text-caption font-medium text-slate-500 block mb-1.5">
                     Metode pembayaran
                   </label>
                   <div className="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl">
                     <button
                       type="button"
                       onClick={() => setPayMethod("TUNAI")}
-                      className={`h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      className={`h-8 rounded-lg text-caption font-semibold transition-all cursor-pointer ${
                         payMethod === "TUNAI"
                           ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs"
                           : "text-slate-500 dark:text-zinc-400 hover:text-slate-800"
@@ -2244,7 +2244,7 @@ export default function MemberDetailPage() {
                     <button
                       type="button"
                       onClick={() => setPayMethod("TRANSFER")}
-                      className={`h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      className={`h-8 rounded-lg text-caption font-semibold transition-all cursor-pointer ${
                         payMethod === "TRANSFER"
                           ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs"
                           : "text-slate-500 dark:text-zinc-400 hover:text-slate-800"
@@ -2258,16 +2258,16 @@ export default function MemberDetailPage() {
                 {payMethod === "TUNAI" && (
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-[11px] font-medium text-slate-500">
+                      <label className="text-caption font-medium text-slate-500">
                         Uang diterima
                       </label>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-caption text-slate-400">
                         Kembalian:{" "}
                         <strong className="text-emerald-600">{formatRupiah(payKembalian)}</strong>
                       </span>
                     </div>
                     <div className="relative">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-caption font-semibold text-slate-400">
                         Rp
                       </span>
                       <input
@@ -2280,7 +2280,7 @@ export default function MemberDetailPage() {
                           setPayUangDiterima(digits ? parseInt(digits, 10) : 0);
                         }}
                         placeholder="0"
-                        className="w-full pl-10 pr-3.5 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-xs font-bold text-right focus:outline-none focus:border-emerald-500"
+                        className="w-full pl-10 pr-3.5 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-caption font-bold text-right focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -2294,7 +2294,7 @@ export default function MemberDetailPage() {
                           key={mode}
                           type="button"
                           onClick={() => setQrisMode(mode)}
-                          className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                          className={`px-3 py-1 rounded-lg text-caption font-bold transition-all cursor-pointer ${
                             qrisMode === mode
                               ? "bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 shadow-xs"
                               : "text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200"
@@ -2342,7 +2342,7 @@ export default function MemberDetailPage() {
                             <button
                               type="button"
                               onClick={() => setIsQrisZoomed(true)}
-                              className="h-8 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="h-8 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-caption font-semibold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <Maximize2 className="w-3.5 h-3.5" />
                               <span>Perbesar QRIS untuk Konsumen</span>
@@ -2350,7 +2350,7 @@ export default function MemberDetailPage() {
                           </div>
 
                           {qrisMode === "DINAMIS" && !hasValidPayload ? (
-                            <p className="text-[11px] text-amber-600 dark:text-amber-400 leading-relaxed">
+                            <p className="text-caption text-amber-600 dark:text-amber-400 leading-relaxed">
                               Kode QRIS toko belum diatur untuk nominal otomatis.{" "}
                               <Link href="/owner/pengaturan?tab=pembayaran" className="underline font-semibold">
                                 Atur di Pengaturan
@@ -2358,7 +2358,7 @@ export default function MemberDetailPage() {
                               atau gunakan mode <strong>QRIS Statis</strong>.
                             </p>
                           ) : qrisMode === "STATIS" && !hasStaticImg && !hasValidPayload ? (
-                            <p className="text-[11px] text-amber-600 dark:text-amber-400 leading-relaxed">
+                            <p className="text-caption text-amber-600 dark:text-amber-400 leading-relaxed">
                               Foto/kode QRIS Statis belum diupload.{" "}
                               <Link href="/owner/pengaturan?tab=pembayaran" className="underline font-semibold">
                                 Upload di Pengaturan Toko
@@ -2366,7 +2366,7 @@ export default function MemberDetailPage() {
                               .
                             </p>
                           ) : (
-                            <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+                            <p className="text-caption text-slate-500 dark:text-zinc-400 leading-relaxed">
                               {qrisMode === "DINAMIS"
                                 ? `Nominal ${formatRupiah(payAmount)} otomatis terisi saat pelanggan scan QRIS.`
                                 : "Pelanggan scan kartu QRIS toko lalu memasukkan nominal secara manual."}
@@ -2379,7 +2379,7 @@ export default function MemberDetailPage() {
                 )}
 
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1.5">
+                  <label className="text-caption font-medium text-slate-500 block mb-1.5">
                     Catatan (opsional)
                   </label>
                   <input
@@ -2387,13 +2387,13 @@ export default function MemberDetailPage() {
                     placeholder="Contoh: Titip lewat tetangga"
                     value={payCatatan}
                     onChange={(e) => setPayCatatan(e.target.value)}
-                    className="w-full px-3.5 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-xs focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-caption focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[11px] font-medium text-slate-500">
+                    <label className="text-caption font-medium text-slate-500">
                       Bukti pembayaran{" "}
                       {payMethod === "TRANSFER" ? (
                         <span className="text-rose-500">*</span>
@@ -2402,7 +2402,7 @@ export default function MemberDetailPage() {
                       )}
                     </label>
                     {payMethod === "TRANSFER" && !payBuktiUrl && (
-                      <span className="text-[11px] text-rose-500 font-medium">
+                      <span className="text-caption text-rose-500 font-medium">
                         Wajib untuk Transfer / QRIS
                       </span>
                     )}
@@ -2415,7 +2415,7 @@ export default function MemberDetailPage() {
                         className="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
                       />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium text-slate-700 dark:text-zinc-200 truncate">
+                        <p className="text-caption font-medium text-slate-700 dark:text-zinc-200 truncate">
                           Foto bukti terpasang
                         </p>
                       </div>
@@ -2430,7 +2430,7 @@ export default function MemberDetailPage() {
                     </div>
                   ) : (
                     <label
-                      className={`flex items-center justify-center gap-2 h-10 px-3 border border-dashed rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                      className={`flex items-center justify-center gap-2 h-10 px-3 border border-dashed rounded-xl text-caption font-medium cursor-pointer transition-colors ${
                         payMethod === "TRANSFER"
                           ? "border-rose-300 hover:border-rose-400 bg-rose-50/30 text-rose-600"
                           : "border-slate-300 dark:border-zinc-700 hover:border-slate-400 bg-slate-50/40 dark:bg-zinc-800/60 hover:bg-slate-50 text-slate-500 dark:text-zinc-300"
@@ -2451,7 +2451,7 @@ export default function MemberDetailPage() {
 
               {/* Sticky Footer */}
               <div className="px-6 py-4 border-t border-slate-100 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900 shrink-0 space-y-3">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-caption">
                   <span className="text-slate-500">Sisa utang setelah bayar</span>
                   <span
                     className={`font-bold tabular-nums ${
@@ -2471,7 +2471,7 @@ export default function MemberDetailPage() {
                     setPayCatatan("");
                     setPayBuktiUrl(null);
                   }}
-                  className="w-1/2 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
+                  className="w-1/2 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
@@ -2483,7 +2483,7 @@ export default function MemberDetailPage() {
                     payAmount > member.saldoUtangCache ||
                     (payMethod === "TRANSFER" && !payBuktiUrl)
                   }
-                  className="w-1/2 h-10 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
+                  className="w-1/2 h-10 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-caption shadow-xs transition-all cursor-pointer"
                 >
                   {submittingPay
                     ? "Menyimpan..."
@@ -2511,7 +2511,7 @@ export default function MemberDetailPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="text-left">
                 <span
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold mb-1.5"
+                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-bold mb-1.5"
                   style={{
                     backgroundColor: "var(--primary-light, #FEE2E2)",
                     color: "var(--primary, #F0090F)",
@@ -2521,7 +2521,7 @@ export default function MemberDetailPage() {
                     ? "QRIS Dinamis • Nominal Otomatis"
                     : "QRIS Statis • Input Nominal Manual"}
                 </span>
-                <h3 className="text-base font-extrabold text-slate-900">
+                <h3 className="text-body-lg font-extrabold text-slate-900">
                   {extractQrisMerchantName(storeInfo?.qrisPayload) || storeInfo?.namaToko || "Scan QRIS"}
                 </h3>
               </div>
@@ -2536,10 +2536,10 @@ export default function MemberDetailPage() {
             </div>
 
             <div className="py-2 px-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-caption font-semibold uppercase tracking-wider text-slate-500">
                 Nominal Pembayaran Piutang
               </p>
-              <p className="text-3xl font-black text-slate-900 tracking-tight mt-0.5">
+              <p className="text-display font-black text-slate-900 tracking-tight mt-0.5">
                 {formatRupiah(payAmount)}
               </p>
             </div>
@@ -2568,7 +2568,7 @@ export default function MemberDetailPage() {
               )}
             </div>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-caption text-slate-500">
               {qrisMode === "DINAMIS"
                 ? `Scan QRIS di atas — nominal ${formatRupiah(payAmount)} otomatis terisi di aplikasi e-wallet / m-banking.`
                 : `Scan QRIS di atas lalu masukkan nominal ${formatRupiah(payAmount)} secara manual.`}
@@ -2588,7 +2588,7 @@ export default function MemberDetailPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h4 className="font-bold text-sm text-slate-800">Bukti Pembayaran</h4>
+              <h4 className="font-bold text-body text-slate-800">Bukti Pembayaran</h4>
               <button
                 type="button"
                 onClick={() => setPreviewBuktiUrl(null)}
@@ -2612,7 +2612,7 @@ export default function MemberDetailPage() {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 space-y-4 font-sans">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-lg text-slate-800">Koreksi Saldo Piutang</h3>
+              <h3 className="font-bold text-title text-slate-800">Koreksi Saldo Piutang</h3>
               <button
                 type="button"
                 onClick={() => setIsAdjustOpen(false)}
@@ -2621,17 +2621,17 @@ export default function MemberDetailPage() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-caption text-slate-500">
               Gunakan angka positif (+) untuk menambah utang, atau angka minus (-) untuk memotong utang.
             </p>
 
             <form onSubmit={handleAdjustDebtSubmit} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
                   Nilai Penyesuaian (+ / -) Rp
                 </label>
                 <div className="relative mt-1.5">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-body font-bold text-slate-400">
                     Rp
                   </span>
                   <input
@@ -2653,13 +2653,13 @@ export default function MemberDetailPage() {
                       setAdjustAmount(isNeg ? -num : num);
                     }}
                     placeholder="0 (ketik - untuk mengurangi)"
-                    className="w-full pl-11 pr-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-sm font-sans font-bold"
+                    className="w-full pl-11 pr-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-body font-sans font-bold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
                   Alasan Koreksi (Wajib)
                 </label>
                 <input
@@ -2668,7 +2668,7 @@ export default function MemberDetailPage() {
                   value={adjustCatatan}
                   onChange={(e) => setAdjustCatatan(e.target.value)}
                   placeholder="Contoh: Kesalahan catat bon fisik"
-                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-body"
                 />
               </div>
 
@@ -2676,14 +2676,14 @@ export default function MemberDetailPage() {
                 <button
                   type="button"
                   onClick={() => setIsAdjustOpen(false)}
-                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm"
+                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-body"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingAdjust || adjustAmount === 0 || !adjustCatatan.trim()}
-                  className="w-1/2 h-11 bg-primary-600 hover:bg-primary-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-sm shadow-md"
+                  className="w-1/2 h-11 bg-primary-600 hover:bg-primary-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-body shadow-md"
                 >
                   {submittingAdjust ? "Menyimpan..." : "Simpan Koreksi"}
                 </button>
@@ -2721,10 +2721,10 @@ export default function MemberDetailPage() {
             {/* Header Drawer */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-zinc-800 shrink-0">
               <div>
-                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                   Tambah Kasbon Manual
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-caption text-slate-500 mt-0.5">
                   <span className="font-medium text-slate-700 dark:text-zinc-300">{member.nama}</span>
                   {" · "}
                   {member.batasKasbon > 0 ? (
@@ -2748,7 +2748,7 @@ export default function MemberDetailPage() {
                 {/* Info Transaksi */}
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                   <div>
-                    <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                    <label className="text-caption font-medium text-slate-500 block mb-1">
                       Tanggal <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -2762,7 +2762,7 @@ export default function MemberDetailPage() {
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[11px] font-medium text-slate-500">
+                      <label className="text-caption font-medium text-slate-500">
                         Jam <span className="text-rose-500">*</span>
                       </label>
                       {isManualJamTouched ? (
@@ -2775,13 +2775,13 @@ export default function MemberDetailPage() {
                               `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
                             );
                           }}
-                          className="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                          className="text-micro font-semibold text-blue-600 hover:underline cursor-pointer"
                           title="Kembalikan ke waktu real-time"
                         >
                           Real-time
                         </button>
                       ) : (
-                        <span className="text-[10px] font-medium text-emerald-600">
+                        <span className="text-micro font-medium text-emerald-600">
                           Live
                         </span>
                       )}
@@ -2799,7 +2799,7 @@ export default function MemberDetailPage() {
                   </div>
 
                   <div ref={pengambilDropdownRef} className="relative">
-                    <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                    <label className="text-caption font-medium text-slate-500 block mb-1">
                       Nama yang mengambil : <span className="text-rose-500">*</span>
                     </label>
                     {[member.nama, ...(member.subMembers || [])].includes(manualPengambil) ? (
@@ -2829,7 +2829,7 @@ export default function MemberDetailPage() {
                                     setManualPengambil(nameOption);
                                     setIsPengambilDropdownOpen(false);
                                   }}
-                                  className={`w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                                  className={`w-full text-left px-2.5 py-2 rounded-lg text-caption flex items-center justify-between transition-colors cursor-pointer ${
                                     isSelected
                                       ? "bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 font-semibold"
                                       : "text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60"
@@ -2847,7 +2847,7 @@ export default function MemberDetailPage() {
                                 setManualPengambil("");
                                 setIsPengambilDropdownOpen(false);
                               }}
-                              className="w-full text-left px-2.5 py-2 rounded-lg text-xs text-slate-500 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 transition-colors cursor-pointer"
+                              className="w-full text-left px-2.5 py-2 rounded-lg text-caption text-slate-500 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 transition-colors cursor-pointer"
                             >
                               Ketik nama lain...
                             </button>
@@ -2880,7 +2880,7 @@ export default function MemberDetailPage() {
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                    <label className="text-caption font-medium text-slate-500 block mb-1">
                       Kasir
                     </label>
                     <input
@@ -2894,7 +2894,7 @@ export default function MemberDetailPage() {
 
                 {/* Catatan Tambahan (dipindahkan ke atas) */}
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                  <label className="text-caption font-medium text-slate-500 block mb-1">
                     Catatan (Opsional)
                   </label>
                   <input
@@ -2909,7 +2909,7 @@ export default function MemberDetailPage() {
                 {/* Masukan Produk & Daftar Produk */}
                 <div ref={quickSearchRef} className="space-y-2.5">
                   <div>
-                    <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                    <label className="text-caption font-medium text-slate-500 block mb-1">
                       Masukan Produk
                     </label>
                     <div className="flex items-center gap-2">
@@ -2925,7 +2925,7 @@ export default function MemberDetailPage() {
                           onChange={(e) => {
                             setQuickProductSearch(e.target.value);
                           }}
-                          className="w-full pl-9 pr-8 h-9 bg-slate-50/80 dark:bg-zinc-800 focus:bg-white border border-slate-200 dark:border-zinc-700 rounded-xl text-xs text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
+                          className="w-full pl-9 pr-8 h-9 bg-slate-50/80 dark:bg-zinc-800 focus:bg-white border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
                         />
                         {quickProductSearch && (
                           <button
@@ -2945,7 +2945,7 @@ export default function MemberDetailPage() {
                           fetchMasterProducts();
                           setIsManualScannerOpen(true);
                         }}
-                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-caption font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
                         title="Scan barcode produk"
                       >
                         <Barcode className="w-4 h-4 text-[#F0090F]" />
@@ -2958,10 +2958,10 @@ export default function MemberDetailPage() {
                   {quickProductSearch.trim() && (
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                      <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
                         Daftar Produk
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-caption text-slate-400">
                         Klik produk untuk menambahkan
                       </span>
                     </div>
@@ -2981,7 +2981,7 @@ export default function MemberDetailPage() {
                       return (
                         <div className="border border-slate-200/90 dark:border-zinc-800 rounded-xl bg-slate-50/40 dark:bg-zinc-900/40 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
                           {filteredMaster.length === 0 ? (
-                            <div className="p-3.5 text-xs space-y-2.5">
+                            <div className="p-3.5 text-caption space-y-2.5">
                               {masterProducts.length === 0 ? (
                                 <p className="text-center text-slate-400 py-2">Memuat daftar produk...</p>
                               ) : !showQuickCreateProduct ? (
@@ -2999,7 +2999,7 @@ export default function MemberDetailPage() {
                                         setQuickCreateError(null);
                                         setShowQuickCreateProduct(true);
                                       }}
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white font-semibold text-xs shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white font-semibold text-caption shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
                                       style={{ backgroundColor: "var(--primary, #F0090F)" }}
                                     >
                                       <Plus className="w-3.5 h-3.5" />
@@ -3014,7 +3014,7 @@ export default function MemberDetailPage() {
                                           satuanProduk: [{ namaSatuan: "pcs", hargaJual: 0, isDefault: true }],
                                         });
                                       }}
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-medium text-xs hover:bg-slate-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-medium text-caption hover:bg-slate-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
                                     >
                                       <span>Masukkan ke Daftar Barang Saja</span>
                                     </button>
@@ -3039,14 +3039,14 @@ export default function MemberDetailPage() {
                                   </div>
 
                                   {quickCreateError && (
-                                    <p className="text-[11px] text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg px-2.5 py-1.5">
+                                    <p className="text-caption text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg px-2.5 py-1.5">
                                       {quickCreateError}
                                     </p>
                                   )}
 
                                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                                     <div className="sm:col-span-6">
-                                      <label className="text-[10px] font-medium text-slate-500 block mb-0.5">
+                                      <label className="text-micro font-medium text-slate-500 block mb-0.5">
                                         Nama Produk *
                                       </label>
                                       <input
@@ -3058,7 +3058,7 @@ export default function MemberDetailPage() {
                                       />
                                     </div>
                                     <div className="sm:col-span-3">
-                                      <label className="text-[10px] font-medium text-slate-500 block mb-0.5">
+                                      <label className="text-micro font-medium text-slate-500 block mb-0.5">
                                         Satuan *
                                       </label>
                                       <input
@@ -3070,11 +3070,11 @@ export default function MemberDetailPage() {
                                       />
                                     </div>
                                     <div className="sm:col-span-3">
-                                      <label className="text-[10px] font-medium text-slate-500 block mb-0.5">
+                                      <label className="text-micro font-medium text-slate-500 block mb-0.5">
                                         Harga Jual (Rp)
                                       </label>
                                       <div className="relative">
-                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 pointer-events-none">
+                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-caption font-medium text-slate-400 pointer-events-none">
                                           Rp
                                         </span>
                                         <input
@@ -3100,7 +3100,7 @@ export default function MemberDetailPage() {
                                         setQuickCreateError(null);
                                       }}
                                       disabled={creatingQuickProduct}
-                                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-zinc-800"
+                                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 text-caption font-medium hover:bg-slate-50 dark:hover:bg-zinc-800"
                                     >
                                       Batal
                                     </button>
@@ -3108,7 +3108,7 @@ export default function MemberDetailPage() {
                                       type="button"
                                       onClick={handleQuickCreateProduct}
                                       disabled={creatingQuickProduct}
-                                      className="px-3 py-1.5 rounded-lg text-white text-xs font-semibold hover:opacity-95 disabled:opacity-50"
+                                      className="px-3 py-1.5 rounded-lg text-white text-caption font-semibold hover:opacity-95 disabled:opacity-50"
                                       style={{ backgroundColor: "var(--primary, #F0090F)" }}
                                     >
                                       {creatingQuickProduct ? "Menyimpan..." : "Simpan & Tambahkan"}
@@ -3131,17 +3131,17 @@ export default function MemberDetailPage() {
                                     key={p.id}
                                     type="button"
                                     onClick={() => handleSelectMasterProduct(p, s)}
-                                    className="w-full text-left px-3 py-2 hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-between text-xs transition-colors group cursor-pointer"
+                                    className="w-full text-left px-3 py-2 hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-between text-caption transition-colors group cursor-pointer"
                                   >
                                     <div className="min-w-0 flex items-center gap-2">
-                                      <span className="text-[11px] font-semibold text-slate-400 w-5 shrink-0">
+                                      <span className="text-caption font-semibold text-slate-400 w-5 shrink-0">
                                         {index + 1}.
                                       </span>
                                       <div className="min-w-0">
                                         <p className="font-semibold text-slate-800 dark:text-zinc-100 group-hover:text-blue-600 truncate">
                                           {p.nama}
                                         </p>
-                                        <p className="text-[11px] text-slate-400">
+                                        <p className="text-caption text-slate-400">
                                           {s.namaSatuan || p.satuanDasar}
                                           {p.barcode ? ` · ${p.barcode}` : ""}
                                         </p>
@@ -3157,11 +3157,11 @@ export default function MemberDetailPage() {
                               return (
                                 <div
                                   key={p.id}
-                                  className="px-3 py-2 hover:bg-white/80 dark:hover:bg-zinc-800/60 text-xs transition-colors"
+                                  className="px-3 py-2 hover:bg-white/80 dark:hover:bg-zinc-800/60 text-caption transition-colors"
                                 >
                                   <div className="flex items-center justify-between gap-2 mb-1.5">
                                     <div className="min-w-0 flex items-center gap-2">
-                                      <span className="text-[11px] font-semibold text-slate-400 w-5 shrink-0">
+                                      <span className="text-caption font-semibold text-slate-400 w-5 shrink-0">
                                         {index + 1}.
                                       </span>
                                       <p className="font-semibold text-slate-800 dark:text-zinc-100 truncate">
@@ -3169,7 +3169,7 @@ export default function MemberDetailPage() {
                                       </p>
                                     </div>
                                     {p.barcode && (
-                                      <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                                      <span className="text-micro text-slate-400 font-mono shrink-0">
                                         {p.barcode}
                                       </span>
                                     )}
@@ -3180,7 +3180,7 @@ export default function MemberDetailPage() {
                                         key={s.id || sIdx}
                                         type="button"
                                         onClick={() => handleSelectMasterProduct(p, s)}
-                                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 dark:bg-zinc-800 dark:hover:bg-blue-950/50 text-slate-700 hover:text-blue-600 dark:text-zinc-300 border border-slate-200/80 hover:border-blue-200 text-[11px] font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
+                                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 dark:bg-zinc-800 dark:hover:bg-blue-950/50 text-slate-700 hover:text-blue-600 dark:text-zinc-300 border border-slate-200/80 hover:border-blue-200 text-caption font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
                                       >
                                         <span>{s.namaSatuan || p.satuanDasar}</span>
                                         <span className="font-bold text-slate-900 dark:text-zinc-100">
@@ -3203,18 +3203,18 @@ export default function MemberDetailPage() {
                 {/* Daftar Barang Belanja */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                    <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
                       Daftar Barang ({manualItems.length})
                     </span>
-                    <span className="text-[11px] text-slate-400 hidden sm:inline">
+                    <span className="text-caption text-slate-400 hidden sm:inline">
                       Tekan Enter di kolom harga untuk tambah baris
                     </span>
                   </div>
 
                   <div className="border border-slate-200/90 dark:border-zinc-800 rounded-xl overflow-hidden">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs min-w-[500px]">
-                        <thead className="border-b border-slate-100 dark:border-zinc-800 text-[11px] font-medium text-slate-400">
+                      <table className="w-full text-left text-caption min-w-[500px]">
+                        <thead className="border-b border-slate-100 dark:border-zinc-800 text-caption font-medium text-slate-400">
                           <tr>
                             <th className="py-2 px-3 font-medium">Barang</th>
                             <th className="py-2 px-1.5 w-16 text-center font-medium">Qty</th>
@@ -3236,7 +3236,7 @@ export default function MemberDetailPage() {
                                     placeholder="Nama barang..."
                                     value={item.nama}
                                     onChange={(e) => handleManualItemChange(idx, "nama", e.target.value)}
-                                    className="w-full px-2.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-xs font-medium text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none transition-colors"
+                                    className="w-full px-2.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption font-medium text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none transition-colors"
                                   />
                                 </td>
                                 <td className="py-2 px-1">
@@ -3246,7 +3246,7 @@ export default function MemberDetailPage() {
                                     required
                                     value={item.qty}
                                     onChange={(val) => handleManualItemChange(idx, "qty", String(val))}
-                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-xs font-semibold text-center text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
+                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption font-semibold text-center text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
                                   />
                                 </td>
                                 <td className="py-2 px-1">
@@ -3256,12 +3256,12 @@ export default function MemberDetailPage() {
                                     list="kasbon-units-suggestion"
                                     value={item.satuan}
                                     onChange={(e) => handleManualItemChange(idx, "satuan", e.target.value)}
-                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-xs text-center text-slate-600 dark:text-zinc-300 focus:outline-none transition-colors"
+                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption text-center text-slate-600 dark:text-zinc-300 focus:outline-none transition-colors"
                                   />
                                 </td>
                                 <td className="py-2 px-1.5">
                                   <div className="relative">
-                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none">
+                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-micro text-slate-400 pointer-events-none">
                                       Rp
                                     </span>
                                     <input
@@ -3280,11 +3280,11 @@ export default function MemberDetailPage() {
                                         const digits = e.target.value.replace(/\D/g, "");
                                         handleManualItemChange(idx, "harga", digits ? parseInt(digits, 10) : 0);
                                       }}
-                                      className="w-full pl-6 pr-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-xs text-right font-semibold text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
+                                      className="w-full pl-6 pr-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption text-right font-semibold text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
                                     />
                                   </div>
                                 </td>
-                                <td className="py-2 px-3 text-right tabular-nums font-semibold text-slate-800 dark:text-zinc-200 text-xs">
+                                <td className="py-2 px-3 text-right tabular-nums font-semibold text-slate-800 dark:text-zinc-200 text-caption">
                                   {formatRupiah(item.subtotal)}
                                 </td>
                                 <td className="py-2 px-1.5 text-center">
@@ -3310,7 +3310,7 @@ export default function MemberDetailPage() {
                       <button
                         type="button"
                         onClick={handleAddManualItem}
-                        className="h-7 px-2.5 text-blue-600 hover:bg-blue-50 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="h-7 px-2.5 text-blue-600 hover:bg-blue-50 text-caption font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Tambah Baris</span>
@@ -3324,12 +3324,12 @@ export default function MemberDetailPage() {
               <div className="px-6 py-4 border-t border-slate-100 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900 shrink-0 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-medium text-slate-500">Total Belanja Kasbon</span>
-                    <span className="text-[11px] text-slate-400 ml-1.5">
+                    <span className="text-caption font-medium text-slate-500">Total Belanja Kasbon</span>
+                    <span className="text-caption text-slate-400 ml-1.5">
                       ({manualItems.filter((i) => i.nama.trim()).length} barang)
                     </span>
                   </div>
-                  <span className="text-lg font-black text-slate-900 dark:text-zinc-100 tabular-nums">
+                  <span className="text-title font-black text-slate-900 dark:text-zinc-100 tabular-nums">
                     {formatRupiah(totalManualBelanja)}
                   </span>
                 </div>
@@ -3338,14 +3338,14 @@ export default function MemberDetailPage() {
                   <button
                     type="button"
                     onClick={() => setIsManualKasbonOpen(false)}
-                    className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-xs transition-colors cursor-pointer"
+                    className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={submittingManual || totalManualBelanja <= 0}
-                    className="w-2/3 h-10 bg-slate-900 hover:bg-blue-600 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold rounded-xl text-xs transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-2/3 h-10 bg-slate-900 hover:bg-blue-600 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold rounded-xl text-caption transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     {submittingManual ? "Menyimpan..." : "Simpan Kasbon Manual"}
                   </button>
@@ -3369,10 +3369,10 @@ export default function MemberDetailPage() {
             {/* Header Drawer */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-zinc-800 shrink-0">
               <div>
-                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                   Anggota Pelanggan
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-caption text-slate-500 mt-0.5">
                   Pelanggan utama: <strong className="text-slate-700 dark:text-zinc-300">{member.nama}</strong>
                 </p>
               </div>
@@ -3388,7 +3388,7 @@ export default function MemberDetailPage() {
             <form onSubmit={handleSaveSubMembers} className="flex-1 flex flex-col min-h-0">
               <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1.5">
+                  <label className="text-caption font-medium text-slate-500 block mb-1.5">
                     Tambah Nama Anggota
                   </label>
                   <div className="flex gap-2">
@@ -3408,7 +3408,7 @@ export default function MemberDetailPage() {
                     <button
                       type="button"
                       onClick={handleAddSubMemberChip}
-                      className="px-3.5 h-9 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 shrink-0 cursor-pointer"
+                      className="px-3.5 h-9 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-caption font-semibold hover:opacity-90 shrink-0 cursor-pointer"
                     >
                       + Tambah
                     </button>
@@ -3416,11 +3416,11 @@ export default function MemberDetailPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <span className="text-[11px] font-medium text-slate-500 block">
+                  <span className="text-caption font-medium text-slate-500 block">
                     Daftar Anggota ({editingSubMembers.length})
                   </span>
                   {editingSubMembers.length === 0 ? (
-                    <p className="text-xs text-slate-400 py-5 text-center border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
+                    <p className="text-caption text-slate-400 py-5 text-center border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
                       Belum ada nama anggota tambahan
                     </p>
                   ) : (
@@ -3428,7 +3428,7 @@ export default function MemberDetailPage() {
                       {editingSubMembers.map((name) => (
                         <span
                           key={name}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-medium text-slate-700 dark:text-zinc-200"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-caption font-medium text-slate-700 dark:text-zinc-200"
                         >
                           <span>{name}</span>
                           <button
@@ -3454,14 +3454,14 @@ export default function MemberDetailPage() {
                   <button
                     type="button"
                     onClick={() => setIsManageMembersOpen(false)}
-                    className="w-1/2 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-xs transition-colors cursor-pointer"
+                    className="w-1/2 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={savingSubMembers}
-                    className="w-1/2 h-10 bg-slate-900 dark:bg-white hover:opacity-90 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-all cursor-pointer"
+                    className="w-1/2 h-10 bg-slate-900 dark:bg-white hover:opacity-90 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all cursor-pointer"
                   >
                     {savingSubMembers ? "Menyimpan..." : "Simpan Anggota"}
                   </button>
@@ -3477,7 +3477,7 @@ export default function MemberDetailPage() {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 space-y-4 font-sans">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
+              <h3 className="font-bold text-body-lg text-slate-900 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-blue-600" />
                 <span>Ubah Batas Limit Kasbon</span>
               </h3>
@@ -3489,17 +3489,17 @@ export default function MemberDetailPage() {
               </button>
             </div>
 
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-caption text-slate-500 leading-relaxed">
               Atur plafon maksimal kasbon belanja untuk <strong>{member.nama}</strong>. Standar toko adalah <strong>Rp 1.000.000</strong>.
             </p>
 
             <form onSubmit={handleUpdateLimit} className="space-y-3.5">
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider block mb-1">
+                <label className="text-caption font-semibold text-slate-600 uppercase tracking-wider block mb-1">
                   Plafon Batas Kasbon (Rp)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-caption font-bold text-slate-400">
                     Rp
                   </span>
                   <input
@@ -3512,20 +3512,20 @@ export default function MemberDetailPage() {
                       setNewLimitKasbon(digits ? parseInt(digits, 10) : 0);
                     }}
                     placeholder="1.000.000"
-                    className="w-full pl-10 pr-3.5 h-10 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 text-right focus:bg-white focus:outline-none focus:border-blue-500"
+                    className="w-full pl-10 pr-3.5 h-10 bg-slate-50 border border-slate-200 rounded-xl text-caption font-bold text-slate-900 text-right focus:bg-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
 
               {/* Tombol preset cepat */}
               <div className="flex items-center gap-1.5 pt-1">
-                <span className="text-[10px] text-slate-400">Pilihan cepat:</span>
+                <span className="text-micro text-slate-400">Pilihan cepat:</span>
                 {[500000, 1000000, 2000000].map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => setNewLimitKasbon(preset)}
-                    className="px-2 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded-md text-[10px] font-medium text-slate-600 transition-colors"
+                    className="px-2 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded-md text-micro font-medium text-slate-600 transition-colors"
                   >
                     {formatRupiah(preset)}
                   </button>
@@ -3536,14 +3536,14 @@ export default function MemberDetailPage() {
                 <button
                   type="button"
                   onClick={() => setIsEditLimitOpen(false)}
-                  className="w-1/2 h-9 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-xs transition-colors"
+                  className="w-1/2 h-9 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-caption transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingLimit}
-                  className="w-1/2 h-9 bg-slate-900 hover:bg-blue-600 active:scale-95 disabled:opacity-50 text-white font-medium rounded-xl text-xs shadow-2xs transition-all"
+                  className="w-1/2 h-9 bg-slate-900 hover:bg-blue-600 active:scale-95 disabled:opacity-50 text-white font-medium rounded-xl text-caption shadow-2xs transition-all"
                 >
                   {submittingLimit ? "Menyimpan..." : "Simpan Limit"}
                 </button>
@@ -3580,11 +3580,11 @@ export default function MemberDetailPage() {
             {/* Header Drawer */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-zinc-800 shrink-0">
               <div>
-                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100 flex items-center gap-2">
                   <Pencil className="w-4 h-4 text-amber-600" />
                   <span>Edit Rincian Nota Bon ({bonToEdit.label})</span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-caption text-slate-500 mt-0.5">
                   Pelanggan: <span className="font-medium text-slate-700 dark:text-zinc-300">{member.nama}</span>
                   {" · "}Memerlukan otorisasi PIN Pemilik Toko
                 </p>
@@ -3606,7 +3606,7 @@ export default function MemberDetailPage() {
                 {/* Info Transaksi */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                    <label className="text-caption font-medium text-slate-500 block mb-1">
                       Tanggal Transaksi <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -3619,7 +3619,7 @@ export default function MemberDetailPage() {
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                    <label className="text-caption font-medium text-slate-500 block mb-1">
                       Jam <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -3632,7 +3632,7 @@ export default function MemberDetailPage() {
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                    <label className="text-caption font-medium text-slate-500 block mb-1">
                       Anggota Pengambil <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -3647,7 +3647,7 @@ export default function MemberDetailPage() {
 
                 {/* Catatan Tambahan */}
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                  <label className="text-caption font-medium text-slate-500 block mb-1">
                     Catatan Tambahan (Opsional)
                   </label>
                   <input
@@ -3662,18 +3662,18 @@ export default function MemberDetailPage() {
                 {/* Daftar Barang Belanja */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                    <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
                       Daftar Barang ({editItems.length})
                     </span>
-                    <span className="text-[11px] text-slate-400 hidden sm:inline">
+                    <span className="text-caption text-slate-400 hidden sm:inline">
                       Tekan Enter di kolom harga untuk tambah baris
                     </span>
                   </div>
 
                   <div className="border border-slate-200/90 dark:border-zinc-800 rounded-xl overflow-hidden">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs min-w-[520px]">
-                        <thead className="border-b border-slate-100 dark:border-zinc-800 text-[11px] font-medium text-slate-400 bg-slate-50/70 dark:bg-zinc-800/40">
+                      <table className="w-full text-left text-caption min-w-[520px]">
+                        <thead className="border-b border-slate-100 dark:border-zinc-800 text-caption font-medium text-slate-400 bg-slate-50/70 dark:bg-zinc-800/40">
                           <tr>
                             <th className="py-2 px-2.5 w-8 text-center font-medium">#</th>
                             <th className="py-2 px-2.5 font-medium">Barang</th>
@@ -3689,7 +3689,7 @@ export default function MemberDetailPage() {
                             const isLast = idx === editItems.length - 1;
                             return (
                               <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/40 transition-colors">
-                                <td className="py-2 px-2.5 text-center text-slate-400 font-mono text-[11px]">
+                                <td className="py-2 px-2.5 text-center text-slate-400 font-mono text-caption">
                                   {idx + 1}
                                 </td>
                                 <td className="py-2 px-2">
@@ -3700,7 +3700,7 @@ export default function MemberDetailPage() {
                                     placeholder="Nama barang..."
                                     value={item.nama}
                                     onChange={(e) => handleEditItemChange(idx, "nama", e.target.value)}
-                                    className="w-full px-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white dark:focus:bg-zinc-800 border border-transparent focus:border-slate-200 dark:focus:border-zinc-700 rounded-lg text-xs font-medium text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none transition-colors"
+                                    className="w-full px-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white dark:focus:bg-zinc-800 border border-transparent focus:border-slate-200 dark:focus:border-zinc-700 rounded-lg text-caption font-medium text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none transition-colors"
                                   />
                                 </td>
                                 <td className="py-2 px-1">
@@ -3710,7 +3710,7 @@ export default function MemberDetailPage() {
                                     required
                                     value={item.qty}
                                     onChange={(val) => handleEditItemChange(idx, "qty", String(val))}
-                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white dark:focus:bg-zinc-800 border border-transparent focus:border-slate-200 dark:focus:border-zinc-700 rounded-lg text-xs font-semibold text-center text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
+                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white dark:focus:bg-zinc-800 border border-transparent focus:border-slate-200 dark:focus:border-zinc-700 rounded-lg text-caption font-semibold text-center text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
                                   />
                                 </td>
                                 <td className="py-2 px-1">
@@ -3720,12 +3720,12 @@ export default function MemberDetailPage() {
                                     list="kasbon-units-suggestion"
                                     value={item.satuan}
                                     onChange={(e) => handleEditItemChange(idx, "satuan", e.target.value)}
-                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white dark:focus:bg-zinc-800 border border-transparent focus:border-slate-200 dark:focus:border-zinc-700 rounded-lg text-xs text-center text-slate-700 dark:text-zinc-300 focus:outline-none transition-colors"
+                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white dark:focus:bg-zinc-800 border border-transparent focus:border-slate-200 dark:focus:border-zinc-700 rounded-lg text-caption text-center text-slate-700 dark:text-zinc-300 focus:outline-none transition-colors"
                                   />
                                 </td>
                                 <td className="py-2 px-2">
                                   <div className="relative">
-                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none">
+                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-micro text-slate-400 pointer-events-none">
                                       Rp
                                     </span>
                                     <input
@@ -3744,11 +3744,11 @@ export default function MemberDetailPage() {
                                         const digits = e.target.value.replace(/\D/g, "");
                                         handleEditItemChange(idx, "harga", digits ? parseInt(digits, 10) : 0);
                                       }}
-                                      className="w-full pl-6 pr-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white dark:focus:bg-zinc-800 border border-transparent focus:border-slate-200 dark:focus:border-zinc-700 rounded-lg text-xs text-right font-semibold text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
+                                      className="w-full pl-6 pr-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white dark:focus:bg-zinc-800 border border-transparent focus:border-slate-200 dark:focus:border-zinc-700 rounded-lg text-caption text-right font-semibold text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
                                     />
                                   </div>
                                 </td>
-                                <td className="py-2 px-3 text-right tabular-nums font-bold text-slate-800 dark:text-zinc-200 text-xs">
+                                <td className="py-2 px-3 text-right tabular-nums font-bold text-slate-800 dark:text-zinc-200 text-caption">
                                   {formatRupiah(item.subtotal)}
                                 </td>
                                 <td className="py-2 px-1 text-center">
@@ -3776,12 +3776,12 @@ export default function MemberDetailPage() {
                       <button
                         type="button"
                         onClick={handleAddEditItem}
-                        className="h-7 px-2.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-xs font-medium rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer"
+                        className="h-7 px-2.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-caption font-medium rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Tambah Baris</span>
                       </button>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-caption text-slate-400">
                         Total item: <strong className="text-slate-600 dark:text-zinc-300">{editItems.length}</strong>
                       </span>
                     </div>
@@ -3793,14 +3793,14 @@ export default function MemberDetailPage() {
               <div className="px-6 py-4 border-t border-slate-100 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900 shrink-0 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-medium text-slate-600 dark:text-zinc-300 block">
+                    <span className="text-caption font-medium text-slate-600 dark:text-zinc-300 block">
                       Total Belanja Bon Baru
                     </span>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-caption text-slate-400">
                       Saldo utang member disesuaikan otomatis
                     </span>
                   </div>
-                  <span className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">
+                  <span className="text-title font-black text-amber-600 dark:text-amber-400 tabular-nums">
                     {formatRupiah(totalEditBelanja)}
                   </span>
                 </div>
@@ -3812,14 +3812,14 @@ export default function MemberDetailPage() {
                       setIsEditBonOpen(false);
                       setBonToEdit(null);
                     }}
-                    className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-xs transition-colors cursor-pointer"
+                    className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={submittingEdit || totalEditBelanja <= 0}
-                    className="w-2/3 h-10 bg-amber-600 hover:bg-amber-700 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold rounded-xl text-xs transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-2/3 h-10 bg-amber-600 hover:bg-amber-700 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold rounded-xl text-caption transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     {submittingEdit ? "Menyimpan..." : "Simpan Perubahan Bon"}
                   </button>

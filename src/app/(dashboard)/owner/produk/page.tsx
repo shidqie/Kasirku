@@ -62,6 +62,7 @@ import { Dropdown } from "@/components/shared/Dropdown";
 import { NumberInput } from "@/components/shared/NumberInput";
 import { DataTable, DataTableContainer, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
 import { TableSearchRow, TableFilterPills } from "@/components/shared/TableToolbar";
+import { Heading, Text } from "@/components/shared/Type";
 import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
 import { HargaNaikModal } from "@/components/produk/HargaNaikModal";
 import { ImportProdukModal } from "@/components/produk/ImportProdukModal";
@@ -243,7 +244,7 @@ function MerekCombobox({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-full h-10 px-3 rounded-xl bg-white border text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+        className={`w-full h-10 px-3 rounded-xl bg-white border text-caption font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
           open
             ? "border-slate-900 ring-2 ring-slate-900/10"
             : "border-slate-200 hover:border-slate-300"
@@ -277,7 +278,7 @@ function MerekCombobox({
                 }
               }}
               placeholder="Cari atau ketik merek..."
-              className="w-full text-xs text-slate-900 placeholder:text-slate-400 bg-transparent focus:outline-none"
+              className="w-full text-caption text-slate-900 placeholder:text-slate-400 bg-transparent focus:outline-none"
             />
             {query && (
               <button
@@ -296,7 +297,7 @@ function MerekCombobox({
               <button
                 type="button"
                 onClick={() => handleSelect("")}
-                className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between hover:bg-slate-50 cursor-pointer ${
+                className={`w-full px-3 py-1.5 text-left text-caption flex items-center justify-between hover:bg-slate-50 cursor-pointer ${
                   !value ? "text-slate-900 font-semibold bg-slate-50/80" : "text-slate-500"
                 }`}
               >
@@ -312,7 +313,7 @@ function MerekCombobox({
                   key={opt}
                   type="button"
                   onClick={() => handleSelect(opt)}
-                  className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between hover:bg-slate-50 cursor-pointer ${
+                  className={`w-full px-3 py-1.5 text-left text-caption flex items-center justify-between hover:bg-slate-50 cursor-pointer ${
                     isSelected ? "text-slate-900 font-semibold bg-slate-50" : "text-slate-700"
                   }`}
                 >
@@ -326,7 +327,7 @@ function MerekCombobox({
               <button
                 type="button"
                 onClick={() => handleSelect(trimmedQuery)}
-                className="w-full px-3 py-1.5 text-left text-xs font-medium text-blue-600 hover:bg-blue-50/70 flex items-center gap-1.5 cursor-pointer border-t border-slate-100 mt-0.5 pt-2"
+                className="w-full px-3 py-1.5 text-left text-caption font-medium text-blue-600 hover:bg-blue-50/70 flex items-center gap-1.5 cursor-pointer border-t border-slate-100 mt-0.5 pt-2"
               >
                 <Plus className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">Gunakan &ldquo;{trimmedQuery}&rdquo;</span>
@@ -334,7 +335,7 @@ function MerekCombobox({
             )}
 
             {filteredOptions.length === 0 && !trimmedQuery && (
-              <div className="px-3 py-2 text-[11px] text-slate-400 text-center">
+              <div className="px-3 py-2 text-caption text-slate-400 text-center">
                 Belum ada daftar merek
               </div>
             )}
@@ -787,7 +788,7 @@ function TabProduk() {
             key={tpl.id}
             type="button"
             onClick={() => applyUnitTemplate(tpl)}
-            className={`px-2 py-1 rounded-lg text-[11px] font-medium text-center truncate transition-colors cursor-pointer border ${
+            className={`px-2 py-1 rounded-lg text-caption font-medium text-center truncate transition-colors cursor-pointer border ${
               isActive
                 ? "bg-slate-900 text-white border-slate-900 dark:bg-[#398FE5] dark:text-white dark:border-[#398FE5]"
                 : "bg-slate-100/80 text-slate-600 border-transparent hover:bg-slate-200/70 hover:text-slate-900 dark:bg-[#182333] dark:text-[#AAB7C8] dark:border-[#344256] dark:hover:bg-[#283548] dark:hover:text-[#F1F5F9]"
@@ -875,13 +876,13 @@ function TabProduk() {
       <>
         {/* INFORMASI PRODUK */}
         <section className="space-y-3">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
+          <Text as="h4" size="caption" weight="bold" className="uppercase tracking-wider">
             Informasi Produk
-          </h4>
+          </Text>
 
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
+              <label className="block text-caption font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
                 Nama Produk <span className="text-rose-500">*</span>
               </label>
               <input
@@ -896,12 +897,12 @@ function TabProduk() {
                   }
                 }}
                 placeholder="Contoh: Indomie Goreng Original 85g"
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-body font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
               />
               {nama.trim().length > 0 && nama.trim().length < 2 ? (
-                <p className="text-[11px] text-rose-500 mt-1">Nama produk minimal 2 karakter.</p>
+                <p className="text-caption text-rose-500 mt-1">Nama produk minimal 2 karakter.</p>
               ) : (
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-caption text-slate-400 mt-1">
                   Nama yang akan tampil di kasir dan struk belanja.
                 </p>
               )}
@@ -910,12 +911,12 @@ function TabProduk() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-[#CBD5E1]">Merek</label>
+                  <label className="text-caption font-semibold text-slate-700 dark:text-[#CBD5E1]">Merek</label>
                   {!merek.trim() && detectBrandFromName(nama) && (
                     <button
                       type="button"
                       onClick={() => setMerek(detectBrandFromName(nama) || "")}
-                      className="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                      className="text-micro font-semibold text-blue-600 hover:underline cursor-pointer"
                       title={`Isi otomatis: ${detectBrandFromName(nama)}`}
                     >
                       Isi: {detectBrandFromName(nama)}
@@ -933,7 +934,7 @@ function TabProduk() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
+                <label className="block text-caption font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
                   Kategori Produk
                 </label>
                 <Dropdown
@@ -954,7 +955,7 @@ function TabProduk() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
+                <label className="block text-caption font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
                   Barcode Produk
                 </label>
                 <div className="relative flex items-center">
@@ -963,7 +964,7 @@ function TabProduk() {
                     value={barcode}
                     onChange={(e) => setBarcode(e.target.value)}
                     placeholder="Ketik / scan barcode"
-                    className="w-full h-10 pl-3 pr-9 rounded-xl border border-slate-200 bg-white text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                    className="w-full h-10 pl-3 pr-9 rounded-xl border border-slate-200 bg-white text-caption font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
                   />
                   <button
                     type="button"
@@ -977,13 +978,13 @@ function TabProduk() {
                     <Camera className="w-4 h-4" />
                   </button>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-caption text-slate-400 mt-1">
                   Opsional — boleh dikosongkan. Input manual atau tekan ikon kamera untuk scan.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
+                <label className="block text-caption font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
                   Kode Produk (SKU otomatis)
                 </label>
                 <input
@@ -991,9 +992,9 @@ function TabProduk() {
                   value={sku}
                   onChange={(e) => setSku(e.target.value)}
                   placeholder="Otomatis (PRD-...)"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 text-caption font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
                 />
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-caption text-slate-400 mt-1">
                   Kosongkan agar dibuat otomatis oleh sistem.
                 </p>
               </div>
@@ -1001,8 +1002,8 @@ function TabProduk() {
 
             <div className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60">
               <div>
-                <div className="text-xs font-semibold text-slate-800">Status Produk</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-caption font-semibold text-slate-800">Status Produk</div>
+                <div className="text-caption text-slate-500">
                   {aktif ? "Aktif & tampil di kasir" : "Nonaktif (tidak tampil di kasir)"}
                 </div>
               </div>
@@ -1032,13 +1033,13 @@ function TabProduk() {
         {/* PENGATURAN SATUAN PRODUK */}
         <section className="space-y-4 pt-6 border-t border-slate-200 dark:border-[#344256]">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
+            <Text as="h4" size="caption" weight="bold" className="uppercase tracking-wider">
               Pengaturan Satuan Produk
-            </h4>
+            </Text>
           </div>
 
           <div>
-            <div className="text-[11px] font-medium text-slate-500 mb-1.5">
+            <div className="text-caption font-medium text-slate-500 mb-1.5">
               Pilih cepat pola satuan
             </div>
             {renderUnitTemplates()}
@@ -1046,11 +1047,11 @@ function TabProduk() {
 
           {/* Satuan Stok */}
           <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2">
-            <div className="text-[11px] font-bold text-slate-700 dark:text-[#CBD5E1]">
+            <div className="text-caption font-bold text-slate-700 dark:text-[#CBD5E1]">
               Satuan Stok
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-caption font-medium text-slate-600 mb-1">
                 Stok dihitung menggunakan <span className="text-rose-500">*</span>
               </label>
               <input
@@ -1060,9 +1061,9 @@ function TabProduk() {
                 value={satuanDasar}
                 onChange={(e) => setSatuanDasar(e.target.value)}
                 placeholder="Contoh: Pcs, Dus, Pack, Kg, Liter"
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-caption font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-caption text-slate-400 mt-1">
                 Contoh: Pcs, Dus, Pack, Kg, Liter. Menjadi patokan hitungan stok.
               </p>
             </div>
@@ -1070,12 +1071,12 @@ function TabProduk() {
 
           {/* Satuan Pembelian */}
           <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2.5">
-            <div className="text-[11px] font-bold text-slate-700 dark:text-[#CBD5E1]">
+            <div className="text-caption font-bold text-slate-700 dark:text-[#CBD5E1]">
               Satuan Pembelian
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-caption font-medium text-slate-600 mb-1">
                   Biasanya membeli produk dalam bentuk
                 </label>
                 <Dropdown
@@ -1094,7 +1095,7 @@ function TabProduk() {
 
               {buyUnit && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-caption font-medium text-slate-600 mb-1">
                     Isi dalam 1 Kemasan ({buyUnit.namaSatuan || baseUnitLabel})
                   </label>
                   <div className="relative flex items-center">
@@ -1107,9 +1108,9 @@ function TabProduk() {
                         updated[selectedBuyIdx].faktorKeDasar = val;
                         setSatuanList(updated);
                       }}
-                      className="w-full h-10 pl-3 pr-12 rounded-xl border border-slate-200 bg-white text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                      className="w-full h-10 pl-3 pr-12 rounded-xl border border-slate-200 bg-white text-caption font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
                     />
-                    <span className="absolute right-3 text-xs text-slate-400 pointer-events-none">
+                    <span className="absolute right-3 text-caption text-slate-400 pointer-events-none">
                       {baseUnitLabel}
                     </span>
                   </div>
@@ -1117,7 +1118,7 @@ function TabProduk() {
               )}
             </div>
             {buyUnit && (
-              <p className="text-[11px] text-blue-600 dark:text-blue-400 font-medium">
+              <p className="text-caption text-blue-600 dark:text-blue-400 font-medium">
                 Pratinjau: 1 {buyUnit.namaSatuan || baseUnitLabel} berisi{" "}
                 {formatDecimal(Number(buyUnit.faktorKeDasar) || 1)} {baseUnitLabel}.
               </p>
@@ -1127,13 +1128,13 @@ function TabProduk() {
           {/* Satuan Penjualan */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[11px] font-bold text-slate-700 dark:text-[#CBD5E1]">
+              <div className="text-caption font-bold text-slate-700 dark:text-[#CBD5E1]">
                 Satuan Penjualan
               </div>
               <button
                 type="button"
                 onClick={handleAddSatuanRow}
-                className="text-xs font-semibold text-[#F0090F] hover:underline flex items-center gap-1 cursor-pointer focus:outline-none"
+                className="text-caption font-semibold text-[#F0090F] hover:underline flex items-center gap-1 cursor-pointer focus:outline-none"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Tambah satuan</span>
@@ -1141,7 +1142,7 @@ function TabProduk() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-caption font-medium text-slate-600 mb-1">
                 Satuan yang bisa dijual (utama)
               </label>
               <Dropdown
@@ -1159,7 +1160,7 @@ function TabProduk() {
             </div>
 
             <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="w-full text-left text-caption border-collapse">
                 <thead className="text-slate-500 border-b border-slate-200 bg-slate-50">
                   <tr className="divide-x divide-slate-200">
                     <th className="py-2 px-2.5 font-semibold">Satuan</th>
@@ -1188,7 +1189,7 @@ function TabProduk() {
                               setSatuanList(updated);
                             }}
                             placeholder="pcs, dus..."
-                            className="w-full h-9 px-2.5 bg-transparent text-xs font-medium text-slate-900 focus:outline-none focus:bg-blue-50/40"
+                            className="w-full h-9 px-2.5 bg-transparent text-caption font-medium text-slate-900 focus:outline-none focus:bg-blue-50/40"
                           />
                         </td>
                         <td className="p-0">
@@ -1202,10 +1203,10 @@ function TabProduk() {
                               updated[idx].faktorKeDasar = val;
                               setSatuanList(updated);
                             }}
-                            className="w-full h-9 text-center px-1.5 bg-transparent text-xs font-mono text-slate-900 focus:outline-none focus:bg-blue-50/40"
+                            className="w-full h-9 text-center px-1.5 bg-transparent text-caption font-mono text-slate-900 focus:outline-none focus:bg-blue-50/40"
                           />
                         </td>
-                        <td className="py-2 px-2.5 text-right text-[11px] font-mono text-slate-500 whitespace-nowrap">
+                        <td className="py-2 px-2.5 text-right text-caption font-mono text-slate-500 whitespace-nowrap">
                           1 {unitName} = {formatDecimal(faktor)} {baseUnitLabel}
                         </td>
                         {satuanList.length > 1 && (
@@ -1232,15 +1233,15 @@ function TabProduk() {
         {/* PENGATURAN HARGA */}
         <section className="space-y-3 pt-6 border-t border-slate-200 dark:border-[#344256]">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
+            <Text as="h4" size="caption" weight="bold" className="uppercase tracking-wider">
               Pengaturan Harga
-            </h4>
+            </Text>
             {canToggleCost && (
               <button
                 type="button"
                 disabled={togglingHargaBeli}
                 onClick={handleToggleHargaBeli}
-                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 hover:text-slate-900 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 text-caption font-medium text-slate-500 hover:text-slate-900 cursor-pointer disabled:opacity-50"
                 title="Aktifkan atau nonaktifkan pencatatan harga beli secara global"
               >
                 <span
@@ -1261,12 +1262,12 @@ function TabProduk() {
 
           {costMeta.showCost && buyUnit && (
             <div className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 gap-3">
-              <span className="text-slate-600 text-xs">
+              <span className="text-slate-600 text-caption">
                 Harga beli per{" "}
                 <strong className="text-slate-900">{buyUnit.namaSatuan || baseUnitLabel}</strong>
               </span>
               <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 h-9 focus-within:border-slate-900">
-                <span className="text-xs text-slate-400">Rp</span>
+                <span className="text-caption text-slate-400">Rp</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -1278,14 +1279,14 @@ function TabProduk() {
                     updated[selectedBuyIdx].hargaBeli = digits ? parseInt(digits, 10) : 0;
                     setSatuanList(updated);
                   }}
-                  className="text-xs font-semibold bg-transparent text-slate-900 w-24 text-right focus:outline-none tabular-nums"
+                  className="text-caption font-semibold bg-transparent text-slate-900 w-24 text-right focus:outline-none tabular-nums"
                 />
               </div>
             </div>
           )}
 
           <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-caption border-collapse">
               <thead className="text-slate-500 border-b border-slate-200 bg-slate-50">
                 <tr className="divide-x divide-slate-200">
                   <th className="py-2 px-2.5 font-semibold">Satuan</th>
@@ -1309,12 +1310,12 @@ function TabProduk() {
                         <div className="flex items-center gap-1 flex-wrap">
                           <span>{s.namaSatuan || `Satuan ${idx + 1}`}</span>
                           {idx === selectedSellIdx && (
-                            <span className="px-1 py-0.5 rounded bg-blue-50 text-blue-600 text-[9px] font-bold">
+                            <span className="px-1 py-0.5 rounded bg-blue-50 text-blue-600 text-micro font-bold">
                               Jual
                             </span>
                           )}
                           {idx === selectedBuyIdx && (
-                            <span className="px-1 py-0.5 rounded bg-amber-50 text-amber-700 text-[9px] font-bold">
+                            <span className="px-1 py-0.5 rounded bg-amber-50 text-amber-700 text-micro font-bold">
                               Beli
                             </span>
                           )}
@@ -1332,7 +1333,7 @@ function TabProduk() {
                             updated[idx].hargaJual = digits ? parseInt(digits, 10) : 0;
                             setSatuanList(updated);
                           }}
-                          className="w-full h-9 px-2.5 bg-transparent text-xs font-semibold text-right text-slate-900 focus:outline-none focus:bg-blue-50/40 tabular-nums"
+                          className="w-full h-9 px-2.5 bg-transparent text-caption font-semibold text-right text-slate-900 focus:outline-none focus:bg-blue-50/40 tabular-nums"
                         />
                       </td>
                       {costMeta.showCost && (
@@ -1348,17 +1349,17 @@ function TabProduk() {
                               updated[idx].hargaBeli = digits ? parseInt(digits, 10) : 0;
                               setSatuanList(updated);
                             }}
-                            className="w-full h-9 px-2.5 bg-transparent text-xs font-medium text-right text-slate-700 focus:outline-none focus:bg-blue-50/40 tabular-nums"
+                            className="w-full h-9 px-2.5 bg-transparent text-caption font-medium text-right text-slate-700 focus:outline-none focus:bg-blue-50/40 tabular-nums"
                           />
                         </td>
                       )}
-                      <td className="py-2 px-2.5 text-right text-[11px] whitespace-nowrap tabular-nums">
+                      <td className="py-2 px-2.5 text-right text-caption whitespace-nowrap tabular-nums">
                         <div className="font-semibold text-slate-700">
                           {formatRupiah(perDasar)}
                         </div>
                         {costMeta.showCost && Number(s.hargaBeli) > 0 && (
                           <div
-                            className={`text-[10px] font-semibold ${
+                            className={`text-micro font-semibold ${
                               margin.nominal >= 0 ? "text-emerald-600" : "text-rose-600"
                             }`}
                           >
@@ -1372,21 +1373,21 @@ function TabProduk() {
               </tbody>
             </table>
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-caption text-slate-400">
             Harga jual boleh dikosongkan. Produk tetap bisa disimpan dengan harga Rp 0 dan akan muncul pada filter <span className="font-semibold text-slate-500">Tanpa harga</span> sampai harga diisi.
           </p>
         </section>
 
         {/* PENGATURAN STOK */}
         <section className="space-y-3 pt-6 border-t border-slate-200 dark:border-[#344256]">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
+          <Text as="h4" size="caption" weight="bold" className="uppercase tracking-wider">
             Pengaturan Stok
-          </h4>
+          </Text>
 
           <div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
+                <label className="block text-caption font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
                   Jumlah Stok Minimum
                 </label>
                 <div className="relative flex items-center">
@@ -1395,24 +1396,24 @@ function TabProduk() {
                     emptyFallback={0}
                     value={stokMinimum}
                     onChange={setStokMinimum}
-                    className="w-full h-10 pl-3 pr-12 rounded-xl border border-slate-200 bg-white text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all tabular-nums"
+                    className="w-full h-10 pl-3 pr-12 rounded-xl border border-slate-200 bg-white text-caption font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all tabular-nums"
                   />
-                  <span className="absolute right-3 text-xs text-slate-400 pointer-events-none">
+                  <span className="absolute right-3 text-caption text-slate-400 pointer-events-none">
                     {baseUnitLabel}
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
+                <label className="block text-caption font-semibold text-slate-700 dark:text-[#CBD5E1] mb-1.5">
                   Satuan Stok
                 </label>
-                <div className="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center text-xs font-semibold text-slate-700 capitalize">
+                <div className="h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center text-caption font-semibold text-slate-700 capitalize">
                   {baseUnitLabel}
                 </div>
               </div>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1.5">
+            <p className="text-caption text-slate-400 mt-1.5">
               Sistem akan memberikan peringatan ketika stok mencapai batas minimum.
             </p>
           </div>
@@ -1420,21 +1421,21 @@ function TabProduk() {
           {mode === "EDIT" && product && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60">
-                <span className="text-slate-600 text-xs font-medium">
+                <span className="text-slate-600 text-caption font-medium">
                   {isRefill ? "Stok terisi tersedia" : "Stok tersedia"}
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-slate-900 text-xs tabular-nums">
+                  <span className="font-semibold text-slate-900 text-caption tabular-nums">
                     {formatDecimal(availableStock)} {product.satuanDasar}
                   </span>
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${stockBadge.cls}`}>
+                  <span className={`text-micro font-semibold px-2 py-0.5 rounded-full ${stockBadge.cls}`}>
                     {stockBadge.label}
                   </span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60">
-                <span className="text-slate-600 text-xs font-medium">Mode Isi Ulang (Galon)</span>
+                <span className="text-slate-600 text-caption font-medium">Mode Isi Ulang (Galon)</span>
                 <button
                   type="button"
                   role="switch"
@@ -1454,7 +1455,7 @@ function TabProduk() {
 
               {isRefill && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  <label className="block text-caption font-medium text-slate-600 mb-1.5">
                     Stok kosong
                   </label>
                   <NumberInput
@@ -1462,7 +1463,7 @@ function TabProduk() {
                     emptyFallback={0}
                     value={stokKosong}
                     onChange={setStokKosong}
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all tabular-nums"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-caption font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all tabular-nums"
                   />
                 </div>
               )}
@@ -1475,14 +1476,14 @@ function TabProduk() {
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 h-11 rounded-xl font-bold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all flex items-center justify-center active:scale-95 cursor-pointer"
+            className="flex-1 h-11 rounded-xl font-bold text-caption text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all flex items-center justify-center active:scale-95 cursor-pointer"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex-[2] h-11 rounded-xl font-bold text-xs text-white transition-all shadow-sm flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="flex-[2] h-11 rounded-xl font-bold text-caption text-white transition-all shadow-sm flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 cursor-pointer"
             style={{ background: "var(--primary)" }}
           >
             <Save className="w-4 h-4" />
@@ -1789,27 +1790,25 @@ function TabProduk() {
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-                Daftar Produk &amp; Harga
-              </h2>
+              <Heading level={2} size="display">Daftar Produk &amp; Harga</Heading>
               {!loading && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 tabular-nums">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 tabular-nums">
                   {activeProducts.length.toLocaleString("id-ID")} produk
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <Text as="p" size="caption" tone="muted" className="mt-1">
               {costMeta.showCost
                 ? "Kelola produk sembako, SKU, multi-satuan, harga jual/beli, dan stok minimum."
                 : "Kelola produk sembako, SKU, multi-satuan, harga jual, dan ketersediaan stok."}
-            </p>
+            </Text>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {canManageProduct && (
               <button
                 onClick={openCreateModal}
-                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
+                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-caption cursor-pointer"
               >
                 <span className="hidden sm:inline">Tambah produk</span>
                 <span className="sm:hidden">Tambah</span>
@@ -1823,7 +1822,7 @@ function TabProduk() {
                   setProposalInitialBarcode(null);
                   setProposalDrawerOpen(true);
                 }}
-                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
+                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-caption cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Ajukan produk baru</span>
@@ -1834,13 +1833,13 @@ function TabProduk() {
               <button
                 type="button"
                 onClick={() => setIsReviewProposalOpen(true)}
-                className="h-10 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
+                className="h-10 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-caption cursor-pointer"
                 title={canApproveProposal ? "Tinjau pengajuan kasir" : "Lihat status pengajuan saya"}
               >
                 <Inbox className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">Pengajuan</span>
                 {pendingProposalCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold tabular-nums">
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-micro font-bold tabular-nums">
                     {pendingProposalCount}
                   </span>
                 )}
@@ -1850,7 +1849,7 @@ function TabProduk() {
               <button
                 type="button"
                 onClick={() => setIsImportOpen(true)}
-                className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs cursor-pointer"
+                className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-caption cursor-pointer"
                 title="Import data barang dari CSV"
               >
                 <Upload className="w-4 h-4 shrink-0 text-blue-600" />
@@ -1861,7 +1860,7 @@ function TabProduk() {
               type="button"
               disabled={filteredProducts.length === 0}
               onClick={() => downloadProductsCsv(filteredProducts, costMeta.showCost)}
-              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs cursor-pointer disabled:opacity-40"
+              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-caption cursor-pointer disabled:opacity-40"
               title="Export data barang sesuai filter aktif ke CSV"
             >
               <Download className="w-4 h-4 shrink-0 text-emerald-600" />
@@ -1872,7 +1871,7 @@ function TabProduk() {
                 setScannerTarget("SEARCH");
                 setIsScannerOpen(true);
               }}
-              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs cursor-pointer"
+              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-caption cursor-pointer"
               title="Scan barcode produk untuk mencari barang"
             >
               <Barcode className="w-4 h-4 shrink-0" />
@@ -1904,7 +1903,7 @@ function TabProduk() {
                             setIsDownloadMenuOpen(false);
                             setIsVariantGroupOpen(true);
                           }}
-                          className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                          className="w-full px-3.5 py-2 text-left text-caption font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
                         >
                           <Layers className="w-3.5 h-3.5 text-violet-600" />
                           <span>Tambah Produk Bervarian</span>
@@ -1915,7 +1914,7 @@ function TabProduk() {
                             setIsDownloadMenuOpen(false);
                             setIsImportOpen(true);
                           }}
-                          className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                          className="w-full px-3.5 py-2 text-left text-caption font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
                         >
                           <Upload className="w-3.5 h-3.5 text-blue-600" />
                           <span>Import Data (.csv)</span>
@@ -1927,7 +1926,7 @@ function TabProduk() {
                             setIsDownloadMenuOpen(false);
                             downloadProductsCsv(filteredProducts, costMeta.showCost);
                           }}
-                          className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
+                          className="w-full px-3.5 py-2 text-left text-caption font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
                           title="Sesuai filter aktif"
                         >
                           <Download className="w-3.5 h-3.5 text-emerald-600" />
@@ -1947,7 +1946,7 @@ function TabProduk() {
                           setDownloadingPriceList(false);
                         }
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
+                      className="w-full px-3.5 py-2 text-left text-caption font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5 text-rose-500" />
                       <span>{downloadingPriceList ? "Menyiapkan PDF..." : "Download Harga (PDF)"}</span>
@@ -1959,7 +1958,7 @@ function TabProduk() {
                         setIsDownloadMenuOpen(false);
                         downloadPriceListCsv(products, costMeta.showCost);
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
+                      className="w-full px-3.5 py-2 text-left text-caption font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5 text-slate-500" />
                       <span>Download Harga (.csv)</span>
@@ -1974,7 +1973,7 @@ function TabProduk() {
                           setIsDownloadMenuOpen(false);
                           setIsHargaNaikOpen(true);
                         }}
-                        className="w-full px-3.5 py-2 text-left text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50/70 dark:hover:bg-amber-950/30 flex items-center gap-2.5 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-left text-caption font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50/70 dark:hover:bg-amber-950/30 flex items-center gap-2.5 cursor-pointer"
                       >
                         <TrendingUp className="w-3.5 h-3.5" />
                         <span>Harga Naik</span>
@@ -1985,11 +1984,11 @@ function TabProduk() {
                         type="button"
                         disabled={togglingHargaBeli}
                         onClick={handleToggleHargaBeli}
-                        className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center justify-between gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-left text-caption font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <span>Pencatatan Harga Beli</span>
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-1.5 py-0.5 rounded-full text-micro font-bold ${
                             costMeta.hargaBeliAktif
                               ? "bg-emerald-50 text-emerald-700"
                               : "bg-slate-100 text-slate-500"
@@ -2018,7 +2017,7 @@ function TabProduk() {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
+              className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-body text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
             />
             {searchQuery && (
               <button
@@ -2046,7 +2045,7 @@ function TabProduk() {
         </div>
 
         {/* Category pills horizontal scroll */}
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-xs">
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-caption">
           {[
             { value: "", label: "Semua", count: activeProducts.length, accent: "default" as const },
             ...(hargaNaikCount > 0
@@ -2083,12 +2082,12 @@ function TabProduk() {
                   setSelectedKategori(cat.value);
                   setCurrentPage(1);
                 }}
-                className={`shrink-0 px-3.5 h-8 rounded-full border whitespace-nowrap transition-all cursor-pointer focus:outline-none text-xs font-medium inline-flex items-center gap-1.5 ${pillStyle}`}
+                className={`shrink-0 px-3.5 h-8 rounded-full border whitespace-nowrap transition-all cursor-pointer focus:outline-none text-caption font-medium inline-flex items-center gap-1.5 ${pillStyle}`}
               >
                 {cat.accent === "amber" && <TrendingUp className="w-3.5 h-3.5 shrink-0" />}
                 <span>{cat.label}</span>
                 {cat.count > 0 && (
-                  <span className={`text-[10px] tabular-nums ${
+                  <span className={`text-micro tabular-nums ${
                     isSelected
                       ? "text-white/70 dark:text-zinc-900/60"
                       : cat.accent === "amber"
@@ -2106,7 +2105,7 @@ function TabProduk() {
         </div>
 
         {/* Filter stok tabs + count */}
-        <div className="mt-0 flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 text-xs">
+        <div className="mt-0 flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 text-caption">
           <div className="flex items-center gap-0 overflow-x-auto no-scrollbar">
             {[
               { id: "SEMUA", label: "Semua" },
@@ -2135,7 +2134,7 @@ function TabProduk() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2.5 shrink-0 pl-3 text-[11px]">
+          <div className="flex items-center gap-2.5 shrink-0 pl-3 text-caption">
             <div className="inline-flex items-center gap-1.5">
               <button
                 type="button"
@@ -2242,48 +2241,48 @@ function TabProduk() {
                         }`}
                       >
                         <td className="py-3.5 pr-4 whitespace-nowrap">
-                          <span className={`text-xs font-mono text-slate-500 dark:text-zinc-400 ${isVariantChild ? "pl-4" : ""}`}>
+                          <span className={`text-caption font-mono text-slate-500 dark:text-zinc-400 ${isVariantChild ? "pl-4" : ""}`}>
                             {displaySku}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 min-w-[180px]">
                           <div className={`flex items-center gap-1.5 flex-wrap ${isVariantChild ? "pl-4" : ""}`}>
-                            <span className="font-semibold text-slate-900 dark:text-zinc-100 text-sm leading-tight">
+                            <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body leading-tight">
                               {isVariantChild && p.variantName ? p.variantName : p.nama}
                             </span>
                             {!isVariantChild && p.variantName && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-semibold">
+                              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-micro font-semibold">
                                 {p.variantName}
                               </span>
                             )}
                             {p.barcode && isVariantChild && (
-                              <span className="text-[10px] font-mono text-slate-400">
+                              <span className="text-micro font-mono text-slate-400">
                                 {p.barcode}
                               </span>
                             )}
                             {p.hargaNaik && (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 text-[10px] font-bold whitespace-nowrap">
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 text-micro font-bold whitespace-nowrap">
                                 <TrendingUp className="w-2.5 h-2.5" />
                                 <span>Harga Naik</span>
                               </span>
                             )}
                             {p.penyesuaianHarga && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 text-[10px] font-bold whitespace-nowrap">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 text-micro font-bold whitespace-nowrap">
                                 Penyesuaian Harga
                               </span>
                             )}
                             {p.isBaru && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-[10px] font-bold whitespace-nowrap">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-micro font-bold whitespace-nowrap">
                                 Baru
                               </span>
                             )}
                             {!p.isBaru && p.isDiperbarui && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 text-[10px] font-bold whitespace-nowrap">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 text-micro font-bold whitespace-nowrap">
                                 Update
                               </span>
                             )}
                             {p.aktif === false && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400 text-[10px] font-bold whitespace-nowrap">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400 text-micro font-bold whitespace-nowrap">
                                 Nonaktif
                               </span>
                             )}
@@ -2291,27 +2290,27 @@ function TabProduk() {
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {(p.merek || p.group?.brand) ? (
-                            <span className="text-xs font-medium text-slate-700 dark:text-zinc-300">
+                            <span className="text-caption font-medium text-slate-700 dark:text-zinc-300">
                               {p.merek || p.group?.brand}
                             </span>
                           ) : (
-                            <span className="text-xs text-slate-300 dark:text-zinc-600">-</span>
+                            <span className="text-caption text-slate-300 dark:text-zinc-600">-</span>
                           )}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="text-xs text-slate-600 dark:text-zinc-300">
+                          <span className="text-caption text-slate-600 dark:text-zinc-300">
                             {p.kategori?.nama || <span className="text-slate-400 italic">Umum</span>}
                           </span>
                         </td>
                         {costMeta.showCost && (
                           <td className="py-3.5 px-4 text-right whitespace-nowrap">
                             <div className="flex flex-col items-end">
-                              <span className="text-xs font-medium text-slate-700 dark:text-zinc-300 tabular-nums">
+                              <span className="text-caption font-medium text-slate-700 dark:text-zinc-300 tabular-nums">
                                 {typeof hargaBeliEceran === "number" ? formatRupiah(hargaBeliEceran) : "-"}
                               </span>
                               {typeof hargaBeliEceran === "number" && hargaBeliEceran > 0 && (
                                 <span
-                                  className={`text-[10px] font-semibold tabular-nums ${
+                                  className={`text-micro font-semibold tabular-nums ${
                                     margin.nominal >= 0 ? "text-emerald-600" : "text-rose-600"
                                   }`}
                                 >
@@ -2325,11 +2324,11 @@ function TabProduk() {
                         )}
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
-                            <span className="text-sm font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
+                            <span className="text-body font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
                               {formatRupiah(hargaEceran)}
                             </span>
                             {satuanGrosir && (
-                              <span className="text-[10px] text-slate-400 tabular-nums">
+                              <span className="text-micro text-slate-400 tabular-nums">
                                 {satuanGrosir.namaSatuan}: {formatRupiah(satuanGrosir.hargaJual)}
                               </span>
                             )}
@@ -2345,24 +2344,24 @@ function TabProduk() {
                                 title={isHabis ? "Stok habis" : "Stok menipis"}
                               />
                             )}
-                            <span className={`text-sm font-semibold tabular-nums ${
+                            <span className={`text-body font-semibold tabular-nums ${
                               isHabis ? "text-rose-600" : isMenipis ? "text-amber-600" : "text-slate-900 dark:text-zinc-100"
                             }`}>
                               {(p.isRefill ?? isRefillProduct(p.nama)) ? `Terisi: ${formatDecimal(stok)}` : formatDecimal(stok)}
                             </span>
                           </div>
                           {(p.isRefill ?? isRefillProduct(p.nama)) && (
-                            <div className="text-[11px] text-slate-400 dark:text-zinc-500 tabular-nums mt-0.5 space-y-0.5">
+                            <div className="text-caption text-slate-400 dark:text-zinc-500 tabular-nums mt-0.5 space-y-0.5">
                               <div>
                                 Kosong: <span className="font-semibold text-slate-600 dark:text-zinc-300">{formatDecimal(Number(p.stokKosong ?? 0))}</span>
                               </div>
-                              <div className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                              <div className="text-micro font-semibold text-blue-600 dark:text-blue-400">
                                 Total: {formatDecimal(stok + Number(p.stokKosong ?? 0))} Stok
                               </div>
                             </div>
                           )}
                           {konversiStokDisplay !== null && (
-                            <div className="text-[10px] text-slate-400 font-normal mt-0.5">
+                            <div className="text-micro text-slate-400 font-normal mt-0.5">
                               ≈ {konversiStokDisplay} {satuanGrosir?.namaSatuan}
                             </div>
                           )}
@@ -2497,7 +2496,7 @@ function TabProduk() {
                         className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer"
                       >
                         <td className="py-3.5 pr-4 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-zinc-400">
+                          <span className="inline-flex items-center gap-1.5 text-caption font-mono text-slate-500 dark:text-zinc-400">
                             {isExpanded ? (
                               <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
                             ) : (
@@ -2508,14 +2507,14 @@ function TabProduk() {
                         </td>
                         <td className="py-3.5 px-4 min-w-[180px]">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-slate-900 dark:text-zinc-100 text-sm">
+                            <span className="font-bold text-slate-900 dark:text-zinc-100 text-body">
                               {entry.group.nama}
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 text-micro font-bold">
                               {entry.variantCount} varian
                             </span>
                             {entry.hasLowStock && (
-                              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 text-micro font-bold">
                                 {entry.hasOutOfStock ? "Ada yg habis" : "Stok menipis"}
                               </span>
                             )}
@@ -2523,14 +2522,14 @@ function TabProduk() {
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {(entry.group.brand || entry.variants[0]?.merek) ? (
-                            <span className="text-xs font-medium text-slate-700 dark:text-zinc-300">
+                            <span className="text-caption font-medium text-slate-700 dark:text-zinc-300">
                               {entry.group.brand || entry.variants[0]?.merek}
                             </span>
                           ) : (
-                            <span className="text-xs text-slate-300 dark:text-zinc-600">-</span>
+                            <span className="text-caption text-slate-300 dark:text-zinc-600">-</span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-caption text-slate-500 dark:text-zinc-400 whitespace-nowrap">
                           {catName}
                         </td>
                         {costMeta.showCost && (() => {
@@ -2544,18 +2543,18 @@ function TabProduk() {
                           const minBuy = buyPrices.length ? Math.min(...buyPrices) : 0;
                           const maxBuy = buyPrices.length ? Math.max(...buyPrices) : 0;
                           return (
-                            <td className="py-3.5 px-4 text-right whitespace-nowrap text-xs text-slate-600 tabular-nums">
+                            <td className="py-3.5 px-4 text-right whitespace-nowrap text-caption text-slate-600 tabular-nums">
                               {buyPrices.length > 0 ? formatPriceRange(minBuy, maxBuy) : "-"}
                             </td>
                           );
                         })()}
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <span className="font-bold text-slate-900 dark:text-zinc-100 text-sm tabular-nums">
+                          <span className="font-bold text-slate-900 dark:text-zinc-100 text-body tabular-nums">
                             {formatPriceRange(entry.minPrice, entry.maxPrice)}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
+                          <span className="text-body font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
                             {formatDecimal(entry.totalStok)}
                           </span>
                         </td>
@@ -2563,7 +2562,7 @@ function TabProduk() {
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
-                              className="h-7 px-2.5 rounded-lg font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs inline-flex items-center gap-1 cursor-pointer"
+                              className="h-7 px-2.5 rounded-lg font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 text-caption inline-flex items-center gap-1 cursor-pointer"
                             >
                               {isExpanded ? "Tutup" : "Lihat varian"}
                             </button>
@@ -2587,7 +2586,7 @@ function TabProduk() {
                                     })),
                                   });
                                 }}
-                                className="h-7 px-2.5 rounded-lg font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs inline-flex items-center gap-1 cursor-pointer"
+                                className="h-7 px-2.5 rounded-lg font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-caption inline-flex items-center gap-1 cursor-pointer"
                                 title="Edit nama grup dan seluruh varian"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
@@ -2625,7 +2624,7 @@ function TabProduk() {
             onPageChange={setCurrentPage}
             onPageSizeChange={setPageSize}
           />
-          <span className="text-xs text-slate-500 dark:text-zinc-400 tabular-nums pr-1">
+          <span className="text-caption text-slate-500 dark:text-zinc-400 tabular-nums pr-1">
             Total <strong className="text-slate-800 dark:text-zinc-200">{filteredProducts.length.toLocaleString("id-ID")}</strong> produk · {pageSize}/hal
           </span>
         </div>
@@ -2661,10 +2660,10 @@ function TabProduk() {
               {/* Header: Minimalist */}
               <div className="flex items-start justify-between px-6 py-5 border-b border-slate-100 shrink-0">
                 <div className="pr-3 flex-1 min-w-0">
-                  <span className="text-[11px] font-mono text-slate-400 block tracking-wider">
+                  <span className="text-caption font-mono text-slate-400 block tracking-wider">
                     {isDrawerEditing ? `EDIT PRODUK · ${detailProduct.idBarang}` : detailProduct.idBarang}
                   </span>
-                  <h3 className="text-lg font-bold text-slate-900 mt-0.5 leading-snug truncate">
+                  <h3 className="text-title font-bold text-slate-900 mt-0.5 leading-snug truncate">
                     {isDrawerEditing ? nama.trim() || p.nama : p.nama}
                   </h3>
                 </div>
@@ -2690,7 +2689,7 @@ function TabProduk() {
                   e.preventDefault();
                   if (isDrawerEditing) handleSaveFromDrawer();
                 }}
-                className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-sm"
+                className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-body"
               >
                 {isDrawerEditing ? (
                   renderStructuredProductFormFields({
@@ -2703,8 +2702,8 @@ function TabProduk() {
                   <>
                 {/* 1. Barcode */}
                 <div className="flex items-center justify-between py-2 border-b border-slate-100">
-                  <span className="text-slate-400 text-xs">Barcode</span>
-                  <span className="font-medium text-slate-900 text-xs font-mono text-right">
+                  <span className="text-slate-400 text-caption">Barcode</span>
+                  <span className="font-medium text-slate-900 text-caption font-mono text-right">
                     {p.barcode || "-"}
                   </span>
                 </div>
@@ -2713,7 +2712,7 @@ function TabProduk() {
                 <div>
                   <div className="flex items-center justify-between mb-2.5 gap-2">
                     <div className="flex items-center gap-3">
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      <h4 className="text-caption font-semibold uppercase tracking-wider text-slate-400">
                         Harga Produk
                       </h4>
                       {canToggleCost && (
@@ -2721,7 +2720,7 @@ function TabProduk() {
                           type="button"
                           disabled={togglingHargaBeli}
                           onClick={handleToggleHargaBeli}
-                          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 hover:text-slate-900 cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 text-caption font-medium text-slate-500 hover:text-slate-900 cursor-pointer disabled:opacity-50"
                           title="Aktifkan atau nonaktifkan pencatatan harga beli secara global"
                         >
                           <span
@@ -2742,7 +2741,7 @@ function TabProduk() {
                   </div>
 
                   <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
-                    <table className="w-full text-left text-xs border-collapse">
+                    <table className="w-full text-left text-caption border-collapse">
                       <thead className="text-slate-500 border-b border-slate-200 bg-slate-50">
                         <tr className="divide-x divide-slate-200">
                           <th className="py-2 px-3 font-semibold">Satuan</th>
@@ -2774,18 +2773,18 @@ function TabProduk() {
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span className="capitalize">{s.namaSatuan}</span>
                                   {s.isDefault && (
-                                    <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 text-[9px] font-bold">
+                                    <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 text-micro font-bold">
                                       Jual
                                     </span>
                                   )}
                                   {isBeli && (
-                                    <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[9px] font-bold">
+                                    <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-micro font-bold">
                                       Beli
                                     </span>
                                   )}
                                 </div>
                               </td>
-                              <td className="py-2 px-2 text-center text-slate-600 font-mono text-[11px] whitespace-nowrap">
+                              <td className="py-2 px-2 text-center text-slate-600 font-mono text-caption whitespace-nowrap">
                                 1 = {formatDecimal(faktor)} {p.satuanDasar}
                               </td>
                               {costMeta.showCost && (
@@ -2822,9 +2821,9 @@ function TabProduk() {
                 {/* 3. Info List Properti Produk */}
                 <div className="divide-y divide-slate-100 dark:divide-zinc-800">
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">Status produk</span>
+                    <span className="text-slate-400 text-caption">Status produk</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      className={`px-2 py-0.5 rounded-full text-micro font-semibold ${
                         p.aktif !== false
                           ? "bg-emerald-50 text-emerald-700"
                           : "bg-slate-100 text-slate-500"
@@ -2835,9 +2834,9 @@ function TabProduk() {
                   </div>
 
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">Mode Isi Ulang (Galon)</span>
+                    <span className="text-slate-400 text-caption">Mode Isi Ulang (Galon)</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      className={`px-2 py-0.5 rounded-full text-micro font-semibold ${
                         (p.isRefill ?? isRefillProduct(p.nama))
                           ? "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400"
                           : "bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400"
@@ -2848,10 +2847,10 @@ function TabProduk() {
                   </div>
 
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">
+                    <span className="text-slate-400 text-caption">
                       {(p.isRefill ?? isRefillProduct(p.nama)) ? "Stok terisi" : "Stok saat ini"}
                     </span>
-                    <span className="font-semibold text-slate-900 dark:text-zinc-100 text-xs text-right">
+                    <span className="font-semibold text-slate-900 dark:text-zinc-100 text-caption text-right">
                       {formatDecimal(stok)} {p.satuanDasar}
                     </span>
                   </div>
@@ -2859,14 +2858,14 @@ function TabProduk() {
                   {(p.isRefill ?? isRefillProduct(p.nama)) && (
                     <>
                       <div className="flex items-center justify-between py-2.5">
-                        <span className="text-slate-400 text-xs">Stok kosong</span>
-                        <span className="font-semibold text-slate-700 dark:text-zinc-300 text-xs text-right">
+                        <span className="text-slate-400 text-caption">Stok kosong</span>
+                        <span className="font-semibold text-slate-700 dark:text-zinc-300 text-caption text-right">
                           {formatDecimal(Number(p.stokKosong ?? 0))} {p.satuanDasar}
                         </span>
                       </div>
                       <div className="flex items-center justify-between py-2.5">
-                        <span className="text-slate-400 text-xs">Total stok (Terisi + Kosong)</span>
-                        <span className="font-bold text-blue-600 dark:text-blue-400 text-xs text-right tabular-nums">
+                        <span className="text-slate-400 text-caption">Total stok (Terisi + Kosong)</span>
+                        <span className="font-bold text-blue-600 dark:text-blue-400 text-caption text-right tabular-nums">
                           {formatDecimal(stok + Number(p.stokKosong ?? 0))} {p.satuanDasar}
                         </span>
                       </div>
@@ -2874,29 +2873,29 @@ function TabProduk() {
                   )}
 
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">Stok minimum</span>
-                    <span className="font-medium text-slate-900 text-xs text-right">
+                    <span className="text-slate-400 text-caption">Stok minimum</span>
+                    <span className="font-medium text-slate-900 text-caption text-right">
                       {formatDecimal(min)} {p.satuanDasar}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">Merek</span>
-                    <span className="font-medium text-slate-900 text-xs text-right">
+                    <span className="text-slate-400 text-caption">Merek</span>
+                    <span className="font-medium text-slate-900 text-caption text-right">
                       {p.merek || p.group?.brand || "-"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">Satuan dasar</span>
-                    <span className="font-medium text-slate-900 text-xs capitalize text-right">
+                    <span className="text-slate-400 text-caption">Satuan dasar</span>
+                    <span className="font-medium text-slate-900 text-caption capitalize text-right">
                       {p.satuanDasar}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">Satuan pembelian</span>
-                    <span className="font-medium text-slate-900 text-xs capitalize text-right">
+                    <span className="text-slate-400 text-caption">Satuan pembelian</span>
+                    <span className="font-medium text-slate-900 text-caption capitalize text-right">
                       {(() => {
                         const buyU =
                           p.satuanProduk.find((u) => u.isDefaultBeli) ||
@@ -2915,22 +2914,22 @@ function TabProduk() {
                   </div>
 
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">Satuan penjualan utama</span>
-                    <span className="font-medium text-slate-900 text-xs capitalize text-right">
+                    <span className="text-slate-400 text-caption">Satuan penjualan utama</span>
+                    <span className="font-medium text-slate-900 text-caption capitalize text-right">
                       {defaultUnit?.namaSatuan || p.satuanDasar}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">Kategori</span>
-                    <span className="font-medium text-slate-900 text-xs text-right">
+                    <span className="text-slate-400 text-caption">Kategori</span>
+                    <span className="font-medium text-slate-900 text-caption text-right">
                       {p.kategori?.nama || "Umum"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-400 text-xs">Status stok</span>
-                    <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusColor}`}>
+                    <span className="text-slate-400 text-caption">Status stok</span>
+                    <span className={`text-caption font-semibold px-2.5 py-0.5 rounded-full ${statusColor}`}>
                       {statusStok}
                     </span>
                   </div>
@@ -2940,7 +2939,7 @@ function TabProduk() {
                 {!isDrawerEditing && (
                   <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-caption font-bold uppercase tracking-wider text-slate-400">
                       Daftar Kode / Barcode ({p.barcodes?.length || (p.barcode ? 1 : 0)})
                     </span>
                   </div>
@@ -2956,14 +2955,14 @@ function TabProduk() {
                       return (
                         <div
                           key={b.id}
-                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 text-xs"
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 text-caption"
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100 truncate">
                               {b.code}
                             </span>
                             {isPrimary && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 text-[10px] font-bold shrink-0">
+                              <span className="px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 text-micro font-bold shrink-0">
                                 Utama
                               </span>
                             )}
@@ -2988,7 +2987,7 @@ function TabProduk() {
                                     setSuccess(d.message);
                                     fetchData();
                                   }}
-                                  className="px-2 py-0.5 rounded-lg text-[10px] font-semibold text-blue-600 hover:bg-blue-50 cursor-pointer"
+                                  className="px-2 py-0.5 rounded-lg text-micro font-semibold text-blue-600 hover:bg-blue-50 cursor-pointer"
                                 >
                                   Jadikan Utama
                                 </button>
@@ -3028,7 +3027,7 @@ function TabProduk() {
                         value={newExtraBarcode}
                         onChange={(e) => setNewExtraBarcode(e.target.value)}
                         placeholder="Tambah kode / barcode lain..."
-                        className="flex-1 h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
+                        className="flex-1 h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-caption font-mono"
                       />
                       <button
                         type="button"
@@ -3057,7 +3056,7 @@ function TabProduk() {
                             setAddingExtraBarcode(false);
                           }
                         }}
-                        className="h-8 px-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                        className="h-8 px-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-caption font-semibold disabled:opacity-40 cursor-pointer"
                       >
                         Tambah
                       </button>
@@ -3067,7 +3066,7 @@ function TabProduk() {
                           setScannerTarget("EXTRA_BARCODE");
                           setIsScannerOpen(true);
                         }}
-                        className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-caption font-semibold inline-flex items-center gap-1 cursor-pointer"
                         title="Scan kode tambahan"
                       >
                         <Barcode className="w-3.5 h-3.5" />
@@ -3082,11 +3081,11 @@ function TabProduk() {
                 {!isDrawerEditing && (
                   <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-zinc-800">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                      <span className="text-caption font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                         <History className="w-3.5 h-3.5" />
                         <span>Riwayat Produk</span>
                       </span>
-                      <div className="inline-flex items-center gap-2 text-[11px]">
+                      <div className="inline-flex items-center gap-2 text-caption">
                         <button
                           type="button"
                           onClick={() => setDetailHistoryTab("PRICE")}
@@ -3115,20 +3114,20 @@ function TabProduk() {
 
                     {detailHistoryTab === "PRICE" ? (
                       loadingPriceHistory ? (
-                        <p className="text-xs text-slate-400">Memuat riwayat harga...</p>
+                        <p className="text-caption text-slate-400">Memuat riwayat harga...</p>
                       ) : priceHistory.length === 0 ? (
-                        <p className="text-xs text-slate-400 italic">Belum ada perubahan harga tercatat.</p>
+                        <p className="text-caption text-slate-400 italic">Belum ada perubahan harga tercatat.</p>
                       ) : (
                         <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                           {priceHistory.map((h) => (
                             <div
                               key={h.id}
-                              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 text-xs"
+                              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 text-caption"
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span
-                                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                    className={`px-1.5 py-0.5 rounded-full text-micro font-bold ${
                                       h.jenisPerubahan === "HARGA_BELI"
                                         ? "bg-amber-50 text-amber-700"
                                         : "bg-blue-50 text-blue-700"
@@ -3140,13 +3139,13 @@ function TabProduk() {
                                     {h.namaSatuan}
                                   </span>
                                 </div>
-                                <div className="text-[10px] text-slate-400 mt-0.5 truncate">
+                                <div className="text-micro text-slate-400 mt-0.5 truncate">
                                   {formatDateTime(h.dibuatPada)}
                                   {h.namaPengguna ? ` · ${h.namaPengguna}` : ""}
                                 </div>
                               </div>
                               <div className="text-right whitespace-nowrap shrink-0 tabular-nums">
-                                <span className="text-slate-400 line-through text-[11px] mr-1.5">
+                                <span className="text-slate-400 line-through text-caption mr-1.5">
                                   {formatRupiah(h.hargaLama)}
                                 </span>
                                 <span className="font-bold text-slate-900 dark:text-zinc-100">
@@ -3158,9 +3157,9 @@ function TabProduk() {
                         </div>
                       )
                     ) : loadingStockHistory ? (
-                      <p className="text-xs text-slate-400">Memuat riwayat stok...</p>
+                      <p className="text-caption text-slate-400">Memuat riwayat stok...</p>
                     ) : stockMutations.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic">Belum ada mutasi stok tercatat.</p>
+                      <p className="text-caption text-slate-400 italic">Belum ada mutasi stok tercatat.</p>
                     ) : (
                       <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                         {stockMutations.map((m) => {
@@ -3169,12 +3168,12 @@ function TabProduk() {
                           return (
                             <div
                               key={m.id}
-                              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 text-xs"
+                              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 text-caption"
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span
-                                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                    className={`px-1.5 py-0.5 rounded-full text-micro font-bold ${
                                       m.tipe === "MASUK"
                                         ? "bg-emerald-50 text-emerald-700"
                                         : m.tipe === "JUAL"
@@ -3190,7 +3189,7 @@ function TabProduk() {
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[10px] text-slate-400 mt-0.5 truncate">
+                                <div className="text-micro text-slate-400 mt-0.5 truncate">
                                   {formatDateTime(m.dibuatPada)}
                                   {m.user?.nama ? ` · ${m.user.nama}` : ""}
                                 </div>
@@ -3217,7 +3216,7 @@ function TabProduk() {
                     <button
                       type="button"
                       onClick={() => setSplitTarget(p)}
-                      className="w-full h-10 rounded-xl border border-violet-200 dark:border-violet-800/60 bg-violet-50/70 dark:bg-violet-950/30 hover:bg-violet-100/70 text-violet-700 dark:text-violet-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full h-10 rounded-xl border border-violet-200 dark:border-violet-800/60 bg-violet-50/70 dark:bg-violet-950/30 hover:bg-violet-100/70 text-violet-700 dark:text-violet-300 font-semibold text-caption flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Split className="w-3.5 h-3.5" />
                       <span>Pecah produk jadi beberapa varian</span>
@@ -3234,7 +3233,7 @@ function TabProduk() {
                         setProposalInitialBarcode(null);
                         setProposalDrawerOpen(true);
                       }}
-                      className="w-full h-10 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/70 text-amber-800 dark:text-amber-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full h-10 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/70 text-amber-800 dark:text-amber-200 font-semibold text-caption flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Tag className="w-3.5 h-3.5" />
                       <span>Ajukan perubahan harga produk ini</span>
@@ -3262,11 +3261,11 @@ function TabProduk() {
             <div className="flex items-start justify-between px-6 py-5 border-b border-slate-100 shrink-0">
               <div className="pr-3 flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-0.5">
-                  <span className="text-[11px] font-mono text-slate-400 tracking-wider">
+                  <span className="text-caption font-mono text-slate-400 tracking-wider">
                     {editingProductId ? "EDIT PRODUK" : "PRODUK BARU"}
                   </span>
                   {!editingProductId && (
-                    <div className="inline-flex items-center gap-3 text-[11px] font-semibold">
+                    <div className="inline-flex items-center gap-3 text-caption font-semibold">
                       <button
                         type="button"
                         onClick={() => setIsMultiVariant(false)}
@@ -3299,10 +3298,10 @@ function TabProduk() {
                     value={nama}
                     onChange={(e) => setNama(e.target.value)}
                     placeholder="Nama Induk / Merek (mis. Cimory)..."
-                    className="w-full mt-0.5 py-1 font-bold text-lg text-slate-900 bg-transparent border-b border-slate-200 focus:outline-none focus:border-slate-900 transition-colors"
+                    className="w-full mt-0.5 py-1 font-bold text-title text-slate-900 bg-transparent border-b border-slate-200 focus:outline-none focus:border-slate-900 transition-colors"
                   />
                 ) : (
-                  <h3 className="text-lg font-bold text-slate-900 mt-0.5 leading-snug truncate">
+                  <h3 className="text-title font-bold text-slate-900 mt-0.5 leading-snug truncate">
                     {nama.trim() || (editingProductId ? "Edit Produk" : "Tambah Produk Baru")}
                   </h3>
                 )}
@@ -3317,12 +3316,12 @@ function TabProduk() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-sm">
+            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-body">
               {!editingProductId && isMultiVariant ? (
                 <>
                   <div>
                     <div className="flex items-center justify-between mb-2.5">
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      <h4 className="text-caption font-semibold uppercase tracking-wider text-slate-400">
                         Daftar Produk
                       </h4>
                       <button
@@ -3333,7 +3332,7 @@ function TabProduk() {
                             { nama: "", barcode: "", hargaJual: 0, hargaBeli: 0, stokAwal: 0 },
                           ])
                         }
-                        className="text-xs font-semibold text-[#F0090F] hover:underline flex items-center gap-1 cursor-pointer focus:outline-none"
+                        className="text-caption font-semibold text-[#F0090F] hover:underline flex items-center gap-1 cursor-pointer focus:outline-none"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Tambah baris</span>
@@ -3341,7 +3340,7 @@ function TabProduk() {
                     </div>
 
                     <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
-                      <table className="w-full text-left text-xs border-collapse">
+                      <table className="w-full text-left text-caption border-collapse">
                         <thead className="text-slate-500 border-b border-slate-200 bg-slate-50/70">
                           <tr className="divide-x divide-slate-200">
                             <th className="py-2 px-2.5 font-semibold">Nama</th>
@@ -3367,7 +3366,7 @@ function TabProduk() {
                                     );
                                   }}
                                   placeholder="Nama produk..."
-                                  className="w-full h-9 px-2.5 bg-transparent text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-blue-50/30"
+                                  className="w-full h-9 px-2.5 bg-transparent text-caption font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-blue-50/30"
                                 />
                               </td>
                               <td className="p-0 relative">
@@ -3393,7 +3392,7 @@ function TabProduk() {
                                       }
                                     }}
                                     placeholder="scan barcode"
-                                    className="w-full h-full px-2 bg-transparent text-xs font-mono text-slate-900 placeholder:text-rose-500/80 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-rose-500 focus:bg-rose-50/20"
+                                    className="w-full h-full px-2 bg-transparent text-caption font-mono text-slate-900 placeholder:text-rose-500/80 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-rose-500 focus:bg-rose-50/20"
                                   />
                                   <button
                                     type="button"
@@ -3423,7 +3422,7 @@ function TabProduk() {
                                         prev.map((r, i) => (i === idx ? { ...r, hargaBeli: num } : r))
                                       );
                                     }}
-                                    className="w-full h-9 px-2 bg-transparent text-xs font-medium text-right text-slate-700 placeholder:text-slate-400 focus:outline-none focus:bg-blue-50/30 tabular-nums"
+                                    className="w-full h-9 px-2 bg-transparent text-caption font-medium text-right text-slate-700 placeholder:text-slate-400 focus:outline-none focus:bg-blue-50/30 tabular-nums"
                                   />
                                 </td>
                               )}
@@ -3440,7 +3439,7 @@ function TabProduk() {
                                       prev.map((r, i) => (i === idx ? { ...r, hargaJual: num } : r))
                                     );
                                   }}
-                                  className="w-full h-9 px-2 bg-transparent text-xs font-semibold text-right text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-blue-50/30 tabular-nums"
+                                  className="w-full h-9 px-2 bg-transparent text-caption font-semibold text-right text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-blue-50/30 tabular-nums"
                                 />
                               </td>
                               <td className="p-0 relative">
@@ -3453,7 +3452,7 @@ function TabProduk() {
                                       prev.map((r, i) => (i === idx ? { ...r, stokAwal: val } : r))
                                     )
                                   }
-                                  className="w-full h-9 px-2.5 bg-transparent text-xs font-semibold text-right text-slate-900 focus:outline-none focus:bg-blue-50/30 tabular-nums"
+                                  className="w-full h-9 px-2.5 bg-transparent text-caption font-semibold text-right text-slate-900 focus:outline-none focus:bg-blue-50/30 tabular-nums"
                                 />
                                 {variantRows.length > 1 && (
                                   <button
@@ -3477,17 +3476,17 @@ function TabProduk() {
 
                   <div className="divide-y divide-slate-100">
                     <div className="flex items-center justify-between py-2.5">
-                      <span className="text-slate-400 text-xs">Stok minimum</span>
+                      <span className="text-slate-400 text-caption">Stok minimum</span>
                       <NumberInput
                         min={0}
                         emptyFallback={0}
                         value={stokMinimum}
                         onChange={setStokMinimum}
-                        className="text-xs font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-20 text-right focus:outline-none focus:border-slate-900"
+                        className="text-caption font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-20 text-right focus:outline-none focus:border-slate-900"
                       />
                     </div>
                     <div className="flex items-center justify-between py-2.5">
-                      <span className="text-slate-400 text-xs">Satuan dasar</span>
+                      <span className="text-slate-400 text-caption">Satuan dasar</span>
                       <input
                         type="text"
                         required
@@ -3495,11 +3494,11 @@ function TabProduk() {
                         value={satuanDasar}
                         onChange={(e) => setSatuanDasar(e.target.value)}
                         placeholder="Satuan dasar"
-                        className="text-xs font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-28 text-right focus:outline-none focus:border-slate-900"
+                        className="text-caption font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-28 text-right focus:outline-none focus:border-slate-900"
                       />
                     </div>
                     <div className="flex items-center justify-between py-2.5">
-                      <span className="text-slate-400 text-xs">Kategori</span>
+                      <span className="text-slate-400 text-caption">Kategori</span>
                       <div className="flex justify-end">
                         <Dropdown
                           variant="underline"
@@ -3523,14 +3522,14 @@ function TabProduk() {
                     <button
                       type="button"
                       onClick={() => setIsModalOpen(false)}
-                      className="flex-1 h-11 rounded-xl font-bold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all flex items-center justify-center active:scale-95 cursor-pointer"
+                      className="flex-1 h-11 rounded-xl font-bold text-caption text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all flex items-center justify-center active:scale-95 cursor-pointer"
                     >
                       Batal
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex-[2] h-11 rounded-xl font-bold text-xs text-white transition-all shadow-sm flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 cursor-pointer"
+                      className="flex-[2] h-11 rounded-xl font-bold text-caption text-white transition-all shadow-sm flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 cursor-pointer"
                       style={{ background: "var(--primary)" }}
                     >
                       <Save className="w-4 h-4" />
@@ -3667,14 +3666,14 @@ function TabProduk() {
           >
             <div className="flex items-start justify-between p-5 border-b border-slate-100 dark:border-zinc-800">
               <div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold mb-1.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-caption font-bold mb-1.5">
                   <Barcode className="w-3.5 h-3.5" />
                   <span className="font-mono">{unregisteredBarcode}</span>
                 </span>
-                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                   Barcode Belum Terdaftar
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                   Pilih produk untuk memasangkan barcode ini, atau buat produk baru.
                 </p>
               </div>
@@ -3696,14 +3695,14 @@ function TabProduk() {
                   value={assignSearch}
                   onChange={(e) => setAssignSearch(e.target.value)}
                   placeholder="Cari nama produk..."
-                  className="w-full pl-9 pr-3 h-10 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs font-medium focus:outline-none focus:border-slate-900"
+                  className="w-full pl-9 pr-3 h-10 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption font-medium focus:outline-none focus:border-slate-900"
                 />
               </div>
             </div>
 
             <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
               {loadingAssignProducts ? (
-                <div className="py-10 text-center text-xs text-slate-400">
+                <div className="py-10 text-center text-caption text-slate-400">
                   Memuat daftar produk...
                 </div>
               ) : (() => {
@@ -3713,7 +3712,7 @@ function TabProduk() {
                 );
                 if (filtered.length === 0) {
                   return (
-                    <div className="py-10 text-center text-xs text-slate-400">
+                    <div className="py-10 text-center text-caption text-slate-400">
                       Produk tidak ditemukan.
                     </div>
                   );
@@ -3754,10 +3753,10 @@ function TabProduk() {
                       className="w-full px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                        <p className="text-caption font-semibold text-slate-900 dark:text-zinc-100 truncate">
                           {p.nama}
                         </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="text-caption text-slate-400 mt-0.5">
                           {p.kategori?.nama || "Umum"} · {formatRupiah(defaultUnit?.hargaJual || 0)}
                           {hasExistingBarcode ? ` · Barcode lama: ${p.barcode}` : " · Tanpa barcode"}
                         </p>
@@ -3767,7 +3766,7 @@ function TabProduk() {
                           type="button"
                           disabled={Boolean(assigningProductId)}
                           onClick={() => setReplaceBarcodeTarget(p)}
-                          className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-semibold shrink-0 disabled:opacity-50 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-caption font-semibold shrink-0 disabled:opacity-50 transition-colors cursor-pointer"
                         >
                           {isAssigning ? "Menyimpan..." : "Ganti"}
                         </button>
@@ -3776,7 +3775,7 @@ function TabProduk() {
                           type="button"
                           disabled={Boolean(assigningProductId)}
                           onClick={() => assignBarcodeToProduct(p)}
-                          className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 text-[11px] font-semibold shrink-0 disabled:opacity-50 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 text-caption font-semibold shrink-0 disabled:opacity-50 transition-colors cursor-pointer"
                         >
                           {isAssigning ? "Menyimpan..." : "Pilih"}
                         </button>
@@ -3791,7 +3790,7 @@ function TabProduk() {
               <button
                 type="button"
                 onClick={() => setUnregisteredBarcode(null)}
-                className="h-9 px-3.5 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-600 dark:text-zinc-300 cursor-pointer"
+                className="h-9 px-3.5 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-caption font-semibold text-slate-600 dark:text-zinc-300 cursor-pointer"
               >
                 Tutup
               </button>
@@ -3803,7 +3802,7 @@ function TabProduk() {
                   openCreateModal();
                   setBarcode(code);
                 }}
-                className="h-9 px-4 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-4 rounded-xl text-caption font-bold text-white flex items-center gap-1.5 cursor-pointer"
                 style={{ background: "var(--primary)" }}
               >
                 <Plus className="w-3.5 h-3.5" />

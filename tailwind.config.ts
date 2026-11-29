@@ -58,6 +58,17 @@ const config: Config = {
         display: ["var(--font-jakarta)", "'Plus Jakarta Sans'", "system-ui", "-apple-system", "sans-serif"],
         mono: ["var(--font-jakarta)", "'Plus Jakarta Sans'", "system-ui", "-apple-system", "sans-serif"],
       },
+      // Design System v2.0 — peran ukuran tetap di semua breakpoint.
+      fontSize: {
+        micro: ["var(--fs-micro)", { lineHeight: "14px", letterSpacing: "0.01em" }],
+        caption: ["var(--fs-caption)", { lineHeight: "16px" }],
+        body: ["var(--fs-body)", { lineHeight: "20px" }],
+        "body-lg": ["var(--fs-body-lg)", { lineHeight: "24px" }],
+        title: ["var(--fs-title)", { lineHeight: "24px", letterSpacing: "-0.01em" }],
+        heading: ["var(--fs-heading)", { lineHeight: "28px", letterSpacing: "-0.02em" }],
+        display: ["var(--fs-display)", { lineHeight: "34px", letterSpacing: "-0.02em" }],
+        hero: ["var(--fs-hero)", { lineHeight: "40px", letterSpacing: "-0.03em" }],
+      },
       borderRadius: {
         sm: "4px",
         md: "8px",

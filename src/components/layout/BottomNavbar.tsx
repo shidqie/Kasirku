@@ -99,7 +99,7 @@ export function BottomNavbar({ user, onMenuToggle }: BottomNavbarProps) {
             >
               <Icon className="w-5 h-5 shrink-0" strokeWidth={active ? 2.2 : 1.75} />
               <span
-                className={`text-[10px] leading-none truncate max-w-full ${
+                className={`text-micro leading-none truncate max-w-full ${
                   active ? "font-semibold" : "font-medium"
                 }`}
               >
@@ -116,7 +116,7 @@ export function BottomNavbar({ user, onMenuToggle }: BottomNavbarProps) {
           aria-label="Buka semua menu"
         >
           <Menu className="w-5 h-5 shrink-0" strokeWidth={1.75} />
-          <span className="text-[10px] leading-none font-medium">Menu</span>
+          <span className="text-micro leading-none font-medium">Menu</span>
         </button>
       </div>
     </nav>

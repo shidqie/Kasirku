@@ -175,7 +175,7 @@ function QtyStepperInput({
           e.currentTarget.blur();
         }
       }}
-      className={`${widthClass} text-xs font-bold text-slate-900 dark:text-zinc-100 text-center tabular-nums bg-transparent focus:bg-slate-100 dark:focus:bg-zinc-700 rounded-md focus:outline-none py-0.5`}
+      className={`${widthClass} text-caption font-bold text-slate-900 dark:text-zinc-100 text-center tabular-nums bg-transparent focus:bg-slate-100 dark:focus:bg-zinc-700 rounded-md focus:outline-none py-0.5`}
     />
   );
 }
@@ -943,7 +943,7 @@ export default function KasirPOSPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari barang atau scan barcode (tekan /)"
-                className="w-full pl-6 pr-6 h-10 bg-transparent border-b border-slate-200 dark:border-[#344256] text-sm font-medium text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-blue-500 dark:focus:border-[#398FE5] transition-colors"
+                className="w-full pl-6 pr-6 h-10 bg-transparent border-b border-slate-200 dark:border-[#344256] text-body font-medium text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-blue-500 dark:focus:border-[#398FE5] transition-colors"
               />
               {searchQuery && (
                 <button
@@ -966,7 +966,7 @@ export default function KasirPOSPage() {
                 setIsQuickQrisOpen(true);
                 playSound("click");
               }}
-              className="h-11 px-3 sm:px-3.5 rounded-[14px] text-xs font-semibold bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 shrink-0 transition-all hover:bg-slate-50 dark:hover:bg-zinc-700 active:scale-95 flex items-center gap-2 shadow-2xs cursor-pointer"
+              className="h-11 px-3 sm:px-3.5 rounded-[14px] text-caption font-semibold bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 shrink-0 transition-all hover:bg-slate-50 dark:hover:bg-zinc-700 active:scale-95 flex items-center gap-2 shadow-2xs cursor-pointer"
               title="Buat QRIS Dinamis Cepat"
             >
               <QrCode className="w-4 h-4 text-[#F0090F]" />
@@ -1004,7 +1004,7 @@ export default function KasirPOSPage() {
                     setSelectedCategory(cat);
                     playSound("click");
                   }}
-                  className={`h-8 px-3.5 rounded-full text-xs font-medium shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`h-8 px-3.5 rounded-full text-caption font-medium shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${
                     isSelected
                       ? "bg-slate-900 text-white dark:bg-white dark:text-zinc-900 font-semibold"
                       : isHargaNaik
@@ -1023,7 +1023,7 @@ export default function KasirPOSPage() {
                   <span>{cat}</span>
                   {isFav && favoriteIds.length > 0 && (
                     <span
-                      className={`text-[10px] font-bold px-1.5 rounded-full ${
+                      className={`text-micro font-bold px-1.5 rounded-full ${
                         isSelected
                           ? "bg-white/20 text-white dark:bg-zinc-900/15 dark:text-zinc-900"
                           : "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
@@ -1034,7 +1034,7 @@ export default function KasirPOSPage() {
                   )}
                   {isHargaNaik && (
                     <span
-                      className={`text-[10px] font-bold px-1.5 rounded-full ${
+                      className={`text-micro font-bold px-1.5 rounded-full ${
                         isSelected
                           ? "bg-white/20 text-white dark:bg-zinc-900/15 dark:text-zinc-900"
                           : "bg-amber-200/80 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"
@@ -1060,15 +1060,15 @@ export default function KasirPOSPage() {
                   <div className="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center">
                     <Star className="w-6 h-6 fill-amber-400" />
                   </div>
-                  <p className="text-sm font-semibold text-slate-700 dark:text-zinc-300">Belum ada produk favorit</p>
-                  <p className="text-xs text-slate-400 max-w-xs text-center">
+                  <p className="text-body font-semibold text-slate-700 dark:text-zinc-300">Belum ada produk favorit</p>
+                  <p className="text-caption text-slate-400 max-w-xs text-center">
                     Klik ikon bintang (⭐) pada kartu produk untuk menambahkannya ke kategori Favorit.
                   </p>
                 </>
               ) : (
                 <>
                   <ShoppingBag className="w-12 h-12 opacity-30" />
-                  <p className="text-sm font-medium">Tidak ada produk ditemukan</p>
+                  <p className="text-body font-medium">Tidak ada produk ditemukan</p>
                 </>
               )}
             </div>
@@ -1130,7 +1130,7 @@ export default function KasirPOSPage() {
                         />
                         {p.hargaNaik && (
                           <span
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 text-[10px] font-bold whitespace-nowrap"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 text-micro font-bold whitespace-nowrap"
                             title="Harga produk baru saja naik"
                           >
                             <TrendingUp className="w-2.5 h-2.5" />
@@ -1162,7 +1162,7 @@ export default function KasirPOSPage() {
 
                         {inCart && (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold text-white whitespace-nowrap ${
+                            className={`px-2 py-0.5 rounded-full text-micro font-bold text-white whitespace-nowrap ${
                               isStokPas ? "bg-amber-600" : ""
                             }`}
                             style={!isStokPas ? { background: "var(--primary)" } : {}}
@@ -1177,12 +1177,12 @@ export default function KasirPOSPage() {
                     {/* Info Container */}
                     <div className="space-y-1">
                       {/* Name */}
-                      <p className="text-[13px] font-semibold text-slate-900 dark:text-zinc-100 leading-snug line-clamp-2">
+                      <p className="text-caption font-semibold text-slate-900 dark:text-zinc-100 leading-snug line-clamp-2">
                         {p.nama}
                       </p>
 
                       {p.variantName && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300 text-[9px] font-semibold">
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300 text-micro font-semibold">
                           {p.variantName}
                         </span>
                       )}
@@ -1196,7 +1196,7 @@ export default function KasirPOSPage() {
                         );
                         if (!activePromo) return null;
                         return (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-[9px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-micro font-bold">
                             <Gift className="w-2.5 h-2.5 shrink-0" />
                             {formatPromoShortLabel(activePromo)}
                           </span>
@@ -1205,11 +1205,11 @@ export default function KasirPOSPage() {
 
                       {/* Price */}
                       {(defaultSatuan?.hargaJual || 0) > 0 ? (
-                        <p className="text-sm font-bold text-slate-900 dark:text-zinc-100 tracking-tight tabular-nums">
+                        <p className="text-body font-bold text-slate-900 dark:text-zinc-100 tracking-tight tabular-nums">
                           {formatRupiah(defaultSatuan?.hargaJual || 0)}
                         </p>
                       ) : (
-                        <p className="text-[11px] font-medium text-slate-400">
+                        <p className="text-caption font-medium text-slate-400">
                           Harga belum diatur
                         </p>
                       )}
@@ -1219,7 +1219,7 @@ export default function KasirPOSPage() {
                         {!inCart ? (
                           <>
                             <span
-                              className={`text-[11px] font-medium ${
+                              className={`text-caption font-medium ${
                                 isHabis
                                   ? "text-rose-600 font-semibold"
                                   : "text-slate-400 dark:text-zinc-500"
@@ -1247,7 +1247,7 @@ export default function KasirPOSPage() {
                           </>
                         ) : (
                           <>
-                            <span className="text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                            <span className="text-caption font-medium text-slate-400 dark:text-zinc-500">
                               Stok {formatDecimal(stok)}
                             </span>
                             <div
@@ -1306,17 +1306,17 @@ export default function KasirPOSPage() {
       {/* ═══ MOBILE FLOATING CART BAR ════════════════════════════ */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-30 p-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 shadow-lg">
         <div className="min-w-0">
-          <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+          <p className="text-caption text-slate-500 dark:text-zinc-400">
             {cart.reduce((s, i) => s + Number(i.qty || 0), 0)} item di keranjang
           </p>
-          <p className="text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums truncate">
+          <p className="text-body font-bold text-slate-900 dark:text-zinc-100 tabular-nums truncate">
             {formatRupiah(grandTotal)}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setIsMobileCartOpen(true)}
-          className="h-11 px-5 rounded-[14px] text-white font-bold text-xs flex items-center gap-2 shrink-0 active:scale-95 shadow-sm"
+          className="h-11 px-5 rounded-[14px] text-white font-bold text-caption flex items-center gap-2 shrink-0 active:scale-95 shadow-sm"
           style={{ background: "var(--primary)" }}
         >
           <ShoppingBag className="w-4 h-4" />
@@ -1334,13 +1334,13 @@ export default function KasirPOSPage() {
       >
         {/* Mobile Cart Header Close Bar */}
         <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-zinc-800 shrink-0">
-          <span className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+          <span className="text-body font-bold text-slate-900 dark:text-zinc-100">
             Keranjang Belanja ({cart.length})
           </span>
           <button
             type="button"
             onClick={() => setIsMobileCartOpen(false)}
-            className="h-9 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 flex items-center gap-1"
+            className="h-9 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 text-caption font-semibold text-slate-700 dark:text-zinc-200 flex items-center gap-1"
           >
             <X className="w-3.5 h-3.5" />
             <span>Tutup</span>
@@ -1349,12 +1349,12 @@ export default function KasirPOSPage() {
         {/* Cart header with Member Dropdown & Barcode Scanner Button */}
         <div className="px-4 pt-3.5 pb-3 shrink-0 border-b border-slate-100 dark:border-zinc-800 relative space-y-2.5">
           <div className="space-y-1.5">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+            <p className="text-caption font-medium text-slate-500 dark:text-zinc-400">
               Pelanggan
             </p>
             <button
               onClick={() => setIsCustomerModalOpen(!isCustomerModalOpen)}
-              className="w-full h-11 px-3.5 rounded-[14px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-semibold text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-colors flex items-center justify-between gap-2"
+              className="w-full h-11 px-3.5 rounded-[14px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-caption font-semibold text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-colors flex items-center justify-between gap-2"
             >
               <span className="flex items-center gap-2 min-w-0">
                 <UserCheck className="w-4 h-4 text-slate-500 dark:text-zinc-400 shrink-0" />
@@ -1372,7 +1372,7 @@ export default function KasirPOSPage() {
               setIsScannerOpen(true);
               playSound("click");
             }}
-            className="w-full h-11 px-3 rounded-[14px] bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-750 text-slate-800 dark:text-zinc-200 font-semibold text-xs transition-colors flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700"
+            className="w-full h-11 px-3 rounded-[14px] bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-750 text-slate-800 dark:text-zinc-200 font-semibold text-caption transition-colors flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700"
             title="Scan kemasan barang langsung dengan kamera"
           >
             <Barcode className="w-4 h-4 text-slate-600 dark:text-zinc-400" />
@@ -1393,7 +1393,7 @@ export default function KasirPOSPage() {
             return (
               <div className="absolute left-3 right-3 top-[102%] z-50 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-slate-200/90 dark:border-zinc-700 p-3 animate-in fade-in slide-in-from-top-2 duration-150">
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-zinc-800">
-                  <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">Pilih Pelanggan</span>
+                  <span className="text-caption font-bold text-slate-900 dark:text-zinc-100">Pilih Pelanggan</span>
                   <button
                     onClick={() => {
                       setIsCustomerModalOpen(false);
@@ -1414,7 +1414,7 @@ export default function KasirPOSPage() {
                     onChange={(e) => setCustomerSearchQuery(e.target.value)}
                     placeholder="Cari nama member atau no HP..."
                     autoFocus
-                    className="w-full h-8 pl-8 pr-7 text-xs rounded-xl bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-1.5 focus:ring-[#F0090F]/20 focus:border-[#F0090F]"
+                    className="w-full h-8 pl-8 pr-7 text-caption rounded-xl bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-1.5 focus:ring-[#F0090F]/20 focus:border-[#F0090F]"
                   />
                   {customerSearchQuery && (
                     <button
@@ -1442,11 +1442,11 @@ export default function KasirPOSPage() {
                       }`}
                     >
                       <div>
-                        <p className="font-bold text-xs text-slate-900 dark:text-zinc-100">Pembeli Umum</p>
-                        <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">Tanpa fasilitas utang kasbon</p>
+                        <p className="font-bold text-caption text-slate-900 dark:text-zinc-100">Pembeli Umum</p>
+                        <p className="text-caption text-slate-400 dark:text-zinc-500 mt-0.5">Tanpa fasilitas utang kasbon</p>
                       </div>
                       {!selectedMember && (
-                        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Dipilih</span>
+                        <span className="text-caption font-bold text-emerald-600 dark:text-emerald-400">Dipilih</span>
                       )}
                     </button>
                   )}
@@ -1469,13 +1469,13 @@ export default function KasirPOSPage() {
                         }`}
                       >
                         <div>
-                          <p className="font-bold text-xs text-slate-900 dark:text-zinc-100">{m.nama}</p>
-                          <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
+                          <p className="font-bold text-caption text-slate-900 dark:text-zinc-100">{m.nama}</p>
+                          <p className="text-caption text-slate-400 dark:text-zinc-500 mt-0.5">
                             {m.telepon ? `${m.telepon} · ` : ""}Utang: {formatRupiah(m.saldoUtangCache)} · Limit: {formatRupiah(m.batasKasbon)}
                           </p>
                         </div>
                         {isSelected && (
-                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Dipilih</span>
+                          <span className="text-caption font-bold text-emerald-600 dark:text-emerald-400">Dipilih</span>
                         )}
                       </button>
                     );
@@ -1484,7 +1484,7 @@ export default function KasirPOSPage() {
                   {/* Empty state bila tidak ada hasil */}
                   {!showUmum && filteredMembers.length === 0 && (
                     <div className="py-6 text-center">
-                      <p className="text-xs text-slate-400 dark:text-zinc-500">Tidak ada pelanggan yang cocok</p>
+                      <p className="text-caption text-slate-400 dark:text-zinc-500">Tidak ada pelanggan yang cocok</p>
                     </div>
                   )}
                 </div>
@@ -1498,8 +1498,8 @@ export default function KasirPOSPage() {
           {cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full gap-3 text-slate-300 dark:text-zinc-700">
               <ShoppingBag className="w-10 h-10" />
-              <p className="text-xs font-medium">Keranjang kosong</p>
-              <p className="text-[10px] text-center leading-relaxed">
+              <p className="text-caption font-medium">Keranjang kosong</p>
+              <p className="text-micro text-center leading-relaxed">
                 Pilih barang dari katalog untuk memulai transaksi
               </p>
             </div>
@@ -1515,10 +1515,10 @@ export default function KasirPOSPage() {
                   <div key={idx} className="py-3 space-y-2">
                     {/* Top row: Name + Line Total */}
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-bold text-slate-900 dark:text-zinc-100 leading-snug line-clamp-2">
+                      <p className="text-caption font-bold text-slate-900 dark:text-zinc-100 leading-snug line-clamp-2">
                         {item.nama}
                       </p>
-                      <p className="text-xs font-bold text-slate-900 dark:text-zinc-100 shrink-0 tabular-nums">
+                      <p className="text-caption font-bold text-slate-900 dark:text-zinc-100 shrink-0 tabular-nums">
                         {formatRupiah(Math.round(item.qty * item.hargaJual))}
                       </p>
                     </div>
@@ -1526,17 +1526,17 @@ export default function KasirPOSPage() {
                     {/* Bottom row: Unit Price + Stepper + Trash */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                        <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+                        <p className="text-caption text-slate-400 dark:text-zinc-500">
                           {formatRupiah(item.hargaJual)} / {item.namaSatuan}
                         </p>
                         {item.hargaNaik && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 text-[9px] font-bold">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 text-micro font-bold">
                             <TrendingUp className="w-2.5 h-2.5" />
                             Harga Naik
                           </span>
                         )}
                         {promoEval.itemPromos[`${item.produkId}:${item.satuanProdukId}`] && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-[9px] font-bold">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-micro font-bold">
                             <Gift className="w-2.5 h-2.5" />
                             {promoEval.itemPromos[`${item.produkId}:${item.satuanProdukId}`].badgeText}
                           </span>
@@ -1589,7 +1589,7 @@ export default function KasirPOSPage() {
         {/* Summary + actions */}
         <div className="shrink-0 px-5 pb-5 pt-3 space-y-3 border-t border-slate-100 dark:border-zinc-800">
           {/* Breakdown */}
-          <div className="space-y-1.5 text-xs text-slate-500 dark:text-zinc-400">
+          <div className="space-y-1.5 text-caption text-slate-500 dark:text-zinc-400">
             <div className="flex justify-between">
               <span>Subtotal</span>
               <span className="font-semibold text-slate-700 dark:text-zinc-300">{formatRupiah(subtotal)}</span>
@@ -1618,8 +1618,8 @@ export default function KasirPOSPage() {
 
           {/* Total */}
           <div className="flex items-baseline justify-between pt-1 border-t border-slate-100 dark:border-zinc-800">
-            <span className="text-sm font-semibold text-slate-500 dark:text-zinc-400">Total</span>
-            <span className="text-2xl font-extrabold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <span className="text-body font-semibold text-slate-500 dark:text-zinc-400">Total</span>
+            <span className="text-heading font-extrabold text-slate-900 dark:text-zinc-100 tracking-tight">
               {formatRupiah(grandTotal)}
             </span>
           </div>
@@ -1629,7 +1629,7 @@ export default function KasirPOSPage() {
             <button
               onClick={clearCart}
               disabled={cart.length === 0}
-              className="h-11 px-4 rounded-[14px] font-semibold text-xs border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-750 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center gap-1.5 shrink-0"
+              className="h-11 px-4 rounded-[14px] font-semibold text-caption border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-750 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center gap-1.5 shrink-0"
               title="Kosongkan Keranjang"
             >
               <Trash2 className="w-4 h-4 text-slate-500 dark:text-zinc-400" />
@@ -1639,7 +1639,7 @@ export default function KasirPOSPage() {
             <button
               onClick={openPaymentModal}
               disabled={cart.length === 0}
-              className="flex-1 h-11 rounded-[14px] font-bold text-sm text-white shadow-sm hover:opacity-95 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center"
+              className="flex-1 h-11 rounded-[14px] font-bold text-body text-white shadow-sm hover:opacity-95 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center"
               style={{ background: "var(--primary)" }}
             >
               Bayar {cart.length > 0 ? formatRupiah(grandTotal) : ""}
@@ -1669,8 +1669,8 @@ export default function KasirPOSPage() {
                     <CategoryIcon kategori={configProduct.kategori?.nama} className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">{configProduct.nama}</h3>
-                    <p className="text-xs text-slate-400">
+                    <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">{configProduct.nama}</h3>
+                    <p className="text-caption text-slate-400">
                       Sisa Stok Tersedia: {formatDecimal(remainingConfigBase)} {configProduct.satuanDasar}
                     </p>
                   </div>
@@ -1681,14 +1681,14 @@ export default function KasirPOSPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">Pilih Satuan</label>
+                <label className="text-caption font-bold uppercase tracking-wider text-slate-400 block mb-2">Pilih Satuan</label>
                 <div className="flex flex-wrap gap-2">
                   {configProduct.satuanProduk.map((s) => (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => setConfigSatuanId(s.id)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                      className={`px-3.5 py-2 rounded-xl text-caption font-semibold border transition-all ${
                         configSatuanId === s.id
                           ? "text-white border-transparent"
                           : "border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-300"
@@ -1703,9 +1703,9 @@ export default function KasirPOSPage() {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-400">Jumlah Beli</label>
+                  <label className="text-caption font-bold uppercase tracking-wider text-slate-400">Jumlah Beli</label>
                   {isConfigAtMax && (
-                    <span className="text-[11px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full">
+                    <span className="text-caption font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full">
                       Maksimal ({formatDecimal(maxConfigAllowedQty)} {currentConfigSat?.namaSatuan})
                     </span>
                   )}
@@ -1726,7 +1726,7 @@ export default function KasirPOSPage() {
                       onChange={(val) => {
                         setConfigQty(Math.max(0.25, Math.min(val, maxConfigAllowedQty)));
                       }}
-                      className="w-16 text-center bg-transparent border-none outline-none font-bold text-sm text-slate-900 dark:text-zinc-100"
+                      className="w-16 text-center bg-transparent border-none outline-none font-bold text-body text-slate-900 dark:text-zinc-100"
                     />
                     <button
                       onClick={() => {
@@ -1752,7 +1752,7 @@ export default function KasirPOSPage() {
                           key={amt}
                           type="button"
                           onClick={() => setConfigQty(amt)}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800 shrink-0"
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-caption font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800 shrink-0"
                         >
                           {amt}
                         </button>
@@ -1762,13 +1762,13 @@ export default function KasirPOSPage() {
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">Catatan (Opsional)</label>
+                <label className="text-caption font-bold uppercase tracking-wider text-slate-400 block mb-2">Catatan (Opsional)</label>
                 <input
                   type="text"
                   value={configNote}
                   onChange={(e) => setConfigNote(e.target.value)}
                   placeholder="Contoh: bungkus terpisah"
-                  className="w-full h-11 px-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs font-medium text-slate-900 dark:text-zinc-100"
+                  className="w-full h-11 px-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption font-medium text-slate-900 dark:text-zinc-100"
                 />
               </div>
 
@@ -1776,7 +1776,7 @@ export default function KasirPOSPage() {
                 <button
                   type="button"
                   onClick={() => setConfigProduct(null)}
-                  className="h-12 px-5 rounded-2xl border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-xs hover:bg-slate-50"
+                  className="h-12 px-5 rounded-2xl border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-caption hover:bg-slate-50"
                 >
                   Batal
                 </button>
@@ -1784,7 +1784,7 @@ export default function KasirPOSPage() {
                   type="button"
                   onClick={handleAddConfiguredProduct}
                   disabled={maxConfigAllowedQty <= 0 || configQty > maxConfigAllowedQty}
-                  className="flex-1 h-12 rounded-2xl text-white font-bold text-xs shadow-md transition-colors hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none"
+                  className="flex-1 h-12 rounded-2xl text-white font-bold text-caption shadow-md transition-colors hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none"
                   style={{ background: "var(--primary)" }}
                 >
                   Tambah ke Keranjang
@@ -1803,8 +1803,8 @@ export default function KasirPOSPage() {
           <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-zinc-800 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
               <div>
-                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">Pembayaran</h3>
-                <p className="text-xs text-slate-400">{selectedMember ? selectedMember.nama : "Pelanggan Umum"}</p>
+                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">Pembayaran</h3>
+                <p className="text-caption text-slate-400">{selectedMember ? selectedMember.nama : "Pelanggan Umum"}</p>
               </div>
               <button onClick={() => setIsPayModalOpen(false)} className="w-8 h-8 rounded-full border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-400 hover:bg-slate-50 dark:hover:bg-zinc-800">
                 <X className="w-4 h-4" />
@@ -1812,8 +1812,8 @@ export default function KasirPOSPage() {
             </div>
 
             <div className="text-center py-2">
-              <p className="text-xs text-slate-400 mb-1">Total Tagihan</p>
-              <span className="text-4xl font-extrabold text-slate-900 dark:text-zinc-100 tracking-tight">
+              <p className="text-caption text-slate-400 mb-1">Total Tagihan</p>
+              <span className="text-hero font-extrabold text-slate-900 dark:text-zinc-100 tracking-tight">
                 {formatRupiah(grandTotal)}
               </span>
             </div>
@@ -1824,7 +1824,7 @@ export default function KasirPOSPage() {
                   key={m}
                   type="button"
                   onClick={() => setMetodeBayar(m)}
-                  className={`py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`py-2 rounded-xl text-caption font-bold transition-all ${
                     metodeBayar === m
                       ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-sm"
                       : "text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200"
@@ -1838,9 +1838,9 @@ export default function KasirPOSPage() {
             {metodeBayar === "TUNAI" && (
               <div className="space-y-3 pt-1">
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Uang Diterima:</label>
+                  <label className="text-caption font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Uang Diterima:</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-slate-400 dark:text-zinc-500 pointer-events-none select-none">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body-lg font-bold text-slate-400 dark:text-zinc-500 pointer-events-none select-none">
                       Rp
                     </span>
                     <input
@@ -1852,7 +1852,7 @@ export default function KasirPOSPage() {
                         setUangDiterima(digits ? parseInt(digits, 10) : 0);
                       }}
                       placeholder="0"
-                      className="w-full h-12 pl-12 pr-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-lg font-bold text-slate-900 dark:text-zinc-100 text-right focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
+                      className="w-full h-12 pl-12 pr-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-title font-bold text-slate-900 dark:text-zinc-100 text-right focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
                     />
                   </div>
                 </div>
@@ -1861,7 +1861,7 @@ export default function KasirPOSPage() {
                   <button
                     type="button"
                     onClick={() => setUangDiterima(grandTotal)}
-                    className="flex-1 min-w-[70px] py-1.5 px-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800 text-center"
+                    className="flex-1 min-w-[70px] py-1.5 px-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-caption font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800 text-center"
                   >
                     Uang Pas
                   </button>
@@ -1870,15 +1870,15 @@ export default function KasirPOSPage() {
                       key={nom}
                       type="button"
                       onClick={() => setUangDiterima(nom)}
-                      className="py-1.5 px-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800"
+                      className="py-1.5 px-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 text-caption font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800"
                     >
                       {formatRupiah(nom)}
                     </button>
                   ))}
                 </div>
                 <div className="flex justify-between items-center py-2.5 px-4 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700">
-                  <span className="text-xs font-bold text-slate-500">Kembalian:</span>
-                  <span className={`text-lg font-extrabold ${isUangKurang ? "text-rose-500" : "text-emerald-600"}`}>
+                  <span className="text-caption font-bold text-slate-500">Kembalian:</span>
+                  <span className={`text-title font-extrabold ${isUangKurang ? "text-rose-500" : "text-emerald-600"}`}>
                     {isUangKurang ? "Kurang!" : formatRupiah(kembalian)}
                   </span>
                 </div>
@@ -1894,7 +1894,7 @@ export default function KasirPOSPage() {
                       key={mode}
                       type="button"
                       onClick={() => setQrisMode(mode)}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      className={`px-3.5 py-1.5 rounded-lg text-caption font-bold transition-all ${
                         qrisMode === mode
                           ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs"
                           : "text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200"
@@ -1943,7 +1943,7 @@ export default function KasirPOSPage() {
                         <button
                           type="button"
                           onClick={() => setIsQrisZoomed(true)}
-                          className="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-750 text-xs font-semibold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition-colors"
+                          className="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-750 text-caption font-semibold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition-colors"
                         >
                           <Maximize2 className="w-3.5 h-3.5" />
                           <span>Perbesar QRIS untuk Konsumen</span>
@@ -1951,13 +1951,13 @@ export default function KasirPOSPage() {
                       </div>
 
                       <div className="space-y-1">
-                        <p className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                        <p className="text-caption font-bold text-slate-800 dark:text-zinc-200">
                           {qrisMode === "DINAMIS"
                             ? "QRIS Pembayaran Dinamis"
                             : "QRIS Pembayaran Statis"}
                         </p>
                         {qrisMode === "DINAMIS" && !hasValidPayload ? (
-                          <p className="text-[11px] text-amber-600 dark:text-amber-400 max-w-xs mx-auto leading-relaxed">
+                          <p className="text-caption text-amber-600 dark:text-amber-400 max-w-xs mx-auto leading-relaxed">
                             Kode QRIS toko belum diatur untuk nominal otomatis.{" "}
                             <Link href="/owner/pengaturan?tab=pembayaran" className="underline font-semibold">
                               Atur di Pengaturan
@@ -1965,7 +1965,7 @@ export default function KasirPOSPage() {
                             atau gunakan mode <strong>QRIS Statis</strong>.
                           </p>
                         ) : qrisMode === "STATIS" && !hasStaticImg && !hasValidPayload ? (
-                          <p className="text-[11px] text-amber-600 dark:text-amber-400 max-w-xs mx-auto leading-relaxed">
+                          <p className="text-caption text-amber-600 dark:text-amber-400 max-w-xs mx-auto leading-relaxed">
                             Foto/kode QRIS Statis belum diupload.{" "}
                             <Link href="/owner/pengaturan?tab=pembayaran" className="underline font-semibold">
                               Upload di Pengaturan Toko
@@ -1973,7 +1973,7 @@ export default function KasirPOSPage() {
                             .
                           </p>
                         ) : (
-                          <p className="text-[11px] text-slate-500 dark:text-zinc-400 max-w-xs mx-auto leading-relaxed">
+                          <p className="text-caption text-slate-500 dark:text-zinc-400 max-w-xs mx-auto leading-relaxed">
                             {qrisMode === "DINAMIS"
                               ? `Nominal ${formatRupiah(grandTotal)} otomatis terisi saat konsumen scan via GoPay, OVO, Dana, ShopeePay, atau mobile banking.`
                               : "Konsumen scan kartu QRIS toko lalu memasukkan nominal tagihan secara manual."}
@@ -1985,7 +1985,7 @@ export default function KasirPOSPage() {
                 })()}
 
                 <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">
-                  <p className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
+                  <p className="text-caption font-semibold text-slate-600 dark:text-zinc-300">
                     Bukti Transfer / QRIS <span className="text-rose-500">*Wajib</span>
                   </p>
                   <BuktiTransaksiUploader
@@ -2002,7 +2002,7 @@ export default function KasirPOSPage() {
               <div className="space-y-3 pt-1">
                 {!selectedMember ? (
                   <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 text-center space-y-3">
-                    <p className="text-xs font-bold text-rose-700 dark:text-rose-400">
+                    <p className="text-caption font-bold text-rose-700 dark:text-rose-400">
                       Kasbon hanya untuk pelanggan terdaftar!
                     </p>
                     {/* Search bar member Kasbon */}
@@ -2013,7 +2013,7 @@ export default function KasirPOSPage() {
                         value={kasbonMemberSearch}
                         onChange={(e) => setKasbonMemberSearch(e.target.value)}
                         placeholder="Cari nama member atau no HP..."
-                        className="w-full h-9 pl-8 pr-8 text-xs rounded-xl bg-white dark:bg-zinc-800 border border-rose-200 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400"
+                        className="w-full h-9 pl-8 pr-8 text-caption rounded-xl bg-white dark:bg-zinc-800 border border-rose-200 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400"
                       />
                       {kasbonMemberSearch && (
                         <button
@@ -2037,9 +2037,9 @@ export default function KasirPOSPage() {
                       });
                       return (
                         <div className="text-left space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                          <p className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">Pilih salah satu member di bawah:</p>
+                          <p className="text-caption font-semibold text-slate-500 dark:text-zinc-400">Pilih salah satu member di bawah:</p>
                           {filteredKasbonMembers.length === 0 ? (
-                            <p className="text-xs text-slate-500 dark:text-zinc-400 text-center py-4 bg-white/70 dark:bg-zinc-800/60 rounded-xl border border-dashed border-rose-200 dark:border-zinc-700">
+                            <p className="text-caption text-slate-500 dark:text-zinc-400 text-center py-4 bg-white/70 dark:bg-zinc-800/60 rounded-xl border border-dashed border-rose-200 dark:border-zinc-700">
                               Member &ldquo;{kasbonMemberSearch}&rdquo; tidak ditemukan
                             </p>
                           ) : (
@@ -2051,13 +2051,13 @@ export default function KasirPOSPage() {
                                   setSelectedMember(m);
                                   setKasbonMemberSearch("");
                                 }}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:border-primary-500 text-left flex items-center justify-between text-xs transition-colors"
+                                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:border-primary-500 text-left flex items-center justify-between text-caption transition-colors"
                               >
                                 <div>
                                   <span className="font-bold text-slate-900 dark:text-zinc-100">{m.nama}</span>
-                                  <span className="text-[10px] text-slate-400 block">Utang: {formatRupiah(m.saldoUtangCache)}</span>
+                                  <span className="text-micro text-slate-400 block">Utang: {formatRupiah(m.saldoUtangCache)}</span>
                                 </div>
-                                <span className="text-[11px] font-bold text-primary-600">Pilih</span>
+                                <span className="text-caption font-bold text-primary-600">Pilih</span>
                               </button>
                             ))
                           )}
@@ -2066,7 +2066,7 @@ export default function KasirPOSPage() {
                     })()}
                   </div>
                 ) : (
-                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800 space-y-2 text-xs">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800 space-y-2 text-caption">
                     <div className="flex justify-between items-center">
                       <span className="text-slate-500">Member:</span>
                       <div className="flex items-center gap-2">
@@ -2074,7 +2074,7 @@ export default function KasirPOSPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedMember(null)}
-                          className="text-[10px] text-rose-500 hover:underline"
+                          className="text-micro text-rose-500 hover:underline"
                         >
                           Ganti
                         </button>
@@ -2094,10 +2094,10 @@ export default function KasirPOSPage() {
               <div className="p-3.5 rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                    <p className="text-caption font-bold text-amber-900 dark:text-amber-200">
                       Konfirmasi Tabung Gas / Galon Kosong *Wajib
                     </p>
-                    <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
+                    <p className="text-caption text-amber-700 dark:text-amber-300 mt-0.5">
                       Apakah tabung gas / galon kosong untuk{" "}
                       <span className="font-semibold">
                         {refillItems.map((it) => `${it.nama} (${formatDecimal(it.qty)} ${it.namaSatuan})`).join(", ")}
@@ -2110,7 +2110,7 @@ export default function KasirPOSPage() {
                   <button
                     type="button"
                     onClick={() => setRefillStatus("SUDAH")}
-                    className={`h-9 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                    className={`h-9 px-3 rounded-xl text-caption font-semibold border transition-all cursor-pointer ${
                       refillStatus === "SUDAH"
                         ? "bg-emerald-600 border-emerald-600 text-white shadow-sm"
                         : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:border-emerald-400"
@@ -2121,7 +2121,7 @@ export default function KasirPOSPage() {
                   <button
                     type="button"
                     onClick={() => setRefillStatus("BELUM")}
-                    className={`h-9 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                    className={`h-9 px-3 rounded-xl text-caption font-semibold border transition-all cursor-pointer ${
                       refillStatus === "BELUM"
                         ? "bg-amber-600 border-amber-600 text-white shadow-sm"
                         : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:border-amber-400"
@@ -2131,7 +2131,7 @@ export default function KasirPOSPage() {
                   </button>
                 </div>
                 {refillStatus === "BELUM" && (
-                  <p className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">
+                  <p className="text-caption text-amber-800 dark:text-amber-300 font-medium">
                     Pastikan dicatat / pelanggan mengembalikan tabung atau galon kosong.
                   </p>
                 )}
@@ -2139,14 +2139,14 @@ export default function KasirPOSPage() {
             )}
 
             {error && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-caption flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             <div className="flex gap-3 pt-2">
-              <button type="button" onClick={() => { setIsPayModalOpen(false); setKasbonMemberSearch(""); }} className="h-12 px-5 rounded-2xl border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-xs hover:bg-slate-50 dark:hover:bg-zinc-800">
+              <button type="button" onClick={() => { setIsPayModalOpen(false); setKasbonMemberSearch(""); }} className="h-12 px-5 rounded-2xl border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-caption hover:bg-slate-50 dark:hover:bg-zinc-800">
                 Batal
               </button>
               <button
@@ -2159,7 +2159,7 @@ export default function KasirPOSPage() {
                   (refillItems.length > 0 && refillStatus === "PENDING")
                 }
                 onClick={() => handleCheckout()}
-                className="flex-1 h-12 rounded-2xl text-white font-bold text-xs shadow-md hover:opacity-90 disabled:opacity-40 transition-all"
+                className="flex-1 h-12 rounded-2xl text-white font-bold text-caption shadow-md hover:opacity-90 disabled:opacity-40 transition-all"
                 style={{ background: "var(--primary)" }}
               >
                 {submitting ? "Memproses..." : "Konfirmasi Pembayaran"}
@@ -2197,7 +2197,7 @@ export default function KasirPOSPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold mb-1"
+                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-bold mb-1"
                   style={{
                     backgroundColor: "var(--primary-light, #FEE2E2)",
                     color: "var(--primary, #F0090F)",
@@ -2205,7 +2205,7 @@ export default function KasirPOSPage() {
                 >
                   Quick QRIS Dinamis
                 </span>
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-zinc-100">
+                <h3 className="text-body-lg font-extrabold text-slate-900 dark:text-zinc-100">
                   {extractQrisMerchantName(storeInfo?.qrisPayload) || storeInfo?.namaToko || "Pembayaran QRIS"}
                 </h3>
               </div>
@@ -2230,7 +2230,7 @@ export default function KasirPOSPage() {
 
             {!isValidQrisPayload(storeInfo?.qrisPayload) ? (
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700 text-center">
-                <p className="text-xs text-amber-600 dark:text-amber-400 py-3 leading-relaxed">
+                <p className="text-caption text-amber-600 dark:text-amber-400 py-3 leading-relaxed">
                   Kode QRIS Dinamis toko belum diatur.{" "}
                   <Link href="/owner/pengaturan?tab=pembayaran" className="underline font-semibold">
                     Atur di Pengaturan Pembayaran
@@ -2242,10 +2242,10 @@ export default function KasirPOSPage() {
               <div className="pt-1 pb-2 text-center space-y-4">
                 {/* Output Nominal di Atas QR (Clean & Borderless) */}
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                  <p className="text-caption uppercase tracking-wider font-semibold text-slate-400">
                     Total Tagihan
                   </p>
-                  <p className="text-3xl font-black text-slate-900 dark:text-zinc-100 tabular-nums mt-0.5">
+                  <p className="text-display font-black text-slate-900 dark:text-zinc-100 tabular-nums mt-0.5">
                     {formatRupiah(quickQrisAmount)}
                   </p>
                 </div>
@@ -2267,7 +2267,7 @@ export default function KasirPOSPage() {
                 <div className="max-w-xs mx-auto space-y-1.5">
                   <div className="flex items-center justify-center">
                     <span
-                      className={`inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold tabular-nums ${
+                      className={`inline-flex items-center px-3 py-0.5 rounded-full text-caption font-bold tabular-nums ${
                         quickQrisSecondsLeft === 0
                           ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
                           : quickQrisSecondsLeft <= 10
@@ -2294,12 +2294,12 @@ export default function KasirPOSPage() {
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+                <p className="text-caption text-slate-400 dark:text-zinc-500">
                   Tunjukkan ke konsumen untuk langsung scan (nominal otomatis terisi).
                 </p>
 
                 <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 text-left space-y-2.5">
-                  <p className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
+                  <p className="text-caption font-semibold text-slate-600 dark:text-zinc-300">
                     Bukti Transfer / QRIS <span className="text-rose-500">*Wajib</span>
                   </p>
                   <BuktiTransaksiUploader
@@ -2312,7 +2312,7 @@ export default function KasirPOSPage() {
                     type="button"
                     disabled={!quickQrisBuktiKey || quickQrisSaving}
                     onClick={handleSaveQuickQris}
-                    className="w-full h-11 rounded-2xl text-white font-bold text-xs shadow-sm hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer"
+                    className="w-full h-11 rounded-2xl text-white font-bold text-caption shadow-sm hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer"
                     style={{ backgroundColor: "var(--primary, #F0090F)" }}
                   >
                     {quickQrisSaving
@@ -2333,11 +2333,11 @@ export default function KasirPOSPage() {
                 }}
                 className="space-y-3"
               >
-                <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                <label className="text-caption font-semibold text-slate-400 uppercase tracking-wider block">
                   Total yang harus dibayar
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-body font-bold text-slate-400 pointer-events-none">
                     Rp
                   </span>
                   <input
@@ -2351,7 +2351,7 @@ export default function KasirPOSPage() {
                       setQuickQrisAmount(val);
                     }}
                     placeholder="0"
-                    className="w-full h-12 pl-11 pr-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 text-xl font-black text-right text-slate-900 dark:text-zinc-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
+                    className="w-full h-12 pl-11 pr-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 text-title font-black text-right text-slate-900 dark:text-zinc-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
                   />
                 </div>
 
@@ -2361,7 +2361,7 @@ export default function KasirPOSPage() {
                       key={addVal}
                       type="button"
                       onClick={() => setQuickQrisAmount((prev) => prev + addVal)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-caption font-semibold text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
                     >
                       +{addVal >= 1000 ? `${addVal / 1000}rb` : addVal}
                     </button>
@@ -2370,7 +2370,7 @@ export default function KasirPOSPage() {
                     <button
                       type="button"
                       onClick={() => setQuickQrisAmount(0)}
-                      className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-semibold hover:bg-rose-100 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-caption font-semibold hover:bg-rose-100 transition-colors cursor-pointer"
                     >
                       Reset
                     </button>
@@ -2380,7 +2380,7 @@ export default function KasirPOSPage() {
                 <button
                   type="submit"
                   disabled={quickQrisAmount <= 0}
-                  className="w-full h-11 rounded-2xl text-white font-bold text-xs shadow-sm hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer mt-1"
+                  className="w-full h-11 rounded-2xl text-white font-bold text-caption shadow-sm hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer mt-1"
                   style={{ backgroundColor: "var(--primary, #F0090F)" }}
                 >
                   Tampilkan QRIS
@@ -2405,7 +2405,7 @@ export default function KasirPOSPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="text-left">
                 <span
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold mb-1.5"
+                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-bold mb-1.5"
                   style={{
                     backgroundColor: "var(--primary-light)",
                     color: "var(--primary)",
@@ -2415,7 +2415,7 @@ export default function KasirPOSPage() {
                     ? "QRIS Dinamis • Nominal Otomatis"
                     : "QRIS Statis • Input Nominal Manual"}
                 </span>
-                <h3 className="text-base font-extrabold text-slate-900">
+                <h3 className="text-body-lg font-extrabold text-slate-900">
                   {extractQrisMerchantName(storeInfo?.qrisPayload) || storeInfo?.namaToko || "Scan QRIS"}
                 </h3>
               </div>
@@ -2430,10 +2430,10 @@ export default function KasirPOSPage() {
             </div>
 
             <div className="py-2 px-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-caption font-semibold uppercase tracking-wider text-slate-500">
                 Total Tagihan
               </p>
-              <p className="text-3xl font-black text-slate-900 tracking-tight mt-0.5">
+              <p className="text-display font-black text-slate-900 tracking-tight mt-0.5">
                 {formatRupiah(grandTotal)}
               </p>
             </div>
@@ -2447,18 +2447,18 @@ export default function KasirPOSPage() {
               {/* Header QRIS */}
               <div className="flex items-center justify-between pt-1 pb-2 border-b border-slate-100">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-black tracking-tight text-slate-900">QRIS</span>
-                  <span className="text-[9px] leading-tight text-left text-slate-400 font-medium">
+                  <span className="text-body font-black tracking-tight text-slate-900">QRIS</span>
+                  <span className="text-micro leading-tight text-left text-slate-400 font-medium">
                     QR Code Standar<br />Pembayaran Nasional
                   </span>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                   {qrisMode === "DINAMIS" ? "DINAMIS" : "STATIS"}
                 </span>
               </div>
 
               {/* Nama Merchant */}
-              <p className="text-xs font-extrabold text-slate-900 uppercase tracking-wide pt-2.5 pb-1 truncate">
+              <p className="text-caption font-extrabold text-slate-900 uppercase tracking-wide pt-2.5 pb-1 truncate">
                 {extractQrisMerchantName(storeInfo?.qrisPayload) || storeInfo?.namaToko || "MERCHANT QRIS"}
               </p>
 
@@ -2490,12 +2490,12 @@ export default function KasirPOSPage() {
                 })()}
               </div>
 
-              <p className="text-[10px] font-extrabold tracking-wider text-slate-700 pt-1">
+              <p className="text-micro font-extrabold tracking-wider text-slate-700 pt-1">
                 SATU QRIS UNTUK SEMUA
               </p>
             </div>
 
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-caption text-slate-500 leading-relaxed">
               {qrisMode === "DINAMIS"
                 ? "Arahkan kamera aplikasi GoPay, OVO, Dana, ShopeePay, atau mobile banking ke QRIS di atas."
                 : `Scan QRIS lalu masukkan nominal ${formatRupiah(grandTotal)} di aplikasi pembayaran Anda.`}
@@ -2505,7 +2505,7 @@ export default function KasirPOSPage() {
               <button
                 type="button"
                 onClick={() => setIsQrisZoomed(false)}
-                className="h-12 px-5 rounded-2xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50"
+                className="h-12 px-5 rounded-2xl border border-slate-200 text-slate-700 font-bold text-caption hover:bg-slate-50"
               >
                 Tutup
               </button>
@@ -2516,7 +2516,7 @@ export default function KasirPOSPage() {
                   setIsQrisZoomed(false);
                   handleCheckout();
                 }}
-                className="flex-1 h-12 rounded-2xl text-white font-bold text-xs shadow-md hover:opacity-90 disabled:opacity-40 transition-all"
+                className="flex-1 h-12 rounded-2xl text-white font-bold text-caption shadow-md hover:opacity-90 disabled:opacity-40 transition-all"
                 style={{ background: "var(--primary)" }}
               >
                 {submitting ? "Memproses..." : "Konfirmasi Pembayaran"}
@@ -2551,11 +2551,11 @@ export default function KasirPOSPage() {
                   <span className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
                     <Barcode className="w-5 h-5" />
                   </span>
-                  <h3 className="font-extrabold text-slate-900 dark:text-zinc-100 text-lg">
+                  <h3 className="font-extrabold text-slate-900 dark:text-zinc-100 text-title">
                     Kode Belum Terdaftar
                   </h3>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-zinc-400">
+                <p className="text-caption text-slate-500 dark:text-zinc-400">
                   Kode <span className="font-mono font-bold text-slate-800 dark:text-zinc-200 bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md">{unregisteredBarcode}</span> belum terdaftar. Hubungkan ke produk mana?
                 </p>
               </div>
@@ -2577,7 +2577,7 @@ export default function KasirPOSPage() {
                   value={assignSearch}
                   onChange={(e) => setAssignSearch(e.target.value)}
                   placeholder="Cari produk toko untuk barcode ini..."
-                  className="w-full pl-10 pr-4 h-10 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs font-medium text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-4 h-10 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption font-medium text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all"
                   style={{ "--tw-ring-color": "var(--primary)" } as any}
                   autoFocus
                 />
@@ -2607,10 +2607,10 @@ export default function KasirPOSPage() {
                       className="w-full text-left p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-all flex items-center justify-between group disabled:opacity-50"
                     >
                       <div className="min-w-0 pr-3">
-                        <div className="font-bold text-sm text-slate-900 dark:text-zinc-100 group-hover:text-[#F0090F] dark:group-hover:text-red-400 transition-colors truncate">
+                        <div className="font-bold text-body text-slate-900 dark:text-zinc-100 group-hover:text-[#F0090F] dark:group-hover:text-red-400 transition-colors truncate">
                           {prod.nama}
                         </div>
-                        <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                        <div className="flex items-center gap-2 mt-1 text-caption text-slate-500 dark:text-zinc-400">
                           <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                             {formatRupiah(harga)} / {defaultSatuan?.namaSatuan || prod.satuanDasar}
                           </span>
@@ -2621,16 +2621,16 @@ export default function KasirPOSPage() {
 
                       <div className="shrink-0 flex items-center gap-2">
                         {hasBarcode ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 font-mono">
+                          <span className="text-micro px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 font-mono">
                             Ganti: {prod.barcode}
                           </span>
                         ) : (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-medium">
+                          <span className="text-micro px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-medium">
                             + Pasang Barcode
                           </span>
                         )}
                         <span
-                          className="px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm transition-all"
+                          className="px-3 py-1.5 rounded-xl text-caption font-bold text-white shadow-sm transition-all"
                           style={{ background: "var(--primary)" }}
                         >
                           Hubungkan
@@ -2645,7 +2645,7 @@ export default function KasirPOSPage() {
                 const q = assignSearch.toLowerCase();
                 return p.nama.toLowerCase().includes(q) || (p.barcode && p.barcode.toLowerCase().includes(q));
               }).length === 0 && (
-                <div className="py-8 text-center text-slate-400 text-xs">
+                <div className="py-8 text-center text-slate-400 text-caption">
                   Tidak ada produk yang cocok dengan pencarian "{assignSearch}".
                 </div>
               )}
@@ -2654,7 +2654,7 @@ export default function KasirPOSPage() {
             <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
               <a
                 href={`/owner/produk?newBarcode=${encodeURIComponent(unregisteredBarcode)}`}
-                className="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-800 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5"
+                className="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-800 dark:text-zinc-200 text-caption font-semibold inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Tambah / ajukan produk</span>
@@ -2662,7 +2662,7 @@ export default function KasirPOSPage() {
               <button
                 type="button"
                 onClick={() => setUnregisteredBarcode(null)}
-                className="h-10 px-5 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-xs hover:bg-slate-50 dark:hover:bg-zinc-800"
+                className="h-10 px-5 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-caption hover:bg-slate-50 dark:hover:bg-zinc-800"
               >
                 Batal
               </button>

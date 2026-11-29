@@ -133,10 +133,10 @@ function TabPendapatan() {
       {/* Header Content Flat */}
       <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+          <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
             Laporan Pendapatan
           </h2>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
             Rekap pendapatan kotor harian hingga bulanan, total omzet, serta analisis metode pembayaran.
           </p>
         </div>
@@ -154,7 +154,7 @@ function TabPendapatan() {
 
       {/* Filter Garis Bawah */}
       <div className="pt-2 pb-2.5 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-5 flex-wrap text-xs">
+        <div className="flex gap-5 flex-wrap text-caption">
           {(["hari", "minggu", "bulan", "custom"] as const).map((p) => (
             <button
               key={p}
@@ -175,14 +175,14 @@ function TabPendapatan() {
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-2 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-800 dark:text-zinc-200 focus:outline-none focus:border-slate-900"
+              className="px-2 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-800 dark:text-zinc-200 focus:outline-none focus:border-slate-900"
             />
-            <span className="text-xs text-slate-400">s/d</span>
+            <span className="text-caption text-slate-400">s/d</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-2 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-800 dark:text-zinc-200 focus:outline-none focus:border-slate-900"
+              className="px-2 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-800 dark:text-zinc-200 focus:outline-none focus:border-slate-900"
             />
           </div>
         )}
@@ -193,7 +193,7 @@ function TabPendapatan() {
           <DetailPageSkeleton />
         </div>
       ) : !data ? (
-        <div className="py-12 text-center text-slate-400 text-xs">
+        <div className="py-12 text-center text-slate-400 text-caption">
           Gagal memuat data
         </div>
       ) : (
@@ -226,11 +226,11 @@ function TabPendapatan() {
                 key={kpi.label}
                 className={`py-5 ${idx === 0 ? "sm:pr-6" : idx === 3 ? "sm:pl-6" : "sm:px-6"}`}
               >
-                <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+                <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
                   {kpi.label}
                 </span>
-                <p className={`text-2xl font-bold ${kpi.color} mt-1 tabular-nums`}>{kpi.value}</p>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                <p className={`text-heading font-bold ${kpi.color} mt-1 tabular-nums`}>{kpi.value}</p>
+                <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
                   {data.totalTransaksi} transaksi selesai
                 </p>
               </div>
@@ -239,7 +239,7 @@ function TabPendapatan() {
 
           {/* Breakdown Metode */}
           <div className="py-4 border-b border-slate-200 dark:border-zinc-800">
-            <h4 className="font-bold text-sm text-slate-900 dark:text-zinc-100 mb-3">
+            <h4 className="font-bold text-body text-slate-900 dark:text-zinc-100 mb-3">
               Pendapatan per metode pembayaran
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-zinc-800">
@@ -251,14 +251,14 @@ function TabPendapatan() {
                   }`}
                 >
                   <div>
-                    <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                    <p className="text-caption font-medium text-slate-500 dark:text-zinc-400">
                       {metode}
                     </p>
-                    <p className="text-base font-bold text-slate-900 dark:text-zinc-100 tabular-nums mt-0.5">
+                    <p className="text-body-lg font-bold text-slate-900 dark:text-zinc-100 tabular-nums mt-0.5">
                       {formatRupiah(val.total)}
                     </p>
                   </div>
-                  <span className="text-xs font-medium text-slate-400">
+                  <span className="text-caption font-medium text-slate-400">
                     {val.count}x
                   </span>
                 </div>
@@ -269,8 +269,8 @@ function TabPendapatan() {
           {/* Tabel Rincian Minimalist */}
           <div className="pt-2">
             <div className="pb-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-              <h4 className="font-bold text-sm text-slate-900 dark:text-zinc-100">Rincian pendapatan</h4>
-              <div className="flex gap-4 text-xs">
+              <h4 className="font-bold text-body text-slate-900 dark:text-zinc-100">Rincian pendapatan</h4>
+              <div className="flex gap-4 text-caption">
                 <button
                   onClick={() => {
                     setView("harian");
@@ -312,7 +312,7 @@ function TabPendapatan() {
                 </DataTableHeader>
                 <DataTableBody>
                   {(view === "harian" ? rekapHarian : rekapBulanan).length === 0 ? (
-                    <DataTableEmpty colSpan={3} className="py-8 text-xs">
+                    <DataTableEmpty colSpan={3} className="py-8 text-caption">
                       Tidak ada data pada periode ini.
                     </DataTableEmpty>
                   ) : (
@@ -341,10 +341,10 @@ function TabPendapatan() {
                 {(view === "harian" ? rekapHarian : rekapBulanan).length > 0 && (
                   <tfoot className="border-t border-slate-200 dark:border-zinc-800">
                     <tr>
-                      <td className="py-3.5 pr-4 text-xs font-semibold text-slate-600 dark:text-zinc-300">
+                      <td className="py-3.5 pr-4 text-caption font-semibold text-slate-600 dark:text-zinc-300">
                         Total periode
                       </td>
-                      <td className="py-3.5 px-4 text-center text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                      <td className="py-3.5 px-4 text-center text-caption font-semibold text-slate-700 dark:text-zinc-200">
                         {data.totalTransaksi}x
                       </td>
                       <td className="py-3.5 pl-4 text-right font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
@@ -409,10 +409,10 @@ function TabPiutang() {
       {/* Header Content Flat */}
       <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+          <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
             Laporan Piutang
           </h2>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
             Laporan utang member kasbon, saldo belum lunas, status jatuh tempo, dan riwayat mutasi pembayaran.
           </p>
         </div>
@@ -432,7 +432,7 @@ function TabPiutang() {
           <DetailPageSkeleton />
         </div>
       ) : !data ? (
-        <div className="py-12 text-center text-slate-400 text-xs">
+        <div className="py-12 text-center text-slate-400 text-caption">
           Gagal memuat data
         </div>
       ) : (
@@ -440,41 +440,41 @@ function TabPiutang() {
           {/* KPI Summary 3 Kolom Flat */}
           <div className="!mt-0 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-zinc-800 border-b border-slate-200 dark:border-zinc-800">
             <div className="py-5 sm:pr-6">
-              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+              <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
                 Total piutang aktif
               </span>
-              <p className="text-2xl font-bold text-rose-600 dark:text-rose-500 mt-1 tabular-nums">
+              <p className="text-heading font-bold text-rose-600 dark:text-rose-500 mt-1 tabular-nums">
                 {formatRupiah(totalPiutang)}
               </p>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{totalMember} member aktif berutang</p>
+              <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">{totalMember} member aktif berutang</p>
             </div>
 
             <div className="py-5 sm:px-6">
-              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+              <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
                 Utang lama / overdue
               </span>
-              <p className="text-2xl font-bold text-amber-600 mt-1 tabular-nums">
+              <p className="text-heading font-bold text-amber-600 mt-1 tabular-nums">
                 {members.filter((m) => m.isOverdue).length}
               </p>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">member melewati batas waktu</p>
+              <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">member melewati batas waktu</p>
             </div>
 
             <div className="py-5 sm:pl-6">
-              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+              <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
                 Rata-rata per member
               </span>
-              <p className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
+              <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
                 {totalMember > 0 ? formatRupiah(Math.round(totalPiutang / totalMember)) : "Rp 0"}
               </p>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">rata-rata saldo utang</p>
+              <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">rata-rata saldo utang</p>
             </div>
           </div>
 
           {/* View Toggle */}
           <div className="pt-2">
             <div className="pb-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-              <h4 className="font-bold text-sm text-slate-900 dark:text-zinc-100">Laporan piutang member</h4>
-              <div className="flex gap-4 text-xs">
+              <h4 className="font-bold text-body text-slate-900 dark:text-zinc-100">Laporan piutang member</h4>
+              <div className="flex gap-4 text-caption">
                 <button
                   onClick={() => setViewMode("saldo")}
                   className={`transition-colors cursor-pointer ${
@@ -513,7 +513,7 @@ function TabPiutang() {
                   </DataTableHeader>
                   <DataTableBody>
                     {members.length === 0 ? (
-                      <DataTableEmpty colSpan={5} className="py-8 text-xs">
+                      <DataTableEmpty colSpan={5} className="py-8 text-caption">
                         Tidak ada piutang aktif.
                       </DataTableEmpty>
                     ) : (
@@ -522,12 +522,12 @@ function TabPiutang() {
                         .map((m: any) => (
                         <tr key={m.id} className="hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150">
                           <td className="py-3.5 pr-4 font-semibold text-slate-900 dark:text-zinc-100">{m.nama}</td>
-                          <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                          <td className="py-3.5 px-4 font-mono text-caption text-slate-500 dark:text-zinc-400">
                             {m.telepon || "-"}
                           </td>
                           <td className="py-3.5 px-4 text-center">
                             <span
-                              className={`text-xs font-medium ${
+                              className={`text-caption font-medium ${
                                 m.isOverdue
                                   ? "text-rose-600 font-semibold"
                                   : "text-slate-500 dark:text-zinc-400"
@@ -542,11 +542,11 @@ function TabPiutang() {
                           </td>
                           <td className="py-3.5 pl-4 text-center">
                             {m.saldoUtangCache > 0 ? (
-                              <span className="text-xs font-semibold text-rose-600">
+                              <span className="text-caption font-semibold text-rose-600">
                                 Belum Lunas
                               </span>
                             ) : (
-                              <span className="text-xs font-semibold text-emerald-600">
+                              <span className="text-caption font-semibold text-emerald-600">
                                 Lunas
                               </span>
                             )}
@@ -560,7 +560,7 @@ function TabPiutang() {
                       <tr>
                         <td
                           colSpan={3}
-                          className="py-3.5 pr-4 text-xs font-semibold text-slate-600 dark:text-zinc-300"
+                          className="py-3.5 pr-4 text-caption font-semibold text-slate-600 dark:text-zinc-300"
                         >
                           Total piutang
                         </td>
@@ -598,7 +598,7 @@ function TabPiutang() {
                       <DataTableHead>Catatan</DataTableHead>
                     </tr>
                   </DataTableHeader>
-                  <DataTableBody className="text-xs">
+                  <DataTableBody className="text-caption">
                     {(data?.riwayatMutasi ?? []).length === 0 ? (
                       <DataTableEmpty colSpan={5} className="py-8">
                         Belum ada riwayat kasbon.
@@ -620,7 +620,7 @@ function TabPiutang() {
                           </td>
                           <td className="py-3 px-4">
                             <span
-                              className={`px-2 py-0.5 rounded font-bold text-[11px] ${
+                              className={`px-2 py-0.5 rounded font-bold text-caption ${
                                 r.tipe === "KASBON" || r.tipe === "SALDO_AWAL"
                                   ? "bg-rose-50 text-rose-700"
                                   : r.tipe === "PEMBAYARAN"

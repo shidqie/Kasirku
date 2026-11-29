@@ -129,7 +129,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 )}
               </span>
 
-              <p className="text-xs font-semibold leading-relaxed flex-1 pt-0.5 break-words">
+              <p className="text-caption font-semibold leading-relaxed flex-1 pt-0.5 break-words">
                 {t.message}
               </p>
 

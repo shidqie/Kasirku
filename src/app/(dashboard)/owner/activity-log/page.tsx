@@ -200,7 +200,7 @@ function ReadableValue({ fieldKey, value }: { fieldKey: string; value: unknown }
       );
       return (
         <div className="overflow-x-auto mt-1">
-          <DataTable className="text-[11px]">
+          <DataTable className="text-caption">
             <DataTableHeader sticky={false}>
               <tr>
                 {cols.map((col) => (
@@ -231,7 +231,7 @@ function ReadableValue({ fieldKey, value }: { fieldKey: string; value: unknown }
         {value.map((item, idx) => (
           <span
             key={idx}
-            className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-[11px]"
+            className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-caption"
           >
             {String(item)}
           </span>
@@ -246,7 +246,7 @@ function ReadableValue({ fieldKey, value }: { fieldKey: string; value: unknown }
     return (
       <div className="space-y-1 pl-2 border-l-2 border-slate-200 dark:border-zinc-700">
         {entries.map(([k, v]) => (
-          <div key={k} className="flex items-baseline justify-between gap-3 text-[11px]">
+          <div key={k} className="flex items-baseline justify-between gap-3 text-caption">
             <span className="text-slate-500 dark:text-zinc-400">{formatFieldLabel(k)}</span>
             <span className="font-medium text-slate-800 dark:text-zinc-200 text-right">
               {formatPrimitiveValue(k, v)}
@@ -273,7 +273,7 @@ function ReadableValue({ fieldKey, value }: { fieldKey: string; value: unknown }
                 {items.map((it: any, idx: number) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-[11px] font-medium text-slate-700 dark:text-zinc-300"
+                    className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-caption font-medium text-slate-700 dark:text-zinc-300"
                   >
                     {it.nama} ({it.qty} {it.satuan} · {formatRupiah(Number(it.subtotal || 0))})
                   </span>
@@ -346,7 +346,7 @@ function LogDetailsView({
   return (
     <div className="space-y-2">
       <p
-        className={`text-[11px] font-semibold uppercase tracking-wider ${
+        className={`text-caption font-semibold uppercase tracking-wider ${
           isBeforeOnly
             ? "text-rose-600 dark:text-rose-400"
             : "text-emerald-600 dark:text-emerald-400"
@@ -428,10 +428,10 @@ export default function ActivityLogPage() {
       <div className="shrink-0">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Log Aktivitas &amp; Jejak Audit
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Catatan setiap aksi penting di sistem: siapa, apa yang diubah, waktu, nilai sebelum dan sesudah.
             </p>
           </div>
@@ -447,7 +447,7 @@ export default function ActivityLogPage() {
         </div>
 
         {/* Tab Kategori Minimalis */}
-        <div className="flex items-center gap-5 border-b border-slate-200 dark:border-zinc-800 overflow-x-auto no-scrollbar pt-3 text-xs">
+        <div className="flex items-center gap-5 border-b border-slate-200 dark:border-zinc-800 overflow-x-auto no-scrollbar pt-3 text-caption">
           {KATEGORI_TABS.map((tab) => {
             const active = kategori === tab.id;
             return (
@@ -472,7 +472,7 @@ export default function ActivityLogPage() {
 
         {/* Filter Bar Minimalis */}
         <div className="py-3 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
-          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400">
             Riwayat aktivitas ({total} entri)
           </span>
           <div className="flex flex-wrap items-center gap-4">
@@ -484,7 +484,7 @@ export default function ActivityLogPage() {
                 setFilterEntitas(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-48 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+              className="w-48 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
             />
             <input
               type="text"
@@ -494,7 +494,7 @@ export default function ActivityLogPage() {
                 setFilterAksi(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-48 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+              className="w-48 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
             />
           </div>
         </div>
@@ -512,7 +512,7 @@ export default function ActivityLogPage() {
                 <DataTableHead align="center">Rincian perubahan</DataTableHead>
               </tr>
             </DataTableHeader>
-            <DataTableBody className="text-xs">
+            <DataTableBody className="text-caption">
               {loading ? (
                 <TableSkeletonRows rows={6} cols={5} />
               ) : logs.length === 0 ? (
@@ -531,7 +531,7 @@ export default function ActivityLogPage() {
                         {log.user ? (
                           <div>
                             <p className="font-semibold text-slate-900 dark:text-zinc-100">{log.user.nama}</p>
-                            <p className="text-[11px] text-slate-400 font-sans">@{log.user.username} ({log.role})</p>
+                            <p className="text-caption text-slate-400 font-sans">@{log.user.username} ({log.role})</p>
                           </div>
                         ) : (
                           <span className="text-slate-400">Sistem / Tamu</span>
@@ -539,7 +539,7 @@ export default function ActivityLogPage() {
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${catMeta.className}`}>
+                          <span className={`px-2 py-0.5 rounded-full border text-micro font-semibold ${catMeta.className}`}>
                             {catMeta.label}
                           </span>
                           <span className="font-semibold text-slate-800 dark:text-zinc-200">
@@ -555,7 +555,7 @@ export default function ActivityLogPage() {
                         {log.sebelumJson || log.sesudahJson ? (
                           <button
                             onClick={() => setSelectedLog(log)}
-                            className="h-7 px-2.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/40 rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            className="h-7 px-2.5 text-caption font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/40 rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Lihat Rincian</span>
@@ -589,11 +589,11 @@ export default function ActivityLogPage() {
           <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-100 dark:border-zinc-800 animate-in fade-in zoom-in-95 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
               <div>
-                <p className="text-[11px] font-medium text-slate-400">
+                <p className="text-caption font-medium text-slate-400">
                   {formatDateTime(selectedLog.dibuatPada)} · {selectedLog.entitas}
                   {selectedLog.entitasId ? ` #${selectedLog.entitasId.slice(-6)}` : ""}
                 </p>
-                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                   {selectedLog.aksi.replace(/_/g, " ")}
                 </h3>
               </div>
@@ -605,7 +605,7 @@ export default function ActivityLogPage() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-4 text-xs font-sans">
+            <div className="flex-1 overflow-y-auto py-4 text-caption font-sans">
               <LogDetailsView
                 sebelum={selectedLog.sebelumJson}
                 sesudah={selectedLog.sesudahJson}
@@ -614,7 +614,7 @@ export default function ActivityLogPage() {
 
             <button
               onClick={() => setSelectedLog(null)}
-              className="w-full h-10 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-xs cursor-pointer"
+              className="w-full h-10 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-caption cursor-pointer"
             >
               Tutup
             </button>

@@ -139,12 +139,12 @@ export function Dropdown({
 
   const triggerClasses =
     variant === "underline"
-      ? `w-full h-9 inline-flex items-center justify-between gap-2 bg-transparent border-b text-xs transition-colors cursor-pointer focus:outline-none ${
+      ? `w-full h-9 inline-flex items-center justify-between gap-2 bg-transparent border-b text-caption transition-colors cursor-pointer focus:outline-none ${
           open
             ? "border-slate-900 dark:border-white text-slate-900 dark:text-white"
             : "border-slate-300 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:border-slate-500 dark:hover:border-zinc-500"
         }`
-      : `w-full h-11 px-3.5 inline-flex items-center justify-between gap-2 bg-slate-50 dark:bg-zinc-900 border rounded-xl text-sm transition-colors cursor-pointer focus:outline-none ${
+      : `w-full h-11 px-3.5 inline-flex items-center justify-between gap-2 bg-slate-50 dark:bg-zinc-900 border rounded-xl text-body transition-colors cursor-pointer focus:outline-none ${
           open
             ? "border-blue-500 ring-2 ring-blue-500/20 text-slate-900 dark:text-zinc-100"
             : "border-slate-200 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 hover:border-slate-300 dark:hover:border-zinc-600"
@@ -203,7 +203,7 @@ export function Dropdown({
                     setHighlightedIndex(0);
                   }}
                   placeholder={searchPlaceholder}
-                  className="w-full h-8 pl-8 pr-2.5 text-xs rounded-lg bg-slate-50 dark:bg-zinc-800/80 text-slate-900 dark:text-zinc-100 placeholder-slate-400 border border-slate-200/70 dark:border-zinc-700 focus:outline-none focus:border-blue-500"
+                  className="w-full h-8 pl-8 pr-2.5 text-caption rounded-lg bg-slate-50 dark:bg-zinc-800/80 text-slate-900 dark:text-zinc-100 placeholder-slate-400 border border-slate-200/70 dark:border-zinc-700 focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
@@ -211,7 +211,7 @@ export function Dropdown({
 
           <div className="max-h-64 overflow-y-auto p-1.5 space-y-0.5">
             {filteredOptions.length === 0 ? (
-              <div className="px-3 py-4 text-center text-xs text-slate-400 dark:text-zinc-500">
+              <div className="px-3 py-4 text-center text-caption text-slate-400 dark:text-zinc-500">
                 Tidak ada opsi yang cocok
               </div>
             ) : (
@@ -226,7 +226,7 @@ export function Dropdown({
                     aria-selected={isSelected}
                     onMouseEnter={() => setHighlightedIndex(idx)}
                     onClick={() => handleSelect(opt.value)}
-                    className={`w-full px-2.5 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    className={`w-full px-2.5 py-2 rounded-xl text-left text-caption flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                       isSelected
                         ? "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 font-semibold"
                         : isHighlighted
@@ -237,7 +237,7 @@ export function Dropdown({
                     <span className="truncate">{opt.label}</span>
                     <span className="flex items-center gap-1.5 shrink-0">
                       {opt.hint && (
-                        <span className="text-[10px] text-slate-400 dark:text-zinc-500">
+                        <span className="text-micro text-slate-400 dark:text-zinc-500">
                           {opt.hint}
                         </span>
                       )}

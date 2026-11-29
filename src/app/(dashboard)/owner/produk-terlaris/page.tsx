@@ -132,10 +132,10 @@ export default function ProdukTerlarisPage() {
       <div className="shrink-0">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Produk Terlaris
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Peringkat penjualan seluruh produk berdasarkan kuantitas terjual dan total omzet.
             </p>
           </div>
@@ -155,7 +155,7 @@ export default function ProdukTerlarisPage() {
 
         {/* Filter Bar Minimalis (Seragam dengan Log Kontrol) */}
         <div className="py-3 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-3 text-caption">
             <span className="font-medium text-slate-500 dark:text-zinc-400">
               Peringkat produk ({filteredItems.length} entri · Omzet {formatRupiah(summary?.totalRevenueAll || 0)})
             </span>
@@ -194,9 +194,9 @@ export default function ProdukTerlarisPage() {
                   setStartDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-slate-900 dark:focus:border-white"
+                className="h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-slate-900 dark:focus:border-white"
               />
-              <span className="text-slate-400 text-xs">-</span>
+              <span className="text-slate-400 text-caption">-</span>
               <input
                 type="date"
                 value={endDate}
@@ -205,7 +205,7 @@ export default function ProdukTerlarisPage() {
                   setEndDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-slate-900 dark:focus:border-white"
+                className="h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-slate-900 dark:focus:border-white"
               />
             </div>
 
@@ -218,7 +218,7 @@ export default function ProdukTerlarisPage() {
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pr-6 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+                className="w-full pr-6 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
               />
               {search && (
                 <button
@@ -255,7 +255,7 @@ export default function ProdukTerlarisPage() {
                 setSortBy((prev) => (prev === "qty" ? "revenue" : "qty"));
                 setCurrentPage(1);
               }}
-              className="h-8 px-2 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-2 text-caption font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
               <span>{sortBy === "qty" ? "Qty Terjual" : "Omzet Tertinggi"}</span>
@@ -278,7 +278,7 @@ export default function ProdukTerlarisPage() {
               <DataTableHead align="right" className="w-36">Kontribusi</DataTableHead>
             </tr>
           </DataTableHeader>
-          <DataTableBody className="text-xs">
+          <DataTableBody className="text-caption">
             {loading ? (
               <TableSkeletonRows rows={8} cols={7} />
             ) : paginated.length === 0 ? (
@@ -294,7 +294,7 @@ export default function ProdukTerlarisPage() {
                   <td className="py-3.5 pr-3 tabular-nums font-bold text-slate-500 dark:text-zinc-400">
                     {p.displayRank <= 3 ? (
                       <span
-                        className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold ${
+                        className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-caption font-bold ${
                           p.displayRank === 1
                             ? "bg-amber-100 text-amber-700"
                             : p.displayRank === 2
@@ -312,7 +312,7 @@ export default function ProdukTerlarisPage() {
                     <span className="font-semibold text-slate-900 dark:text-zinc-100 block">
                       {p.nama}
                     </span>
-                    <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+                    <span className="text-caption text-slate-400 dark:text-zinc-500">
                       {p.jumlahTransaksi} kali transaksi
                     </span>
                   </td>
@@ -336,7 +336,7 @@ export default function ProdukTerlarisPage() {
                           style={{ width: `${Math.min(100, Math.max(2, p.sharePercent))}%` }}
                         />
                       </div>
-                      <span className="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums w-10 text-right">
+                      <span className="text-caption text-slate-500 dark:text-zinc-400 tabular-nums w-10 text-right">
                         {p.sharePercent.toFixed(1)}%
                       </span>
                     </div>

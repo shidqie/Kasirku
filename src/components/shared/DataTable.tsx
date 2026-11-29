@@ -33,7 +33,7 @@ export function DataTable({
   return (
     <table
       className={cn(
-        "w-full text-left text-xs text-slate-600 dark:text-zinc-300 border-collapse",
+        "w-full text-left text-caption text-slate-600 dark:text-zinc-300 border-collapse",
         className
       )}
     >
@@ -51,7 +51,7 @@ export function DataTableHeader({
     <thead
       className={cn(
         sticky && "sticky top-0 z-10 bg-white dark:bg-zinc-900",
-        "border-b border-slate-200 dark:border-zinc-800 text-xs font-medium text-slate-500 dark:text-zinc-400",
+        "border-b border-slate-200 dark:border-zinc-800 text-caption font-medium text-slate-500 dark:text-zinc-400",
         className
       )}
     >

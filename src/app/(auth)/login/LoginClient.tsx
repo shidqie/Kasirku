@@ -310,10 +310,10 @@ export function LoginClient({
               />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-white tracking-tight">
+              <h1 className="text-title font-bold text-white tracking-tight">
                 {isResetMode ? "Reset Password" : `Kasirku POS - ${storeName}`}
               </h1>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-caption text-slate-400 mt-1">
                 {isResetMode
                   ? "Masukkan username & PIN Owner (6 digit)"
                   : "Silakan masuk"}
@@ -323,7 +323,7 @@ export function LoginClient({
 
           {/* Success Alert */}
           {successMsg && (
-            <div className="flex items-center gap-2.5 p-3 bg-emerald-500/15 border border-emerald-500/40 rounded-xl text-emerald-200 text-xs animate-in fade-in">
+            <div className="flex items-center gap-2.5 p-3 bg-emerald-500/15 border border-emerald-500/40 rounded-xl text-emerald-200 text-caption animate-in fade-in">
               <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
               <span>{successMsg}</span>
             </div>
@@ -332,7 +332,7 @@ export function LoginClient({
           {/* Error Alert */}
           {error && (
             <div
-              className="flex items-center gap-2.5 p-3 bg-rose-500/15 border border-rose-500/40 rounded-xl text-rose-200 text-xs animate-in fade-in"
+              className="flex items-center gap-2.5 p-3 bg-rose-500/15 border border-rose-500/40 rounded-xl text-rose-200 text-caption animate-in fade-in"
             >
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
               <span>{error}</span>
@@ -350,7 +350,7 @@ export function LoginClient({
               <div className="space-y-1.5">
                 <label
                   htmlFor="username"
-                  className="block text-[11px] font-bold text-white uppercase tracking-wider"
+                  className="block text-caption font-bold text-white uppercase tracking-wider"
                 >
                   Username
                 </label>
@@ -364,7 +364,7 @@ export function LoginClient({
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Masukkan username"
-                    className="w-full pl-10 pr-4 h-11 rounded-xl text-white text-sm placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
+                    className="w-full pl-10 pr-4 h-11 rounded-xl text-white text-body placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
                     style={{ backgroundColor: "#161F30" }}
                     disabled={loading}
                   />
@@ -374,7 +374,7 @@ export function LoginClient({
               <div className="space-y-1.5">
                 <label
                   htmlFor="password"
-                  className="block text-[11px] font-bold text-white uppercase tracking-wider"
+                  className="block text-caption font-bold text-white uppercase tracking-wider"
                 >
                   Password
                 </label>
@@ -388,7 +388,7 @@ export function LoginClient({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Masukkan password"
-                    className="w-full pl-10 pr-10 h-11 rounded-xl text-white text-sm placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
+                    className="w-full pl-10 pr-10 h-11 rounded-xl text-white text-body placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
                     style={{ backgroundColor: "#161F30" }}
                     disabled={loading}
                   />
@@ -407,7 +407,7 @@ export function LoginClient({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-11 rounded-xl text-white font-semibold text-sm shadow-lg hover:opacity-95 active:scale-[0.99] disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                  className="w-full h-11 rounded-xl text-white font-semibold text-body shadow-lg hover:opacity-95 active:scale-[0.99] disabled:opacity-50 transition-all flex items-center justify-center gap-2"
                   style={{
                     backgroundColor: "var(--primary, #F0090F)",
                     border: "none",
@@ -431,7 +431,7 @@ export function LoginClient({
                     setResetUsername(username);
                     setIsResetMode(true);
                   }}
-                  className="w-full text-center text-xs text-slate-400 hover:text-white transition-colors py-1"
+                  className="w-full text-center text-caption text-slate-400 hover:text-white transition-colors py-1"
                 >
                   Lupa Password
                 </button>
@@ -443,7 +443,7 @@ export function LoginClient({
               <div className="space-y-1.5">
                 <label
                   htmlFor="reset-username"
-                  className="block text-[11px] font-bold text-white uppercase tracking-wider"
+                  className="block text-caption font-bold text-white uppercase tracking-wider"
                 >
                   Username Akun
                 </label>
@@ -455,7 +455,7 @@ export function LoginClient({
                     value={resetUsername}
                     onChange={(e) => setResetUsername(e.target.value)}
                     placeholder="Masukkan username"
-                    className="w-full pl-10 pr-4 h-10 rounded-xl text-white text-sm placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
+                    className="w-full pl-10 pr-4 h-10 rounded-xl text-white text-body placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
                     style={{ backgroundColor: "#161F30" }}
                     disabled={resetLoading}
                   />
@@ -465,7 +465,7 @@ export function LoginClient({
               <div className="space-y-1.5">
                 <label
                   htmlFor="owner-pin"
-                  className="block text-[11px] font-bold text-white uppercase tracking-wider"
+                  className="block text-caption font-bold text-white uppercase tracking-wider"
                 >
                   PIN Owner (6 Digit)
                 </label>
@@ -479,7 +479,7 @@ export function LoginClient({
                     value={ownerPin}
                     onChange={(e) => setOwnerPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
                     placeholder="••••••"
-                    className="w-full pl-10 pr-4 h-10 rounded-xl text-white text-sm tracking-[0.25em] placeholder:tracking-normal placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
+                    className="w-full pl-10 pr-4 h-10 rounded-xl text-white text-body tracking-[0.25em] placeholder:tracking-normal placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
                     style={{ backgroundColor: "#161F30" }}
                     disabled={resetLoading}
                   />
@@ -489,7 +489,7 @@ export function LoginClient({
               <div className="space-y-1.5">
                 <label
                   htmlFor="new-password"
-                  className="block text-[11px] font-bold text-white uppercase tracking-wider"
+                  className="block text-caption font-bold text-white uppercase tracking-wider"
                 >
                   Password Baru
                 </label>
@@ -501,7 +501,7 @@ export function LoginClient({
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Minimal 6 karakter"
-                    className="w-full pl-10 pr-10 h-10 rounded-xl text-white text-sm placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
+                    className="w-full pl-10 pr-10 h-10 rounded-xl text-white text-body placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
                     style={{ backgroundColor: "#161F30" }}
                     disabled={resetLoading}
                   />
@@ -519,7 +519,7 @@ export function LoginClient({
               <div className="space-y-1.5">
                 <label
                   htmlFor="confirm-password"
-                  className="block text-[11px] font-bold text-white uppercase tracking-wider"
+                  className="block text-caption font-bold text-white uppercase tracking-wider"
                 >
                   Konfirmasi Password Baru
                 </label>
@@ -531,7 +531,7 @@ export function LoginClient({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Ulangi password baru"
-                    className="w-full pl-10 pr-4 h-10 rounded-xl text-white text-sm placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
+                    className="w-full pl-10 pr-4 h-10 rounded-xl text-white text-body placeholder:text-slate-500 border border-slate-700/80 focus:outline-none focus:border-[var(--primary)] transition-all"
                     style={{ backgroundColor: "#161F30" }}
                     disabled={resetLoading}
                   />
@@ -542,7 +542,7 @@ export function LoginClient({
                 <button
                   type="submit"
                   disabled={resetLoading}
-                  className="w-full h-11 rounded-xl text-white font-semibold text-sm shadow-lg hover:opacity-95 active:scale-[0.99] disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                  className="w-full h-11 rounded-xl text-white font-semibold text-body shadow-lg hover:opacity-95 active:scale-[0.99] disabled:opacity-50 transition-all flex items-center justify-center gap-2"
                   style={{
                     backgroundColor: "var(--primary, #F0090F)",
                     border: "none",
@@ -564,7 +564,7 @@ export function LoginClient({
                     setError(null);
                     setIsResetMode(false);
                   }}
-                  className="w-full h-9 rounded-xl border border-slate-700/80 text-slate-300 hover:text-white hover:bg-slate-800/60 text-xs font-medium transition-colors flex items-center justify-center gap-1.5"
+                  className="w-full h-9 rounded-xl border border-slate-700/80 text-slate-300 hover:text-white hover:bg-slate-800/60 text-caption font-medium transition-colors flex items-center justify-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Kembali ke Masuk</span>

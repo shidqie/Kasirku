@@ -410,10 +410,10 @@ export function TambahKasbonDrawer({
           {/* Header Drawer */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-zinc-800 shrink-0">
             <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                 Tambah Kasbon Manual
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-caption text-slate-500 mt-0.5">
                 {activeMember ? (
                   <>
                     <span className="font-medium text-slate-700 dark:text-zinc-300">{activeMember.nama}</span>
@@ -441,14 +441,14 @@ export function TambahKasbonDrawer({
           <form onSubmit={handleSubmitManualKasbon} className="flex-1 flex flex-col min-h-0">
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
               {localError && (
-                <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-caption text-rose-700 font-medium">
                   {localError}
                 </div>
               )}
 
               {!fixedMember && (
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                  <label className="text-caption font-medium text-slate-500 block mb-1">
                     Pelanggan <span className="text-rose-500">*</span>
                   </label>
                   <Dropdown
@@ -477,7 +477,7 @@ export function TambahKasbonDrawer({
               {/* Info Transaksi */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                  <label className="text-caption font-medium text-slate-500 block mb-1">
                     Tanggal <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -491,7 +491,7 @@ export function TambahKasbonDrawer({
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-medium text-slate-500">
+                    <label className="text-caption font-medium text-slate-500">
                       Jam <span className="text-rose-500">*</span>
                     </label>
                     {isManualJamTouched ? (
@@ -504,13 +504,13 @@ export function TambahKasbonDrawer({
                             `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
                           );
                         }}
-                        className="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                        className="text-micro font-semibold text-blue-600 hover:underline cursor-pointer"
                         title="Kembalikan ke waktu real-time"
                       >
                         Real-time
                       </button>
                     ) : (
-                      <span className="text-[10px] font-medium text-emerald-600">
+                      <span className="text-micro font-medium text-emerald-600">
                         Live
                       </span>
                     )}
@@ -528,7 +528,7 @@ export function TambahKasbonDrawer({
                 </div>
 
                 <div ref={pengambilDropdownRef} className="relative">
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                  <label className="text-caption font-medium text-slate-500 block mb-1">
                     Nama yang mengambil : <span className="text-rose-500">*</span>
                   </label>
                   {pengambilOptions.length > 0 && pengambilOptions.includes(manualPengambil) ? (
@@ -558,7 +558,7 @@ export function TambahKasbonDrawer({
                                   setManualPengambil(nameOption);
                                   setIsPengambilDropdownOpen(false);
                                 }}
-                                className={`w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                                className={`w-full text-left px-2.5 py-2 rounded-lg text-caption flex items-center justify-between transition-colors cursor-pointer ${
                                   isSelected
                                     ? "bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 font-semibold"
                                     : "text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60"
@@ -576,7 +576,7 @@ export function TambahKasbonDrawer({
                               setManualPengambil("");
                               setIsPengambilDropdownOpen(false);
                             }}
-                            className="w-full text-left px-2.5 py-2 rounded-lg text-xs text-slate-500 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 transition-colors cursor-pointer"
+                            className="w-full text-left px-2.5 py-2 rounded-lg text-caption text-slate-500 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 transition-colors cursor-pointer"
                           >
                             Ketik nama lain...
                           </button>
@@ -611,7 +611,7 @@ export function TambahKasbonDrawer({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                  <label className="text-caption font-medium text-slate-500 block mb-1">
                     Kasir
                   </label>
                   <input
@@ -625,7 +625,7 @@ export function TambahKasbonDrawer({
 
               {/* Catatan Tambahan */}
               <div>
-                <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                <label className="text-caption font-medium text-slate-500 block mb-1">
                   Catatan (Opsional)
                 </label>
                 <input
@@ -640,7 +640,7 @@ export function TambahKasbonDrawer({
               {/* Masukan Produk & Daftar Produk */}
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                  <label className="text-caption font-medium text-slate-500 block mb-1">
                     Masukan Produk
                   </label>
                   <div className="flex items-center gap-2">
@@ -652,7 +652,7 @@ export function TambahKasbonDrawer({
                         value={quickProductSearch}
                         onFocus={() => fetchMasterProducts()}
                         onChange={(e) => setQuickProductSearch(e.target.value)}
-                        className="w-full pl-9 pr-8 h-9 bg-slate-50/80 dark:bg-zinc-800 focus:bg-white border border-slate-200 dark:border-zinc-700 rounded-xl text-xs text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
+                        className="w-full pl-9 pr-8 h-9 bg-slate-50/80 dark:bg-zinc-800 focus:bg-white border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
                       />
                       {quickProductSearch && (
                         <button
@@ -670,7 +670,7 @@ export function TambahKasbonDrawer({
                         fetchMasterProducts();
                         setIsManualScannerOpen(true);
                       }}
-                      className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+                      className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-caption font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
                       title="Scan barcode produk"
                     >
                       <Barcode className="w-4 h-4 text-[#F0090F]" />
@@ -682,10 +682,10 @@ export function TambahKasbonDrawer({
                 {quickProductSearch.trim() && (
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                      <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
                         Daftar Produk
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-caption text-slate-400">
                         Klik produk untuk menambahkan
                       </span>
                     </div>
@@ -705,7 +705,7 @@ export function TambahKasbonDrawer({
                       return (
                         <div className="border border-slate-200/90 dark:border-zinc-800 rounded-xl bg-slate-50/40 dark:bg-zinc-900/40 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
                           {filteredMaster.length === 0 ? (
-                            <div className="p-3.5 text-xs space-y-2.5">
+                            <div className="p-3.5 text-caption space-y-2.5">
                               {masterProducts.length === 0 ? (
                                 <p className="text-center text-slate-400 py-2">Memuat daftar produk...</p>
                               ) : !showQuickCreateProduct ? (
@@ -723,7 +723,7 @@ export function TambahKasbonDrawer({
                                         setQuickCreateError(null);
                                         setShowQuickCreateProduct(true);
                                       }}
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white font-semibold text-xs shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white font-semibold text-caption shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
                                       style={{ backgroundColor: "var(--primary, #F0090F)" }}
                                     >
                                       <Plus className="w-3.5 h-3.5" />
@@ -738,7 +738,7 @@ export function TambahKasbonDrawer({
                                           satuanProduk: [{ namaSatuan: "pcs", hargaJual: 0, isDefault: true }],
                                         });
                                       }}
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-medium text-xs hover:bg-slate-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-medium text-caption hover:bg-slate-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
                                     >
                                       <span>Masukkan ke Daftar Barang Saja</span>
                                     </button>
@@ -763,14 +763,14 @@ export function TambahKasbonDrawer({
                                   </div>
 
                                   {quickCreateError && (
-                                    <p className="text-[11px] text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg px-2.5 py-1.5">
+                                    <p className="text-caption text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg px-2.5 py-1.5">
                                       {quickCreateError}
                                     </p>
                                   )}
 
                                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                                     <div className="sm:col-span-6">
-                                      <label className="text-[10px] font-medium text-slate-500 block mb-0.5">
+                                      <label className="text-micro font-medium text-slate-500 block mb-0.5">
                                         Nama Produk *
                                       </label>
                                       <input
@@ -782,7 +782,7 @@ export function TambahKasbonDrawer({
                                       />
                                     </div>
                                     <div className="sm:col-span-3">
-                                      <label className="text-[10px] font-medium text-slate-500 block mb-0.5">
+                                      <label className="text-micro font-medium text-slate-500 block mb-0.5">
                                         Satuan *
                                       </label>
                                       <input
@@ -794,11 +794,11 @@ export function TambahKasbonDrawer({
                                       />
                                     </div>
                                     <div className="sm:col-span-3">
-                                      <label className="text-[10px] font-medium text-slate-500 block mb-0.5">
+                                      <label className="text-micro font-medium text-slate-500 block mb-0.5">
                                         Harga Jual (Rp)
                                       </label>
                                       <div className="relative">
-                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 pointer-events-none">
+                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-caption font-medium text-slate-400 pointer-events-none">
                                           Rp
                                         </span>
                                         <input
@@ -824,7 +824,7 @@ export function TambahKasbonDrawer({
                                         setQuickCreateError(null);
                                       }}
                                       disabled={creatingQuickProduct}
-                                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-zinc-800"
+                                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 text-caption font-medium hover:bg-slate-50 dark:hover:bg-zinc-800"
                                     >
                                       Batal
                                     </button>
@@ -832,7 +832,7 @@ export function TambahKasbonDrawer({
                                       type="button"
                                       onClick={handleQuickCreateProduct}
                                       disabled={creatingQuickProduct}
-                                      className="px-3 py-1.5 rounded-lg text-white text-xs font-semibold hover:opacity-95 disabled:opacity-50"
+                                      className="px-3 py-1.5 rounded-lg text-white text-caption font-semibold hover:opacity-95 disabled:opacity-50"
                                       style={{ backgroundColor: "var(--primary, #F0090F)" }}
                                     >
                                       {creatingQuickProduct ? "Menyimpan..." : "Simpan & Tambahkan"}
@@ -855,17 +855,17 @@ export function TambahKasbonDrawer({
                                     key={p.id}
                                     type="button"
                                     onClick={() => handleSelectMasterProduct(p, s)}
-                                    className="w-full text-left px-3 py-2 hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-between text-xs transition-colors group cursor-pointer"
+                                    className="w-full text-left px-3 py-2 hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-between text-caption transition-colors group cursor-pointer"
                                   >
                                     <div className="min-w-0 flex items-center gap-2">
-                                      <span className="text-[11px] font-semibold text-slate-400 w-5 shrink-0">
+                                      <span className="text-caption font-semibold text-slate-400 w-5 shrink-0">
                                         {index + 1}.
                                       </span>
                                       <div className="min-w-0">
                                         <p className="font-semibold text-slate-800 dark:text-zinc-100 group-hover:text-blue-600 truncate">
                                           {p.nama}
                                         </p>
-                                        <p className="text-[11px] text-slate-400">
+                                        <p className="text-caption text-slate-400">
                                           {s.namaSatuan || p.satuanDasar}
                                           {p.barcode ? ` · ${p.barcode}` : ""}
                                         </p>
@@ -881,11 +881,11 @@ export function TambahKasbonDrawer({
                               return (
                                 <div
                                   key={p.id}
-                                  className="px-3 py-2 hover:bg-white/80 dark:hover:bg-zinc-800/60 text-xs transition-colors"
+                                  className="px-3 py-2 hover:bg-white/80 dark:hover:bg-zinc-800/60 text-caption transition-colors"
                                 >
                                   <div className="flex items-center justify-between gap-2 mb-1.5">
                                     <div className="min-w-0 flex items-center gap-2">
-                                      <span className="text-[11px] font-semibold text-slate-400 w-5 shrink-0">
+                                      <span className="text-caption font-semibold text-slate-400 w-5 shrink-0">
                                         {index + 1}.
                                       </span>
                                       <p className="font-semibold text-slate-800 dark:text-zinc-100 truncate">
@@ -893,7 +893,7 @@ export function TambahKasbonDrawer({
                                       </p>
                                     </div>
                                     {p.barcode && (
-                                      <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                                      <span className="text-micro text-slate-400 font-mono shrink-0">
                                         {p.barcode}
                                       </span>
                                     )}
@@ -904,7 +904,7 @@ export function TambahKasbonDrawer({
                                         key={s.id || sIdx}
                                         type="button"
                                         onClick={() => handleSelectMasterProduct(p, s)}
-                                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 dark:bg-zinc-800 dark:hover:bg-blue-950/50 text-slate-700 hover:text-blue-600 dark:text-zinc-300 border border-slate-200/80 hover:border-blue-200 text-[11px] font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
+                                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 dark:bg-zinc-800 dark:hover:bg-blue-950/50 text-slate-700 hover:text-blue-600 dark:text-zinc-300 border border-slate-200/80 hover:border-blue-200 text-caption font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
                                       >
                                         <span>{s.namaSatuan || p.satuanDasar}</span>
                                         <span className="font-bold text-slate-900 dark:text-zinc-100">
@@ -927,18 +927,18 @@ export function TambahKasbonDrawer({
               {/* Daftar Barang Belanja */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                  <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
                     Daftar Barang ({manualItems.length})
                   </span>
-                  <span className="text-[11px] text-slate-400 hidden sm:inline">
+                  <span className="text-caption text-slate-400 hidden sm:inline">
                     Tekan Enter di kolom harga untuk tambah baris
                   </span>
                 </div>
 
                 <div className="border border-slate-200/90 dark:border-zinc-800 rounded-xl overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs min-w-[500px]">
-                      <thead className="border-b border-slate-100 dark:border-zinc-800 text-[11px] font-medium text-slate-400">
+                    <table className="w-full text-left text-caption min-w-[500px]">
+                      <thead className="border-b border-slate-100 dark:border-zinc-800 text-caption font-medium text-slate-400">
                         <tr>
                           <th className="py-2 px-3 font-medium">Barang</th>
                           <th className="py-2 px-1.5 w-16 text-center font-medium">Qty</th>
@@ -960,7 +960,7 @@ export function TambahKasbonDrawer({
                                   placeholder="Nama barang..."
                                   value={item.nama}
                                   onChange={(e) => handleManualItemChange(idx, "nama", e.target.value)}
-                                  className="w-full px-2.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-xs font-medium text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none transition-colors"
+                                  className="w-full px-2.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption font-medium text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none transition-colors"
                                 />
                               </td>
                               <td className="py-2 px-1">
@@ -970,7 +970,7 @@ export function TambahKasbonDrawer({
                                   required
                                   value={item.qty}
                                   onChange={(val) => handleManualItemChange(idx, "qty", String(val))}
-                                  className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-xs font-semibold text-center text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
+                                  className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption font-semibold text-center text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
                                 />
                               </td>
                               <td className="py-2 px-1">
@@ -980,12 +980,12 @@ export function TambahKasbonDrawer({
                                   list="kasbon-units-suggestion"
                                   value={item.satuan}
                                   onChange={(e) => handleManualItemChange(idx, "satuan", e.target.value)}
-                                  className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-xs text-center text-slate-600 dark:text-zinc-300 focus:outline-none transition-colors"
+                                  className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption text-center text-slate-600 dark:text-zinc-300 focus:outline-none transition-colors"
                                 />
                               </td>
                               <td className="py-2 px-1.5">
                                 <div className="relative">
-                                  <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none">
+                                  <span className="absolute left-2 top-1/2 -translate-y-1/2 text-micro text-slate-400 pointer-events-none">
                                     Rp
                                   </span>
                                   <input
@@ -1004,11 +1004,11 @@ export function TambahKasbonDrawer({
                                       const digits = e.target.value.replace(/\D/g, "");
                                       handleManualItemChange(idx, "harga", digits ? parseInt(digits, 10) : 0);
                                     }}
-                                    className="w-full pl-6 pr-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-xs text-right font-semibold text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
+                                    className="w-full pl-6 pr-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption text-right font-semibold text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
                                   />
                                 </div>
                               </td>
-                              <td className="py-2 px-3 text-right tabular-nums font-semibold text-slate-800 dark:text-zinc-200 text-xs">
+                              <td className="py-2 px-3 text-right tabular-nums font-semibold text-slate-800 dark:text-zinc-200 text-caption">
                                 {formatRupiah(item.subtotal)}
                               </td>
                               <td className="py-2 px-1.5 text-center">
@@ -1034,7 +1034,7 @@ export function TambahKasbonDrawer({
                     <button
                       type="button"
                       onClick={handleAddManualItem}
-                      className="h-7 px-2.5 text-blue-600 hover:bg-blue-50 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="h-7 px-2.5 text-blue-600 hover:bg-blue-50 text-caption font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Tambah Baris</span>
@@ -1048,12 +1048,12 @@ export function TambahKasbonDrawer({
             <div className="px-6 py-4 border-t border-slate-100 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900 shrink-0 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-medium text-slate-500">Total Belanja Kasbon</span>
-                  <span className="text-[11px] text-slate-400 ml-1.5">
+                  <span className="text-caption font-medium text-slate-500">Total Belanja Kasbon</span>
+                  <span className="text-caption text-slate-400 ml-1.5">
                     ({manualItems.filter((i) => i.nama.trim()).length} barang)
                   </span>
                 </div>
-                <span className="text-lg font-black text-slate-900 dark:text-zinc-100 tabular-nums">
+                <span className="text-title font-black text-slate-900 dark:text-zinc-100 tabular-nums">
                   {formatRupiah(totalManualBelanja)}
                 </span>
               </div>
@@ -1062,14 +1062,14 @@ export function TambahKasbonDrawer({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-xs transition-colors cursor-pointer"
+                  className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingManual || totalManualBelanja <= 0 || !activeMember}
-                  className="w-2/3 h-10 bg-slate-900 hover:bg-blue-600 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold rounded-xl text-xs transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-2/3 h-10 bg-slate-900 hover:bg-blue-600 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold rounded-xl text-caption transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   {submittingManual ? "Menyimpan..." : "Simpan Kasbon Manual"}
                 </button>

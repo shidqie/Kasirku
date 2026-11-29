@@ -166,10 +166,10 @@ export function HargaNaikModal({
         {/* Header Minimalis */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-zinc-800 shrink-0">
           <div>
-            <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-base">
+            <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body-lg">
               Naikkan Harga
             </h3>
-            <p className="text-xs text-slate-400 dark:text-zinc-500 mt-0.5">
+            <p className="text-caption text-slate-400 dark:text-zinc-500 mt-0.5">
               Perbarui harga jual dengan cepat
             </p>
           </div>
@@ -190,10 +190,10 @@ export function HargaNaikModal({
         >
           {/* 1. Target Produk (Underline Tabs) */}
           <div className="space-y-3.5">
-            <span className="text-[11px] font-medium text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">
+            <span className="text-caption font-medium text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">
               Target
             </span>
-            <div className="flex items-center gap-5 border-b border-slate-200 dark:border-zinc-800 text-xs">
+            <div className="flex items-center gap-5 border-b border-slate-200 dark:border-zinc-800 text-caption">
               {[
                 { id: "SINGLE", label: "1 Produk" },
                 { id: "CATEGORY", label: "Per Kategori" },
@@ -260,10 +260,10 @@ export function HargaNaikModal({
 
           {/* 2. Besaran Kenaikan */}
           <div className="space-y-3.5">
-            <span className="text-[11px] font-medium text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">
+            <span className="text-caption font-medium text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">
               Kenaikan
             </span>
-            <div className="flex items-center gap-5 border-b border-slate-200 dark:border-zinc-800 text-xs">
+            <div className="flex items-center gap-5 border-b border-slate-200 dark:border-zinc-800 text-caption">
               <button
                 type="button"
                 onClick={() => setMode("FIXED")}
@@ -291,7 +291,7 @@ export function HargaNaikModal({
             {mode === "FIXED" ? (
               <div className="pt-1 space-y-3">
                 <div className="relative flex items-center">
-                  <span className="text-xs font-semibold text-slate-400 dark:text-zinc-500 select-none pointer-events-none mr-2">
+                  <span className="text-caption font-semibold text-slate-400 dark:text-zinc-500 select-none pointer-events-none mr-2">
                     Rp
                   </span>
                   <RupiahInput
@@ -300,10 +300,10 @@ export function HargaNaikModal({
                     onChange={setAmount}
                     placeholder="0"
                     containerClassName="flex-1"
-                    className="w-full h-9 px-0 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-base font-semibold text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900 dark:focus:border-white"
+                    className="w-full h-9 px-0 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-body-lg font-semibold text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900 dark:focus:border-white"
                   />
                 </div>
-                <div className="flex items-center gap-3.5 text-xs">
+                <div className="flex items-center gap-3.5 text-caption">
                   {[500, 1000, 2000, 5000].map((preset) => (
                     <button
                       key={preset}
@@ -319,7 +319,7 @@ export function HargaNaikModal({
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-caption text-slate-400 leading-relaxed">
                   Satuan grosir/renceng otomatis mengikuti faktor konversi.
                 </p>
               </div>
@@ -334,9 +334,9 @@ export function HargaNaikModal({
                       step="0.5"
                       value={percentText}
                       onChange={(e) => setPercentText(e.target.value)}
-                      className="w-full h-10 pr-6 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-base font-semibold text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900 dark:focus:border-white"
+                      className="w-full h-10 pr-6 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-body-lg font-semibold text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900 dark:focus:border-white"
                     />
-                    <span className="absolute right-0 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+                    <span className="absolute right-0 top-1/2 -translate-y-1/2 text-caption text-slate-400">
                       %
                     </span>
                   </div>
@@ -354,7 +354,7 @@ export function HargaNaikModal({
                     ]}
                   />
                 </div>
-                <div className="flex items-center gap-3 text-xs">
+                <div className="flex items-center gap-3 text-caption">
                   {["5", "10", "15", "20"].map((pct) => (
                     <button
                       key={pct}
@@ -376,7 +376,7 @@ export function HargaNaikModal({
 
           {/* Opsi Harga Beli */}
           {showHargaBeli && (
-            <label className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-zinc-400 cursor-pointer select-none">
+            <label className="flex items-center gap-2.5 text-caption text-slate-500 dark:text-zinc-400 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={includeHargaBeli}
@@ -390,14 +390,14 @@ export function HargaNaikModal({
           {/* 3. Pratinjau Minimalis */}
           {previewItems.length > 0 && (
             <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-2">
-              <div className="text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+              <div className="text-caption font-medium text-slate-400 dark:text-zinc-500">
                 Pratinjau ({targetProducts.length} produk)
               </div>
               <div className="divide-y divide-slate-100 dark:divide-zinc-800/70">
                 {previewItems.map((item) => (
                   <div
                     key={item.id}
-                    className="py-2 flex items-center justify-between text-xs gap-3"
+                    className="py-2 flex items-center justify-between text-caption gap-3"
                   >
                     <span className="text-slate-700 dark:text-zinc-300 truncate">
                       {item.nama}
@@ -415,7 +415,7 @@ export function HargaNaikModal({
                 ))}
               </div>
               {targetProducts.length > 6 && (
-                <p className="text-[11px] text-slate-400">
+                <p className="text-caption text-slate-400">
                   +{targetProducts.length - 6} produk lainnya
                 </p>
               )}
@@ -428,7 +428,7 @@ export function HargaNaikModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors cursor-pointer"
+            className="h-9 px-4 rounded-xl text-caption font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors cursor-pointer"
           >
             Batal
           </button>
@@ -436,7 +436,7 @@ export function HargaNaikModal({
             type="submit"
             form="harga-naik-form"
             disabled={submitting || targetProducts.length === 0 || effectiveAmount <= 0}
-            className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 disabled:opacity-40 text-white dark:text-zinc-900 text-xs font-semibold cursor-pointer active:scale-95 transition-all"
+            className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 disabled:opacity-40 text-white dark:text-zinc-900 text-caption font-semibold cursor-pointer active:scale-95 transition-all"
           >
             {submitting ? "Menyimpan..." : "Terapkan"}
           </button>

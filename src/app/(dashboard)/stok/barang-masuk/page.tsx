@@ -274,10 +274,10 @@ export default function BarangMasukPage() {
       <div className="shrink-0">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Penerimaan Barang Masuk
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Catat stok barang yang baru tiba dari belanja/suplier. Sistem akan mengonversi otomatis ke satuan dasar dan menambah stok ledger.
             </p>
           </div>
@@ -295,7 +295,7 @@ export default function BarangMasukPage() {
         </div>
 
         {/* Tabs Garis Bawah */}
-        <div className="pt-4 flex items-center gap-6 border-b border-slate-200 dark:border-zinc-800 text-xs">
+        <div className="pt-4 flex items-center gap-6 border-b border-slate-200 dark:border-zinc-800 text-caption">
           <button
             type="button"
             onClick={() => setActiveTab("FORM")}
@@ -340,7 +340,7 @@ export default function BarangMasukPage() {
                   setQuickSearch(e.target.value);
                   setIsQuickDropdownOpen(true);
                 }}
-                className="w-full pl-10 pr-4 h-11 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+                className="w-full pl-10 pr-4 h-11 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
               />
 
               {isQuickDropdownOpen && quickFilteredProducts.length > 0 && (
@@ -352,13 +352,13 @@ export default function BarangMasukPage() {
                         key={p.id}
                         type="button"
                         onClick={() => handleSelectQuickProduct(p)}
-                        className="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer"
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center justify-between gap-3 text-caption transition-colors cursor-pointer"
                       >
                         <div>
                           <span className="font-semibold text-slate-900 dark:text-zinc-100 block">
                             {p.nama}
                           </span>
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-caption text-slate-400">
                             Satuan dasar: {p.satuanDasar}
                             {p.barcode ? ` · ${p.barcode}` : ""}
                           </span>
@@ -379,7 +379,7 @@ export default function BarangMasukPage() {
 
             {/* Catatan (Opsional) */}
             <div>
-              <label className="text-xs font-medium text-slate-600 dark:text-zinc-400 block mb-1.5">
+              <label className="text-caption font-medium text-slate-600 dark:text-zinc-400 block mb-1.5">
                 Catatan Penerimaan / No. Faktur Suplier (Opsional)
               </label>
               <input
@@ -387,17 +387,17 @@ export default function BarangMasukPage() {
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
                 placeholder="Contoh: Belanja Pasar Induk Toko Jaya"
-                className="w-full px-3.5 h-11 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+                className="w-full px-3.5 h-11 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
               />
             </div>
 
             {/* Tabel Daftar Barang Masuk (Gaya Input Bon) */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-caption">
                 <span className="font-bold text-slate-900 dark:text-zinc-100">
                   Daftar Barang ({items.length})
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-caption text-slate-400">
                   {showCost
                     ? "Tekan Enter di kolom harga untuk tambah baris"
                     : "Isi qty dan satuan barang yang diterima"}
@@ -406,8 +406,8 @@ export default function BarangMasukPage() {
 
               <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs text-slate-600 dark:text-zinc-300">
-                    <thead className="border-b border-slate-100 dark:border-zinc-800 text-[11px] font-medium text-slate-400">
+                  <table className="w-full text-left text-caption text-slate-600 dark:text-zinc-300">
+                    <thead className="border-b border-slate-100 dark:border-zinc-800 text-caption font-medium text-slate-400">
                       <tr>
                         <th className="py-2.5 px-3.5 min-w-[200px]">Barang</th>
                         <th className="py-2.5 px-2 w-24">Qty</th>
@@ -424,7 +424,7 @@ export default function BarangMasukPage() {
                     <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
                       {items.length === 0 ? (
                         <tr>
-                          <td colSpan={showCost ? 6 : 4} className="text-center py-8 text-slate-400 text-xs">
+                          <td colSpan={showCost ? 6 : 4} className="text-center py-8 text-slate-400 text-caption">
                             Cari produk di atas atau klik &ldquo;+ Tambah Baris&rdquo; di bawah untuk mulai mencatat.
                           </td>
                         </tr>
@@ -450,7 +450,7 @@ export default function BarangMasukPage() {
                                     label: prod.nama,
                                   }))}
                                 />
-                                <span className="text-[10px] text-emerald-600 font-medium block mt-0.5 tabular-nums">
+                                <span className="text-micro text-emerald-600 font-medium block mt-0.5 tabular-nums">
                                   +{formatDecimal(konversiTotal)} {row.satuanDasar}
                                 </span>
                               </td>
@@ -465,7 +465,7 @@ export default function BarangMasukPage() {
                                     updated[idx].qty = val;
                                     setItems(updated);
                                   }}
-                                  className="w-20 bg-transparent text-xs font-bold text-slate-900 dark:text-zinc-100 focus:outline-none tabular-nums"
+                                  className="w-20 bg-transparent text-caption font-bold text-slate-900 dark:text-zinc-100 focus:outline-none tabular-nums"
                                 />
                               </td>
                               <td className="py-2.5 px-2">
@@ -486,7 +486,7 @@ export default function BarangMasukPage() {
                                 <>
                                   <td className="py-2.5 px-2">
                                     <div className="flex items-center justify-end gap-1.5">
-                                      <span className="text-[11px] text-slate-400">Rp</span>
+                                      <span className="text-caption text-slate-400">Rp</span>
                                       <input
                                         type="text"
                                         inputMode="numeric"
@@ -511,7 +511,7 @@ export default function BarangMasukPage() {
                                             handleAddItemRow();
                                           }
                                         }}
-                                        className="w-24 bg-transparent text-xs font-semibold text-right text-slate-900 dark:text-zinc-100 focus:outline-none tabular-nums"
+                                        className="w-24 bg-transparent text-caption font-semibold text-right text-slate-900 dark:text-zinc-100 focus:outline-none tabular-nums"
                                       />
                                     </div>
                                   </td>
@@ -542,7 +542,7 @@ export default function BarangMasukPage() {
                   <button
                     type="button"
                     onClick={handleAddItemRow}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-caption font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambah Baris</span>
@@ -555,15 +555,15 @@ export default function BarangMasukPage() {
               <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 {showCost ? (
                   <div>
-                    <span className="text-xs text-slate-500 dark:text-zinc-400">
+                    <span className="text-caption text-slate-500 dark:text-zinc-400">
                       Total Nilai Belanja Masuk:{" "}
                     </span>
-                    <span className="text-lg font-bold text-slate-900 dark:text-zinc-100 tabular-nums ml-1">
+                    <span className="text-title font-bold text-slate-900 dark:text-zinc-100 tabular-nums ml-1">
                       {formatRupiah(grandTotal)}
                     </span>
                   </div>
                 ) : (
-                  <div className="text-xs text-slate-500 dark:text-zinc-400">
+                  <div className="text-caption text-slate-500 dark:text-zinc-400">
                     Total item diterima: <strong className="text-slate-900 dark:text-zinc-100">{items.length} baris</strong>
                   </div>
                 )}
@@ -571,7 +571,7 @@ export default function BarangMasukPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-10 px-6 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="h-10 px-6 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {submitting ? "Menyimpan ke Stok..." : "Konfirmasi & simpan stok masuk"}
                 </button>
@@ -610,15 +610,15 @@ export default function BarangMasukPage() {
                   return (
                     <tr key={r.id} className="hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150">
                       <td className="py-3.5 px-4 font-sans font-bold text-[#F0090F]">{r.nomor}</td>
-                      <td className="py-3.5 px-4 text-xs text-slate-500">
+                      <td className="py-3.5 px-4 text-caption text-slate-500">
                         {formatDateTime(r.tanggal)}
                       </td>
                       <td className="py-3.5 px-4">
                         <span className="font-semibold text-slate-800">{r.user.nama}</span>
-                        <span className="text-xs text-slate-400 block font-sans">@{r.user.username}</span>
+                        <span className="text-caption text-slate-400 block font-sans">@{r.user.username}</span>
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="space-y-1 text-xs">
+                        <div className="space-y-1 text-caption">
                           {r.items.map((it) => (
                             <div key={it.id} className="flex items-center gap-1.5">
                               <span className="font-semibold text-slate-800">{it.produk.nama}:</span>

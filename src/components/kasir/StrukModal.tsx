@@ -141,7 +141,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
         {/* Top Bar + Format Switcher (Tidak ikut tercetak) */}
         <div className="flex flex-col gap-2.5 px-4 py-3 border-b border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 print:hidden shrink-0">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-800 dark:text-zinc-100 font-sans">
+            <span className="text-caption font-bold text-slate-800 dark:text-zinc-100 font-sans">
               E-Receipt
             </span>
             <button
@@ -156,7 +156,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
             <button
               type="button"
               onClick={() => setReceiptMode("digital")}
-              className={`py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`py-1.5 rounded-lg text-caption font-semibold transition-all ${
                 receiptMode === "digital"
                   ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs"
                   : "text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200"
@@ -167,7 +167,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
             <button
               type="button"
               onClick={() => setReceiptMode("thermal")}
-              className={`py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`py-1.5 rounded-lg text-caption font-semibold transition-all ${
                 receiptMode === "thermal"
                   ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs"
                   : "text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200"
@@ -184,7 +184,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
           className="flex-1 overflow-y-auto px-4 py-5 flex justify-center print:overflow-visible print:p-0 print:bg-white"
         >
           {receiptMode === "digital" ? (
-            <div className="w-full max-w-[340px] bg-white text-slate-900 px-6 py-7 shadow-md rounded-2xl print:shadow-none print:rounded-none font-sans text-[13px] leading-relaxed h-fit">
+            <div className="w-full max-w-[340px] bg-white text-slate-900 px-6 py-7 shadow-md rounded-2xl print:shadow-none print:rounded-none font-sans text-caption leading-relaxed h-fit">
               {/* Header Toko */}
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 bg-white flex items-center justify-center shrink-0 p-0.5">
@@ -195,14 +195,14 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
                   />
                 </div>
                 <div className="min-w-0">
-                  <b className="block text-sm font-bold text-slate-900 tracking-tight truncate">
+                  <b className="block text-body font-bold text-slate-900 tracking-tight truncate">
                     {storeInfo.namaToko}
                   </b>
-                  <small className="block text-[11px] text-slate-500 truncate">
+                  <small className="block text-caption text-slate-500 truncate">
                     {[storeInfo.alamat, storeInfo.telepon].filter(Boolean).join(" · ") || "Kasirku POS"}
                   </small>
                   {storeInfo.headerStruk && (
-                    <small className="block text-[10px] text-slate-400 truncate mt-0.5">
+                    <small className="block text-micro text-slate-400 truncate mt-0.5">
                       {storeInfo.headerStruk}
                     </small>
                   )}
@@ -212,7 +212,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
               {/* Hero Total Bayar */}
               <div className="text-center pt-6 pb-1">
                 <span
-                  className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full mb-3 ${
+                  className={`inline-flex items-center gap-1.5 text-caption font-bold px-3 py-1 rounded-full mb-3 ${
                     isKasbon
                       ? "bg-[#fde8ee] text-[#c81640]"
                       : "bg-[#e3f6ee] text-[#0a8f5a]"
@@ -221,9 +221,9 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
                   <i className="w-1.5 h-1.5 rounded-full bg-current" />
                   {isKasbon ? "Belum lunas (Kasbon)" : "Lunas"}
                 </span>
-                <small className="block text-xs text-slate-500">Total bayar</small>
-                <strong className="block text-[38px] leading-tight font-extrabold tracking-tight text-slate-900 tabular-nums mt-0.5">
-                  <em className="not-italic text-base font-bold text-slate-500 mr-1">Rp</em>
+                <small className="block text-caption text-slate-500">Total bayar</small>
+                <strong className="block text-hero leading-tight font-extrabold tracking-tight text-slate-900 tabular-nums mt-0.5">
+                  <em className="not-italic text-body-lg font-bold text-slate-500 mr-1">Rp</em>
                   {formattedTotalNum}
                 </strong>
               </div>
@@ -235,7 +235,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
               </div>
 
               {/* Metadata Transaksi */}
-              <dl className="grid gap-1.5 text-xs">
+              <dl className="grid gap-1.5 text-caption">
                 <div className="flex justify-between gap-3">
                   <dt className="text-slate-500">No. transaksi</dt>
                   <dd className="font-semibold text-slate-900 text-right">{transaksi.nomorStruk}</dd>
@@ -274,7 +274,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
                       <b className="block font-semibold text-slate-900 leading-snug">
                         {it.namaSnapshot}
                       </b>
-                      <small className="block text-[11px] text-slate-500">
+                      <small className="block text-caption text-slate-500">
                         {formatDecimal(it.qty)} {it.satuanSnapshot} × {formatRupiah(it.hargaJualSnapshot)}
                         {it.catatan ? ` (${it.catatan})` : ""}
                       </small>
@@ -287,7 +287,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
               </ul>
 
               {/* Ringkasan */}
-              <div className="border-t border-slate-200 mt-4 pt-3 space-y-1 text-xs tabular-nums">
+              <div className="border-t border-slate-200 mt-4 pt-3 space-y-1 text-caption tabular-nums">
                 <div className="flex justify-between text-slate-500">
                   <span>Subtotal · {formatDecimal(totalItemCount)} barang</span>
                   <span>{formatRupiah(transaksi.subtotal)}</span>
@@ -313,13 +313,13 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
                       <span>{metodeLabel}</span>
                       <span>{formatRupiah(uangDiterima)}</span>
                     </div>
-                    <div className="flex justify-between text-slate-900 font-bold text-sm pt-0.5">
+                    <div className="flex justify-between text-slate-900 font-bold text-body pt-0.5">
                       <span>Kembalian</span>
                       <span>{formatRupiah(kembalian)}</span>
                     </div>
                   </>
                 ) : (
-                  <div className="flex justify-between text-slate-900 font-bold text-sm pt-0.5">
+                  <div className="flex justify-between text-slate-900 font-bold text-body pt-0.5">
                     <span>Metode Pembayaran</span>
                     <span>{metodeLabel}</span>
                   </div>
@@ -327,7 +327,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
               </div>
 
               {/* Catatan Retur */}
-              <p className="bg-slate-50 rounded-xl p-3 text-center text-[11px] text-slate-500 mt-4 leading-relaxed">
+              <p className="bg-slate-50 rounded-xl p-3 text-center text-caption text-slate-500 mt-4 leading-relaxed">
                 {storeInfo.catatanRetur || "Barang yang sudah dibeli tidak dapat ditukar atau dikembalikan."}
               </p>
 
@@ -361,29 +361,29 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
                 </svg>
               </div>
 
-              <div className="text-center font-bold text-xs text-slate-900 mt-2">
+              <div className="text-center font-bold text-caption text-slate-900 mt-2">
                 {storeInfo.footerStruk || "Terima kasih, selamat berbelanja kembali"}
               </div>
-              <small className="block text-center text-[11px] text-slate-400 mt-1">
+              <small className="block text-center text-caption text-slate-400 mt-1">
                 Struk digital · Kasirku POS
               </small>
             </div>
           ) : (
             /* Struk Thermal 58 mm */
-            <div className="w-full max-w-[300px] bg-white text-slate-900 px-4 py-6 shadow-md rounded-xl print:shadow-none print:rounded-none font-mono text-xs leading-relaxed h-fit">
+            <div className="w-full max-w-[300px] bg-white text-slate-900 px-4 py-6 shadow-md rounded-xl print:shadow-none print:rounded-none font-mono text-caption leading-relaxed h-fit">
               <div className="text-center">
-                <b className="font-bold text-[13px] uppercase block">{storeInfo.namaToko}</b>
-                {storeInfo.alamat && <div className="text-[11px]">{storeInfo.alamat}</div>}
-                {storeInfo.telepon && <div className="text-[11px]">Telp/WA {storeInfo.telepon}</div>}
+                <b className="font-bold text-caption uppercase block">{storeInfo.namaToko}</b>
+                {storeInfo.alamat && <div className="text-caption">{storeInfo.alamat}</div>}
+                {storeInfo.telepon && <div className="text-caption">Telp/WA {storeInfo.telepon}</div>}
               </div>
 
               <hr className="border-0 border-t-[1.5px] border-dashed border-slate-400 my-2.5" />
 
-              <div className="flex justify-between gap-2 text-[11px]">
+              <div className="flex justify-between gap-2 text-caption">
                 <span>{formatTanggalShort(transaksi.dibuatPada)}</span>
                 <span>#{String(transaksi.nomorStruk || "").slice(-4)}</span>
               </div>
-              <div className="flex justify-between gap-2 text-[11px]">
+              <div className="flex justify-between gap-2 text-caption">
                 <span>Kasir: {transaksi.kasir?.nama || "Pemilik Toko"}</span>
                 <span>{transaksi.member?.nama || "Umum"}</span>
               </div>
@@ -409,7 +409,7 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
 
               <hr className="border-0 border-t-[1.5px] border-dashed border-slate-400 my-2.5" />
 
-              <div className="flex justify-between font-bold text-[13px]">
+              <div className="flex justify-between font-bold text-caption">
                 <span>Total</span>
                 <span>{formatRupiah(transaksi.total)}</span>
               </div>
@@ -431,18 +431,18 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
                 </div>
               )}
 
-              <span className="block w-max mx-auto my-3 border-[1.5px] border-slate-900 px-4 py-0.5 font-bold tracking-[0.25em] text-[11px]">
+              <span className="block w-max mx-auto my-3 border-[1.5px] border-slate-900 px-4 py-0.5 font-bold tracking-[0.25em] text-caption">
                 {isKasbon ? "KASBON" : "LUNAS"}
               </span>
 
               <hr className="border-0 border-t-[1.5px] border-dashed border-slate-400 my-2.5" />
 
-              <div className="text-center text-[11px] space-y-1">
+              <div className="text-center text-caption space-y-1">
                 <p>Barang yang sudah dibeli tidak dapat ditukar atau dikembalikan.</p>
                 <p className="font-bold pt-1">
                   {storeInfo.footerStruk || "Terima kasih"}
                 </p>
-                <p className="text-[10px] text-slate-500 pt-1">{transaksi.nomorStruk}</p>
+                <p className="text-micro text-slate-500 pt-1">{transaksi.nomorStruk}</p>
               </div>
             </div>
           )}
@@ -462,14 +462,14 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
             <button
               onClick={handleDownloadPDF}
               disabled={pdfLoading}
-              className="h-10 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-[14px] text-xs transition-all flex items-center justify-center gap-1.5 disabled:opacity-60"
+              className="h-10 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-[14px] text-caption transition-all flex items-center justify-center gap-1.5 disabled:opacity-60"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{pdfLoading ? "Membuat PDF…" : "Unduh PDF"}</span>
             </button>
             <button
               onClick={handleShareWhatsApp}
-              className="h-10 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-[14px] text-xs transition-all flex items-center justify-center gap-1.5 shadow-2xs"
+              className="h-10 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-[14px] text-caption transition-all flex items-center justify-center gap-1.5 shadow-2xs"
             >
               <Share2 className="w-3.5 h-3.5" />
               <span>Kirim WA</span>
@@ -479,14 +479,14 @@ export function StrukModal({ isOpen, onClose, transaksi, storeInfo }: StrukModal
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={handlePrint}
-              className="h-10 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-[14px] text-xs transition-all flex items-center justify-center gap-1.5"
+              className="h-10 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-[14px] text-caption transition-all flex items-center justify-center gap-1.5"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Cetak</span>
             </button>
             <button
               onClick={onClose}
-              className="h-10 text-white font-bold rounded-[14px] text-xs transition-all hover:opacity-95 active:scale-95"
+              className="h-10 text-white font-bold rounded-[14px] text-caption transition-all hover:opacity-95 active:scale-95"
               style={{ background: "var(--primary)" }}
             >
               Tutup

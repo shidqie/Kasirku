@@ -105,20 +105,20 @@ export function TransactionDetailDrawer({
         <div className="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-mono text-slate-400">
+              <span className="text-caption font-mono text-slate-400">
                 DETAIL TRANSAKSI
               </span>
               {isBatal ? (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-rose-50 text-rose-600 border border-rose-200">
                   Batal (Void)
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
+                <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
                   Selesai
                 </span>
               )}
             </div>
-            <h3 className="text-lg font-bold font-mono text-slate-900 dark:text-zinc-100 mt-1">
+            <h3 className="text-title font-bold font-mono text-slate-900 dark:text-zinc-100 mt-1">
               {trx.nomorStruk}
             </h3>
           </div>
@@ -133,7 +133,7 @@ export function TransactionDetailDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 text-xs">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 text-caption">
           {/* Info Ringkas */}
           <div className="divide-y divide-slate-100 dark:divide-zinc-800">
             <div className="flex items-center justify-between py-2.5">
@@ -189,7 +189,7 @@ export function TransactionDetailDrawer({
 
           {/* Daftar Item */}
           <div>
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+            <h4 className="text-caption font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
               Rincian Barang ({trx.items?.length || 0})
             </h4>
             {trx.items && trx.items.length > 0 ? (
@@ -200,7 +200,7 @@ export function TransactionDetailDrawer({
                       <p className="font-medium text-slate-900 dark:text-zinc-100">
                         {it.namaSnapshot || it.nama || "Produk"}
                       </p>
-                      <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
+                      <p className="text-caption text-slate-400 mt-0.5 tabular-nums">
                         {formatDecimal(Number(it.qty || 0))} {it.satuanSnapshot || it.satuan || ""} ×{" "}
                         {formatRupiah(Number(it.hargaJualSnapshot ?? it.harga ?? 0))}
                       </p>
@@ -216,7 +216,7 @@ export function TransactionDetailDrawer({
             )}
 
             {/* Total Breakdown */}
-            <div className="mt-3 space-y-1.5 text-xs">
+            <div className="mt-3 space-y-1.5 text-caption">
               <div className="flex justify-between text-slate-500">
                 <span>Subtotal</span>
                 <span className="tabular-nums">{formatRupiah(trx.subtotal)}</span>
@@ -233,7 +233,7 @@ export function TransactionDetailDrawer({
                   <span className="tabular-nums">{formatRupiah(trx.pembulatan)}</span>
                 </div>
               )}
-              <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100">
+              <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-zinc-700 text-body font-bold text-slate-900 dark:text-zinc-100">
                 <span>Total</span>
                 <span className="tabular-nums">{formatRupiah(trx.total)}</span>
               </div>
@@ -242,7 +242,7 @@ export function TransactionDetailDrawer({
 
           {/* Bukti Pembayaran */}
           <div>
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+            <h4 className="text-caption font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
               Bukti Pembayaran
             </h4>
             {trx.buktiKey ? (
@@ -278,7 +278,7 @@ export function TransactionDetailDrawer({
                         alt="Bukti Pembayaran"
                         className="w-full max-h-64 object-contain mx-auto"
                       />
-                      <span className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[10px] font-semibold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/65 text-white text-micro font-semibold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <ZoomIn className="w-3 h-3" />
                         Preview
                       </span>
@@ -292,10 +292,10 @@ export function TransactionDetailDrawer({
                   <div className="flex items-center gap-2 min-w-0">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 truncate">
+                      <p className="text-caption font-semibold text-emerald-800 dark:text-emerald-300 truncate">
                         Bukti transaksi tersimpan
                       </p>
-                      <p className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">
+                      <p className="text-caption text-emerald-700/80 dark:text-emerald-400/80">
                         Terkunci (tidak dapat diganti)
                       </p>
                     </div>
@@ -306,7 +306,7 @@ export function TransactionDetailDrawer({
                         <button
                           type="button"
                           onClick={() => setPreviewOpen(true)}
-                          className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/60 transition-colors flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-800 text-caption font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/60 transition-colors flex items-center gap-1 cursor-pointer"
                         >
                           <ZoomIn className="w-3 h-3" />
                           Preview
@@ -327,7 +327,7 @@ export function TransactionDetailDrawer({
               </div>
             ) : (
               <div className="space-y-2">
-                <p className="text-slate-400 text-[11px]">
+                <p className="text-slate-400 text-caption">
                   Belum ada bukti pembayaran yang diunggah.
                 </p>
                 <BuktiTransaksiUploader
@@ -349,7 +349,7 @@ export function TransactionDetailDrawer({
           <button
             type="button"
             onClick={() => onPrintStruk(trx)}
-            className="flex-1 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="flex-1 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-caption font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Cetak Struk</span>
@@ -358,7 +358,7 @@ export function TransactionDetailDrawer({
             <button
               type="button"
               onClick={() => onVoid(trx)}
-              className="h-10 px-4 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="h-10 px-4 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-caption font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <Ban className="w-3.5 h-3.5" />
               <span>Void</span>
@@ -381,7 +381,7 @@ export function TransactionDetailDrawer({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-full flex items-center justify-between text-white px-1">
-              <div className="text-xs font-mono">
+              <div className="text-caption font-mono">
                 <span className="opacity-75">Bukti Pembayaran · </span>
                 <span className="font-bold">{trx.nomorStruk}</span>
               </div>
@@ -390,7 +390,7 @@ export function TransactionDetailDrawer({
                   href={buktiUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-caption font-semibold flex items-center gap-1.5 transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   Buka tab baru

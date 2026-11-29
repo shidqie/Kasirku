@@ -41,10 +41,10 @@ export default function OwnerDashboardPage() {
         {/* Header */}
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Ringkasan toko
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Penjualan hari ini, uang masuk, utang pelanggan, dan stok yang perlu dibeli.
             </p>
           </div>
@@ -64,17 +64,17 @@ export default function OwnerDashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-zinc-800 border-b border-slate-200 dark:border-zinc-800">
           {/* 1. Penjualan hari ini */}
           <div className="py-6 sm:pr-6">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+            <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
               Penjualan hari ini
             </span>
-            <p className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1.5 tabular-nums">
+            <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1.5 tabular-nums">
               {formatRupiah(data?.omzetHariIni || 0)}
             </p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               {data?.transaksiHariIni || 0} transaksi hari ini
             </p>
 
-            <div className="mt-5 space-y-1.5 text-xs">
+            <div className="mt-5 space-y-1.5 text-caption">
               <div className="flex justify-between text-slate-600 dark:text-zinc-300">
                 <span>Tunai</span>
                 <span className="font-medium text-slate-800 dark:text-zinc-200 tabular-nums">
@@ -106,42 +106,42 @@ export default function OwnerDashboardPage() {
 
           {/* 2. Penjualan bulan ini */}
           <div className="py-6 sm:px-6">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+            <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
               Penjualan bulan ini
             </span>
-            <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-500 mt-1.5 tabular-nums">
+            <p className="text-heading font-bold text-emerald-700 dark:text-emerald-500 mt-1.5 tabular-nums">
               {formatRupiah(data?.omzetBulanIni || 0)}
             </p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               {data?.transaksiBulanIni || 0} transaksi bulan ini
             </p>
           </div>
 
           {/* 3. Utang pelanggan */}
           <div className="py-6 sm:px-6">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+            <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
               Utang pelanggan
             </span>
-            <p className="text-2xl font-bold text-rose-600 dark:text-rose-500 mt-1.5 tabular-nums">
+            <p className="text-heading font-bold text-rose-600 dark:text-rose-500 mt-1.5 tabular-nums">
               {formatRupiah(data?.totalPiutangKasbon || 0)}
             </p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               {data?.memberUtangCount || 0} pelanggan masih punya utang
             </p>
           </div>
 
           {/* 4. Stok barang habis */}
           <div className="py-6 sm:pl-6">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+            <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
               Stok barang habis
             </span>
-            <p className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1.5 tabular-nums">
+            <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1.5 tabular-nums">
               {data?.habisCount || 0}{" "}
-              <span className="text-xs font-normal text-slate-500 dark:text-zinc-400">
+              <span className="text-caption font-normal text-slate-500 dark:text-zinc-400">
                 jenis barang
               </span>
             </p>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               {data?.lowStockCount || 0} barang hampir habis
             </p>
           </div>
@@ -153,12 +153,12 @@ export default function OwnerDashboardPage() {
           {/* Transaksi terkini */}
           <div className="flex flex-col lg:min-h-0 lg:overflow-hidden">
             <div className="shrink-0 pb-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+              <h3 className="text-body font-bold text-slate-900 dark:text-zinc-100">
                 Transaksi terkini
               </h3>
               <Link
                 href="/transaksi"
-                className="text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-4"
+                className="text-caption font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-4"
               >
                 Lihat semua
               </Link>
@@ -170,7 +170,7 @@ export default function OwnerDashboardPage() {
                   <CardListSkeleton count={4} />
                 </div>
               ) : (data?.recentTrx || []).length === 0 ? (
-                <p className="py-6 text-center text-slate-400 text-xs">
+                <p className="py-6 text-center text-slate-400 text-caption">
                   Belum ada transaksi.
                 </p>
               ) : (
@@ -181,13 +181,13 @@ export default function OwnerDashboardPage() {
                   return (
                     <div
                       key={t.id}
-                      className="py-3.5 px-1 flex items-center justify-between gap-4 text-xs hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition-colors"
+                      className="py-3.5 px-1 flex items-center justify-between gap-4 text-caption hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition-colors"
                     >
                       <div className="min-w-0">
                         <span className="font-semibold text-slate-900 dark:text-zinc-100 block truncate">
                           {t.nomorStruk}
                         </span>
-                        <span className="text-slate-500 dark:text-zinc-400 block text-[11px] mt-0.5 truncate">
+                        <span className="text-slate-500 dark:text-zinc-400 block text-caption mt-0.5 truncate">
                           Kasir: {t.kasir?.nama} · {formatDateTime(t.dibuatPada)}
                         </span>
                       </div>
@@ -195,7 +195,7 @@ export default function OwnerDashboardPage() {
                         <span className="font-semibold text-slate-900 dark:text-zinc-100 block tabular-nums">
                           {formatRupiah(t.total)}
                         </span>
-                        <span className="text-[11px] text-slate-500 dark:text-zinc-400 block mt-0.5">
+                        <span className="text-caption text-slate-500 dark:text-zinc-400 block mt-0.5">
                           {metodeLabel}
                         </span>
                       </div>
@@ -209,12 +209,12 @@ export default function OwnerDashboardPage() {
           {/* Penjualan produk terlaris */}
           <div className="flex flex-col lg:min-h-0 lg:overflow-hidden">
             <div className="shrink-0 pb-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+              <h3 className="text-body font-bold text-slate-900 dark:text-zinc-100">
                 Penjualan produk terlaris
               </h3>
               <Link
                 href="/owner/produk-terlaris"
-                className="text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-4"
+                className="text-caption font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-4"
               >
                 Lihat Produk Terlaris
               </Link>
@@ -226,24 +226,24 @@ export default function OwnerDashboardPage() {
                   <CardListSkeleton count={4} />
                 </div>
               ) : (data?.topProducts || []).length === 0 ? (
-                <p className="py-6 text-center text-slate-400 text-xs">
+                <p className="py-6 text-center text-slate-400 text-caption">
                   Belum ada data penjualan produk.
                 </p>
               ) : (
                 data.topProducts.map((p: any) => (
                   <div
                     key={p.id || p.rank}
-                    className="py-3.5 px-1 flex items-center justify-between gap-4 text-xs hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition-colors"
+                    className="py-3.5 px-1 flex items-center justify-between gap-4 text-caption hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition-colors"
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
-                      <span className="text-xs font-medium text-slate-400 dark:text-zinc-500 w-4 shrink-0 pt-0.5 tabular-nums">
+                      <span className="text-caption font-medium text-slate-400 dark:text-zinc-500 w-4 shrink-0 pt-0.5 tabular-nums">
                         {p.rank}
                       </span>
                       <div className="min-w-0">
                         <span className="font-semibold text-slate-900 dark:text-zinc-100 block truncate">
                           {p.nama}
                         </span>
-                        <span className="text-slate-500 dark:text-zinc-400 block text-[11px] mt-0.5 truncate">
+                        <span className="text-slate-500 dark:text-zinc-400 block text-caption mt-0.5 truncate">
                           {p.kategori} · {p.totalQty.toLocaleString("id-ID")} {p.satuan} terjual
                         </span>
                       </div>
@@ -252,7 +252,7 @@ export default function OwnerDashboardPage() {
                       <span className="font-semibold text-slate-900 dark:text-zinc-100 block tabular-nums">
                         {formatRupiah(p.totalRevenue)}
                       </span>
-                      <span className="text-[11px] text-slate-500 dark:text-zinc-400 block mt-0.5 tabular-nums">
+                      <span className="text-caption text-slate-500 dark:text-zinc-400 block mt-0.5 tabular-nums">
                         {p.totalQty.toLocaleString("id-ID")} {p.satuan}
                       </span>
                     </div>

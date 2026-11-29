@@ -93,7 +93,7 @@ export function Navbar({ storeName, onMenuToggle }: NavbarProps) {
         {/* Breadcrumb: Point of Sale / Toko Gagan 2 / Halaman */}
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 sm:gap-2 px-1 sm:px-2 py-1 text-xs min-w-0"
+          className="flex items-center gap-1.5 sm:gap-2 px-1 sm:px-2 py-1 text-caption min-w-0"
         >
           {/* Logo brand */}
           <img
@@ -123,7 +123,7 @@ export function Navbar({ storeName, onMenuToggle }: NavbarProps) {
         </nav>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 text-xs text-slate-500 dark:text-zinc-400 font-sans">
+      <div className="flex items-center gap-2 sm:gap-3 text-caption text-slate-500 dark:text-zinc-400 font-sans">
         <button
           type="button"
           onClick={() => {

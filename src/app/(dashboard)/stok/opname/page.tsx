@@ -135,10 +135,10 @@ function TabHitungFisik() {
       <div className="shrink-0">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Input Hitungan Fisik Stok Opname
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Hitung fisik barang di rak/gudang toko, masukkan angka riil. Sistem akan menghitung selisih dan mengirimkannya ke Pemilik Toko untuk ditinjau. Stok belum berubah sampai disetujui.
             </p>
           </div>
@@ -159,7 +159,7 @@ function TabHitungFisik() {
         <PopupAlert type="error" message={scanError} onClear={() => setScanError(null)} />
 
         <div className="py-3 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400">
             Formulir penghitungan fisik ({products.length} produk)
           </span>
 
@@ -167,7 +167,7 @@ function TabHitungFisik() {
             <button
               type="button"
               onClick={() => setIsScannerOpen(true)}
-              className="h-8 px-3 bg-slate-900 dark:bg-white hover:bg-slate-700 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+              className="h-8 px-3 bg-slate-900 dark:bg-white hover:bg-slate-700 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 rounded-lg flex items-center gap-1.5 text-caption font-semibold transition-colors shrink-0 cursor-pointer"
             >
               <ScanBarcode className="w-3.5 h-3.5" />
               <span>Scan Barcode</span>
@@ -182,7 +182,7 @@ function TabHitungFisik() {
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pr-6 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+                className="w-full pr-6 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
               />
               {search && (
                 <button
@@ -300,13 +300,13 @@ function TabHitungFisik() {
             value={catatan}
             onChange={(e) => setCatatan(e.target.value)}
             placeholder="Catatan / Periode Opname (opsional), mis: Akhir pekan rak depan"
-            className="flex-1 px-3.5 h-10 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900 dark:focus:border-white"
+            className="flex-1 px-3.5 h-10 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900 dark:focus:border-white"
           />
 
           <button
             type="submit"
             disabled={submitting || products.length === 0}
-            className="h-10 px-6 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            className="h-10 px-6 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
           >
             {submitting ? "Mengirim..." : "Ajukan hasil hitung fisik ke Pemilik Toko"}
           </button>
@@ -330,7 +330,7 @@ function TabHitungFisik() {
                 <div className="p-1.5 bg-blue-50 dark:bg-blue-950/40 rounded-lg">
                   <ScanBarcode className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 </div>
-                <span className="text-sm font-bold text-slate-900 dark:text-zinc-100">Produk Ditemukan</span>
+                <span className="text-body font-bold text-slate-900 dark:text-zinc-100">Produk Ditemukan</span>
               </div>
               <button
                 type="button"
@@ -344,15 +344,15 @@ function TabHitungFisik() {
             {/* Product info */}
             <div className="p-4 space-y-4">
               <div className="p-3 bg-slate-50 dark:bg-zinc-800 rounded-xl space-y-1.5">
-                <p className="text-sm font-bold text-slate-900 dark:text-zinc-100">{scanResult.product.nama}</p>
-                <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-zinc-400">
+                <p className="text-body font-bold text-slate-900 dark:text-zinc-100">{scanResult.product.nama}</p>
+                <div className="flex items-center gap-4 text-caption text-slate-500 dark:text-zinc-400">
                   <span>Satuan: <strong className="text-slate-700 dark:text-zinc-300">{scanResult.product.satuanDasar}</strong></span>
                   <span>Stok sistem: <strong className="text-slate-700 dark:text-zinc-300">{formatDecimal(scanResult.product.stokCache)}</strong></span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
+                <label className="block text-caption font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
                   Stok Fisik Nyata
                 </label>
                 <NumberInput
@@ -360,7 +360,7 @@ function TabHitungFisik() {
                   emptyFallback={0}
                   value={scanInputValue}
                   onChange={setScanInputValue}
-                  className="w-full px-4 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-center font-bold text-lg text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-center font-bold text-title text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
 
@@ -371,14 +371,14 @@ function TabHitungFisik() {
                     setScanResult(null);
                     setIsScannerOpen(true);
                   }}
-                  className="flex-1 h-10 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
+                  className="flex-1 h-10 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
                 >
                   Scan Lagi
                 </button>
                 <button
                   type="button"
                   onClick={handleScanConfirm}
-                  className="flex-1 h-10 bg-slate-900 hover:bg-slate-700 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
+                  className="flex-1 h-10 bg-slate-900 hover:bg-slate-700 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
                 >
                   Simpan
                 </button>
@@ -422,10 +422,10 @@ function TabRiwayat() {
       <div className="shrink-0">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Riwayat Pengajuan Stok Opname
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Daftar seluruh pengajuan stok opname beserta status persetujuan dan pemeriksanya.
             </p>
           </div>
@@ -443,7 +443,7 @@ function TabRiwayat() {
 
         <PopupAlert type="error" message={error} onClear={() => setError(null)} />
 
-        <div className="py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400 font-medium">
+        <div className="py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between text-caption text-slate-500 dark:text-zinc-400 font-medium">
           <span>Riwayat pengajuan ({opnameList.length} entri)</span>
         </div>
       </div>
@@ -459,7 +459,7 @@ function TabRiwayat() {
                 <DataTableHead>Disetujui / Ditolak oleh</DataTableHead>
               </tr>
             </DataTableHeader>
-            <DataTableBody className="text-xs">
+            <DataTableBody className="text-caption">
               {loading ? (
                 <TableSkeletonRows rows={6} cols={5} />
               ) : opnameList.length === 0 ? (
@@ -478,17 +478,17 @@ function TabRiwayat() {
                       </td>
                       <td className="py-3 px-4">
                         {op.status === "MENUNGGU" && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">
+                          <span className="px-2.5 py-0.5 rounded-full text-caption font-bold bg-amber-100 text-amber-700">
                             Menunggu Persetujuan
                           </span>
                         )}
                         {op.status === "DISETUJUI" && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
+                          <span className="px-2.5 py-0.5 rounded-full text-caption font-bold bg-emerald-100 text-emerald-700">
                             Disetujui Owner
                           </span>
                         )}
                         {op.status === "DITOLAK" && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
+                          <span className="px-2.5 py-0.5 rounded-full text-caption font-bold bg-rose-100 text-rose-700">
                             Ditolak
                           </span>
                         )}
@@ -616,10 +616,10 @@ function TabPersetujuan() {
       <div className="shrink-0">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Persetujuan Stok Opname
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Tinjau selisih hitungan fisik staff beserta nilai rupiahnya. Stok hanya berubah setelah Anda menekan tombol Setujui.
             </p>
           </div>
@@ -644,8 +644,8 @@ function TabPersetujuan() {
         <CardListSkeleton count={4} />
       ) : opnameList.length === 0 ? (
         <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
-          <p className="text-base font-bold text-slate-700">Tidak ada pengajuan opname yang menunggu</p>
-          <p className="text-xs text-slate-400 mt-1">Semua hitungan fisik telah diproses.</p>
+          <p className="text-body-lg font-bold text-slate-700">Tidak ada pengajuan opname yang menunggu</p>
+          <p className="text-caption text-slate-400 mt-1">Semua hitungan fisik telah diproses.</p>
         </div>
       ) : (
         <div className="space-y-8">
@@ -665,19 +665,19 @@ function TabPersetujuan() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <span className="text-lg font-bold font-sans text-slate-900 dark:text-zinc-100">
+                      <span className="text-title font-bold font-sans text-slate-900 dark:text-zinc-100">
                         {op.nomor}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">
+                      <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">
                         Menunggu Persetujuan
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-caption text-slate-400 mt-1">
                       Diajukan oleh: <strong className="text-slate-600 dark:text-zinc-300">{op.dibuatOleh?.nama}</strong> · Waktu:{" "}
                       {formatDateTime(op.createdAt)}
                     </p>
                     {op.catatan && (
-                      <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 italic">&ldquo;{op.catatan}&rdquo;</p>
+                      <p className="text-caption text-slate-600 dark:text-zinc-400 mt-1 italic">&ldquo;{op.catatan}&rdquo;</p>
                     )}
                   </div>
 
@@ -685,7 +685,7 @@ function TabPersetujuan() {
                     <button
                       disabled={processing}
                       onClick={() => setRejectingId(op.id)}
-                      className="h-9 px-3.5 bg-white dark:bg-zinc-900 hover:bg-rose-50 text-rose-600 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="h-9 px-3.5 bg-white dark:bg-zinc-900 hover:bg-rose-50 text-rose-600 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-caption flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Tolak</span>
@@ -693,7 +693,7 @@ function TabPersetujuan() {
                     <button
                       disabled={processing}
                       onClick={() => handleApprove(op.id)}
-                      className="h-9 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="h-9 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-caption shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>Setujui Opname</span>
@@ -752,12 +752,12 @@ function TabPersetujuan() {
                         );
                       })}
                     </DataTableBody>
-                    <tfoot className="border-t border-slate-200 dark:border-zinc-800 font-sans text-xs">
+                    <tfoot className="border-t border-slate-200 dark:border-zinc-800 font-sans text-caption">
                       <tr>
                         <td colSpan={4} className="py-3.5 pr-3 font-semibold text-right text-slate-600 dark:text-zinc-400">
                           Total Estimasi Selisih Nilai Barang:
                         </td>
-                        <td className="py-3.5 pl-3 text-right font-bold text-sm tabular-nums">
+                        <td className="py-3.5 pl-3 text-right font-bold text-body tabular-nums">
                           <span className={totalNilaiSelisih < 0 ? "text-rose-600" : "text-emerald-600"}>
                             {formatRupiah(totalNilaiSelisih)}
                           </span>
@@ -777,7 +777,7 @@ function TabPersetujuan() {
                         setItemPages((prev) => ({ ...prev, [op.id]: page }))
                       }
                     />
-                    <span className="text-xs text-slate-500 dark:text-zinc-400 tabular-nums">
+                    <span className="text-caption text-slate-500 dark:text-zinc-400 tabular-nums">
                       Total <strong className="text-slate-800 dark:text-zinc-200">{op.items.length}</strong> produk · {ITEMS_PER_PAGE}/hal
                     </span>
                   </div>
@@ -792,14 +792,14 @@ function TabPersetujuan() {
       {rejectingId && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 space-y-4">
-            <h3 className="font-bold text-lg text-rose-600">Tolak Pengajuan Stok Opname</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="font-bold text-title text-rose-600">Tolak Pengajuan Stok Opname</h3>
+            <p className="text-caption text-slate-500">
               Pengajuan ini akan ditolak dan stok barang di sistem tidak akan diubah.
             </p>
 
             <form onSubmit={handleReject} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-sans">
+                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
                   Alasan Penolakan (Wajib):
                 </label>
                 <textarea
@@ -808,7 +808,7 @@ function TabPersetujuan() {
                   value={alasanTolak}
                   onChange={(e) => setAlasanTolak(e.target.value)}
                   placeholder="Contoh: Salah rak hitung, lakukan hitung ulang"
-                  className="w-full mt-1.5 p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                  className="w-full mt-1.5 p-3 bg-slate-50 border border-slate-200 rounded-xl text-body"
                 />
               </div>
 
@@ -816,14 +816,14 @@ function TabPersetujuan() {
                 <button
                   type="button"
                   onClick={() => setRejectingId(null)}
-                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm"
+                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-body"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={processing || !alasanTolak.trim()}
-                  className="w-1/2 h-11 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-sm shadow-md"
+                  className="w-1/2 h-11 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-body shadow-md"
                 >
                   {processing ? "Menolak..." : "Tolak Pengajuan"}
                 </button>
@@ -862,7 +862,7 @@ function StokOpnameContent() {
 
   return (
     <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
-      <div className="shrink-0 flex items-center gap-6 border-b border-slate-200 dark:border-zinc-800 text-xs">
+      <div className="shrink-0 flex items-center gap-6 border-b border-slate-200 dark:border-zinc-800 text-caption">
         <button
           onClick={() => router.push("/stok/opname")}
           className={`pb-3 border-b-2 transition-colors cursor-pointer ${

@@ -57,7 +57,7 @@ export function RupiahInput({
   return (
     <div className={`relative flex items-center ${containerClassName}`}>
       {prefix && (
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 dark:text-zinc-500 select-none pointer-events-none">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-caption font-bold text-slate-400 dark:text-zinc-500 select-none pointer-events-none">
           {prefix}
         </span>
       )}

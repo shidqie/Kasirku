@@ -2,6 +2,7 @@
 
 import React from "react";
 import { RefreshCw, Search, X } from "lucide-react";
+import { Text } from "@/components/shared/Type";
 
 export function TableSearchRow({
   value,
@@ -29,7 +30,7 @@ export function TableSearchRow({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-[#344256] text-sm text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-blue-500 dark:focus:border-[#398FE5] transition-colors"
+          className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-[#344256] text-body text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-blue-500 dark:focus:border-[#398FE5] transition-colors"
         />
         {value && (
           <button
@@ -78,7 +79,7 @@ export function TableFilterPills<T extends string = string>({
   onChange: (val: T) => void;
 }) {
   return (
-    <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-xs">
+    <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-caption">
       {items.map((item) => {
         const isSelected = value === item.value;
         const pillStyle = isSelected
@@ -96,17 +97,20 @@ export function TableFilterPills<T extends string = string>({
             key={item.value}
             type="button"
             onClick={() => onChange(item.value)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 cursor-pointer flex items-center gap-1.5 border ${pillStyle}`}
+            className={`px-3.5 py-1.5 rounded-full text-caption font-medium whitespace-nowrap transition-all shrink-0 cursor-pointer flex items-center gap-1.5 border ${pillStyle}`}
           >
             <span>{item.label}</span>
             {typeof item.count === "number" && (
-              <span
-                className={`text-[11px] tabular-nums ${
+              <Text
+                size="caption"
+                tone="inherit"
+                numeric
+                className={
                   isSelected ? "text-white/75 dark:text-zinc-900/70" : "opacity-75"
-                }`}
+                }
               >
                 {item.count}
-              </span>
+              </Text>
             )}
           </button>
         );

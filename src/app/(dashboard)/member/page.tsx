@@ -381,10 +381,10 @@ export default function MemberListPage() {
       {/* Header Utama Minimalis (Flat Editorial Style) */}
       <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+          <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
             Data Piutang &amp; Kasbon Pelanggan
           </h2>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
             Kelola data pelanggan, pantau status kasbon, dan rincian mutasi piutang.
           </p>
         </div>
@@ -393,7 +393,7 @@ export default function MemberListPage() {
           <button
             type="button"
             onClick={() => setIsKasbonOpen(true)}
-            className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-caption inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Kasbon</span>
@@ -402,7 +402,7 @@ export default function MemberListPage() {
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}
-            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-caption inline-flex items-center gap-1.5 cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
             <span>Pelanggan</span>
@@ -414,7 +414,7 @@ export default function MemberListPage() {
                 type="button"
                 disabled={downloadingAllPdf || filteredMembers.length === 0}
                 onClick={() => setIsPdfMenuOpen((prev) => !prev)}
-                className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 disabled:opacity-40 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 disabled:opacity-40 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-caption inline-flex items-center gap-1.5 cursor-pointer"
                 title="Opsi unduh laporan PDF"
               >
                 <FileText className="w-3.5 h-3.5 text-blue-500" />
@@ -430,7 +430,7 @@ export default function MemberListPage() {
                       setIsPdfMenuOpen(false);
                       handleDownloadAllPDF();
                     }}
-                    className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-caption font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5 text-blue-500" />
                     <span>Unduh Semua</span>
@@ -442,7 +442,7 @@ export default function MemberListPage() {
                       setSelectedMemberIds([]);
                       setIsPdfSelectMode(true);
                     }}
-                    className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-caption font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5 text-slate-500" />
                     <span>Pilih Pelanggan</span>
@@ -458,7 +458,7 @@ export default function MemberListPage() {
                   setIsPdfSelectMode(false);
                   setSelectedMemberIds([]);
                 }}
-                className="h-9 px-3 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 font-semibold rounded-xl transition-all text-xs cursor-pointer"
+                className="h-9 px-3 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 font-semibold rounded-xl transition-all text-caption cursor-pointer"
               >
                 Batal
               </button>
@@ -467,7 +467,7 @@ export default function MemberListPage() {
                 type="button"
                 disabled={downloadingAllPdf || selectedMemberIds.length === 0}
                 onClick={handleDownloadAllPDF}
-                className="h-9 px-3 bg-blue-600 hover:bg-blue-700 border border-blue-600 text-white active:scale-95 disabled:opacity-40 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3 bg-blue-600 hover:bg-blue-700 border border-blue-600 text-white active:scale-95 disabled:opacity-40 font-semibold rounded-xl transition-all text-caption inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5 text-white" />
                 <span>
@@ -484,31 +484,31 @@ export default function MemberListPage() {
       {/* Ringkasan 3 Kolom (Flat Editorial Style + Hairline Dividers) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-zinc-800 border-b border-slate-200 dark:border-zinc-800">
         <div className="py-5 sm:pr-6">
-          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
             Total pelanggan
           </span>
-          <p className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
+          <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
             {totalPelanggan}{" "}
-            <span className="text-xs font-normal text-slate-500 dark:text-zinc-400">orang</span>
+            <span className="text-caption font-normal text-slate-500 dark:text-zinc-400">orang</span>
           </p>
         </div>
 
         <div className="py-5 sm:px-6">
-          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
             Total saldo piutang
           </span>
-          <p className="text-2xl font-bold text-rose-600 dark:text-rose-500 mt-1 tabular-nums">
+          <p className="text-heading font-bold text-rose-600 dark:text-rose-500 mt-1 tabular-nums">
             {formatRupiah(totalPiutang)}
           </p>
         </div>
 
         <div className="py-5 sm:pl-6">
-          <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
             Pelanggan berutang
           </span>
-          <p className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
+          <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
             {memberBerutang}{" "}
-            <span className="text-xs font-normal text-slate-500 dark:text-zinc-400">
+            <span className="text-caption font-normal text-slate-500 dark:text-zinc-400">
               dari {totalPelanggan} orang
             </span>
           </p>
@@ -541,7 +541,7 @@ export default function MemberListPage() {
           ]}
         />
         {!loading && (
-          <span className="text-slate-400 dark:text-zinc-500 text-[11px] tabular-nums shrink-0 pt-2">
+          <span className="text-slate-400 dark:text-zinc-500 text-caption tabular-nums shrink-0 pt-2">
             {Math.min(currentPage * pageSize, filteredMembers.length)} dari {filteredMembers.length} pelanggan
           </span>
         )}
@@ -554,7 +554,7 @@ export default function MemberListPage() {
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-100">
               <CheckCircle className="w-4 h-4" />
             </div>
-            <div className="flex-1 text-xs">
+            <div className="flex-1 text-caption">
               <p className="font-bold text-slate-900 mb-0.5">Berhasil!</p>
               <p className="text-slate-600 leading-relaxed font-medium">{success}</p>
             </div>
@@ -573,7 +573,7 @@ export default function MemberListPage() {
             <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5 border border-rose-100">
               <AlertCircle className="w-4 h-4" />
             </div>
-            <div className="flex-1 text-xs">
+            <div className="flex-1 text-caption">
               <p className="font-bold text-slate-900 mb-0.5">Terjadi Kendala</p>
               <p className="text-slate-600 leading-relaxed font-medium">{error}</p>
             </div>
@@ -594,9 +594,9 @@ export default function MemberListPage() {
         {/* Mobile Card List (< md) */}
         <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800">
           {loading ? (
-            <div className="py-8 text-center text-xs text-slate-400">Memuat data pelanggan...</div>
+            <div className="py-8 text-center text-caption text-slate-400">Memuat data pelanggan...</div>
           ) : filteredMembers.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
+            <div className="py-10 text-center text-caption text-slate-400">
               {search
                 ? "Tidak ada pelanggan yang cocok dengan pencarian."
                 : filterDebt === "DEBT"
@@ -622,22 +622,22 @@ export default function MemberListPage() {
                       <div className="min-w-0">
                         <Link
                           href={`/member/${m.id}`}
-                          className="font-semibold text-sm text-slate-900 dark:text-zinc-100 flex items-center gap-2 truncate"
+                          className="font-semibold text-body text-slate-900 dark:text-zinc-100 flex items-center gap-2 truncate"
                         >
-                          <span className="text-[10px] font-mono font-semibold text-slate-400 shrink-0">
+                          <span className="text-micro font-mono font-semibold text-slate-400 shrink-0">
                             {memberCodeMap[m.id]}
                           </span>
                           <span className="truncate">{m.nama}</span>
                         </Link>
-                        <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                        <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                           {m.telepon || "Tanpa No. HP"} {m.alamat ? `· ${m.alamat}` : ""}
                         </p>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-[10px] text-slate-400 block">Total utang</span>
+                      <span className="text-micro text-slate-400 block">Total utang</span>
                       <span
-                        className={`text-sm font-bold tabular-nums ${
+                        className={`text-body font-bold tabular-nums ${
                           hasDebt ? "text-rose-600" : "text-slate-400"
                         }`}
                       >
@@ -648,7 +648,7 @@ export default function MemberListPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/member/${m.id}`}
-                      className="flex-1 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 text-xs font-semibold flex items-center justify-center gap-1.5"
+                      className="flex-1 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 text-caption font-semibold flex items-center justify-center gap-1.5"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       <span>Detail Bon</span>
@@ -656,7 +656,7 @@ export default function MemberListPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(m)}
-                      className="h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-amber-600 text-xs font-semibold flex items-center gap-1"
+                      className="h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-amber-600 text-caption font-semibold flex items-center gap-1"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       <span>Edit</span>
@@ -664,7 +664,7 @@ export default function MemberListPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenDelete(m)}
-                      className="h-10 px-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 text-xs font-semibold flex items-center gap-1"
+                      className="h-10 px-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 text-caption font-semibold flex items-center gap-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -740,7 +740,7 @@ export default function MemberListPage() {
                           className="font-semibold text-slate-900 hover:text-blue-600 transition-colors flex items-center gap-2 truncate"
                           title={`Lihat detail ${m.nama}`}
                         >
-                          <span className="text-[11px] font-mono font-medium text-slate-400 shrink-0">
+                          <span className="text-caption font-mono font-medium text-slate-400 shrink-0">
                             {memberCodeMap[m.id]}
                           </span>
                           <span className="truncate">{m.nama}</span>
@@ -748,7 +748,7 @@ export default function MemberListPage() {
                       </td>
 
                       {/* No HP */}
-                      <td className="py-3.5 px-4 text-slate-500 font-medium font-mono text-[11px]">
+                      <td className="py-3.5 px-4 text-slate-500 font-medium font-mono text-caption">
                         {m.telepon ? (
                           <span className="flex items-center gap-1.5">
                             <Phone className="w-3 h-3 text-slate-300" />
@@ -767,11 +767,11 @@ export default function MemberListPage() {
                       {/* Total Utang */}
                       <td className="py-3.5 px-4 text-right tabular-nums">
                         {hasDebt ? (
-                          <span className="font-bold text-rose-600 text-xs">
+                          <span className="font-bold text-rose-600 text-caption">
                             {formatRupiah(m.saldoUtangCache)}
                           </span>
                         ) : (
-                          <span className="text-slate-400 font-normal text-xs">
+                          <span className="text-slate-400 font-normal text-caption">
                             Rp 0
                           </span>
                         )}
@@ -782,7 +782,7 @@ export default function MemberListPage() {
                         <div className="inline-flex items-center gap-1 justify-center">
                           <Link
                             href={`/member/${m.id}`}
-                            className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95"
+                            className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95"
                             title="Buka Rincian Nota Bon"
                           >
                             <FileText className="w-3.5 h-3.5" />
@@ -792,7 +792,7 @@ export default function MemberListPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(m)}
-                            className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
                             title="Edit Data Pelanggan"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -802,7 +802,7 @@ export default function MemberListPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenDelete(m)}
-                            className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
                             title="Hapus Pelanggan"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -841,7 +841,7 @@ export default function MemberListPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100 flex items-center gap-2">
                 <UserPlus className="w-4 h-4 text-slate-700 dark:text-zinc-300" />
                 Tambah Pelanggan Baru
               </h3>
@@ -901,7 +901,7 @@ export default function MemberListPage() {
                     Saldo Awal Catatan Lama (Rp)
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none select-none">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-caption font-bold text-slate-400 pointer-events-none select-none">
                       Rp
                     </span>
                     <input
@@ -916,7 +916,7 @@ export default function MemberListPage() {
                       className="ctl pl-10 font-semibold text-right"
                     />
                   </div>
-                  <span className="text-[11px] text-slate-400 mt-1 block">
+                  <span className="text-caption text-slate-400 mt-1 block">
                     Kosongkan atau isi 0 jika tidak ada piutang buku fisik lama
                   </span>
                 </div>
@@ -952,7 +952,7 @@ export default function MemberListPage() {
                         }
                         setNewSubInput("");
                       }}
-                      className="px-3.5 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                      className="px-3.5 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-semibold transition-colors cursor-pointer shrink-0"
                     >
                       Tambah
                     </button>
@@ -962,7 +962,7 @@ export default function MemberListPage() {
                       {newSubMembers.map((sub, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-medium"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-medium"
                         >
                           <span>{sub}</span>
                           <button
@@ -983,14 +983,14 @@ export default function MemberListPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddOpen(false)}
-                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-xs transition-colors cursor-pointer"
+                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingAdd}
-                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 active:scale-95 disabled:opacity-50 text-white font-semibold rounded-[14px] text-xs shadow-2xs transition-all duration-150 cursor-pointer"
+                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 active:scale-95 disabled:opacity-50 text-white font-semibold rounded-[14px] text-caption shadow-2xs transition-all duration-150 cursor-pointer"
                 >
                   {submittingAdd ? "Menyimpan..." : "Simpan Pelanggan"}
                 </button>
@@ -1014,7 +1014,7 @@ export default function MemberListPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100 flex items-center gap-2">
                 <Pencil className="w-4 h-4 text-slate-700 dark:text-zinc-300" />
                 Ubah Data Pelanggan
               </h3>
@@ -1102,7 +1102,7 @@ export default function MemberListPage() {
                         }
                         setEditSubInput("");
                       }}
-                      className="px-3.5 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                      className="px-3.5 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-semibold transition-colors cursor-pointer shrink-0"
                     >
                       Tambah
                     </button>
@@ -1112,7 +1112,7 @@ export default function MemberListPage() {
                       {editSubMembers.map((sub, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-medium"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-medium"
                         >
                           <span>{sub}</span>
                           <button
@@ -1136,14 +1136,14 @@ export default function MemberListPage() {
                     setIsEditOpen(false);
                     setEditingMember(null);
                   }}
-                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-xs transition-colors cursor-pointer"
+                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingEdit}
-                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 active:scale-95 disabled:opacity-50 text-white font-semibold rounded-[14px] text-xs shadow-2xs transition-all duration-150 cursor-pointer"
+                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 active:scale-95 disabled:opacity-50 text-white font-semibold rounded-[14px] text-caption shadow-2xs transition-all duration-150 cursor-pointer"
                 >
                   {submittingEdit ? "Menyimpan..." : "Simpan Perubahan"}
                 </button>
@@ -1175,25 +1175,25 @@ export default function MemberListPage() {
                 <Trash2 className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900">Konfirmasi Hapus Data</h3>
-                <p className="text-xs text-slate-500">{deletingMember.nama}</p>
+                <h3 className="font-bold text-body text-slate-900">Konfirmasi Hapus Data</h3>
+                <p className="text-caption text-slate-500">{deletingMember.nama}</p>
               </div>
             </div>
 
             {deletingMember.saldoUtangCache > 0 ? (
               <div className="p-3 bg-rose-50 border border-rose-200/80 rounded-xl space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-700">
+                <div className="flex items-center gap-1.5 text-caption font-semibold text-rose-700">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>Pelanggan Memiliki Utang Aktif</span>
                 </div>
-                <p className="text-xs text-rose-600 leading-relaxed">
+                <p className="text-caption text-rose-600 leading-relaxed">
                   Member ini masih memiliki saldo utang sebesar{" "}
                   <strong>{formatRupiah(deletingMember.saldoUtangCache)}</strong>. Pelanggan tidak dapat
                   dihapus sebelum utang dilunasi atau disesuaikan ke Rp 0.
                 </p>
               </div>
             ) : (
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-caption text-slate-600 leading-relaxed">
                 Apakah Anda yakin ingin menghapus data pelanggan <strong>{deletingMember.nama}</strong>? Jika
                 memiliki riwayat mutasi lama, akun akan dinonaktifkan secara aman.
               </p>
@@ -1206,7 +1206,7 @@ export default function MemberListPage() {
                   setIsDeleteOpen(false);
                   setDeletingMember(null);
                 }}
-                className="w-1/2 h-9 bg-slate-100 hover:bg-slate-200/90 text-slate-700 hover:text-slate-900 font-medium rounded-xl text-xs transition-colors cursor-pointer"
+                className="w-1/2 h-9 bg-slate-100 hover:bg-slate-200/90 text-slate-700 hover:text-slate-900 font-medium rounded-xl text-caption transition-colors cursor-pointer"
               >
                 Batal
               </button>
@@ -1214,7 +1214,7 @@ export default function MemberListPage() {
                 type="button"
                 disabled={submittingDelete || deletingMember.saldoUtangCache > 0}
                 onClick={handleDeleteMember}
-                className="w-1/2 h-9 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-40 text-white font-medium rounded-xl text-xs shadow-2xs hover:shadow-xs transition-all duration-150 cursor-pointer"
+                className="w-1/2 h-9 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-40 text-white font-medium rounded-xl text-caption shadow-2xs hover:shadow-xs transition-all duration-150 cursor-pointer"
               >
                 {submittingDelete ? "Menyimpan..." : "Ya, Hapus Data"}
               </button>

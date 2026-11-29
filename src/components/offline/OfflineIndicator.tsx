@@ -52,7 +52,7 @@ export function OfflineIndicator() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className={`h-8 px-2.5 sm:px-3 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${badgeTone}`}
+        className={`h-8 px-2.5 sm:px-3 rounded-full border text-caption font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${badgeTone}`}
         title={
           isOnline
             ? pendingCount > 0
@@ -80,7 +80,7 @@ export function OfflineIndicator() {
         </span>
 
         {!isOnline && pendingCount > 0 && (
-          <span className="px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] font-bold">
+          <span className="px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-micro font-bold">
             {pendingCount}
           </span>
         )}
@@ -90,7 +90,7 @@ export function OfflineIndicator() {
         <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           <div className="px-4 py-3 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-1.5">
+              <p className="text-caption font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-1.5">
                 {isOnline ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 ) : (
@@ -98,7 +98,7 @@ export function OfflineIndicator() {
                 )}
                 <span>{isOnline ? "Koneksi Online" : "Mode Offline Aktif"}</span>
               </p>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+              <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                 {isOnline
                   ? "Data otomatis tersinkron ke server."
                   : "Data disimpan di perangkat & otomatis diupload saat online."}
@@ -108,24 +108,24 @@ export function OfflineIndicator() {
 
           <div className="max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
             {pendingItems.length === 0 ? (
-              <div className="px-4 py-6 text-center text-xs text-slate-400 dark:text-zinc-500">
+              <div className="px-4 py-6 text-center text-caption text-slate-400 dark:text-zinc-500">
                 Tidak ada data offline yang menunggu diupload.
               </div>
             ) : (
               pendingItems.map((item) => (
                 <div
                   key={item.id}
-                  className="px-4 py-2.5 flex items-start justify-between gap-2 text-xs"
+                  className="px-4 py-2.5 flex items-start justify-between gap-2 text-caption"
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-slate-800 dark:text-zinc-200 truncate">
                       {item.label}
                     </p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="text-micro text-slate-400 mt-0.5">
                       {formatDateTime(new Date(item.createdAt))}
                     </p>
                     {item.status === "FAILED" && item.errorMessage && (
-                      <p className="text-[10px] text-rose-600 mt-0.5 flex items-center gap-1">
+                      <p className="text-micro text-rose-600 mt-0.5 flex items-center gap-1">
                         <AlertCircle className="w-3 h-3 shrink-0" />
                         <span className="truncate">{item.errorMessage}</span>
                       </p>
@@ -150,7 +150,7 @@ export function OfflineIndicator() {
                 type="button"
                 disabled={!isOnline || isSyncing}
                 onClick={syncNow}
-                className="h-8 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-8 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-900 text-caption font-semibold disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`}

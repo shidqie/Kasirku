@@ -209,10 +209,10 @@ export default function SatuanKonversiPage() {
       <div className="shrink-0">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Master Satuan &amp; Aturan Konversi
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Standarisasi satuan warung sembako (eceran &amp; grosiran) dan rumus konversi isi per kemasan besar.
             </p>
           </div>
@@ -220,7 +220,7 @@ export default function SatuanKonversiPage() {
           <button
             type="button"
             onClick={() => (activeTab === "SATUAN" ? openAddSatuan() : openAddKonversi())}
-            className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-xs shrink-0 self-start sm:self-auto cursor-pointer"
+            className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-caption shrink-0 self-start sm:self-auto cursor-pointer"
           >
             {activeTab === "SATUAN" ? "Tambah satuan" : "Tambah konversi"}
           </button>
@@ -228,7 +228,7 @@ export default function SatuanKonversiPage() {
 
         {/* Filter Tab Garis Bawah & Pencarian */}
         <div className="pt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-zinc-800">
-          <div className="flex items-center gap-6 text-xs">
+          <div className="flex items-center gap-6 text-caption">
             <button
               type="button"
               onClick={() => {
@@ -269,7 +269,7 @@ export default function SatuanKonversiPage() {
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pr-6 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+                className="w-full pr-6 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
               />
               {search && (
                 <button
@@ -319,17 +319,17 @@ export default function SatuanKonversiPage() {
                       </td>
                       <td className="py-3.5 px-4 text-center">
                         {s.isTimbangan ? (
-                          <span className="text-xs font-semibold text-amber-600">Timbangan</span>
+                          <span className="text-caption font-semibold text-amber-600">Timbangan</span>
                         ) : (
-                          <span className="text-xs text-slate-400">Reguler</span>
+                          <span className="text-caption text-slate-400">Reguler</span>
                         )}
                       </td>
                       <td className="py-3.5 pl-4 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center justify-center gap-1 text-xs">
+                        <div className="inline-flex items-center justify-center gap-1 text-caption">
                           <button
                             type="button"
                             onClick={() => setDetailSatuan(s)}
-                            className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 text-caption font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
                             title="Lihat detail satuan"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -338,7 +338,7 @@ export default function SatuanKonversiPage() {
                           <button
                             type="button"
                             onClick={() => openEditSatuan(s)}
-                            className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-caption font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
                             title="Edit satuan"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -347,7 +347,7 @@ export default function SatuanKonversiPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteSatuan(s.id)}
-                            className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-caption font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
                             title="Hapus satuan"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -389,16 +389,16 @@ export default function SatuanKonversiPage() {
                         {k.contohBarang}
                       </td>
                       <td className="py-3.5 px-4 text-center">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-caption font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
                           Aktif
                         </span>
                       </td>
                       <td className="py-3.5 pl-4 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center justify-center gap-1 text-xs">
+                        <div className="inline-flex items-center justify-center gap-1 text-caption">
                           <button
                             type="button"
                             onClick={() => setDetailKonversi(k)}
-                            className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 text-caption font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
                             title="Lihat detail konversi"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -407,7 +407,7 @@ export default function SatuanKonversiPage() {
                           <button
                             type="button"
                             onClick={() => openEditKonversi(k)}
-                            className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-caption font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
                             title="Edit konversi"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -416,7 +416,7 @@ export default function SatuanKonversiPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteKonversi(k.id)}
-                            className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-caption font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer"
                             title="Hapus konversi"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -455,7 +455,7 @@ export default function SatuanKonversiPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">Detail satuan</h3>
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">Detail satuan</h3>
               <button
                 type="button"
                 onClick={() => setDetailSatuan(null)}
@@ -465,10 +465,10 @@ export default function SatuanKonversiPage() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4 text-xs">
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4 text-caption">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700 space-y-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kode satuan</span>
-                <p className="text-lg font-mono font-bold text-slate-900 dark:text-zinc-100">{detailSatuan.kode}</p>
+                <span className="text-caption font-semibold uppercase tracking-wider text-slate-400">Kode satuan</span>
+                <p className="text-title font-mono font-bold text-slate-900 dark:text-zinc-100">{detailSatuan.kode}</p>
               </div>
               <div className="space-y-3 divide-y divide-slate-100 dark:divide-zinc-800">
                 <div className="pt-2 flex justify-between gap-4">
@@ -496,7 +496,7 @@ export default function SatuanKonversiPage() {
               <button
                 type="button"
                 onClick={() => setDetailSatuan(null)}
-                className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-xs cursor-pointer"
+                className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption cursor-pointer"
               >
                 Tutup
               </button>
@@ -507,7 +507,7 @@ export default function SatuanKonversiPage() {
                   setDetailSatuan(null);
                   openEditSatuan(target);
                 }}
-                className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold rounded-[14px] text-xs cursor-pointer"
+                className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold rounded-[14px] text-caption cursor-pointer"
               >
                 Edit satuan
               </button>
@@ -527,7 +527,7 @@ export default function SatuanKonversiPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">Detail rumus konversi</h3>
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">Detail rumus konversi</h3>
               <button
                 type="button"
                 onClick={() => setDetailKonversi(null)}
@@ -537,10 +537,10 @@ export default function SatuanKonversiPage() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4 text-xs">
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4 text-caption">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700 text-center space-y-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Rumus konversi</span>
-                <p className="text-lg font-mono font-bold text-slate-900 dark:text-zinc-100">
+                <span className="text-caption font-semibold uppercase tracking-wider text-slate-400">Rumus konversi</span>
+                <p className="text-title font-mono font-bold text-slate-900 dark:text-zinc-100">
                   1 {detailKonversi.satuanBesar} = {detailKonversi.isi} {detailKonversi.satuanKecil}
                 </p>
               </div>
@@ -564,7 +564,7 @@ export default function SatuanKonversiPage() {
               <button
                 type="button"
                 onClick={() => setDetailKonversi(null)}
-                className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-xs cursor-pointer"
+                className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption cursor-pointer"
               >
                 Tutup
               </button>
@@ -575,7 +575,7 @@ export default function SatuanKonversiPage() {
                   setDetailKonversi(null);
                   openEditKonversi(target);
                 }}
-                className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold rounded-[14px] text-xs cursor-pointer"
+                className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold rounded-[14px] text-caption cursor-pointer"
               >
                 Edit konversi
               </button>
@@ -598,7 +598,7 @@ export default function SatuanKonversiPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                 {editingSatuanId ? "Edit satuan" : "Tambah satuan baru"}
               </h3>
               <button
@@ -661,7 +661,7 @@ export default function SatuanKonversiPage() {
                     className="ctl-ta"
                   />
                 </div>
-                <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer pt-1">
+                <label className="flex items-center gap-2.5 text-caption font-medium text-slate-700 dark:text-zinc-300 cursor-pointer pt-1">
                   <input
                     type="checkbox"
                     checked={isTimbangan}
@@ -678,13 +678,13 @@ export default function SatuanKonversiPage() {
                     setIsSatuanModalOpen(false);
                     setEditingSatuanId(null);
                   }}
-                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-xs cursor-pointer"
+                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold rounded-[14px] text-xs cursor-pointer"
+                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold rounded-[14px] text-caption cursor-pointer"
                 >
                   {editingSatuanId ? "Simpan perubahan" : "Simpan satuan"}
                 </button>
@@ -708,7 +708,7 @@ export default function SatuanKonversiPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                 {editingKonversiId ? "Edit rumus konversi" : "Tambah rumus konversi"}
               </h3>
               <button
@@ -778,13 +778,13 @@ export default function SatuanKonversiPage() {
                     setIsKonversiModalOpen(false);
                     setEditingKonversiId(null);
                   }}
-                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-xs cursor-pointer"
+                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold rounded-[14px] text-xs cursor-pointer"
+                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold rounded-[14px] text-caption cursor-pointer"
                 >
                   {editingKonversiId ? "Simpan perubahan" : "Simpan konversi"}
                 </button>

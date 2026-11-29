@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { AlertTriangle, X } from "lucide-react";
+import { Heading, Text } from "@/components/shared/Type";
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -57,13 +58,13 @@ export function ConfirmModal({
                   <AlertTriangle className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+                  <Heading level={3} size="body" className="leading-5">
                     {title}
-                  </h3>
+                  </Heading>
                   {description && (
-                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                    <Text as="p" size="caption" tone="muted" className="mt-1 leading-relaxed">
                       {description}
-                    </p>
+                    </Text>
                   )}
                 </div>
               </div>
@@ -82,7 +83,7 @@ export function ConfirmModal({
                 type="button"
                 onClick={onCancel}
                 disabled={loading}
-                className="h-9 px-4 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-semibold transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-caption font-semibold transition-colors cursor-pointer"
               >
                 {cancelText}
               </button>
@@ -90,7 +91,7 @@ export function ConfirmModal({
                 type="button"
                 onClick={onConfirm}
                 disabled={loading}
-                className={`h-9 px-4 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 cursor-pointer ${
+                className={`h-9 px-4 rounded-xl text-caption font-semibold transition-all active:scale-95 disabled:opacity-50 cursor-pointer ${
                   variant === "danger"
                     ? "bg-rose-600 hover:bg-rose-700 text-white"
                     : "bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white"

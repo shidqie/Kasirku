@@ -29,10 +29,10 @@ export function BarcodeScannerModal({
               <Camera className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">
+              <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
                 Scan Barcode Produk
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+              <p className="text-caption text-slate-500 dark:text-zinc-400">
                 Arahkan kamera ke barcode kemasan
               </p>
             </div>
@@ -59,24 +59,24 @@ export function BarcodeScannerModal({
           />
 
           {lastScanned && (
-            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 rounded-xl flex items-center justify-between text-xs">
+            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 rounded-xl flex items-center justify-between text-caption">
               <span className="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1.5">
                 <Volume2 className="w-4 h-4" />
                 Terdeteksi: <strong className="font-mono">{lastScanned}</strong>
               </span>
-              <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">
+              <span className="text-micro text-emerald-600 font-bold uppercase tracking-wider">
                 Berhasil
               </span>
             </div>
           )}
 
           <div className="flex items-center justify-between pt-1">
-            <p className="text-[11px] text-slate-400">
+            <p className="text-caption text-slate-400">
               Mendukung QR Code, Data Matrix, PDF417, EAN-13, EAN-8, UPC &amp; Code-128.
             </p>
             <button
               onClick={onClose}
-              className="h-10 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
+              className="h-10 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
             >
               Selesai
             </button>

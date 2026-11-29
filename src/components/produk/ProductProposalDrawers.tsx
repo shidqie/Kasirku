@@ -207,10 +207,10 @@ export function CreateProposalDrawer({
         <div className="w-full max-w-md bg-white dark:bg-zinc-900 h-full shadow-2xl border-l border-slate-200 dark:border-zinc-800 flex flex-col">
           <div className="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+              <h3 className="text-body font-bold text-slate-900 dark:text-zinc-100">
                 {mode === "PRODUK_BARU" ? "Ajukan Produk Baru" : "Ajukan Perubahan Harga"}
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+              <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                 Menunggu persetujuan Kepala Toko atau Pemilik sebelum aktif di katalog.
               </p>
             </div>
@@ -225,7 +225,7 @@ export function CreateProposalDrawer({
 
           <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
             {error && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300">
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-caption text-rose-700 dark:text-rose-300">
                 {error}
               </div>
             )}
@@ -233,7 +233,7 @@ export function CreateProposalDrawer({
             {mode === "PRODUK_BARU" ? (
               <>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+                  <label className="text-caption font-semibold text-slate-600 dark:text-zinc-400">
                     Nama produk *
                   </label>
                   <input
@@ -248,12 +248,12 @@ export function CreateProposalDrawer({
                       }
                     }}
                     placeholder="Contoh: Indomie Goreng Spesial"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-caption text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+                  <label className="text-caption font-semibold text-slate-600 dark:text-zinc-400">
                     Merek (terisi otomatis bila dikenali)
                   </label>
                   <input
@@ -264,13 +264,13 @@ export function CreateProposalDrawer({
                       setMerekTouched(true);
                     }}
                     placeholder="Otomatis dari nama atau isi manual"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-caption text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+                    <label className="text-caption font-semibold text-slate-600 dark:text-zinc-400">
                       Barcode (opsional)
                     </label>
                     <div className="flex items-center gap-1.5">
@@ -279,7 +279,7 @@ export function CreateProposalDrawer({
                         value={barcode}
                         onChange={(e) => setBarcode(e.target.value)}
                         placeholder="Scan / ketik"
-                        className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
+                        className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-caption font-mono text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
                       />
                       <button
                         type="button"
@@ -293,7 +293,7 @@ export function CreateProposalDrawer({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+                    <label className="text-caption font-semibold text-slate-600 dark:text-zinc-400">
                       Kategori
                     </label>
                     <Dropdown
@@ -312,7 +312,7 @@ export function CreateProposalDrawer({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+                    <label className="text-caption font-semibold text-slate-600 dark:text-zinc-400">
                       Satuan dasar *
                     </label>
                     <input
@@ -321,25 +321,25 @@ export function CreateProposalDrawer({
                       value={satuanDasar}
                       onChange={(e) => setSatuanDasar(e.target.value)}
                       placeholder="pcs / kg / botol"
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-caption text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+                    <label className="text-caption font-semibold text-slate-600 dark:text-zinc-400">
                       Stok minimum
                     </label>
                     <NumberInput
                       min={0}
                       value={stokMinimum}
                       onChange={setStokMinimum}
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
+                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-caption text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+                    <label className="text-caption font-semibold text-slate-600 dark:text-zinc-400">
                       Satuan &amp; usulan harga jual
                     </label>
                     <button
@@ -350,7 +350,7 @@ export function CreateProposalDrawer({
                           { namaSatuan: "", faktorKeDasar: 1, hargaJual: 0, isDefault: false },
                         ])
                       }
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-caption font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Tambah satuan</span>
@@ -372,7 +372,7 @@ export function CreateProposalDrawer({
                             next[idx].namaSatuan = e.target.value;
                             setSatuanList(next);
                           }}
-                          className="col-span-4 h-8 px-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs"
+                          className="col-span-4 h-8 px-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-caption"
                         />
                         <NumberInput
                           min={0.001}
@@ -382,7 +382,7 @@ export function CreateProposalDrawer({
                             next[idx].faktorKeDasar = val;
                             setSatuanList(next);
                           }}
-                          className="col-span-3 h-8 px-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs"
+                          className="col-span-3 h-8 px-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-caption"
                         />
                         <NumberInput
                           min={0}
@@ -392,7 +392,7 @@ export function CreateProposalDrawer({
                             next[idx].hargaJual = val;
                             setSatuanList(next);
                           }}
-                          className="col-span-4 h-8 px-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs text-right tabular-nums"
+                          className="col-span-4 h-8 px-2 rounded-lg border border-slate-200 dark:border-zinc-700 text-caption text-right tabular-nums"
                         />
                         <div className="col-span-1 flex justify-end">
                           {satuanList.length > 1 && (
@@ -414,18 +414,18 @@ export function CreateProposalDrawer({
               targetProduct && (
                 <div className="space-y-3">
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-800">
-                    <div className="text-xs font-bold text-slate-900 dark:text-zinc-100">
+                    <div className="text-caption font-bold text-slate-900 dark:text-zinc-100">
                       {targetProduct.nama}
                     </div>
                     {targetProduct.sku && (
-                      <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+                      <div className="text-caption font-mono text-slate-500 mt-0.5">
                         SKU: {targetProduct.sku}
                       </div>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+                    <label className="text-caption font-semibold text-slate-600 dark:text-zinc-400">
                       Usulan harga jual per satuan
                     </label>
                     {priceRows.map((row, idx) => (
@@ -433,7 +433,7 @@ export function CreateProposalDrawer({
                         key={row.satuanId}
                         className="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 space-y-1.5"
                       >
-                        <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center justify-between text-caption">
                           <span className="font-semibold text-slate-800 dark:text-zinc-200">
                             {row.namaSatuan} (isi {row.faktorKeDasar})
                           </span>
@@ -442,7 +442,7 @@ export function CreateProposalDrawer({
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-slate-500">Harga diajukan (Rp)</span>
+                          <span className="text-caption text-slate-500">Harga diajukan (Rp)</span>
                           <NumberInput
                             min={0}
                             value={row.hargaBaru}
@@ -451,7 +451,7 @@ export function CreateProposalDrawer({
                               next[idx].hargaBaru = val;
                               setPriceRows(next);
                             }}
-                            className="w-36 h-9 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs font-bold text-right tabular-nums"
+                            className="w-36 h-9 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-caption font-bold text-right tabular-nums"
                           />
                         </div>
                       </div>
@@ -462,7 +462,7 @@ export function CreateProposalDrawer({
             )}
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+              <label className="text-caption font-semibold text-slate-600 dark:text-zinc-400">
                 Catatan untuk Kepala Toko / Pemilik (opsional)
               </label>
               <textarea
@@ -470,7 +470,7 @@ export function CreateProposalDrawer({
                 value={catatanPengaju}
                 onChange={(e) => setCatatanPengaju(e.target.value)}
                 placeholder="Alasan / keterangan pengajuan..."
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
+                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-caption text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900"
               />
             </div>
 
@@ -478,14 +478,14 @@ export function CreateProposalDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+                className="flex-1 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-caption font-semibold cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-[2] h-10 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-[2] h-10 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-caption font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{submitting ? "Mengirim..." : "Kirim Pengajuan"}</span>
@@ -578,10 +578,10 @@ export function ProposalReviewDrawer({
       <div className="w-full max-w-lg bg-white dark:bg-zinc-900 h-full shadow-2xl border-l border-slate-200 dark:border-zinc-800 flex flex-col">
         <div className="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+            <h3 className="text-body font-bold text-slate-900 dark:text-zinc-100">
               {canApprove ? "Persetujuan Pengajuan Kasir" : "Riwayat Pengajuan Saya"}
             </h3>
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
               {canApprove
                 ? "Tinjau pengajuan produk baru dan usulan perubahan harga dari kasir."
                 : "Pantau status pengajuan produk baru dan ubah harga Anda."}
@@ -609,7 +609,7 @@ export function ProposalReviewDrawer({
               key={tab.value}
               type="button"
               onClick={() => setStatusFilter(tab.value)}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-caption font-semibold border transition-colors cursor-pointer ${
                 statusFilter === tab.value
                   ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-zinc-900"
                   : "bg-white dark:bg-zinc-950 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700"
@@ -622,15 +622,15 @@ export function ProposalReviewDrawer({
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
           {error && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-caption text-rose-700">
               {error}
             </div>
           )}
 
           {loading ? (
-            <p className="text-xs text-slate-400 text-center py-8">Memuat pengajuan...</p>
+            <p className="text-caption text-slate-400 text-center py-8">Memuat pengajuan...</p>
           ) : proposals.length === 0 ? (
-            <p className="text-xs text-slate-400 text-center py-8">
+            <p className="text-caption text-slate-400 text-center py-8">
               Tidak ada pengajuan untuk filter ini.
             </p>
           ) : (
@@ -641,11 +641,11 @@ export function ProposalReviewDrawer({
               >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200">
+                    <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200">
                       {p.tipe === "PRODUK_BARU" ? "Produk Baru" : "Ubah Harga"}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold ${
                         p.status === "MENUNGGU"
                           ? "bg-amber-50 text-amber-700"
                           : p.status === "DISETUJUI"
@@ -659,24 +659,24 @@ export function ProposalReviewDrawer({
                       <span>{p.status}</span>
                     </span>
                   </div>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-micro text-slate-400">
                     {formatDateTime(p.dibuatPada)}
                   </span>
                 </div>
 
                 <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-zinc-100">
+                  <div className="text-caption font-bold text-slate-900 dark:text-zinc-100">
                     {p.namaProduk}
                   </div>
                   {p.diajukanOleh && (
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-caption text-slate-500">
                       Pengaju: {p.diajukanOleh.nama} (@{p.diajukanOleh.username})
                     </div>
                   )}
                 </div>
 
                 {p.tipe === "PRODUK_BARU" && p.payloadJson && (
-                  <div className="text-[11px] text-slate-600 dark:text-zinc-300 space-y-1 bg-slate-50 dark:bg-zinc-900 p-2.5 rounded-lg">
+                  <div className="text-caption text-slate-600 dark:text-zinc-300 space-y-1 bg-slate-50 dark:bg-zinc-900 p-2.5 rounded-lg">
                     {p.payloadJson.barcode && (
                       <div>
                         Barcode: <span className="font-mono">{p.payloadJson.barcode}</span>
@@ -697,7 +697,7 @@ export function ProposalReviewDrawer({
                 )}
 
                 {p.tipe === "UBAH_HARGA" && p.payloadJson && (
-                  <div className="text-[11px] text-slate-600 dark:text-zinc-300 space-y-1 bg-slate-50 dark:bg-zinc-900 p-2.5 rounded-lg">
+                  <div className="text-caption text-slate-600 dark:text-zinc-300 space-y-1 bg-slate-50 dark:bg-zinc-900 p-2.5 rounded-lg">
                     {(p.payloadJson.perubahan || []).map((c: any, idx: number) => (
                       <div key={idx} className="flex items-center justify-between tabular-nums">
                         <span className="font-semibold">{c.namaSatuan}</span>
@@ -715,7 +715,7 @@ export function ProposalReviewDrawer({
                 )}
 
                 {p.catatanPengaju && (
-                  <p className="text-[11px] text-slate-500 italic">
+                  <p className="text-caption text-slate-500 italic">
                     &ldquo;{p.catatanPengaju}&rdquo;
                   </p>
                 )}
@@ -727,14 +727,14 @@ export function ProposalReviewDrawer({
                       value={notes[p.id] || ""}
                       onChange={(e) => setNotes({ ...notes, [p.id]: e.target.value })}
                       placeholder="Catatan peninjau (opsional)"
-                      className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-[11px] bg-white dark:bg-zinc-900"
+                      className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-caption bg-white dark:bg-zinc-900"
                     />
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         disabled={processingId === p.id}
                         onClick={() => handleAction(p.id, "reject")}
-                        className="flex-1 h-8 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-semibold disabled:opacity-50 cursor-pointer"
+                        className="flex-1 h-8 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-caption font-semibold disabled:opacity-50 cursor-pointer"
                       >
                         Tolak
                       </button>
@@ -742,7 +742,7 @@ export function ProposalReviewDrawer({
                         type="button"
                         disabled={processingId === p.id}
                         onClick={() => handleAction(p.id, "approve")}
-                        className="flex-[2] h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer"
+                        className="flex-[2] h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-caption font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Setujui &amp; Terapkan</span>
@@ -752,7 +752,7 @@ export function ProposalReviewDrawer({
                 )}
 
                 {p.status !== "MENUNGGU" && (
-                  <div className="text-[11px] text-slate-500 border-t border-slate-100 dark:border-zinc-800 pt-2">
+                  <div className="text-caption text-slate-500 border-t border-slate-100 dark:border-zinc-800 pt-2">
                     Ditinjau oleh{" "}
                     <span className="font-semibold text-slate-700 dark:text-zinc-200">
                       {p.ditinjauOleh?.nama || "-"}

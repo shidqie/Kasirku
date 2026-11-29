@@ -152,7 +152,7 @@ function ProductSearchBar({
               }
             }
           }}
-          className="w-full bg-transparent text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none"
+          className="w-full bg-transparent text-caption text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none"
         />
         {(query || value) && (
           <button
@@ -173,7 +173,7 @@ function ProductSearchBar({
       {open && (
         <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
           {matches.length === 0 ? (
-            <div className="px-3 py-2.5 text-[11px] text-slate-400 text-center">
+            <div className="px-3 py-2.5 text-caption text-slate-400 text-center">
               Produk tidak ditemukan di Data Master
             </div>
           ) : (
@@ -187,13 +187,13 @@ function ProductSearchBar({
                   setQuery(p.nama);
                   setOpen(false);
                 }}
-                className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer ${
+                className={`w-full px-3 py-2 text-left text-caption flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer ${
                   p.id === value ? "bg-blue-50/70 dark:bg-blue-950/30 font-semibold text-blue-700 dark:text-blue-300" : "text-slate-800 dark:text-zinc-200"
                 }`}
               >
                 <span className="truncate">{p.nama}</span>
                 {p.barcode && (
-                  <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                  <span className="text-micro font-mono text-slate-400 shrink-0">
                     {p.barcode}
                   </span>
                 )}
@@ -422,21 +422,21 @@ export default function PromoPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+              <h1 className="text-heading font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
                 Aturan Promo &amp; Diskon
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 tabular-nums">
+              <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 tabular-nums">
                 {promos.length} aturan
               </span>
             </div>
-            <p className="text-xs text-slate-400 dark:text-zinc-500 mt-0.5">
+            <p className="text-caption text-slate-400 dark:text-zinc-500 mt-0.5">
               Buat promo Beli 1 Gratis 1, Harga Paket, Diskon Persen, atau Potongan Nominal otomatis di kasir.
             </p>
           </div>
           <button
             type="button"
             onClick={openAddModal}
-            className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-caption font-semibold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah aturan</span>
@@ -478,7 +478,7 @@ export default function PromoPage() {
             ]}
           />
           {!loading && (
-            <span className="text-slate-400 dark:text-zinc-500 text-[11px] tabular-nums shrink-0 pt-2">
+            <span className="text-slate-400 dark:text-zinc-500 text-caption tabular-nums shrink-0 pt-2">
               {Math.min(currentPage * pageSize, filteredPromos.length)} dari {filteredPromos.length} aturan
             </span>
           )}
@@ -493,9 +493,9 @@ export default function PromoPage() {
         {/* Mobile Card List (< md) */}
         <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800">
           {loading ? (
-            <div className="py-8 text-center text-xs text-slate-400">Memuat aturan promo...</div>
+            <div className="py-8 text-center text-caption text-slate-400">Memuat aturan promo...</div>
           ) : paginated.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
+            <div className="py-10 text-center text-caption text-slate-400">
               <Tag className="w-8 h-8 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
               Belum ada aturan promo.
             </div>
@@ -507,21 +507,21 @@ export default function PromoPage() {
                 <div key={p.id} className="py-3.5 space-y-2.5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
-                      <p className="font-semibold text-sm text-slate-900 dark:text-zinc-100 truncate">
+                      <p className="font-semibold text-body text-slate-900 dark:text-zinc-100 truncate">
                         {p.nama}
                       </p>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badgeClass}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold border ${meta.badgeClass}`}
                         >
                           <Icon className="w-3 h-3" />
                           {meta.label}
                         </span>
-                        <span className="text-[11px] font-semibold text-slate-700 dark:text-zinc-300">
+                        <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
                           {formatPromoShortLabel(p)}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                      <p className="text-caption text-slate-500 dark:text-zinc-400">
                         {p.produk
                           ? p.produk.nama
                           : p.kategori
@@ -551,7 +551,7 @@ export default function PromoPage() {
                     <button
                       type="button"
                       onClick={() => openEditModal(p)}
-                      className="flex-1 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       <span>Edit</span>
@@ -559,7 +559,7 @@ export default function PromoPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(p)}
-                      className="h-9 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="h-9 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Hapus</span>
@@ -603,7 +603,7 @@ export default function PromoPage() {
                         {p.nama}
                       </span>
                       {(p.mulaiPada || p.berakhirPada) && (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-caption text-slate-400">
                           {p.mulaiPada ? toDateInput(p.mulaiPada) : "Sekarang"} s/d{" "}
                           {p.berakhirPada ? toDateInput(p.berakhirPada) : "Seterusnya"}
                         </span>
@@ -611,7 +611,7 @@ export default function PromoPage() {
                     </DataTableCell>
                     <DataTableCell>
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badgeClass}`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold border ${meta.badgeClass}`}
                       >
                         <Icon className="w-3 h-3" />
                         {meta.label}
@@ -635,7 +635,7 @@ export default function PromoPage() {
                         {formatPromoShortLabel(p)}
                       </span>
                       {p.berlakuKelipatan && p.tipe !== "DISKON_PERSEN" && (
-                        <span className="block text-[10px] text-slate-400">
+                        <span className="block text-micro text-slate-400">
                           Berlaku kelipatan
                         </span>
                       )}
@@ -663,7 +663,7 @@ export default function PromoPage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(p)}
-                          className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-caption font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           <span>Edit</span>
@@ -671,7 +671,7 @@ export default function PromoPage() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(p)}
-                          className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-caption font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Hapus</span>
@@ -711,10 +711,10 @@ export default function PromoPage() {
             {/* Header Drawer */}
             <div className="px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between shrink-0">
               <div>
-                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                   {editingId ? "Edit Aturan Promo" : "Tambah Aturan Promo"}
                 </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-caption text-slate-400 mt-0.5">
                   Atur promo otomatis untuk kasir dari Data Master produk.
                 </p>
               </div>
@@ -728,7 +728,7 @@ export default function PromoPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 text-xs">
+              <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 text-caption">
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
                   Nama Promo
@@ -766,7 +766,7 @@ export default function PromoPage() {
                           <Icon className="w-3.5 h-3.5" />
                           <span>{m.label}</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 mt-0.5 line-clamp-2">
+                        <p className="text-micro text-slate-400 mt-0.5 line-clamp-2">
                           {m.desc}
                         </p>
                       </button>

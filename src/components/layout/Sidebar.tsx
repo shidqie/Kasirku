@@ -424,7 +424,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
           </div>
           {!compact && (
             <div className="min-w-0">
-              <p className="text-[13px] font-bold text-slate-900 dark:text-zinc-100 leading-tight truncate">
+              <p className="text-caption font-bold text-slate-900 dark:text-zinc-100 leading-tight truncate">
                 {storeName}
               </p>
             </div>
@@ -479,7 +479,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
                   }`}
                   onClick={() => group.collapsible && toggleGroup(group.key)}
                 >
-                  <span className="text-[9.5px] font-bold uppercase tracking-widest text-slate-400 dark:text-zinc-600">
+                  <span className="text-micro font-bold uppercase tracking-widest text-slate-400 dark:text-zinc-600">
                     {group.title}
                   </span>
                   {group.collapsible && (
@@ -527,7 +527,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
                         }}
                         className={`group relative flex items-center focus:outline-none ${
                           compact ? "justify-center px-0 h-10" : "justify-between px-3 h-11"
-                        } rounded-2xl text-[13px] font-medium transition-all duration-150 ${
+                        } rounded-2xl text-caption font-medium transition-all duration-150 ${
                           isActive
                             ? "bg-red-50 dark:bg-red-950/40 text-[#F0090F] dark:text-red-400 font-bold shadow-2xs"
                             : "text-slate-500 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-800 dark:hover:text-zinc-200"
@@ -548,7 +548,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
                             className={
                               compact
                                 ? "absolute top-1.5 right-2 w-2 h-2 rounded-full"
-                                : "px-1.5 py-0.5 rounded-full text-[9px] font-bold text-white shrink-0"
+                                : "px-1.5 py-0.5 rounded-full text-micro font-bold text-white shrink-0"
                             }
                             style={{ background: "var(--primary)" }}
                           >
@@ -576,7 +576,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
           <div className="flex flex-col items-center gap-2">
             <div
               title={`${user.nama} (@${user.username})`}
-              className="w-8 h-8 rounded-full bg-slate-200 dark:bg-zinc-700 flex items-center justify-center text-xs font-bold text-slate-600 dark:text-zinc-300 shrink-0"
+              className="w-8 h-8 rounded-full bg-slate-200 dark:bg-zinc-700 flex items-center justify-center text-caption font-bold text-slate-600 dark:text-zinc-300 shrink-0"
             >
               {user.nama.slice(0, 1).toUpperCase()}
             </div>
@@ -610,14 +610,14 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
               {/* User avatar */}
-              <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-zinc-700 flex items-center justify-center text-xs font-bold text-slate-600 dark:text-zinc-300 shrink-0">
+              <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-zinc-700 flex items-center justify-center text-caption font-bold text-slate-600 dark:text-zinc-300 shrink-0">
                 {user.nama.slice(0, 1).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <p className="text-[12px] font-semibold text-slate-800 dark:text-zinc-200 truncate leading-tight">
+                <p className="text-caption font-semibold text-slate-800 dark:text-zinc-200 truncate leading-tight">
                   {user.nama}
                 </p>
-                <p className="text-[10px] text-slate-400 dark:text-zinc-500 truncate">@{user.username}</p>
+                <p className="text-micro text-slate-400 dark:text-zinc-500 truncate">@{user.username}</p>
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
@@ -667,12 +667,12 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
         {isMinimized && hoveredItem && (
           <div
             style={{ top: hoveredItem.top }}
-            className="fixed left-[66px] -translate-y-1/2 z-[100] pointer-events-none px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-zinc-800 text-white text-xs font-semibold shadow-lg border border-slate-800 dark:border-zinc-700 whitespace-nowrap flex items-center gap-1.5 animate-in fade-in duration-100"
+            className="fixed left-[66px] -translate-y-1/2 z-[100] pointer-events-none px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-zinc-800 text-white text-caption font-semibold shadow-lg border border-slate-800 dark:border-zinc-700 whitespace-nowrap flex items-center gap-1.5 animate-in fade-in duration-100"
           >
             <span>{hoveredItem.label}</span>
             {hoveredItem.badge > 0 && (
               <span
-                className="px-1.5 py-0.5 rounded-full text-[10px] font-bold text-white"
+                className="px-1.5 py-0.5 rounded-full text-micro font-bold text-white"
                 style={{ background: "var(--primary)" }}
               >
                 {hoveredItem.badge}

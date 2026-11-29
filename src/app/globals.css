@@ -60,6 +60,35 @@ html, body, *, ::before, ::after {
   --sh-nav: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 14px rgba(0, 0, 0, 0.05);
 
   --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Tipografi — Design System v2.0. Fixed role scale: tidak menyusut di mobile. */
+  --fs-micro: 10px;
+  --fs-caption: 12px;
+  --fs-body: 14px;
+  --fs-body-lg: 16px;
+  --fs-title: 18px;
+  --fs-heading: 22px;
+  --fs-display: 28px;
+  --fs-hero: 34px;
+}
+
+/* Ukuran teks ditentukan sistem, bukan auto-zoom WebView / orientation change. */
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+::selection {
+  background: var(--primary-light, #FEE2E2);
+  color: var(--text, #263445);
+}
+.dark ::selection {
+  background: rgba(241, 107, 107, 0.28);
+  color: #F1F5F9;
+}
+input, textarea {
+  caret-color: var(--primary, #F0090F);
 }
 
 *, ::before, ::after {
@@ -230,27 +259,27 @@ input.border-b:focus {
 
 @layer components {
   .field-label {
-    @apply block text-[13px] font-semibold text-slate-700 dark:text-zinc-300 mb-1.5;
+    @apply block text-caption font-semibold text-slate-700 dark:text-zinc-300 mb-1.5;
   }
 
   .ctl {
-    @apply w-full h-11 px-3.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-[14px] text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 transition-all;
+    @apply w-full h-11 px-3.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-[14px] text-body text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 transition-all;
   }
 
   .ctl-sm {
-    @apply w-full h-9 px-3 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-[10px] text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 transition-all;
+    @apply w-full h-9 px-3 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-[10px] text-caption text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 transition-all;
   }
 
   .ctl-lg {
-    @apply w-full h-[54px] px-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-[14px] text-base font-bold text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 transition-all;
+    @apply w-full h-[54px] px-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-[14px] text-body-lg font-bold text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 transition-all;
   }
 
   .ctl-ta {
-    @apply w-full min-h-[72px] p-3.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-[14px] text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 transition-all;
+    @apply w-full min-h-[72px] p-3.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-[14px] text-body text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 transition-all;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 h-11 px-[18px] rounded-[14px] text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 h-11 px-[18px] rounded-[14px] text-body font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
   }
 
   .btn-primary {

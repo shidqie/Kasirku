@@ -263,10 +263,10 @@ export function VariantGroupFormModal({
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                 {isEdit ? "Edit Produk Bervarian" : "Tambah Produk Bervarian"}
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-caption text-slate-400">
                 {isEdit
                   ? `Ubah nama induk, merek, kategori, serta nama/barcode/harga tiap varian. Stok berjalan tidak diubah.`
                   : "Satu grup induk (mis. Cimory Fresh Milk) dengan banyak rasa/ukuran dan barcode masing-masing."}
@@ -283,7 +283,7 @@ export function VariantGroupFormModal({
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+          <div className="flex-1 overflow-y-auto p-5 space-y-5 text-caption">
             {error && (
               <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-medium">
                 {error}
@@ -391,7 +391,7 @@ export function VariantGroupFormModal({
               </div>
 
               <div className="border border-slate-200 dark:border-zinc-800 rounded-xl overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse min-w-[680px]">
+                <table className="w-full text-left text-caption border-collapse min-w-[680px]">
                   <thead className="bg-slate-50 dark:bg-zinc-800/60 border-b border-slate-200 dark:border-zinc-800 text-slate-500">
                     <tr>
                       <th className="py-2.5 px-3">Nama Varian / Rasa *</th>
@@ -416,7 +416,7 @@ export function VariantGroupFormModal({
                             className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
                           />
                           {namaInduk.trim() && r.variantName.trim() && (
-                            <p className="text-[10px] text-slate-400 mt-1 px-0.5 truncate">
+                            <p className="text-micro text-slate-400 mt-1 px-0.5 truncate">
                               → {buildVariantFullName(namaInduk, r.variantName)}
                             </p>
                           )}
@@ -428,7 +428,7 @@ export function VariantGroupFormModal({
                               value={r.barcode}
                               onChange={(e) => updateRow(idx, { barcode: e.target.value })}
                               placeholder="Scan/ketik"
-                              className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono text-[11px]"
+                              className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono text-caption"
                             />
                             <button
                               type="button"
@@ -680,10 +680,10 @@ export function SplitProductModal({
               <Split className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100">
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
                 Pecah Produk Menjadi Varian
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-caption text-slate-400">
                 Sumber: <strong>{product.nama}</strong> · Stok saat ini:{" "}
                 <strong>
                   {formatDecimal(Number(product.stokCache))} {product.satuanDasar}
@@ -701,7 +701,7 @@ export function SplitProductModal({
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+          <div className="flex-1 overflow-y-auto p-5 space-y-4 text-caption">
             {error && (
               <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-medium">
                 {error}
@@ -785,7 +785,7 @@ export function SplitProductModal({
                   className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 items-center"
                 >
                   <div className="sm:col-span-4">
-                    <label className="text-[10px] text-slate-400 block mb-0.5">
+                    <label className="text-micro text-slate-400 block mb-0.5">
                       Nama Varian
                     </label>
                     <input
@@ -797,7 +797,7 @@ export function SplitProductModal({
                     />
                   </div>
                   <div className="sm:col-span-4">
-                    <label className="text-[10px] text-slate-400 block mb-0.5">
+                    <label className="text-micro text-slate-400 block mb-0.5">
                       Barcode
                     </label>
                     <div className="flex gap-1">
@@ -806,7 +806,7 @@ export function SplitProductModal({
                         value={v.barcode}
                         onChange={(e) => updateRow(idx, { barcode: e.target.value })}
                         placeholder="Opsional"
-                        className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 font-mono text-[11px]"
+                        className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 font-mono text-caption"
                       />
                       <button
                         type="button"
@@ -818,7 +818,7 @@ export function SplitProductModal({
                     </div>
                   </div>
                   <div className="sm:col-span-3">
-                    <label className="text-[10px] text-slate-400 block mb-0.5">
+                    <label className="text-micro text-slate-400 block mb-0.5">
                       Stok ({product.satuanDasar})
                     </label>
                     <NumberInput

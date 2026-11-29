@@ -48,10 +48,10 @@ export default function PengaturanPage() {
     <div className="w-full max-w-3xl mx-auto space-y-5">
       {/* Header */}
       <div>
-        <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-zinc-100 tracking-tight">
+        <h1 className="text-heading font-black text-slate-900 dark:text-zinc-100 tracking-tight">
           Pengaturan
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB7C8] mt-1">
+        <p className="text-body text-slate-500 dark:text-[#AAB7C8] mt-1">
           Preferensi aplikasi yang tersimpan di perangkat ini. Berlaku untuk semua peran.
         </p>
       </div>
@@ -70,11 +70,11 @@ export default function PengaturanPage() {
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">
+              <h2 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
                 Suara feedback
               </h2>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                className={`text-micro font-bold px-2 py-0.5 rounded-full ${
                   enabled
                     ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
                     : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
@@ -83,7 +83,7 @@ export default function PengaturanPage() {
                 {enabled ? "Aktif" : "Nonaktif"}
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
               Bunyi singkat saat transaksi berhasil, gagal, scan barcode, dan saat barang masuk
               keranjang. Sumber suara dibuat langsung oleh browser, tanpa file audio.
             </p>
@@ -111,11 +111,11 @@ export default function PengaturanPage() {
           <div className="flex items-center justify-between gap-3 mb-2">
             <label
               htmlFor="sound-volume"
-              className="text-xs font-bold text-slate-700 dark:text-zinc-200"
+              className="text-caption font-bold text-slate-700 dark:text-zinc-200"
             >
               Volume
             </label>
-            <span className="text-xs font-bold tabular-nums text-slate-500 dark:text-zinc-400">
+            <span className="text-caption font-bold tabular-nums text-slate-500 dark:text-zinc-400">
               {Math.round(volume * 100)}%
             </span>
           </div>
@@ -129,17 +129,17 @@ export default function PengaturanPage() {
             onChange={(e) => setVolume(Number(e.target.value) / 100)}
             className="w-full accent-[#0F9D78] cursor-pointer"
           />
-          <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1.5">
+          <p className="text-caption text-slate-400 dark:text-zinc-500 mt-1.5">
             Geser ke 0 untuk membungkamkan tanpa mematikan suara feedback.
           </p>
         </div>
 
         {/* Test Sound untuk delapan jenis feedback */}
         <div className="px-4 sm:px-5 pt-4 pb-1 flex items-center justify-between gap-3">
-          <h3 className="text-xs font-bold text-slate-700 dark:text-zinc-200">
+          <h3 className="text-caption font-bold text-slate-700 dark:text-zinc-200">
             Test Sound
           </h3>
-          <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+          <span className="text-caption text-slate-400 dark:text-zinc-500">
             Ketuk salah satu untuk mendengarnya
           </span>
         </div>
@@ -156,10 +156,10 @@ export default function PengaturanPage() {
               >
                 <Icon className="w-4 h-4 text-[#0F9D78] dark:text-[#34C99A] shrink-0" />
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-slate-800 dark:text-zinc-100">
+                  <span className="block text-caption font-bold text-slate-800 dark:text-zinc-100">
                     {label}
                   </span>
-                  <span className="block text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                  <span className="block text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
                     {desc}
                   </span>
                 </span>
@@ -169,7 +169,7 @@ export default function PengaturanPage() {
         </div>
       </section>
 
-      <p className="flex items-start gap-2 text-[11px] text-slate-400 dark:text-zinc-500 leading-relaxed">
+      <p className="flex items-start gap-2 text-caption text-slate-400 dark:text-zinc-500 leading-relaxed">
         <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
         Pengaturan ini khusus perangkat/browser yang sedang dipakai. Tombol suara juga tersedia di
         header dan sidebar.

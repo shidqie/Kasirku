@@ -570,10 +570,10 @@ export function ImportProdukModal({
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between shrink-0">
           <div>
-            <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+            <p className="text-caption font-medium text-slate-400 uppercase tracking-wider">
               DATA MASTER · TOKO GAGAN
             </p>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100">
+            <h3 className="text-title font-bold text-slate-900 dark:text-zinc-100">
               Import Data Produk
             </h3>
           </div>
@@ -587,7 +587,7 @@ export function ImportProdukModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-xs">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-caption">
           {/* Panduan + Template */}
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-zinc-800">
             <div className="text-slate-500 dark:text-zinc-400 leading-relaxed">
@@ -606,7 +606,7 @@ export function ImportProdukModal({
           {/* Pilihan Metode Import */}
           {!result && (
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <p className="text-caption font-semibold uppercase tracking-wider text-slate-400">
                 1. Pilih Metode Import
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -619,8 +619,8 @@ export function ImportProdukModal({
                       : "bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-slate-300"
                   }`}
                 >
-                  <p className="font-semibold text-xs">A. Import Produk Baru (Default)</p>
-                  <p className={`text-[11px] mt-0.5 ${mode === "skip" ? "text-slate-300 dark:text-zinc-600" : "text-slate-400"}`}>
+                  <p className="font-semibold text-caption">A. Import Produk Baru (Default)</p>
+                  <p className={`text-caption mt-0.5 ${mode === "skip" ? "text-slate-300 dark:text-zinc-600" : "text-slate-400"}`}>
                     Tambah barang baru saja. Barcode/produk lama dilewati tanpa diubah.
                   </p>
                 </button>
@@ -633,8 +633,8 @@ export function ImportProdukModal({
                       : "bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-slate-300"
                   }`}
                 >
-                  <p className="font-semibold text-xs">B. Import &amp; Update Produk</p>
-                  <p className={`text-[11px] mt-0.5 ${mode === "update" ? "text-slate-300 dark:text-zinc-600" : "text-slate-400"}`}>
+                  <p className="font-semibold text-caption">B. Import &amp; Update Produk</p>
+                  <p className={`text-caption mt-0.5 ${mode === "update" ? "text-slate-300 dark:text-zinc-600" : "text-slate-400"}`}>
                     Tambah produk baru &amp; perbarui harga/kategori produk lama. Stok berjalan tetap.
                   </p>
                 </button>
@@ -645,7 +645,7 @@ export function ImportProdukModal({
           {/* Upload CSV */}
           {!result && (
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <p className="text-caption font-semibold uppercase tracking-wider text-slate-400">
                 2. Upload File CSV
               </p>
               <input
@@ -681,7 +681,7 @@ export function ImportProdukModal({
                   <div className="flex flex-col items-center gap-1">
                     <FileSpreadsheet className="w-7 h-7 text-emerald-600" />
                     <p className="font-semibold text-slate-900 dark:text-zinc-100">{fileName}</p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-caption text-slate-400">
                       {previewData.stats.total} produk terbaca · Klik untuk ganti file
                     </p>
                   </div>
@@ -691,7 +691,7 @@ export function ImportProdukModal({
                     <p className="font-semibold text-slate-700 dark:text-zinc-200">
                       Pilih atau seret file CSV ke sini
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-caption text-slate-400">
                       Kolom: Nama Produk, Kategori, Barcode, Satuan, Isi, Harga Beli, Harga Jual, Stok, Stok Minimum
                     </p>
                   </div>
@@ -720,7 +720,7 @@ export function ImportProdukModal({
                 <p className="font-semibold">
                   Ditemukan {previewData.stats.newCategories.length} kategori baru belum terdaftar:
                 </p>
-                <p className="text-[11px] mt-0.5">
+                <p className="text-caption mt-0.5">
                   {previewData.stats.newCategories.join(", ")} — Setujui pembuatan otomatis saat import.
                 </p>
               </div>
@@ -732,32 +732,32 @@ export function ImportProdukModal({
             <div className="space-y-3">
               <div className="grid grid-cols-4 gap-2 text-center">
                 <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-800">
-                  <p className="text-base font-bold text-slate-900 dark:text-zinc-100">{previewData.stats.total}</p>
-                  <p className="text-[10px] text-slate-500">Total Data</p>
+                  <p className="text-body-lg font-bold text-slate-900 dark:text-zinc-100">{previewData.stats.total}</p>
+                  <p className="text-micro text-slate-500">Total Data</p>
                 </div>
                 <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
-                  <p className="text-base font-bold text-emerald-600">{previewData.stats.baru}</p>
-                  <p className="text-[10px] text-emerald-700 dark:text-emerald-300">Produk Baru</p>
+                  <p className="text-body-lg font-bold text-emerald-600">{previewData.stats.baru}</p>
+                  <p className="text-micro text-emerald-700 dark:text-emerald-300">Produk Baru</p>
                 </div>
                 {mode === "skip" ? (
                   <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
-                    <p className="text-base font-bold text-amber-600">{previewData.stats.duplikat}</p>
-                    <p className="text-[10px] text-amber-700 dark:text-amber-300">Duplikat</p>
+                    <p className="text-body-lg font-bold text-amber-600">{previewData.stats.duplikat}</p>
+                    <p className="text-micro text-amber-700 dark:text-amber-300">Duplikat</p>
                   </div>
                 ) : (
                   <div className="p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60">
-                    <p className="text-base font-bold text-blue-600">{previewData.stats.perbarui}</p>
-                    <p className="text-[10px] text-blue-700 dark:text-blue-300">Akan Diperbarui</p>
+                    <p className="text-body-lg font-bold text-blue-600">{previewData.stats.perbarui}</p>
+                    <p className="text-micro text-blue-700 dark:text-blue-300">Akan Diperbarui</p>
                   </div>
                 )}
                 <div className="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60">
-                  <p className="text-base font-bold text-rose-600">{previewData.stats.invalid}</p>
-                  <p className="text-[10px] text-rose-700 dark:text-rose-300">Tidak Valid</p>
+                  <p className="text-body-lg font-bold text-rose-600">{previewData.stats.invalid}</p>
+                  <p className="text-micro text-rose-700 dark:text-rose-300">Tidak Valid</p>
                 </div>
               </div>
 
               {previewData.stats.invalid > 0 && (
-                <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 text-[11px] flex items-center gap-2">
+                <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 text-caption flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>
                     {previewData.stats.invalid} data tidak valid akan dilewati secara otomatis saat konfirmasi import.
@@ -780,46 +780,46 @@ export function ImportProdukModal({
                       <DataTableRow key={idx} className="align-top">
                         <td className="py-2.5 px-3">
                           <p className="font-semibold text-slate-900 dark:text-zinc-100">{p.nama}</p>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-caption text-slate-400">
                             {p.kategori || "Umum"} · {p.satuanList.length} satuan
                             {p.barcode ? ` · ${p.barcode}` : ""}
                           </p>
                           {p.status === "INVALID" && p.errors.length > 0 && (
-                            <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">
+                            <p className="text-caption text-rose-600 dark:text-rose-400 mt-1">
                               {p.errors[0]}
                             </p>
                           )}
                           {p.status === "PERBARUI" && p.changes.length > 0 && (
-                            <p className="text-[11px] text-blue-600 dark:text-blue-400 mt-1">
+                            <p className="text-caption text-blue-600 dark:text-blue-400 mt-1">
                               {p.changes.slice(0, 2).join(" · ")}
                             </p>
                           )}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           {p.status === "BARU" && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60">
+                            <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60">
                               Produk Baru
                             </span>
                           )}
                           {p.status === "DUPLIKAT" && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60">
+                            <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60">
                               Duplikat
                             </span>
                           )}
                           {p.status === "PERBARUI" && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60">
+                            <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60">
                               Akan Diperbarui
                             </span>
                           )}
                           {p.status === "INVALID" && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60">
+                            <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60">
                               Data Tidak Valid
                             </span>
                           )}
                         </td>
                         <td className="py-2.5 px-3 text-right font-semibold text-slate-800 dark:text-zinc-200 tabular-nums whitespace-nowrap">
                           {formatRupiah(p.satuanList[0]?.hargaJual ?? 0)}
-                          <span className="text-[11px] font-normal text-slate-400">
+                          <span className="text-caption font-normal text-slate-400">
                             /{p.satuanList[0]?.namaSatuan}
                           </span>
                         </td>
@@ -833,7 +833,7 @@ export function ImportProdukModal({
                   </DataTableBody>
                 </DataTable>
                 {previewData.rows.length > 100 && (
-                  <div className="py-2 px-3 text-center text-[11px] text-slate-400 bg-slate-50 dark:bg-zinc-800/40 border-t border-slate-100 dark:border-zinc-800">
+                  <div className="py-2 px-3 text-center text-caption text-slate-400 bg-slate-50 dark:bg-zinc-800/40 border-t border-slate-100 dark:border-zinc-800">
                     Menampilkan 100 dari {previewData.rows.length} produk...
                   </div>
                 )}
@@ -854,7 +854,7 @@ export function ImportProdukModal({
                     <button
                       type="button"
                       onClick={handleDownloadReport}
-                      className="h-8 px-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold flex items-center gap-1.5 hover:bg-emerald-50 cursor-pointer"
+                      className="h-8 px-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-caption font-semibold flex items-center gap-1.5 hover:bg-emerald-50 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download Laporan (.csv)</span>
@@ -864,20 +864,20 @@ export function ImportProdukModal({
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                   <div className="bg-white/80 dark:bg-zinc-900/60 rounded-lg p-2">
-                    <p className="text-base font-bold text-emerald-600">{result.created}</p>
-                    <p className="text-[11px] text-slate-500">Ditambahkan</p>
+                    <p className="text-body-lg font-bold text-emerald-600">{result.created}</p>
+                    <p className="text-caption text-slate-500">Ditambahkan</p>
                   </div>
                   <div className="bg-white/80 dark:bg-zinc-900/60 rounded-lg p-2">
-                    <p className="text-base font-bold text-blue-600">{result.updated}</p>
-                    <p className="text-[11px] text-slate-500">Diperbarui</p>
+                    <p className="text-body-lg font-bold text-blue-600">{result.updated}</p>
+                    <p className="text-caption text-slate-500">Diperbarui</p>
                   </div>
                   <div className="bg-white/80 dark:bg-zinc-900/60 rounded-lg p-2">
-                    <p className="text-base font-bold text-amber-600">{result.skipped}</p>
-                    <p className="text-[11px] text-slate-500">Duplikat</p>
+                    <p className="text-body-lg font-bold text-amber-600">{result.skipped}</p>
+                    <p className="text-caption text-slate-500">Duplikat</p>
                   </div>
                   <div className="bg-white/80 dark:bg-zinc-900/60 rounded-lg p-2">
-                    <p className="text-base font-bold text-rose-600">{result.errors.length}</p>
-                    <p className="text-[11px] text-slate-500">Gagal</p>
+                    <p className="text-body-lg font-bold text-rose-600">{result.errors.length}</p>
+                    <p className="text-caption text-slate-500">Gagal</p>
                   </div>
                 </div>
               </div>
@@ -887,7 +887,7 @@ export function ImportProdukModal({
                   <p className="font-semibold text-amber-800 dark:text-amber-300">
                     {result.duplicates.length} produk duplikat dilewati:
                   </p>
-                  <ul className="space-y-1 text-[11px] text-amber-700 dark:text-amber-400 max-h-36 overflow-y-auto">
+                  <ul className="space-y-1 text-caption text-amber-700 dark:text-amber-400 max-h-36 overflow-y-auto">
                     {result.duplicates.map((d, idx) => (
                       <li key={idx}>
                         #{d.index} <strong>{d.nama}</strong> ({d.barcode})
@@ -902,7 +902,7 @@ export function ImportProdukModal({
                   <p className="font-semibold text-rose-700 dark:text-rose-300">
                     {result.errors.length} produk gagal diimport:
                   </p>
-                  <ul className="space-y-1 text-[11px] text-rose-600 dark:text-rose-400 max-h-36 overflow-y-auto">
+                  <ul className="space-y-1 text-caption text-rose-600 dark:text-rose-400 max-h-36 overflow-y-auto">
                     {result.errors.map((e, idx) => (
                       <li key={idx}>
                         #{e.index} <strong>{e.nama}</strong>: {e.reason}
@@ -921,7 +921,7 @@ export function ImportProdukModal({
             type="button"
             onClick={handleClose}
             disabled={importing}
-            className="flex-1 h-10 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
+            className="flex-1 h-10 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
           >
             {result ? "Tutup" : "Batal"}
           </button>
@@ -930,7 +930,7 @@ export function ImportProdukModal({
               type="button"
               onClick={handleImport}
               disabled={importing || validCount === 0}
-              className="flex-1 h-10 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 h-10 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               {importing ? (
                 <>

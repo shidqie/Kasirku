@@ -75,10 +75,10 @@ export default function SuperAdminPage() {
       <div className="shrink-0">
         <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Super Admin Platform Console
             </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
               Pengelolaan akun toko, pengguna platform, status layanan, langganan, dan audit aktivitas global.
             </p>
           </div>
@@ -95,7 +95,7 @@ export default function SuperAdminPage() {
         <PopupAlert type="error" message={error} onClear={() => setError(null)} />
         <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
 
-        <div className="flex items-center gap-6 border-b border-slate-200 dark:border-zinc-800 text-xs pt-2">
+        <div className="flex items-center gap-6 border-b border-slate-200 dark:border-zinc-800 text-caption pt-2">
           <button
             onClick={() => setActiveTab("stores")}
             className={`pb-3 border-b-2 inline-flex items-center gap-1.5 cursor-pointer ${
@@ -161,7 +161,7 @@ export default function SuperAdminPage() {
               ) : (
                 stores.map((s) => (
                   <DataTableRow key={s.id}>
-                    <td className="py-3.5 pr-4 font-mono text-[11px]">{s.id}</td>
+                    <td className="py-3.5 pr-4 font-mono text-caption">{s.id}</td>
                     <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-zinc-100">
                       {s.namaToko}
                     </td>
@@ -197,7 +197,7 @@ export default function SuperAdminPage() {
                         ]}
                       />
                     </td>
-                    <td className="py-3.5 pl-4 text-right text-[11px] text-slate-400">
+                    <td className="py-3.5 pl-4 text-right text-caption text-slate-400">
                       Diperbarui {formatDateTime(s.updatedAt)}
                     </td>
                   </DataTableRow>
@@ -222,9 +222,9 @@ export default function SuperAdminPage() {
               {users.map((u) => (
                 <DataTableRow key={u.id}>
                   <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-zinc-100">{u.nama}</td>
-                  <td className="py-3 px-4 font-mono text-[11px]">@{u.username}</td>
+                  <td className="py-3 px-4 font-mono text-caption">@{u.username}</td>
                   <td className="py-3 px-4 font-medium">{getRoleLabel(u.role)}</td>
-                  <td className="py-3 px-4 font-mono text-[11px]">{u.tokoId}</td>
+                  <td className="py-3 px-4 font-mono text-caption">{u.tokoId}</td>
                   <td className="py-3 pl-4">
                     <span className={u.aktif ? "text-emerald-600 font-semibold" : "text-slate-400"}>
                       {u.aktif ? "Aktif" : "Nonaktif"}
@@ -283,7 +283,7 @@ export default function SuperAdminPage() {
                     <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-zinc-100">
                       {item.nama}
                     </td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-rose-600 max-w-[200px] truncate">
+                    <td className="py-3 px-4 font-mono text-caption text-rose-600 max-w-[200px] truncate">
                       {item.barcode}
                     </td>
                     <td className="py-3 px-4 text-amber-600 font-medium">{item.alasan}</td>
@@ -295,7 +295,7 @@ export default function SuperAdminPage() {
                         onChange={(e) =>
                           setFixValues((prev) => ({ ...prev, [item.id]: e.target.value }))
                         }
-                        className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 font-mono text-xs w-44"
+                        className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 font-mono text-caption w-44"
                       />
                     </td>
                     <td className="py-3 pl-4 text-right whitespace-nowrap space-x-1.5">
@@ -319,7 +319,7 @@ export default function SuperAdminPage() {
                             setError(e.message);
                           }
                         }}
-                        className="h-7 px-2.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-semibold text-xs cursor-pointer"
+                        className="h-7 px-2.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-semibold text-caption cursor-pointer"
                       >
                         Perbaiki
                       </button>
@@ -340,7 +340,7 @@ export default function SuperAdminPage() {
                             setError(e.message);
                           }
                         }}
-                        className="h-7 px-2.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold text-xs cursor-pointer"
+                        className="h-7 px-2.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold text-caption cursor-pointer"
                       >
                         Kosongkan
                       </button>

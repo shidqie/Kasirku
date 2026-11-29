@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Caption } from "@/components/shared/Type";
 
 interface PaginationProps {
   currentPage: number;
@@ -52,7 +53,7 @@ export function Pagination({
   };
 
   return (
-    <div className="relative z-10 flex items-center justify-start gap-2.5 py-3 bg-white dark:bg-[#121214] border-t border-slate-200 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400 select-none font-sans">
+    <div className="relative z-10 flex items-center justify-start gap-2.5 py-3 bg-white dark:bg-[#121214] border-t border-slate-200 dark:border-zinc-800 text-caption text-slate-500 dark:text-zinc-400 select-none font-sans">
       <button
         type="button"
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
@@ -74,9 +75,9 @@ export function Pagination({
           onBlur={commitPageInput}
           onKeyDown={handleInputKeyDown}
           onFocus={(e) => e.currentTarget.select()}
-          className="w-9 h-7 text-center bg-transparent border-b border-slate-300 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 font-medium text-xs focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+          className="w-9 h-7 text-center bg-transparent border-b border-slate-300 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 font-medium text-caption focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
         />
-        <span className="text-slate-500 dark:text-zinc-400 font-normal">/ {totalPages}</span>
+        <Caption as="span">/ {totalPages}</Caption>
       </div>
 
       <button
