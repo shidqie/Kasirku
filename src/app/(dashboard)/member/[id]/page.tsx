@@ -182,6 +182,7 @@ export default function MemberDetailPage() {
   const [isManualKasbonOpen, setIsManualKasbonOpen] = useState(false);
   const [manualTanggal, setManualTanggal] = useState<string>("");
   const [manualJam, setManualJam] = useState<string>("");
+  const [isManualJamTouched, setIsManualJamTouched] = useState(false);
   const [manualPengambil, setManualPengambil] = useState<string>("");
   const [isPengambilDropdownOpen, setIsPengambilDropdownOpen] = useState(false);
   const pengambilDropdownRef = useRef<HTMLDivElement>(null);
@@ -703,6 +704,17 @@ export default function MemberDetailPage() {
     }
   };
 
+  useEffect(() => {
+    if (!isManualKasbonOpen || isManualJamTouched) return;
+    const timer = setInterval(() => {
+      const now = new Date();
+      setManualJam(
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+      );
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isManualKasbonOpen, isManualJamTouched]);
+
   // Helper Form Tambah Kasbon Manual
   const handleOpenManualKasbon = () => {
     const now = new Date();
@@ -710,6 +722,7 @@ export default function MemberDetailPage() {
     const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     setManualTanggal(today);
     setManualJam(currentTime);
+    setIsManualJamTouched(false);
     setManualPengambil(member.nama);
     setManualCatatan("");
     setManualItems([{ nama: "", qty: 1, satuan: "pcs", harga: 0, subtotal: 0 }]);
@@ -892,9 +905,9 @@ export default function MemberDetailPage() {
           yr,
           (mo || 1) - 1,
           dy || 1,
-          Number.isFinite(hr) ? hr : now.getHours(),
-          Number.isFinite(mn) ? mn : now.getMinutes(),
-          0
+          isManualJamTouched && Number.isFinite(hr) ? hr : now.getHours(),
+          isManualJamTouched && Number.isFinite(mn) ? mn : now.getMinutes(),
+          isManualJamTouched ? 0 : now.getSeconds()
         );
         tanggalIso = combined.toISOString();
       }
@@ -2618,14 +2631,39 @@ export default function MemberDetailPage() {
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-medium text-slate-500 block mb-1">
-                      Jam <span className="text-rose-500">*</span>
-                    </label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-medium text-slate-500">
+                        Jam <span className="text-rose-500">*</span>
+                      </label>
+                      {isManualJamTouched ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const now = new Date();
+                            setIsManualJamTouched(false);
+                            setManualJam(
+                              `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+                            );
+                          }}
+                          className="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                          title="Kembalikan ke waktu real-time"
+                        >
+                          Real-time
+                        </button>
+                      ) : (
+                        <span className="text-[10px] font-medium text-emerald-600">
+                          Live
+                        </span>
+                      )}
+                    </div>
                     <input
                       type="time"
                       required
                       value={manualJam}
-                      onChange={(e) => setManualJam(e.target.value)}
+                      onChange={(e) => {
+                        setIsManualJamTouched(true);
+                        setManualJam(e.target.value);
+                      }}
                       className="ctl-sm font-medium"
                     />
                   </div>

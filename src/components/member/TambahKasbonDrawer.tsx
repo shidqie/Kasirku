@@ -57,6 +57,7 @@ export function TambahKasbonDrawer({
 
   const [manualTanggal, setManualTanggal] = useState("");
   const [manualJam, setManualJam] = useState("");
+  const [isManualJamTouched, setIsManualJamTouched] = useState(false);
   const [manualPengambil, setManualPengambil] = useState("");
   const [isPengambilDropdownOpen, setIsPengambilDropdownOpen] = useState(false);
   const pengambilDropdownRef = useRef<HTMLDivElement>(null);
@@ -119,6 +120,7 @@ export function TambahKasbonDrawer({
     const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     setManualTanggal(today);
     setManualJam(currentTime);
+    setIsManualJamTouched(false);
     setSelectedMemberId(fixedMember?.id || "");
     setManualPengambil(fixedMember?.nama || "");
     setIsPengambilDropdownOpen(false);
@@ -130,6 +132,18 @@ export function TambahKasbonDrawer({
     setLocalError(null);
     fetchMasterProducts();
   }, [isOpen, fixedMember]);
+
+  useEffect(() => {
+    if (!isOpen || isManualJamTouched) return;
+    const updateNow = () => {
+      const now = new Date();
+      setManualJam(
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+      );
+    };
+    const timer = setInterval(updateNow, 1000);
+    return () => clearInterval(timer);
+  }, [isOpen, isManualJamTouched]);
 
   useEffect(() => {
     if (!isPengambilDropdownOpen) return;
@@ -323,9 +337,9 @@ export function TambahKasbonDrawer({
           yr,
           (mo || 1) - 1,
           dy || 1,
-          Number.isFinite(hr) ? hr : now.getHours(),
-          Number.isFinite(mn) ? mn : now.getMinutes(),
-          0
+          isManualJamTouched && Number.isFinite(hr) ? hr : now.getHours(),
+          isManualJamTouched && Number.isFinite(mn) ? mn : now.getMinutes(),
+          isManualJamTouched ? 0 : now.getSeconds()
         );
         tanggalIso = combined.toISOString();
       }
@@ -476,14 +490,39 @@ export function TambahKasbonDrawer({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1">
-                    Jam <span className="text-rose-500">*</span>
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-medium text-slate-500">
+                      Jam <span className="text-rose-500">*</span>
+                    </label>
+                    {isManualJamTouched ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const now = new Date();
+                          setIsManualJamTouched(false);
+                          setManualJam(
+                            `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+                          );
+                        }}
+                        className="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                        title="Kembalikan ke waktu real-time"
+                      >
+                        Real-time
+                      </button>
+                    ) : (
+                      <span className="text-[10px] font-medium text-emerald-600">
+                        Live
+                      </span>
+                    )}
+                  </div>
                   <input
                     type="time"
                     required
                     value={manualJam}
-                    onChange={(e) => setManualJam(e.target.value)}
+                    onChange={(e) => {
+                      setIsManualJamTouched(true);
+                      setManualJam(e.target.value);
+                    }}
                     className="ctl-sm font-medium"
                   />
                 </div>
