@@ -23,6 +23,7 @@ import {
 } from "@/components/kasir/TransactionDetailDrawer";
 import { Pagination } from "@/components/shared/Pagination";
 import { DataTable, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
+import { TableSearchRow } from "@/components/shared/TableToolbar";
 
 interface TransactionRow {
   id: string;
@@ -167,8 +168,19 @@ export default function RiwayatTransaksiPage() {
           </div>
         </div>
 
-        {/* Filter Bar Minimalis Garis Bawah */}
-        <div className="pt-4 border-b border-slate-200 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        {/* Search Bar + Filter Bar Minimalis Garis Bawah (seragam dengan Daftar Produk & Harga) */}
+        <TableSearchRow
+          value={search}
+          onChange={(val) => {
+            setSearch(val);
+            setCurrentPage(1);
+          }}
+          placeholder="Cari no. transaksi atau pelanggan..."
+          onRefresh={fetchData}
+          loading={loading}
+        />
+
+        <div className="mt-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 overflow-x-auto no-scrollbar text-xs">
             {[
               { id: "", label: "Semua Status" },
@@ -182,7 +194,7 @@ export default function RiwayatTransaksiPage() {
                   setStatusFilter(tab.id);
                   setCurrentPage(1);
                 }}
-                className={`pb-3 border-b-2 whitespace-nowrap transition-colors cursor-pointer focus:outline-none ${
+                className={`pb-2.5 border-b-2 whitespace-nowrap transition-colors cursor-pointer focus:outline-none ${
                   statusFilter === tab.id
                     ? "border-slate-900 text-slate-900 dark:border-white dark:text-white font-semibold"
                     : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
@@ -193,41 +205,9 @@ export default function RiwayatTransaksiPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-3 pb-2.5">
-            <div className="relative flex-1 sm:w-64">
-              <input
-                type="text"
-                placeholder="Cari no. transaksi atau pelanggan..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full pr-6 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch("");
-                    setCurrentPage(1);
-                  }}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={fetchData}
-              title="Muat ulang"
-              aria-label="Muat ulang"
-              className="h-8 w-8 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-600" : ""}`} />
-            </button>
-          </div>
+          <span className="hidden sm:inline text-xs text-slate-400 dark:text-zinc-500 pb-2.5 whitespace-nowrap tabular-nums">
+            {transactions.length} transaksi
+          </span>
         </div>
 
         <PopupAlert type="error" message={error} onClear={() => setError(null)} />
@@ -357,15 +337,15 @@ export default function RiwayatTransaksiPage() {
                           isBatal ? "bg-rose-50/30 dark:bg-rose-950/20" : ""
                         }`}
                       >
-                        <td className="py-3.5 pr-4 whitespace-nowrap">
+                        <td className="py-3.5 pr-3 whitespace-nowrap">
                           <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
                             {t.nomorStruk}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                        <td className="py-3.5 px-3 text-slate-500 dark:text-zinc-400 whitespace-nowrap">
                           {formatHariTanggal(t.dibuatPada)}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-3.5 px-3 whitespace-nowrap">
                           {t.member ? (
                             <span className="font-medium text-blue-600 dark:text-blue-400">
                               {t.member.nama}
@@ -374,13 +354,13 @@ export default function RiwayatTransaksiPage() {
                             <span className="text-slate-500 dark:text-zinc-400">Umum</span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap font-medium text-slate-800 dark:text-zinc-200">
+                        <td className="py-3.5 px-3 whitespace-nowrap font-medium text-slate-800 dark:text-zinc-200">
                           {t.kasir?.nama || "Kasir"}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-bold text-slate-900 dark:text-zinc-100 whitespace-nowrap tabular-nums">
+                        <td className="py-3.5 px-3 text-right font-bold text-slate-900 dark:text-zinc-100 whitespace-nowrap tabular-nums">
                           {formatRupiah(t.total)}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-3.5 px-3 whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             <span className="text-xs font-medium text-slate-700 dark:text-zinc-300 uppercase">
                               {bayar?.metode || "TUNAI"}
@@ -392,7 +372,7 @@ export default function RiwayatTransaksiPage() {
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td className="py-3.5 px-3 text-center whitespace-nowrap">
                           {isBatal ? (
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
                               Batal
@@ -403,11 +383,11 @@ export default function RiwayatTransaksiPage() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 pl-4 text-center whitespace-nowrap">
+                        <td className="py-3.5 pl-3 text-center whitespace-nowrap">
                           <div className="inline-flex items-center justify-center gap-1">
                             <button
                               onClick={() => setDetailTrx(t)}
-                              className="h-7 px-2.5 rounded-lg text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
+                              className="h-7 px-2 rounded-lg text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
                               title="Lihat Detail & Bukti Pembayaran"
                             >
                               <FileText className="w-3.5 h-3.5" />
@@ -415,7 +395,7 @@ export default function RiwayatTransaksiPage() {
                             </button>
                             <button
                               onClick={() => handleOpenStruk(t)}
-                              className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
+                              className="h-7 px-2 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
                               title="Cetak Ulang Struk"
                             >
                               <Printer className="w-3.5 h-3.5" />
@@ -424,7 +404,7 @@ export default function RiwayatTransaksiPage() {
                             {!isBatal && (
                               <button
                                 onClick={() => handleOpenVoidModal(t)}
-                                className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
+                                className="h-7 px-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
                                 title="Batalkan Transaksi (Void)"
                               >
                                 <Ban className="w-3.5 h-3.5" />
@@ -443,7 +423,7 @@ export default function RiwayatTransaksiPage() {
       </div>
 
       {transactions.length > 0 && (
-        <div className="shrink-0">
+        <div className="shrink-0 flex items-center justify-between gap-4">
           <Pagination
             currentPage={currentPage}
             totalItems={transactions.length}
@@ -451,6 +431,9 @@ export default function RiwayatTransaksiPage() {
             onPageChange={setCurrentPage}
             onPageSizeChange={setPageSize}
           />
+          <span className="hidden sm:inline text-xs text-slate-400 dark:text-zinc-500 whitespace-nowrap tabular-nums">
+            Total <strong className="text-slate-700 dark:text-zinc-200">{transactions.length}</strong> transaksi · {pageSize}/hal
+          </span>
         </div>
       )}
 
