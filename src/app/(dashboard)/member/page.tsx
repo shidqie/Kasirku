@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { TableSkeletonRows } from "@/components/shared/Skeleton";
 import Link from "next/link";
 import {
@@ -18,11 +18,15 @@ import {
   FileText,
   Phone,
   Check,
+  Plus,
+  ChevronDown,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/formatters";
 import { formatMemberCode } from "@/lib/codification";
 import { generateAllMembersPDF } from "@/lib/pdf-bon-member";
 import { Pagination } from "@/components/shared/Pagination";
+import { Dropdown } from "@/components/shared/Dropdown";
+import { NumberInput } from "@/components/shared/NumberInput";
 import { DataTable, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
 import { TableSearchRow, TableFilterPills } from "@/components/shared/TableToolbar";
 
@@ -80,6 +84,109 @@ export default function MemberListPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deletingMember, setDeletingMember] = useState<MemberItem | null>(null);
   const [submittingDelete, setSubmittingDelete] = useState(false);
+
+  // Dropdown PDF & Modal Tambah Kasbon
+  const [isPdfMenuOpen, setIsPdfMenuOpen] = useState(false);
+  const pdfMenuRef = useRef<HTMLDivElement>(null);
+
+  const [isKasbonOpen, setIsKasbonOpen] = useState(false);
+  const [kasbonMemberId, setKasbonMemberId] = useState("");
+  const [kasbonTanggal, setKasbonTanggal] = useState(() => new Date().toISOString().slice(0, 10));
+  const [kasbonPengambil, setKasbonPengambil] = useState("");
+  const [kasbonCatatan, setKasbonCatatan] = useState("");
+  const [kasbonItems, setKasbonItems] = useState<
+    Array<{ nama: string; qty: number; satuan: string; harga: number; subtotal: number }>
+  >([{ nama: "", qty: 1, satuan: "pcs", harga: 0, subtotal: 0 }]);
+  const [submittingKasbon, setSubmittingKasbon] = useState(false);
+
+  useEffect(() => {
+    if (!isPdfMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (pdfMenuRef.current && !pdfMenuRef.current.contains(e.target as Node)) {
+        setIsPdfMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [isPdfMenuOpen]);
+
+  const selectedKasbonMember = useMemo(
+    () => members.find((m) => m.id === kasbonMemberId) || null,
+    [members, kasbonMemberId]
+  );
+
+  const totalKasbon = useMemo(
+    () => kasbonItems.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0),
+    [kasbonItems]
+  );
+
+  const openKasbonModal = (preselectedMemberId = "") => {
+    const target = members.find((m) => m.id === preselectedMemberId) || null;
+    setKasbonMemberId(preselectedMemberId);
+    setKasbonTanggal(new Date().toISOString().slice(0, 10));
+    setKasbonPengambil(target?.nama || "");
+    setKasbonCatatan("");
+    setKasbonItems([{ nama: "", qty: 1, satuan: "pcs", harga: 0, subtotal: 0 }]);
+    setIsKasbonOpen(true);
+  };
+
+  const handleCreateKasbon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!kasbonMemberId) {
+      setError("Pilih pelanggan terlebih dahulu.");
+      return;
+    }
+    const validItems = kasbonItems.filter((it) => it.nama.trim() && it.subtotal > 0);
+    if (validItems.length === 0 || totalKasbon <= 0) {
+      setError("Isi minimal 1 barang dengan nominal lebih dari Rp 0.");
+      return;
+    }
+
+    setSubmittingKasbon(true);
+    setError(null);
+    try {
+      const now = new Date();
+      const [yr, mo, dy] = kasbonTanggal.split("-").map(Number);
+      const tanggalIso = new Date(
+        yr,
+        (mo || 1) - 1,
+        dy || 1,
+        now.getHours(),
+        now.getMinutes(),
+        0
+      ).toISOString();
+
+      const res = await fetch(`/api/members/${kasbonMemberId}/manual-kasbon`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tanggal: tanggalIso,
+          pengambil: (kasbonPengambil.trim() || selectedKasbonMember?.nama || "Pelanggan").trim(),
+          catatan: kasbonCatatan.trim() || undefined,
+          items: validItems.map((it) => ({
+            nama: it.nama.trim(),
+            qty: Number(it.qty) || 1,
+            satuan: it.satuan.trim() || "pcs",
+            harga: Number(it.harga) || 0,
+            subtotal: Number(it.subtotal) || 0,
+          })),
+          total: totalKasbon,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal mencatat kasbon");
+
+      setSuccess(
+        `Kasbon ${formatRupiah(totalKasbon)} untuk ${selectedKasbonMember?.nama || "pelanggan"} berhasil dicatat.`
+      );
+      setIsKasbonOpen(false);
+      fetchMembers();
+    } catch (err: any) {
+      setError(err.message || "Gagal mencatat kasbon");
+    } finally {
+      setSubmittingKasbon(false);
+    }
+  };
 
   const fetchMembers = async () => {
     try {
@@ -376,30 +483,47 @@ export default function MemberListPage() {
 
         <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
           {!isPdfSelectMode ? (
-            <>
+            <div ref={pdfMenuRef} className="relative">
               <button
                 type="button"
                 disabled={downloadingAllPdf || filteredMembers.length === 0}
-                onClick={() => {
-                  setSelectedMemberIds([]);
-                  setIsPdfSelectMode(true);
-                }}
-                className="h-10 px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 disabled:opacity-40 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-xs cursor-pointer"
-                title="Pilih pelanggan tertentu untuk diunduh ke PDF"
-              >
-                Pilih PDF
-              </button>
-
-              <button
-                type="button"
-                disabled={downloadingAllPdf || filteredMembers.length === 0}
-                onClick={handleDownloadAllPDF}
-                className="h-10 px-4 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 disabled:opacity-40 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-2 cursor-pointer"
+                onClick={() => setIsPdfMenuOpen((prev) => !prev)}
+                className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 disabled:opacity-40 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                title="Opsi unduh laporan PDF"
               >
                 <FileText className="w-3.5 h-3.5 text-blue-500" />
-                <span>{downloadingAllPdf ? "Membuat PDF..." : "Unduh PDF Semua"}</span>
+                <span>{downloadingAllPdf ? "PDF..." : "PDF"}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
-            </>
+
+              {isPdfMenuOpen && (
+                <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg z-30 py-1 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsPdfMenuOpen(false);
+                      handleDownloadAllPDF();
+                    }}
+                    className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-blue-500" />
+                    <span>Unduh Semua</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsPdfMenuOpen(false);
+                      setSelectedMemberIds([]);
+                      setIsPdfSelectMode(true);
+                    }}
+                    className="w-full px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Check className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Pilih Pelanggan</span>
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <>
               <button
@@ -408,7 +532,7 @@ export default function MemberListPage() {
                   setIsPdfSelectMode(false);
                   setSelectedMemberIds([]);
                 }}
-                className="h-10 px-3.5 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 font-semibold rounded-xl transition-all text-xs cursor-pointer"
+                className="h-9 px-3 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 font-semibold rounded-xl transition-all text-xs cursor-pointer"
               >
                 Batal
               </button>
@@ -417,23 +541,34 @@ export default function MemberListPage() {
                 type="button"
                 disabled={downloadingAllPdf || selectedMemberIds.length === 0}
                 onClick={handleDownloadAllPDF}
-                className="h-10 px-4 bg-blue-600 hover:bg-blue-700 border border-blue-600 text-white active:scale-95 disabled:opacity-40 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-2 cursor-pointer"
+                className="h-9 px-3 bg-blue-600 hover:bg-blue-700 border border-blue-600 text-white active:scale-95 disabled:opacity-40 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5 text-white" />
                 <span>
                   {downloadingAllPdf
-                    ? "Membuat PDF..."
-                    : `Unduh PDF Terpilih (${selectedMemberIds.length})`}
+                    ? "Membuat..."
+                    : `Unduh (${selectedMemberIds.length})`}
                 </span>
               </button>
             </>
           )}
 
           <button
+            type="button"
             onClick={() => setIsAddOpen(true)}
-            className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-xs cursor-pointer"
+            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
-            Tambah pelanggan
+            <UserPlus className="w-3.5 h-3.5" />
+            <span>Pelanggan</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openKasbonModal()}
+            className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Kasbon</span>
           </button>
         </div>
       </div>
@@ -1103,6 +1238,254 @@ export default function MemberListPage() {
                   className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 active:scale-95 disabled:opacity-50 text-white font-semibold rounded-[14px] text-xs shadow-2xs transition-all duration-150 cursor-pointer"
                 >
                   {submittingEdit ? "Menyimpan..." : "Simpan Perubahan"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL TAMBAH KASBON */}
+      {isKasbonOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-[24px] max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200/80 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                  <CreditCard className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-slate-900">Tambah Kasbon</h3>
+                  <p className="text-[11px] text-slate-500">Catat piutang baru pelanggan</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsKasbonOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateKasbon} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  Pelanggan <span className="text-rose-500">*</span>
+                </label>
+                <Dropdown
+                  variant="box"
+                  ariaLabel="Pilih pelanggan kasbon"
+                  value={kasbonMemberId}
+                  onChange={(val) => {
+                    setKasbonMemberId(val);
+                    const found = members.find((m) => m.id === val);
+                    if (found) setKasbonPengambil(found.nama);
+                  }}
+                  placeholder="-- Pilih Pelanggan --"
+                  searchPlaceholder="Cari nama pelanggan..."
+                  className="w-full"
+                  options={[
+                    { value: "", label: "-- Pilih Pelanggan --" },
+                    ...members.map((m) => ({
+                      value: m.id,
+                      label: memberCodeMap[m.id] ? `${m.nama} (${memberCodeMap[m.id]})` : m.nama,
+                    })),
+                  ]}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Tanggal
+                  </label>
+                  <input
+                    type="date"
+                    value={kasbonTanggal}
+                    onChange={(e) => setKasbonTanggal(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Pengambil / Pembawa Bon <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={kasbonPengambil}
+                    onChange={(e) => setKasbonPengambil(e.target.value)}
+                    placeholder="Nama pengambil..."
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-900"
+                  />
+                </div>
+              </div>
+
+              {selectedKasbonMember?.subMembers && selectedKasbonMember.subMembers.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-slate-400">Pilih cepat:</span>
+                  {[selectedKasbonMember.nama, ...selectedKasbonMember.subMembers].map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setKasbonPengambil(name)}
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${
+                        kasbonPengambil === name
+                          ? "bg-slate-900 text-white border-slate-900"
+                          : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-medium text-slate-600">
+                    Rincian Barang / Nominal <span className="text-rose-500">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setKasbonItems((prev) => [
+                        ...prev,
+                        { nama: "", qty: 1, satuan: "pcs", harga: 0, subtotal: 0 },
+                      ])
+                    }
+                    className="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Tambah baris</span>
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {kasbonItems.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2"
+                    >
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          required
+                          value={item.nama}
+                          onChange={(e) => {
+                            const updated = [...kasbonItems];
+                            updated[idx].nama = e.target.value;
+                            setKasbonItems(updated);
+                          }}
+                          placeholder="Nama barang atau keperluan bon..."
+                          className="flex-1 h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-900"
+                        />
+                        {kasbonItems.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setKasbonItems((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
+                            title="Hapus baris"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        <div>
+                          <span className="block text-[10px] text-slate-400 mb-0.5">Qty</span>
+                          <NumberInput
+                            min={0.01}
+                            emptyFallback={1}
+                            value={item.qty}
+                            onChange={(val) => {
+                              const updated = [...kasbonItems];
+                              updated[idx].qty = val;
+                              updated[idx].subtotal = Math.round(val * updated[idx].harga);
+                              setKasbonItems(updated);
+                            }}
+                            className="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900"
+                          />
+                        </div>
+                        <div>
+                          <span className="block text-[10px] text-slate-400 mb-0.5">Satuan</span>
+                          <input
+                            type="text"
+                            value={item.satuan}
+                            onChange={(e) => {
+                              const updated = [...kasbonItems];
+                              updated[idx].satuan = e.target.value;
+                              setKasbonItems(updated);
+                            }}
+                            placeholder="pcs"
+                            className="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-slate-900"
+                          />
+                        </div>
+                        <div>
+                          <span className="block text-[10px] text-slate-400 mb-0.5">Harga (Rp)</span>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="0"
+                            value={item.harga ? item.harga.toLocaleString("id-ID") : ""}
+                            onChange={(e) => {
+                              const digits = e.target.value.replace(/\D/g, "");
+                              const harga = digits ? parseInt(digits, 10) : 0;
+                              const updated = [...kasbonItems];
+                              updated[idx].harga = harga;
+                              updated[idx].subtotal = Math.round(
+                                (Number(updated[idx].qty) || 1) * harga
+                              );
+                              setKasbonItems(updated);
+                            }}
+                            className="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-right text-slate-900 focus:outline-none focus:border-slate-900 tabular-nums"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  Catatan (Opsional)
+                </label>
+                <input
+                  type="text"
+                  value={kasbonCatatan}
+                  onChange={(e) => setKasbonCatatan(e.target.value)}
+                  placeholder="Contoh: Titipan warung / bayar akhir bulan"
+                  className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-slate-900"
+                />
+              </div>
+
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-rose-50 border border-rose-100">
+                <span className="text-xs font-medium text-rose-700">Total Kasbon</span>
+                <span className="text-sm font-bold text-rose-700 tabular-nums">
+                  {formatRupiah(totalKasbon)}
+                </span>
+              </div>
+
+              <div className="flex gap-2.5 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsKasbonOpen(false)}
+                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200/90 text-slate-700 font-semibold rounded-[14px] text-xs transition-colors cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingKasbon || !kasbonMemberId || totalKasbon <= 0}
+                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 active:scale-95 disabled:opacity-50 text-white font-semibold rounded-[14px] text-xs shadow-2xs transition-all cursor-pointer"
+                >
+                  {submittingKasbon ? "Menyimpan..." : "Simpan Kasbon"}
                 </button>
               </div>
             </form>
