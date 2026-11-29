@@ -27,6 +27,9 @@ import {
   QrCode,
   Maximize2,
   Barcode,
+  History,
+  Clock,
+  User as UserIcon,
 } from "lucide-react";
 import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
 import QRCode from "qrcode";
@@ -61,7 +64,14 @@ export default function MemberDetailPage() {
   const [success, setSuccess] = useState<string | null>(null);
 
   // Tab State
-  const [activeTab, setActiveTab] = useState<"KASBON" | "PEMBAYARAN">("KASBON");
+  const [activeTab, setActiveTab] = useState<"KASBON" | "PEMBAYARAN" | "LOG">("KASBON");
+
+  // Riwayat Perubahan (Activity Log)
+  const [activityLogs, setActivityLogs] = useState<any[]>([]);
+  const [activityLogsTotal, setActivityLogsTotal] = useState(0);
+  const [activityLogPage, setActivityLogPage] = useState(1);
+  const activityLogPageSize = 20;
+  const [loadingLog, setLoadingLog] = useState(false);
   const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("ASC");
   const [expandedBonIds, setExpandedBonIds] = useState<Record<string, boolean>>({});
   const [bonPage, setBonPage] = useState(1);
@@ -315,6 +325,32 @@ export default function MemberDetailPage() {
   useEffect(() => {
     if (memberId) fetchMember();
   }, [memberId]);
+
+  // Fetch activity log saat tab LOG dibuka
+  const fetchActivityLog = async (page = 1) => {
+    setLoadingLog(true);
+    try {
+      const offset = (page - 1) * activityLogPageSize;
+      const res = await fetch(
+        `/api/members/${memberId}/activity-log?limit=${activityLogPageSize}&offset=${offset}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        setActivityLogs(data.items || []);
+        setActivityLogsTotal(data.total || 0);
+      }
+    } catch {
+      // silent
+    } finally {
+      setLoadingLog(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "LOG" && memberId) {
+      fetchActivityLog(activityLogPage);
+    }
+  }, [activeTab, activityLogPage, memberId]);
 
   useEffect(() => {
     let active = true;
@@ -1286,6 +1322,16 @@ export default function MemberDetailPage() {
             >
               Riwayat pembayaran
             </button>
+            <button
+              onClick={() => setActiveTab("LOG")}
+              className={`pb-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                activeTab === "LOG"
+                  ? "border-slate-900 text-slate-900 dark:border-white dark:text-white"
+                  : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
+              }`}
+            >
+              Riwayat perubahan
+            </button>
           </div>
 
           {activeTab === "KASBON" && allKasbonEntries.length > 0 && (
@@ -1899,6 +1945,130 @@ export default function MemberDetailPage() {
                 />
               </div>
             )}
+            </div>
+          )}
+
+          {/* ── Tab: Riwayat Perubahan ── */}
+          {activeTab === "LOG" && (
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+              <div className="flex-1 min-h-0 overflow-auto">
+                {loadingLog ? (
+                  <div className="flex items-center justify-center py-16 text-slate-400 dark:text-zinc-500">
+                    <div className="animate-spin w-5 h-5 border-2 border-current border-t-transparent rounded-full mr-2" />
+                    <span className="text-sm">Memuat riwayat...</span>
+                  </div>
+                ) : activityLogs.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-400 dark:text-zinc-500">
+                    <History className="w-10 h-10 opacity-30" />
+                    <p className="text-sm">Belum ada riwayat perubahan tercatat.</p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-100 dark:divide-zinc-800">
+                    {activityLogs.map((log) => {
+                      const aksiLabel: Record<string, string> = {
+                        TAMBAH_KASBON: "Tambah Kasbon",
+                        EDIT_KASBON: "Edit Kasbon",
+                        HAPUS_KASBON: "Hapus Kasbon",
+                        BAYAR_UTANG: "Pembayaran Utang",
+                        TAMBAH_MEMBER: "Tambah Pelanggan",
+                        EDIT_MEMBER: "Edit Data Pelanggan",
+                        HAPUS_MEMBER: "Hapus Pelanggan",
+                        UPDATE_LIMIT_KASBON: "Ubah Limit Kasbon",
+                        KOREKSI_KASBON: "Koreksi Kasbon",
+                        REKONSILIASI: "Rekonsiliasi",
+                      };
+                      const label = aksiLabel[log.aksi] || log.aksi.replace(/_/g, " ");
+                      const waktu = new Date(log.dibuatPada);
+                      const waktuStr = waktu.toLocaleDateString("id-ID", {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      }) + ", " + waktu.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+                      const isDestructive = ["HAPUS_KASBON", "HAPUS_MEMBER"].includes(log.aksi);
+                      const isCreate = ["TAMBAH_KASBON", "TAMBAH_MEMBER", "BAYAR_UTANG"].includes(log.aksi);
+
+                      return (
+                        <div key={log.id} className="px-1 py-3.5 flex items-start gap-3">
+                          {/* Icon */}
+                          <div className={`mt-0.5 w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                            isDestructive
+                              ? "bg-rose-50 dark:bg-rose-950/30 text-rose-500"
+                              : isCreate
+                              ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600"
+                              : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
+                          }`}>
+                            <History className="w-3.5 h-3.5" />
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            {/* Aksi + waktu */}
+                            <div className="flex items-start justify-between gap-2">
+                              <span className={`text-xs font-semibold ${
+                                isDestructive ? "text-rose-600 dark:text-rose-400"
+                                : isCreate ? "text-emerald-700 dark:text-emerald-400"
+                                : "text-slate-800 dark:text-zinc-200"
+                              }`}>{label}</span>
+                              <span className="text-[11px] text-slate-400 dark:text-zinc-500 whitespace-nowrap shrink-0">{waktuStr}</span>
+                            </div>
+
+                            {/* Oleh siapa */}
+                            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 flex items-center gap-1">
+                              <UserIcon className="w-3 h-3" />
+                              <span>{log.user?.nama || "Sistem"}</span>
+                              {log.role && (
+                                <span className="ml-1 px-1.5 py-px rounded bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-[10px] font-medium">
+                                  {log.role}
+                                </span>
+                              )}
+                            </p>
+
+                            {/* Detail perubahan jika ada sesudahJson */}
+                            {log.sesudahJson && typeof log.sesudahJson === "object" && Object.keys(log.sesudahJson).length > 0 && (
+                              <div className="mt-1.5 p-2 rounded-lg bg-slate-50 dark:bg-zinc-800/60 text-[11px] text-slate-600 dark:text-zinc-300 space-y-0.5">
+                                {Object.entries(log.sesudahJson as Record<string, unknown>).map(([k, v]) => {
+                                  const before = log.sebelumJson && typeof log.sebelumJson === "object"
+                                    ? (log.sebelumJson as Record<string, unknown>)[k]
+                                    : undefined;
+                                  const changed = before !== undefined && before !== v;
+                                  return (
+                                    <div key={k} className="flex items-start gap-1.5">
+                                      <span className="text-slate-400 dark:text-zinc-500 font-medium min-w-[80px]">{k}:</span>
+                                      {changed ? (
+                                        <span>
+                                          <span className="line-through text-slate-400 dark:text-zinc-500">{String(before)}</span>
+                                          {" → "}
+                                          <span className="font-medium text-slate-800 dark:text-zinc-200">{String(v)}</span>
+                                        </span>
+                                      ) : (
+                                        <span className="font-medium">{String(v)}</span>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Pagination log */}
+              {activityLogsTotal > activityLogPageSize && (
+                <div className="shrink-0">
+                  <Pagination
+                    currentPage={activityLogPage}
+                    totalItems={activityLogsTotal}
+                    pageSize={activityLogPageSize}
+                    onPageChange={(p) => setActivityLogPage(p)}
+                    onPageSizeChange={() => {}}
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>
