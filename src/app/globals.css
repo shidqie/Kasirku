@@ -137,7 +137,11 @@ body {
   background-color: #182333 !important;
 }
 
-.dark .bg-slate-100:not([class*="dark:bg-"]) {
+.dark .bg-slate-100:not([class*="dark:bg-"]),
+.dark .bg-slate-100\/80:not([class*="dark:bg-"]),
+.dark .bg-slate-100\/70:not([class*="dark:bg-"]),
+.dark .bg-slate-200:not([class*="dark:bg-"]),
+.dark .bg-slate-200\/70:not([class*="dark:bg-"]) {
   background-color: #283548 !important;
   color: #F1F5F9;
 }

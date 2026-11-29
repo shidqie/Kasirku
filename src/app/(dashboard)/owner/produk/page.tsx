@@ -775,10 +775,10 @@ function TabProduk() {
             key={tpl.id}
             type="button"
             onClick={() => applyUnitTemplate(tpl)}
-            className={`px-2 py-1 rounded-lg text-[11px] font-medium text-center truncate transition-colors cursor-pointer ${
+            className={`px-2 py-1 rounded-lg text-[11px] font-medium text-center truncate transition-colors cursor-pointer border ${
               isActive
-                ? "bg-slate-900 text-white"
-                : "bg-slate-100/70 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                ? "bg-slate-900 text-white border-slate-900 dark:bg-[#398FE5] dark:text-white dark:border-[#398FE5]"
+                : "bg-slate-100/80 text-slate-600 border-transparent hover:bg-slate-200/70 hover:text-slate-900 dark:bg-[#182333] dark:text-[#AAB7C8] dark:border-[#344256] dark:hover:bg-[#283548] dark:hover:text-[#F1F5F9]"
             }`}
           >
             {tpl.label}
