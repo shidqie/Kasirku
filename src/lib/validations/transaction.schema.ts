@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const checkoutItemSchema = z.object({
+const checkoutItemSchema = z.object({
   produkId: z.string().min(1, "Produk wajib dipilih"),
   satuanProdukId: z.string().min(1, "Satuan wajib dipilih"),
   nama: z.string().min(1).optional(),

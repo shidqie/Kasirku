@@ -21,9 +21,12 @@ import {
   Sun,
   Moon,
   Monitor,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import Link from "next/link";
 import { useTheme, type ThemeMode } from "@/components/shared/ThemeProvider";
+import { useSound } from "@/components/shared/SoundProvider";
 import { NumberInput } from "@/components/shared/NumberInput";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
@@ -1524,6 +1527,11 @@ function TabPengguna() {
 
 function TabTema() {
   const { themeMode, resolvedTheme, setThemeMode } = useTheme();
+  const {
+    enabled: soundEnabled,
+    setEnabled: setSoundEnabled,
+    play: playSound,
+  } = useSound();
   const [currentAccent, setCurrentAccent] = useState<AccentColor>("red");
   const [customHex, setCustomHex] = useState<string>("#0EA5E9");
   const [hexInput, setHexInput] = useState<string>("#0EA5E9");
@@ -1746,6 +1754,53 @@ function TabTema() {
             );
           })}
         </div>
+      </div>
+
+      {/* Suara feedback */}
+      <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-[#344256] bg-white dark:bg-[#202B3A]/60 p-4">
+        <div className="flex items-start gap-3 min-w-0">
+          <span
+            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+              soundEnabled
+                ? "bg-[#1675D1] text-white"
+                : "bg-slate-100 dark:bg-[#182333] text-slate-500 dark:text-[#AAB7C8]"
+            }`}
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-4 h-4" />
+            ) : (
+              <VolumeX className="w-4 h-4" />
+            )}
+          </span>
+          <div className="min-w-0">
+            <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">
+              Suara feedback
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+              Bunyi singkat saat transaksi berhasil, gagal, atau scan barcode. Bisa dimatikan kapan saja.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={soundEnabled}
+          aria-label={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
+          onClick={() => {
+            const next = !soundEnabled;
+            setSoundEnabled(next);
+            if (next) playSound("success");
+          }}
+          className={`relative w-12 h-7 rounded-full transition-colors shrink-0 cursor-pointer ${
+            soundEnabled ? "bg-[#0F9D78]" : "bg-slate-300 dark:bg-zinc-700"
+          }`}
+        >
+          <span
+            className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow-sm transition-all ${
+              soundEnabled ? "left-6" : "left-1"
+            }`}
+          />
+        </button>
       </div>
 
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-4">

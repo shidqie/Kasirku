@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const opnameItemInputSchema = z.object({
+const opnameItemInputSchema = z.object({
   produkId: z.string().min(1, "Produk wajib dipilih"),
   stokFisik: z.number().nonnegative("Stok fisik tidak boleh negatif"),
   catatan: z.string().nullable().optional(),

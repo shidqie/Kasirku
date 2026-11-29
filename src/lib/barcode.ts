@@ -9,7 +9,7 @@ export type ParseScanResult =
 /**
  * Normalisasi GTIN-14 yang diawali angka 0 menjadi EAN-13 (13 digit) bila sesuai.
  */
-export function normalizeGtin(gtin: string): string {
+function normalizeGtin(gtin: string): string {
   const digits = gtin.replace(/\D/g, "");
   if (digits.length === 14 && digits.startsWith("0")) {
     return digits.slice(1);

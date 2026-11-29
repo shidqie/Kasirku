@@ -59,7 +59,7 @@ export type Permission =
   | "audit:view"
   | "golive:view";
 
-export const ROLE_LABELS: Record<AppRole, string> = {
+const ROLE_LABELS: Record<AppRole, string> = {
   SUPER_ADMIN: "Super Admin",
   OWNER: "Pemilik Toko",
   KEPALA_TOKO: "Kepala Toko",
@@ -68,7 +68,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   STAFF_GUDANG: "Petugas Gudang (Perlu Migrasi)",
 };
 
-export const ROLE_DEFAULT_PERMISSIONS: Record<AppRole, Permission[]> = {
+const ROLE_DEFAULT_PERMISSIONS: Record<AppRole, Permission[]> = {
   SUPER_ADMIN: [
     "platform:stores",
     "platform:users",

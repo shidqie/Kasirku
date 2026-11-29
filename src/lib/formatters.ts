@@ -60,29 +60,6 @@ export function formatDayDate(date: Date | string | null | undefined): string {
 }
 
 /**
- * Parse string Rupiah/angka berpemisah titik ke number murni
- * contoh: "Rp 15.000" -> 15000, "1.500.000" -> 1500000
- */
-export function parseRupiah(value: string | number | null | undefined): number {
-  if (value === null || value === undefined) return 0;
-  if (typeof value === "number") return isNaN(value) ? 0 : value;
-  const digits = String(value).replace(/\D/g, "");
-  return digits ? parseInt(digits, 10) : 0;
-}
-
-/**
- * Format angka ke string ribuan (contoh: 15000 -> "15.000")
- */
-export function formatNumberThousand(amount: number | null | undefined): string {
-  if (amount === null || amount === undefined || isNaN(amount) || amount === 0) {
-    return "";
-  }
-  return new Intl.NumberFormat("id-ID", {
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-/**
  * Safe UUID v4 generator for both Secure (HTTPS/localhost) and Non-Secure contexts (HTTP on Wi-Fi IP)
  */
 export function generateUUID(): string {

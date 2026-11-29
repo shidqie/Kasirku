@@ -9,7 +9,7 @@ interface TlvEntry {
   value: string;
 }
 
-export function crc16ccitt(input: string): string {
+function crc16ccitt(input: string): string {
   let crc = 0xffff;
   for (let i = 0; i < input.length; i++) {
     crc ^= input.charCodeAt(i) << 8;

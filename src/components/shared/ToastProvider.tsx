@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AlertCircle, CheckCircle, Info, X } from "lucide-react";
+import { useSound } from "@/components/shared/SoundProvider";
 
 type ToastType = "success" | "error" | "info";
 
@@ -23,6 +24,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const { play } = useSound();
 
   const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -31,13 +33,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const showToast = useCallback(
     (type: ToastType, message: string) => {
       if (!message) return;
+      play(type);
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setToasts((prev) => [...prev, { id, type, message }]);
       setTimeout(() => {
         removeToast(id);
       }, 4000);
     },
-    [removeToast]
+    [play, removeToast]
   );
 
   const success = useCallback((msg: string) => showToast("success", msg), [showToast]);

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const manualKasbonItemSchema = z.object({
+const manualKasbonItemSchema = z.object({
   nama: z.string().min(1, "Nama barang wajib diisi"),
   qty: z.number().positive("Jumlah harus lebih dari 0"),
   satuan: z.string().min(1, "Satuan wajib diisi"),

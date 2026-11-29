@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loginSchema } from "@/lib/validations/auth.schema";
 import { login } from "@/services/auth.service";
-import { encryptSession, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/session";
+import { encryptSession, generateSessionToken, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/session";
 import { getDefaultLandingRoute } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
   try {
@@ -55,6 +56,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: result.message }, { status: 401 });
     }
 
+    // Generate & simpan session token unik — invalidate sesi perangkat lain
+    const newSessionToken = generateSessionToken();
+    await prisma.user.update({
+      where: { id: result.user.id },
+      data: { sessionToken: newSessionToken },
+    });
+
     const token = await encryptSession({
       userId: result.user.id,
       username: result.user.username,
@@ -62,6 +70,7 @@ export async function POST(req: NextRequest) {
       role: result.user.role,
       tokoId: result.user.tokoId,
       permissions: result.user.permissions,
+      sessionToken: newSessionToken,
     });
 
     const targetUrl = getDefaultLandingRoute(result.user.role);

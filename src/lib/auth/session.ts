@@ -2,10 +2,11 @@ import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { Role } from "@prisma/client";
+import { randomBytes } from "crypto";
 
 const COOKIE_NAME = "kasirku_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12; // 12 jam
-export const SESSION_EXPIRATION = "12h";
+const SESSION_EXPIRATION = "12h";
 
 function getSessionSecretKey(): Uint8Array {
   const secret = process.env.SESSION_SECRET;
@@ -33,6 +34,8 @@ export interface SessionPayload {
   role: Role;
   tokoId?: string;
   permissions?: string[];
+  /** Token unik per sesi — untuk validasi 1 akun 1 perangkat */
+  sessionToken?: string;
   iat?: number;
   exp?: number;
 }
@@ -45,6 +48,11 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
   return bcrypt.compare(password, hash);
 }
 
+/** Buat token unik per sesi login */
+export function generateSessionToken(): string {
+  return randomBytes(32).toString("hex");
+}
+
 export async function encryptSession(payload: SessionPayload): Promise<string> {
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
@@ -53,7 +61,7 @@ export async function encryptSession(payload: SessionPayload): Promise<string> {
     .sign(key);
 }
 
-export async function decryptSession(token: string): Promise<SessionPayload | null> {
+async function decryptSession(token: string): Promise<SessionPayload | null> {
   try {
     const { payload } = await jwtVerify(token, key, {
       algorithms: ["HS256"],
@@ -72,15 +80,38 @@ export async function setSessionCookie(payload: SessionPayload): Promise<void> {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_MAX_AGE_SECONDS, // 12 jam
+    maxAge: SESSION_MAX_AGE_SECONDS,
   });
 }
 
+/**
+ * Ambil & validasi sesi.
+ * Jika sessionToken di JWT tidak cocok dengan yang di DB → sesi dianggap tidak valid
+ * (artinya user sudah login di perangkat lain).
+ */
 export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
-  return decryptSession(token);
+
+  const payload = await decryptSession(token);
+  if (!payload) return null;
+
+  // Jika JWT mengandung sessionToken, validasi ke DB
+  if (payload.sessionToken) {
+    // Lazy import prisma agar tidak circular
+    const { prisma } = await import("@/lib/db");
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { sessionToken: true, aktif: true },
+    });
+    // Token tidak cocok (login di perangkat lain) atau akun dinonaktifkan
+    if (!user || !user.aktif || user.sessionToken !== payload.sessionToken) {
+      return null;
+    }
+  }
+
+  return payload;
 }
 
 export async function clearSessionCookie(): Promise<void> {
@@ -93,4 +124,5 @@ export async function clearSessionCookie(): Promise<void> {
     maxAge: 0,
   });
 }
+
 

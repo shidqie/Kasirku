@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { formatDateTime } from "@/lib/formatters";
-import { Menu, Sun, Moon } from "lucide-react";
+import { Menu, Sun, Moon, Volume2, VolumeX } from "lucide-react";
 import { OfflineIndicator } from "@/components/offline/OfflineIndicator";
 import { useTheme } from "@/components/shared/ThemeProvider";
+import { useSound } from "@/components/shared/SoundProvider";
 
 interface NavbarProps {
   storeName: string;
@@ -35,6 +36,7 @@ const PAGE_TITLES: Record<string, string> = {
 export function Navbar({ storeName, onMenuToggle }: NavbarProps) {
   const [currentDate, setCurrentDate] = useState<Date | null>(null);
   const { themeMode, resolvedTheme, toggleTheme } = useTheme();
+  const { enabled: soundEnabled, setEnabled: setSoundEnabled, play: playSound } = useSound();
   const [logoSrc, setLogoSrc] = useState<string>("/logo.png");
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -121,6 +123,28 @@ export function Navbar({ storeName, onMenuToggle }: NavbarProps) {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 text-xs text-slate-500 dark:text-zinc-400 font-sans">
+        <button
+          type="button"
+          onClick={() => {
+            const next = !soundEnabled;
+            setSoundEnabled(next);
+            if (next) playSound("success");
+          }}
+          aria-label={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
+          aria-pressed={soundEnabled}
+          title={
+            soundEnabled
+              ? "Suara feedback: aktif — klik untuk mematikan"
+              : "Suara feedback: nonaktif — klik untuk mengaktifkan"
+          }
+          className="w-8 h-8 rounded-xl bg-white dark:bg-[#202B3A] border border-[#E5EAF0] dark:border-[#344256] text-[#263445] dark:text-[#F1F5F9] hover:bg-slate-50 dark:hover:bg-[#283548] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+        >
+          {soundEnabled ? (
+            <Volume2 className="w-4 h-4 text-[#0F9D78] dark:text-[#34C99A]" />
+          ) : (
+            <VolumeX className="w-4 h-4 text-[#718096]" />
+          )}
+        </button>
         <button
           type="button"
           onClick={toggleTheme}

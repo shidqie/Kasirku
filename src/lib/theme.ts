@@ -104,8 +104,8 @@ export const ACCENT_PRESETS: Record<PresetAccentColor, AccentDefinition> = {
   },
 };
 
-export const DEFAULT_ACCENT: PresetAccentColor = "red";
-export const DEFAULT_CUSTOM_HEX = "#0EA5E9";
+const DEFAULT_ACCENT: PresetAccentColor = "red";
+const DEFAULT_CUSTOM_HEX = "#0EA5E9";
 
 export function normalizeHex(hex?: string | null): string {
   if (!hex) return DEFAULT_CUSTOM_HEX;

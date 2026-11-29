@@ -4,6 +4,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/shared/ToastProvider";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
+import { SoundProvider } from "@/components/shared/SoundProvider";
 import { OfflineProvider } from "@/components/offline/OfflineProvider";
 import { MobileViewportGuard } from "@/components/shared/MobileViewportGuard";
 
@@ -107,9 +108,11 @@ export default function RootLayout({
       <body className="min-h-[100dvh] bg-[#F5F7FA] text-[#263445] dark:bg-[#151C27] dark:text-[#F1F5F9] antialiased font-sans selection:bg-red-100 selection:text-red-900">
         <MobileViewportGuard />
         <ThemeProvider>
-          <ToastProvider>
-            <OfflineProvider>{children}</OfflineProvider>
-          </ToastProvider>
+          <SoundProvider>
+            <ToastProvider>
+              <OfflineProvider>{children}</OfflineProvider>
+            </ToastProvider>
+          </SoundProvider>
         </ThemeProvider>
       </body>
     </html>

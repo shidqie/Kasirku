@@ -74,5 +74,3 @@ export function RupiahInput({
     </div>
   );
 }
-
-export default RupiahInput;

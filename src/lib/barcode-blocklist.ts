@@ -3,7 +3,7 @@
  * (misalnya QR logo Halal BPJPH / SiHalal pada kemasan).
  * Subdomain dari domain di daftar ini otomatis ikut diblokir.
  */
-export const BLOCKED_QR_DOMAINS: readonly string[] = [
+const BLOCKED_QR_DOMAINS: readonly string[] = [
   "halal.go.id",
   "bpjph.halal.go.id",
   "sihalal.halal.go.id",

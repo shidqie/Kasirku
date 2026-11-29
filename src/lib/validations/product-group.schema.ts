@@ -53,7 +53,7 @@ export const moveProductToGroupSchema = z.object({
   variantName: z.string().nullable().optional(),
 });
 
-export const splitProductVariantRowSchema = z.object({
+const splitProductVariantRowSchema = z.object({
   sku: z.string().trim().max(50, "SKU maksimal 50 karakter").nullable().optional(),
   variantName: z.string().min(1, "Nama varian wajib diisi"),
   barcode: z.string().nullable().optional(),

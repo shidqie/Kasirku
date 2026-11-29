@@ -64,7 +64,7 @@ export function buildVariantFullName(groupName: string, variantName: string): st
   return `${g} ${v}`;
 }
 
-export function getProductBaseSellPrice(p: GroupableProduct): number {
+function getProductBaseSellPrice(p: GroupableProduct): number {
   if (!p.satuanProduk || p.satuanProduk.length === 0) return 0;
   const eceran = p.satuanProduk.reduce(
     (prev, cur) => (Number(cur.faktorKeDasar) <= Number(prev.faktorKeDasar) ? cur : prev),

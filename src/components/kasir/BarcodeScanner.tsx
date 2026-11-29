@@ -19,6 +19,7 @@ import {
   SwitchCamera,
 } from "lucide-react";
 import { Dropdown } from "@/components/shared/Dropdown";
+import { useSound } from "@/components/shared/SoundProvider";
 import { parseScan } from "@/lib/barcode";
 
 export type ScanMode = "1D" | "ALL";
@@ -98,6 +99,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
     const lastHitRef = useRef<{ code: string; time: number }>({ code: "", time: 0 });
     const mountedRef = useRef<boolean>(true);
     const isActiveRef = useRef<boolean>(false);
+    const { play: playSound } = useSound();
 
     const [scanMode, setScanMode] = useState<ScanMode>(() => {
       if (typeof window !== "undefined") {
@@ -119,29 +121,8 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
     const [showManual, setShowManual] = useState<boolean>(false);
     const [engineLabel, setEngineLabel] = useState<string>("");
 
-    const playBeep = useCallback(() => {
-      try {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
-        gain.gain.setValueAtTime(0.16, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.11);
-        setTimeout(() => ctx.close().catch(() => {}), 200);
-      } catch {}
-    }, []);
-
     const triggerSuccessFeedback = useCallback(() => {
-      playBeep();
+      playSound("scan");
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
         try {
           navigator.vibrate(70);
@@ -151,7 +132,7 @@ export const BarcodeScanner = forwardRef<BarcodeScannerHandle, BarcodeScannerPro
       setTimeout(() => {
         if (mountedRef.current) setFlashHit(false);
       }, 280);
-    }, [playBeep]);
+    }, [playSound]);
 
     const stop = useCallback(() => {
       isActiveRef.current = false;

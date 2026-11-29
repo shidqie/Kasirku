@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const proposalSatuanItemSchema = z.object({
+const proposalSatuanItemSchema = z.object({
   id: z.string().optional(),
   namaSatuan: z.string().trim().min(1, "Nama satuan wajib diisi"),
   faktorKeDasar: z.number().positive("Faktor konversi harus lebih dari 0"),
@@ -20,7 +20,7 @@ export const createProductProposalPayloadSchema = z.object({
     .min(1, "Minimal harus ada satu satuan dan harga jual"),
 });
 
-export const priceChangeUnitSchema = z.object({
+const priceChangeUnitSchema = z.object({
   satuanId: z.string().optional(),
   namaSatuan: z.string().trim().min(1, "Nama satuan wajib diisi"),
   faktorKeDasar: z.number().positive("Faktor konversi harus lebih dari 0"),

@@ -10,13 +10,13 @@ import {
 
 export const OFFLINE_QUEUE_EVENT = "kasirku-offline-queue-changed";
 
-export function notifyOfflineQueueChanged() {
+function notifyOfflineQueueChanged() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(OFFLINE_QUEUE_EVENT));
   }
 }
 
-export function describeMutation(url: string, method: string): string {
+function describeMutation(url: string, method: string): string {
   if (url.startsWith("/api/transactions") && method === "POST") {
     return url.includes("/void") ? "Batalkan Transaksi" : "Transaksi Kasir";
   }
@@ -50,7 +50,7 @@ export function describeMutation(url: string, method: string): string {
   return `${method} ${url}`;
 }
 
-export async function getCachedApiJson(url: string) {
+async function getCachedApiJson(url: string) {
   return idbGetCache(url);
 }
 

@@ -678,7 +678,7 @@ export interface BulkRaisePriceInput {
   role?: string;
 }
 
-export function calculateRaisedPrice(
+function calculateRaisedPrice(
   currentPrice: number,
   faktorKeDasar: number,
   mode: "FIXED" | "PERCENT",

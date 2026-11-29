@@ -3,7 +3,7 @@ import { z } from "zod";
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
 const DATA_IMAGE_REGEX = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/;
 
-export function isSafeImageDataUrl(val: string): boolean {
+function isSafeImageDataUrl(val: string): boolean {
   const trimmed = val.trim();
   if (!trimmed) return true;
   if (trimmed === "/logo.png") return true;
