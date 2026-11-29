@@ -14,7 +14,6 @@ import {
   ShoppingBag,
   Barcode,
   Receipt,
-  History,
   Star,
   Coffee,
   Utensils,
@@ -48,7 +47,6 @@ import { StrukModal } from "@/components/kasir/StrukModal";
 import { BuktiTransaksiUploader } from "@/components/shared/BuktiTransaksiUploader";
 import { PinModal } from "@/components/shared/PinModal";
 import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
-import { RiwayatPesananModal } from "@/components/kasir/RiwayatPesananModal";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { NumberInput } from "@/components/shared/NumberInput";
 import { useToast } from "@/components/shared/ToastProvider";
@@ -280,7 +278,6 @@ export default function KasirPOSPage() {
 
   const [completedTrx, setCompletedTrx] = useState<any>(null);
   const [isStrukOpen, setIsStrukOpen] = useState(false);
-  const [isRiwayatOpen, setIsRiwayatOpen] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [cachedPinOwner, setCachedPinOwner] = useState<string | undefined>();
   const [isScannerOpen, setIsScannerOpen] = useState(false);
@@ -990,15 +987,6 @@ export default function KasirPOSPage() {
             >
               <QrCode className="w-4 h-4 text-[#F0090F]" />
               <span className="hidden sm:inline">Quick QRIS</span>
-            </button>
-            {/* Button Riwayat Penjualan */}
-            <button
-              onClick={() => setIsRiwayatOpen(true)}
-              className="h-11 px-3 sm:px-4 rounded-[14px] text-xs font-semibold bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 shrink-0 transition-all hover:bg-slate-50 dark:hover:bg-zinc-700 active:scale-95 flex items-center gap-2 shadow-2xs"
-              title="Buka Riwayat Penjualan & Transaksi"
-            >
-              <History className="w-4 h-4 text-slate-600 dark:text-zinc-400" />
-              <span className="hidden sm:inline">Riwayat Penjualan</span>
             </button>
             {/* Mobile Quick Scan Button */}
             <button
@@ -2544,12 +2532,6 @@ export default function KasirPOSPage() {
           </div>
         </div>
       )}
-
-      {/* Drawer Riwayat Pesanan & Transaksi */}
-      <RiwayatPesananModal
-        isOpen={isRiwayatOpen}
-        onClose={() => setIsRiwayatOpen(false)}
-      />
 
       {/* Live Barcode Scanner Modal untuk Produk Sembako Indonesia */}
       <BarcodeScannerModal
