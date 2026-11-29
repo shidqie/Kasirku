@@ -394,6 +394,24 @@ export default function MemberListPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setIsKasbonOpen(true)}
+            className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Kasbon</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            <span>Pelanggan</span>
+          </button>
+
           {!isPdfSelectMode ? (
             <div ref={pdfMenuRef} className="relative">
               <button
@@ -464,24 +482,6 @@ export default function MemberListPage() {
               </button>
             </>
           )}
-
-          <button
-            type="button"
-            onClick={() => setIsAddOpen(true)}
-            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <UserPlus className="w-3.5 h-3.5" />
-            <span>Pelanggan</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsKasbonOpen(true)}
-            className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Kasbon</span>
-          </button>
         </div>
       </div>
 
