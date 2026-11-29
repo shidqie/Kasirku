@@ -1966,16 +1966,17 @@ export default function MemberDetailPage() {
                   <div className="divide-y divide-slate-100 dark:divide-zinc-800">
                     {activityLogs.map((log) => {
                       const aksiLabel: Record<string, string> = {
-                        TAMBAH_KASBON: "Tambah Kasbon",
-                        EDIT_KASBON: "Edit Kasbon",
+                        TAMBAH_KASBON_MANUAL: "Tambah Kasbon",
+                        EDIT_KASBON_MANUAL: "Edit Kasbon",
                         HAPUS_KASBON: "Hapus Kasbon",
-                        BAYAR_UTANG: "Pembayaran Utang",
-                        TAMBAH_MEMBER: "Tambah Pelanggan",
-                        EDIT_MEMBER: "Edit Data Pelanggan",
+                        BAYAR_KASBON: "Pembayaran Utang",
+                        BUAT_MEMBER: "Buat Pelanggan",
+                        UBAH_MEMBER: "Edit Data Pelanggan",
+                        NONAKTIFKAN_MEMBER: "Nonaktifkan Pelanggan",
                         HAPUS_MEMBER: "Hapus Pelanggan",
                         UPDATE_LIMIT_KASBON: "Ubah Limit Kasbon",
-                        KOREKSI_KASBON: "Koreksi Kasbon",
-                        REKONSILIASI: "Rekonsiliasi",
+                        KOREKSI_KASBON: "Koreksi Saldo Kasbon",
+                        REKONSILIASI_KASBON_SELISIH: "Rekonsiliasi Kasbon",
                       };
                       const label = aksiLabel[log.aksi] || log.aksi.replace(/_/g, " ");
                       const waktu = new Date(log.dibuatPada);
@@ -1986,8 +1987,8 @@ export default function MemberDetailPage() {
                         year: "numeric",
                       }) + ", " + waktu.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 
-                      const isDestructive = ["HAPUS_KASBON", "HAPUS_MEMBER"].includes(log.aksi);
-                      const isCreate = ["TAMBAH_KASBON", "TAMBAH_MEMBER", "BAYAR_UTANG"].includes(log.aksi);
+                      const isDestructive = ["HAPUS_KASBON", "HAPUS_MEMBER", "NONAKTIFKAN_MEMBER"].includes(log.aksi);
+                      const isCreate = ["TAMBAH_KASBON_MANUAL", "BUAT_MEMBER", "BAYAR_KASBON"].includes(log.aksi);
 
                       return (
                         <div key={log.id} className="px-1 py-3.5 flex items-start gap-3">
