@@ -24,10 +24,13 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Tag,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { SessionPayload } from "@/lib/auth/session";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { useSound } from "@/components/shared/SoundProvider";
 
 interface SidebarProps {
   user: SessionPayload;
@@ -59,6 +62,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
   const [pendingOpnameCount, setPendingOpnameCount] = useState<number>(0);
   const [goLiveDone, setGoLiveDone] = useState<boolean>(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const { enabled: soundEnabled, setEnabled: setSoundEnabled, play: playSound } = useSound();
 
   const isOwner = user.role === "OWNER";
 
@@ -68,7 +72,10 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
         {
           key: "platform",
           title: "PLATFORM",
-          items: [{ label: "Platform Console", href: "/admin", icon: ShieldCheck }],
+          items: [
+            { label: "Platform Console", href: "/admin", icon: ShieldCheck },
+            { label: "Pengaturan Suara", href: "/pengaturan", icon: Volume2 },
+          ],
         },
       ];
     }
@@ -115,6 +122,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
           collapsible: true,
           items: [
             { label: "Pengaturan", href: "/owner/pengaturan", icon: Settings },
+            { label: "Pengaturan Suara", href: "/pengaturan", icon: Volume2 },
             { label: "Log Kontrol", href: "/owner/activity-log", icon: History },
             { label: "Checklist Go-Live", href: "/owner/go-live", icon: ShieldCheck, hideIfGoLiveDone: true },
           ],
@@ -185,6 +193,12 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
           items: kelolaItems,
         });
       }
+      result.push({
+        key: "preferensi",
+        title: "PREFERENSI",
+        collapsible: true,
+        items: [{ label: "Pengaturan Suara", href: "/pengaturan", icon: Volume2 }],
+      });
       return result;
     }
 
@@ -246,6 +260,13 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
         items: delegatedItems,
       });
     }
+
+    staffGroups.push({
+      key: "preferensi",
+      title: "PREFERENSI",
+      collapsible: true,
+      items: [{ label: "Pengaturan Suara", href: "/pengaturan", icon: Volume2 }],
+    });
 
     return staffGroups;
   })();
@@ -560,6 +581,24 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
               {user.nama.slice(0, 1).toUpperCase()}
             </div>
             <button
+              type="button"
+              onClick={() => {
+                const next = !soundEnabled;
+                setSoundEnabled(next);
+                if (next) playSound("success");
+              }}
+              title={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
+              aria-label={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
+              aria-pressed={soundEnabled}
+              className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                soundEnabled
+                  ? "text-[#0F9D78] dark:text-[#34C99A] hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                  : "text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            </button>
+            <button
               onClick={handleLogout}
               title="Keluar"
               className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 dark:text-zinc-500 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
@@ -581,13 +620,33 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
                 <p className="text-[10px] text-slate-400 dark:text-zinc-500 truncate">@{user.username}</p>
               </div>
             </div>
-            <button
-              onClick={handleLogout}
-              title="Keluar"
-              className="w-7 h-7 rounded-full flex items-center justify-center text-slate-300 dark:text-zinc-600 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors shrink-0 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !soundEnabled;
+                  setSoundEnabled(next);
+                  if (next) playSound("success");
+                }}
+                title={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
+                aria-label={soundEnabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
+                aria-pressed={soundEnabled}
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                  soundEnabled
+                    ? "text-[#0F9D78] dark:text-[#34C99A] hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                    : "text-slate-300 dark:text-zinc-600 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                }`}
+              >
+                {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              </button>
+              <button
+                onClick={handleLogout}
+                title="Keluar"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-slate-300 dark:text-zinc-600 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors shrink-0 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         )}
       </div>

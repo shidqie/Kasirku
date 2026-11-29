@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 
-export type SoundType = "success" | "error" | "info" | "click" | "scan";
+export type SoundType = "success" | "error" | "info" | "click" | "scan" | "cash";
 
 interface SoundContextValue {
   /** Apakah suara feedback sedang aktif. */
@@ -18,16 +18,23 @@ interface SoundContextValue {
   setEnabled: (value: boolean) => void;
   /** Balik status suara. */
   toggle: () => void;
+  /** Volume suara feedback (0 - 1). */
+  volume: number;
+  /** Ubah volume dan simpan ke localStorage. */
+  setVolume: (value: number) => void;
   /** Mainkan suara feedback. Tidak melakukan apa pun jika suara nonaktif. */
   play: (type: SoundType) => void;
 }
 
 const STORAGE_KEY = "kasirku_sound_enabled";
+const VOLUME_STORAGE_KEY = "kasirku_sound_volume";
 
 const SoundContext = createContext<SoundContextValue>({
   enabled: true,
   setEnabled: () => {},
   toggle: () => {},
+  volume: 1,
+  setVolume: () => {},
   play: () => {},
 });
 
@@ -48,13 +55,43 @@ function getAudioContext(): AudioContext | null {
   return sharedAudioContext;
 }
 
-interface ToneOptions {
+export interface ToneOptions {
   frequency: number;
   duration: number;
   startAt?: number;
   endFrequency?: number;
   type?: OscillatorType;
   volume?: number;
+}
+
+/** Pola nada untuk setiap feedback. Diekspor agar bisa diuji tanpa AudioContext. */
+export const SOUND_PATTERNS: Record<SoundType, ToneOptions[]> = {
+  success: [
+    { frequency: 880, duration: 0.09, volume: 0.1 },
+    { frequency: 1318.5, duration: 0.13, startAt: 0.09, volume: 0.1 },
+  ],
+  error: [
+    { frequency: 330, duration: 0.12, type: "triangle", volume: 0.11 },
+    { frequency: 220, duration: 0.18, startAt: 0.12, type: "triangle", volume: 0.11 },
+  ],
+  info: [{ frequency: 660, duration: 0.09, volume: 0.08 }],
+  click: [{ frequency: 520, duration: 0.04, volume: 0.05 }],
+  scan: [{ frequency: 1046.5, duration: 0.11, volume: 0.16 }],
+  // "Ka-ching" saat transaksi / pembayaran selesai.
+  cash: [
+    { frequency: 987.77, duration: 0.07, type: "triangle", volume: 0.12 },
+    { frequency: 1318.5, duration: 0.16, startAt: 0.07, type: "triangle", volume: 0.13 },
+    { frequency: 1760, duration: 0.18, startAt: 0.13, volume: 0.07 },
+  ],
+};
+
+export function getSoundNotes(type: SoundType): ToneOptions[] {
+  return SOUND_PATTERNS[type] ?? [];
+}
+
+/** Skala volume nada terhadap volume global (0 - 1). */
+export function scaleVolume(base: number, volume: number): number {
+  return Math.max(0, base) * Math.min(1, Math.max(0, volume));
 }
 
 function playTone(ctx: AudioContext, options: ToneOptions) {
@@ -90,7 +127,8 @@ function playTone(ctx: AudioContext, options: ToneOptions) {
   oscillator.stop(now + duration + 0.03);
 }
 
-function playSound(type: SoundType) {
+function playSound(type: SoundType, volume: number) {
+  if (volume <= 0) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
@@ -98,49 +136,16 @@ function playSound(type: SoundType) {
     ctx.resume().catch(() => {});
   }
 
-  switch (type) {
-    case "success":
-      // Nada naik: berhasil / tersimpan.
-      playTone(ctx, { frequency: 880, duration: 0.09, volume: 0.1 });
-      playTone(ctx, {
-        frequency: 1318.5,
-        duration: 0.13,
-        startAt: 0.09,
-        volume: 0.1,
-      });
-      break;
-    case "error":
-      // Nada turun: gagal / ditolak.
-      playTone(ctx, {
-        frequency: 330,
-        duration: 0.12,
-        type: "triangle",
-        volume: 0.11,
-      });
-      playTone(ctx, {
-        frequency: 220,
-        duration: 0.18,
-        startAt: 0.12,
-        type: "triangle",
-        volume: 0.11,
-      });
-      break;
-    case "info":
-      playTone(ctx, { frequency: 660, duration: 0.09, volume: 0.08 });
-      break;
-    case "click":
-      playTone(ctx, { frequency: 520, duration: 0.04, volume: 0.05 });
-      break;
-    case "scan":
-      // Sama dengan beep scanner barcode.
-      playTone(ctx, { frequency: 1046.5, duration: 0.11, volume: 0.16 });
-      break;
+  for (const note of getSoundNotes(type)) {
+    playTone(ctx, { ...note, volume: scaleVolume(note.volume ?? 0.12, volume) });
   }
 }
 
 export function SoundProvider({ children }: { children: React.ReactNode }) {
   const [enabled, setEnabledState] = useState<boolean>(true);
+  const [volume, setVolumeState] = useState<number>(1);
   const enabledRef = useRef<boolean>(true);
+  const volumeRef = useRef<number>(1);
 
   // Baca preferensi tersimpan saat pertama kali mount.
   useEffect(() => {
@@ -152,6 +157,15 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
       } else if (saved === "true") {
         enabledRef.current = true;
         setEnabledState(true);
+      }
+
+      const rawVolume = localStorage.getItem(VOLUME_STORAGE_KEY);
+      if (rawVolume !== null && rawVolume !== "") {
+        const savedVolume = Number(rawVolume);
+        if (Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 1) {
+          volumeRef.current = savedVolume;
+          setVolumeState(savedVolume);
+        }
       }
     } catch {
       // abaikan error storage
@@ -172,13 +186,24 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     setEnabled(!enabledRef.current);
   }, [setEnabled]);
 
+  const setVolume = useCallback((value: number) => {
+    const clamped = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 1));
+    volumeRef.current = clamped;
+    setVolumeState(clamped);
+    try {
+      localStorage.setItem(VOLUME_STORAGE_KEY, String(clamped));
+    } catch {
+      // abaikan error storage
+    }
+  }, []);
+
   const play = useCallback((type: SoundType) => {
     if (!enabledRef.current) return;
-    playSound(type);
+    playSound(type, volumeRef.current);
   }, []);
 
   return (
-    <SoundContext.Provider value={{ enabled, setEnabled, toggle, play }}>
+    <SoundContext.Provider value={{ enabled, setEnabled, toggle, volume, setVolume, play }}>
       {children}
     </SoundContext.Provider>
   );

@@ -1803,6 +1803,13 @@ function TabTema() {
         </button>
       </div>
 
+      <Link
+        href="/pengaturan"
+        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1675D1] dark:text-[#398FE5] hover:underline -mt-2"
+      >
+        Atur volume dan uji suara di Pengaturan Suara →
+      </Link>
+
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-4">
         <div>
           <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-sm">Warna aksen aplikasi</h3>

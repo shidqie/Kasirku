@@ -27,6 +27,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/owner/promo": "Aturan Promo",
   "/owner/activity-log": "Log Kontrol",
   "/owner/pengaturan": "Pengaturan",
+  "/pengaturan": "Pengaturan",
   "/owner/laporan": "Laporan",
   "/owner/produk-terlaris": "Produk Terlaris",
   "/owner/go-live": "Checklist Go-Live",

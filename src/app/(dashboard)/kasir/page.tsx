@@ -49,6 +49,7 @@ import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { NumberInput } from "@/components/shared/NumberInput";
 import { useToast } from "@/components/shared/ToastProvider";
+import { useSound } from "@/components/shared/SoundProvider";
 
 interface SatuanItem {
   id: string;
@@ -181,6 +182,7 @@ function QtyStepperInput({
 
 export default function KasirPOSPage() {
   const toast = useToast();
+  const { play: playSound } = useSound();
   const [isClearCartConfirmOpen, setIsClearCartConfirmOpen] = useState(false);
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
   const [products, setProducts] = useState<ProductItem[]>([]);
@@ -376,6 +378,7 @@ export default function KasirPOSPage() {
 
     // Jika stok pas atau sudah melebihi, jangan tambahkan lagi
     if (currentBaseInCart + faktor > stokTersedia) {
+      playSound("error");
       return;
     }
 
@@ -403,6 +406,7 @@ export default function KasirPOSPage() {
         },
       ]);
     }
+    playSound("click");
   };
 
   const handleAddConfiguredProduct = () => {
@@ -452,6 +456,7 @@ export default function KasirPOSPage() {
       ]);
     }
     setConfigProduct(null);
+    playSound("click");
   };
 
   const removeFromCart = (index: number) => setCart(cart.filter((_, i) => i !== index));
@@ -787,8 +792,10 @@ export default function KasirPOSPage() {
       setQuickQrisBuktiKey(null);
       setQuickQrisSecondsLeft(60);
       setIsStrukOpen(true);
+      playSound("cash");
     } catch (err: any) {
       setError(err?.message || "Gagal menyimpan transaksi Quick QRIS");
+      playSound("error");
     } finally {
       setQuickQrisSaving(false);
     }
@@ -802,12 +809,14 @@ export default function KasirPOSPage() {
     setRefillStatus("PENDING");
     setError(null);
     setIsPayModalOpen(true);
+    playSound("click");
   };
 
   const handleCheckout = async (pin?: string) => {
     if (cart.length === 0) return;
     if (refillItems.length > 0 && refillStatus === "PENDING") {
       setError("Harap konfirmasi apakah tabung gas / galon kosong sudah dikembalikan.");
+      playSound("error");
       return;
     }
     setSubmitting(true);
@@ -842,6 +851,7 @@ export default function KasirPOSPage() {
       if (!res.ok) {
         if (data.error && data.error.includes("PIN Pemilik")) {
           setIsPinModalOpen(true);
+          playSound("info");
           setSubmitting(false);
           return;
         }
@@ -895,8 +905,10 @@ export default function KasirPOSPage() {
       setCachedPinOwner(undefined);
       initTransactionSession();
       loadInitialData();
+      playSound("cash");
     } catch (err: any) {
       setError(err.message);
+      playSound("error");
     } finally {
       setSubmitting(false);
     }
