@@ -5,15 +5,21 @@ import { useSearchParams } from "next/navigation";
 import { TableSkeletonRows, DetailPageSkeleton } from "@/components/shared/Skeleton";
 import { PopupAlert } from "@/components/shared/ToastProvider";
 import {
+  Package,
   Plus,
   Pencil,
   Trash2,
   Search,
+  AlertCircle,
+  CheckCircle,
   RefreshCw,
   X,
   Barcode,
   Camera,
+  AlertTriangle,
+  Ban,
   Tag,
+  ListFilter,
   Save,
   FileText,
   TrendingUp,
@@ -49,6 +55,7 @@ import { Pagination } from "@/components/shared/Pagination";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { NumberInput } from "@/components/shared/NumberInput";
 import { DataTable, DataTableContainer, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
+import { TableSearchRow, TableFilterPills } from "@/components/shared/TableToolbar";
 import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
 import { HargaNaikModal } from "@/components/produk/HargaNaikModal";
 import { ImportProdukModal } from "@/components/produk/ImportProdukModal";
@@ -673,6 +680,40 @@ function TabProduk() {
     } finally {
       setSavingInDrawer(false);
     }
+  };
+
+  const openEditModal = (p: ProductItem) => {
+    setEditingProductId(p.id);
+    setNama(p.nama);
+    setMerek(p.merek || "");
+    setMerekTouched(true);
+    setSku(p.sku || "");
+    setKategoriId(p.kategori?.id || "");
+    setBarcode(p.barcode || "");
+    setSatuanDasar(p.satuanDasar);
+    setStokMinimum(Number(p.stokMinimum));
+    setStokKosong(Number(p.stokKosong || 0));
+    setIsRefill(p.isRefill ?? isRefillProduct(p.nama));
+    setAktif(p.aktif !== false);
+    const hasExplicitBuy = p.satuanProduk.some((s) => s.isDefaultBeli);
+    const largestIdx = p.satuanProduk.reduce(
+      (best, cur, i, arr) =>
+        Number(cur.faktorKeDasar) > Number(arr[best].faktorKeDasar) ? i : best,
+      0
+    );
+    setSatuanList(
+      p.satuanProduk.map((s, idx) => ({
+        id: s.id,
+        namaSatuan: s.namaSatuan,
+        faktorKeDasar: Number(s.faktorKeDasar),
+        hargaJual: s.hargaJual,
+        hargaBeli: s.hargaBeli ?? 0,
+        isDefault: s.isDefault,
+        isDefaultBeli: hasExplicitBuy ? Boolean(s.isDefaultBeli) : idx === largestIdx,
+      }))
+    );
+    setError(null);
+    setIsModalOpen(true);
   };
 
   const handleAddSatuanRow = () => {
@@ -1677,59 +1718,82 @@ function TabProduk() {
     <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
       {/* Header & Filter Fixed at Top */}
       <div className="shrink-0">
-        {/* ── Toolbar row: judul + actions sejajar ── */}
-        <div className="pb-4 border-b border-slate-200 dark:border-zinc-800">
-          {/* Baris 1: Judul kiri + tombol kanan */}
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-                  Daftar Produk &amp; Harga
-                </h2>
-                {!loading && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 tabular-nums">
-                    {activeProducts.length.toLocaleString("id-ID")} produk
+        <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                Daftar Produk &amp; Harga
+              </h2>
+              {!loading && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 tabular-nums">
+                  {activeProducts.length.toLocaleString("id-ID")} produk
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+              {costMeta.showCost
+                ? "Kelola produk sembako, SKU, multi-satuan, harga jual/beli, dan stok minimum."
+                : "Kelola produk sembako, SKU, multi-satuan, harga jual, dan ketersediaan stok."}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {canManageProduct && (
+              <button
+                onClick={openCreateModal}
+                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
+              >
+                <span className="hidden sm:inline">Tambah produk</span>
+                <span className="sm:hidden">Tambah</span>
+              </button>
+            )}
+            {!canManageProduct && canPropose && (
+              <button
+                onClick={() => {
+                  setProposalMode("PRODUK_BARU");
+                  setProposalTargetProduct(null);
+                  setProposalInitialBarcode(null);
+                  setProposalDrawerOpen(true);
+                }}
+                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Ajukan produk baru</span>
+                <span className="sm:hidden">Ajukan</span>
+              </button>
+            )}
+            {(canApproveProposal || canPropose) && (
+              <button
+                type="button"
+                onClick={() => setIsReviewProposalOpen(true)}
+                className="h-10 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
+                title={canApproveProposal ? "Tinjau pengajuan kasir" : "Lihat status pengajuan saya"}
+              >
+                <Inbox className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Pengajuan</span>
+                {pendingProposalCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold tabular-nums">
+                    {pendingProposalCount}
                   </span>
                 )}
-              </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                {costMeta.showCost
-                  ? "Kelola produk, SKU, multi-satuan, harga jual/beli, dan stok minimum."
-                  : "Kelola produk, SKU, multi-satuan, harga jual, dan ketersediaan stok."}
-              </p>
-            </div>
-
-            {/* Action buttons — compact */}
-            <div className="flex items-center gap-2 shrink-0">
-              {canManageProduct && (
-                <button
-                  onClick={openCreateModal}
-                  className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
-                >
-                  <span className="hidden sm:inline">Tambah produk</span>
-                  <span className="sm:hidden">Tambah</span>
-                </button>
-              )}
-              {!canManageProduct && canPropose && (
-                <button
-                  onClick={() => {
-                    setProposalMode("PRODUK_BARU");
-                    setProposalTargetProduct(null);
-                    setProposalInitialBarcode(null);
-                    setProposalDrawerOpen(true);
-                  }}
-                  className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-xs cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Ajukan produk</span>
-                  <span className="sm:hidden">Ajukan</span>
-                </button>
-              )}
-              <div className="relative">
+              </button>
+            )}
+            <button
+              onClick={() => {
+                setScannerTarget("SEARCH");
+                setIsScannerOpen(true);
+              }}
+              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs cursor-pointer"
+              title="Scan barcode produk untuk mencari barang"
+            >
+              <Barcode className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Scan barcode</span>
+            </button>
+            <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsDownloadMenuOpen((prev) => !prev)}
-                className="h-9 w-9 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 active:scale-95 rounded-xl transition-all flex items-center justify-center cursor-pointer"
+                className="h-10 w-10 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 active:scale-95 rounded-xl transition-all flex items-center justify-center cursor-pointer"
                 title="Menu lainnya"
                 aria-label="Menu lainnya"
               >
@@ -1742,40 +1806,7 @@ function TabProduk() {
                     className="fixed inset-0 z-30"
                     onClick={() => setIsDownloadMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-1.5 w-64 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg py-1.5 z-40">
-                    {/* Scan barcode */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsDownloadMenuOpen(false);
-                        setScannerTarget("SEARCH");
-                        setIsScannerOpen(true);
-                      }}
-                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
-                    >
-                      <Barcode className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Scan Barcode</span>
-                    </button>
-                    {/* Pengajuan */}
-                    {(canApproveProposal || canPropose) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsDownloadMenuOpen(false);
-                          setIsReviewProposalOpen(true);
-                        }}
-                        className="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
-                      >
-                        <Inbox className="w-3.5 h-3.5 text-slate-500" />
-                        <span>{canApproveProposal ? "Tinjau Pengajuan" : "Status Pengajuan"}</span>
-                        {pendingProposalCount > 0 && (
-                          <span className="ml-auto px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold tabular-nums">
-                            {pendingProposalCount}
-                          </span>
-                        )}
-                      </button>
-                    )}
-                    <div className="my-1 border-t border-slate-100 dark:border-zinc-800" />
+                  <div className="absolute right-0 mt-1.5 w-60 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg py-1.5 z-40">
                     {canManageProduct && (
                       <>
                         <button
@@ -1802,7 +1833,6 @@ function TabProduk() {
                         </button>
                       </>
                     )}
-                    <div className="my-1 border-t border-slate-100 dark:border-zinc-800" />
                     <button
                       type="button"
                       disabled={downloadingPriceList || products.length === 0}
@@ -1871,47 +1901,46 @@ function TabProduk() {
                 </>
               )}
             </div>
-            </div>{/* end div.flex items-center gap-2 shrink-0 */}
-          </div>{/* end div.flex items-center justify-between */}
+          </div>
+        </div>
 
-          {/* Baris 2: Search bar full width + Refresh */}
-          <div className="flex items-center gap-2 mt-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Cari nama, merek, SKU, atau barcode"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
+        {/* Search bar compact + Reload ujung kanan */}
+        <div className="pt-4 flex items-center justify-between gap-4">
+          <div className="relative w-full max-w-xs">
+            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Cari nama, merek, SKU, atau barcode"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
                   setCurrentPage(1);
                 }}
-                className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setCurrentPage(1);
-                  }}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
-                  title="Hapus pencarian"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={fetchData}
-              className="h-8 w-8 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
-              title="Muat ulang"
-              aria-label="Muat ulang"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-500" : ""}`} />
-            </button>
+                className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
+                title="Hapus pencarian"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
+          <button
+            type="button"
+            onClick={fetchData}
+            className="h-8 w-8 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+            title="Muat ulang"
+            aria-label="Muat ulang"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-500" : ""}`} />
+          </button>
         </div>
 
         {/* Category pills horizontal scroll */}
