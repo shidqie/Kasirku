@@ -439,14 +439,19 @@ const ProductCreateForm = forwardRef<CreateProductFormHandle, Props>(function Pr
       : "Tanpa batas waktu";
 
   return (
-    <div className="create-product-form fixed inset-0 z-50 overflow-y-auto bg-white text-[#18181b]">
+    <>
+    <div
+      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs drawer-backdrop"
+      onClick={onCancel}
+    >
       {toast && (
-        <div className="fixed left-1/2 top-3.5 z-[70] -translate-x-1/2 rounded-lg bg-[#18181b] px-[18px] py-2.5 text-[14px] font-medium text-white">
+        <div className="absolute left-1/2 top-3.5 z-[70] -translate-x-1/2 rounded-lg bg-[#18181b] px-[18px] py-2.5 text-[14px] font-medium text-white">
           {toast}
         </div>
       )}
-
-      <div className="mx-auto max-w-[560px] px-5 pb-32 pt-7">
+    </div>
+    <div className="create-product-form drawer-panel fixed inset-y-0 right-0 z-50 w-full max-w-[600px] overflow-y-auto border-l border-[#ececee] bg-white text-[#18181b] shadow-2xl">
+      <div className="mx-auto max-w-[560px] px-5 pb-8 pt-7">
         <h1 className="m-0 text-[22px] font-semibold tracking-[-0.02em]">Tambah Produk Baru</h1>
         <p className="mb-6 mt-1 text-[14px] text-[#8a8a92]">
           Lengkapi informasi produk. Yang bertanda <span className="text-[#c8102e]">*</span> wajib
@@ -1346,7 +1351,7 @@ const ProductCreateForm = forwardRef<CreateProductFormHandle, Props>(function Pr
       </div>
 
       <div
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#ececee] bg-white px-[18px] py-3"
+        className="sticky bottom-0 z-10 border-t border-[#ececee] bg-white px-[18px] py-3"
         style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}
       >
         <div className="mx-auto flex max-w-[560px] items-center justify-between gap-2.5">
@@ -1368,6 +1373,7 @@ const ProductCreateForm = forwardRef<CreateProductFormHandle, Props>(function Pr
         </div>
       </div>
     </div>
+    </>
   );
 });
 
