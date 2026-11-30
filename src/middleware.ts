@@ -36,6 +36,14 @@ interface JwtUser {
   permissions?: string[];
 }
 
+/** Halaman tujuan login hanya boleh dipakai jika perannya memang memiliki akses. */
+function isLandingRouteAllowed(user: JwtUser, landing: string): boolean {
+  if (landing === "/admin") return user.role === "SUPER_ADMIN";
+  if (landing === "/owner/dashboard") return hasAnyPermission(user, ["dashboard:view"]);
+  if (landing === "/kasir") return hasAnyPermission(user, ["kasir:access"]);
+  return true;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -64,10 +72,14 @@ export async function middleware(request: NextRequest) {
 
   // 1. Rute Login
   if (pathname === "/login") {
-    if (user) {
-      return NextResponse.redirect(
-        new URL(getDefaultLandingRoute(user.role), request.url)
-      );
+    // Jangan redirect bawa sesi ke halaman login saat sedang ada pesan error
+    // (misal sesi stale), karena akan berulang login -> dashboard -> login.
+    const hasError = request.nextUrl.searchParams.has("error");
+    if (user && !hasError) {
+      const landing = getDefaultLandingRoute(user.role);
+      if (landing !== "/login" && isLandingRouteAllowed(user, landing)) {
+        return NextResponse.redirect(new URL(landing, request.url));
+      }
     }
     return NextResponse.next();
   }
@@ -91,9 +103,15 @@ export async function middleware(request: NextRequest) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: msg }, { status: 403 });
     }
-    return NextResponse.redirect(
-      new URL(getDefaultLandingRoute(user!.role), request.url)
-    );
+    const landing = getDefaultLandingRoute(user!.role);
+    // Hindari loop: halaman tujuan sama dengan halaman yang ditolak,
+    // atau tujuan yang juga tidak bisa diakses role tersebut.
+    if (landing === pathname || !isLandingRouteAllowed(user!, landing)) {
+      return NextResponse.redirect(
+        new URL(`/login?error=${encodeURIComponent(msg)}`, request.url)
+      );
+    }
+    return NextResponse.redirect(new URL(landing, request.url));
   };
 
   // 3. Rute Super Admin (Platform) — eksklusif SUPER_ADMIN

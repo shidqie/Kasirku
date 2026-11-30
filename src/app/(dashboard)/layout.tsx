@@ -13,7 +13,7 @@ export default async function DashboardLayout({
   const session = await getSession();
 
   if (!session) {
-    redirect("/login");
+    redirect(`/login?error=${encodeURIComponent("Sesi tidak valid. Silakan login kembali.")}`);
   }
 
   const dbUser = await prisma.user.findUnique({
@@ -22,7 +22,7 @@ export default async function DashboardLayout({
   });
 
   if (!dbUser || !dbUser.aktif) {
-    redirect("/login");
+    redirect(`/login?error=${encodeURIComponent("Sesi tidak valid. Silakan login kembali.")}`);
   }
 
   const freshUser = {

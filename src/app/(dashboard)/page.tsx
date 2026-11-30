@@ -5,7 +5,7 @@ export default async function DashboardIndexPage() {
   const session = await getSession();
 
   if (!session) {
-    redirect("/login");
+    redirect(`/login?error=${encodeURIComponent("Sesi tidak valid. Silakan login kembali.")}`);
   }
 
   if (session.role === "OWNER") {
