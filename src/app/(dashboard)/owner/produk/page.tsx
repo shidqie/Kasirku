@@ -39,7 +39,11 @@ import {
   Check,
   RotateCcw,
 } from "lucide-react";
-import { formatPriceRange, type GroupedDisplayItem } from "@/lib/product-grouping";
+import {
+  formatPriceRange,
+  groupProductsForDisplay,
+  type GroupedDisplayItem,
+} from "@/lib/product-grouping";
 import {
   buildToolbarChipCounts,
   CHIP_BARU_UPDATE,
@@ -79,6 +83,10 @@ import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
 import { HargaNaikModal } from "@/components/produk/HargaNaikModal";
 import { ImportProdukModal } from "@/components/produk/ImportProdukModal";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import ProductCreateForm, {
+  type CreateProductFormHandle,
+  type CreateProductPayload,
+} from "@/components/produk/ProductCreateForm";
 
 interface SatuanInput {
   id?: string;
@@ -478,8 +486,12 @@ function TabProduk() {
   const [aktif, setAktif] = useState<boolean>(true);
   const [expandedGroupIds, setExpandedGroupIds] = useState<Record<string, boolean>>({});
   const [actionMenu, setActionMenu] = useState<ProductActionMenu | null>(null);
+  const [saveToast, setSaveToast] = useState<string | null>(null);
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
   const autoExpandedQueryRef = useRef<string | null>(null);
+  const createFormRef = useRef<CreateProductFormHandle>(null);
+  // Produk/grup yang baru dibuat dipaku di baris teratas sampai filter diubah pengguna.
+  const pinnedRef = useRef<GroupedDisplayItem<ProductItem> | null>(null);
 
   const openActionMenu = (
     id: string,
@@ -548,6 +560,7 @@ function TabProduk() {
       }>,
       resetPage = true
     ) => {
+      pinnedRef.current = null;
       const params = new URLSearchParams(searchParams.toString());
       const apply = (key: string, value: string | undefined) => {
         if (value) params.set(key, value);
@@ -586,46 +599,77 @@ function TabProduk() {
     [updateToolbar]
   );
 
-  const fetchData = useCallback(async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams();
-      params.set("q", filters.q);
-      params.set("kategori", filters.kategori);
-      params.set("tab", filters.tab);
-      params.set("mode", filters.mode);
-      params.set("page", String(filters.page));
+  const fetchData = useCallback(
+    async (
+      override?: Partial<typeof filters>,
+      pin?: GroupedDisplayItem<ProductItem> | null
+    ) => {
+      try {
+        setLoading(true);
+        const active = { ...filters, ...(override || {}) };
+        const pinned = pin !== undefined ? pin : pinnedRef.current;
+        const params = new URLSearchParams();
+        params.set("q", active.q);
+        params.set("kategori", active.kategori);
+        params.set("tab", active.tab);
+        params.set("mode", active.mode);
+        params.set("page", String(active.page));
 
-      const [pRes, cRes] = await Promise.all([
-        fetch(`/api/products?${params.toString()}`),
-        fetch("/api/categories"),
-      ]);
+        const [pRes, cRes] = await Promise.all([
+          fetch(`/api/products?${params.toString()}`),
+          fetch("/api/categories"),
+        ]);
 
-      const pData = await pRes.json();
-      const cData = await cRes.json();
+        const pData = await pRes.json();
+        const cData = await cRes.json();
 
-      if (pRes.ok) {
-        setProducts(pData.products || []);
-        setPageGroups(pData.grouped || []);
-        setAllMatched(pData.allMatched || pData.products || []);
-        setSearchMatchedGroupIds(pData.searchMatchedGroupIds || []);
-        setServerCounts(pData.counts || null);
-        setTotalRows(
-          typeof pData.totalRows === "number" ? pData.totalRows : (pData.allMatched || []).length
-        );
-        // Halaman di luar rentang dibatasi server; sinkronkan kembali ke URL.
-        if (typeof pData.page === "number" && pData.page !== filters.page) {
-          setCurrentPage(pData.page);
+        if (pRes.ok) {
+          let nextProducts: ProductItem[] = pData.products || [];
+          let nextGroups: GroupedDisplayItem<ProductItem>[] = pData.grouped || [];
+
+          if (pinned) {
+            const pinnedProducts =
+              pinned.type === "group" ? pinned.variants : [pinned.product];
+            const pinnedIds = new Set(pinnedProducts.map((p) => p.id));
+            nextProducts = [
+              ...pinnedProducts,
+              ...nextProducts.filter((p) => !pinnedIds.has(p.id)),
+            ];
+            nextGroups = [
+              pinned,
+              ...nextGroups.filter((entry) => {
+                const ids =
+                  entry.type === "group"
+                    ? entry.variants.map((v) => v.id)
+                    : [entry.product.id];
+                return !ids.some((id) => pinnedIds.has(id));
+              }),
+            ];
+          }
+
+          setProducts(nextProducts);
+          setPageGroups(nextGroups);
+          setAllMatched(pData.allMatched || pData.products || []);
+          setSearchMatchedGroupIds(pData.searchMatchedGroupIds || []);
+          setServerCounts(pData.counts || null);
+          setTotalRows(
+            typeof pData.totalRows === "number" ? pData.totalRows : (pData.allMatched || []).length
+          );
+          // Halaman di luar rentang dibatasi server; sinkronkan kembali ke URL.
+          if (typeof pData.page === "number" && pData.page !== active.page) {
+            setCurrentPage(pData.page);
+          }
+          if (pData.meta) setCostMeta(pData.meta);
         }
-        if (pData.meta) setCostMeta(pData.meta);
+        if (cRes.ok) setCategories(cData.categories || []);
+      } catch (err: any) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
       }
-      if (cRes.ok) setCategories(cData.categories || []);
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters.q, filters.kategori, filters.tab, filters.mode, filters.page]);
+    },
+    [filters.q, filters.kategori, filters.tab, filters.mode, filters.page, setCurrentPage]
+  );
 
   const fetchProposalCount = () => {
     fetch("/api/proposals?status=MENUNGGU")
@@ -733,6 +777,12 @@ function TabProduk() {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    if (!saveToast) return;
+    const timer = window.setTimeout(() => setSaveToast(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [saveToast]);
 
   // Saat mencari varian, grup induknya ikut terbuka sekali per kata kunci.
   useEffect(() => {
@@ -1770,6 +1820,201 @@ function TabProduk() {
     }
   };
 
+  const skuSequence = async (prefix: string, group = false) => {
+    try {
+      const res = await fetch(
+        `/api/products?search=${encodeURIComponent(prefix)}&includeInactive=true`
+      );
+      const data = await res.json();
+      const list: ProductItem[] = Array.isArray(data?.products) ? data.products : [];
+      const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const pattern = group
+        ? new RegExp(`^${escaped}(\\d+)-`, "i")
+        : new RegExp(`^${escaped}(\\d+)$`, "i");
+      let max = 0;
+      for (const item of list) {
+        const match = pattern.exec(String(item.sku || ""));
+        if (match) max = Math.max(max, Number(match[1]) || 0);
+      }
+      return max + 1;
+    } catch {
+      return 1;
+    }
+  };
+
+  const postWithSkuRetry = async (
+    url: string,
+    baseBody: Record<string, unknown>,
+    buildBody: (sequence: number) => Record<string, unknown>,
+    initialSequence: number
+  ) => {
+    let sequence = initialSequence;
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...baseBody, ...buildBody(sequence) }),
+      });
+      const data = await res.json();
+      if (res.ok) return data;
+      const message = String(data?.error || "Gagal menyimpan produk");
+      if (!/SKU .*sudah digunakan/i.test(message) || attempt === 5) {
+        throw new Error(message);
+      }
+      sequence += 1;
+    }
+    throw new Error("Gagal menyimpan produk");
+  };
+
+  // Ambil entri produk/grup yang baru disimpan untuk dipaku di urutan teratas.
+  // Endpoint lama dipakai supaya tidak mengubah filter/paginasi toolbar.
+  const fetchCreatedEntry = async (searchTerm: string, targetIds: Set<string>) => {
+    if (!searchTerm) return null;
+    try {
+      const res = await fetch(
+        `/api/products?search=${encodeURIComponent(searchTerm)}&includeInactive=true`
+      );
+      if (!res.ok) return null;
+      const data = await res.json();
+      const list: ProductItem[] = (data.products || [])
+        .filter((p: any) => targetIds.has(p.id))
+        .map((p: any) => ({
+          ...p,
+          stokCache: Number(p.stokCache),
+          stokMinimum: Number(p.stokMinimum),
+          satuanProduk: (p.satuanProduk || []).map((s: any) => ({
+            ...s,
+            faktorKeDasar: Number(s.faktorKeDasar),
+            hargaBeli: costMeta.showCost ? s.hargaBeli : 0,
+          })),
+        }));
+      return list.length ? groupProductsForDisplay(list)[0] || null : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const handleCreateSubmit = async (payload: CreateProductPayload) => {
+    if (submitting) return;
+    setSubmitting(true);
+    setError(null);
+    setSuccess(null);
+
+    const tab: ProductTab = payload.aktif ? "semua" : "nonaktif";
+    const neutralFilters = {
+      q: "",
+      kategori: "",
+      tab,
+      mode: "grouped" as ProductViewMode,
+      page: 1,
+    };
+
+    try {
+      if (payload.mode === 1) {
+        const priceByUnit = new Map(payload.harga.map((item) => [item.id, item]));
+        const satuanList = payload.satuanJual.map((row) => {
+          const price = priceByUnit.get(row.id) || { jual: 0, beli: 0 };
+          return {
+            namaSatuan: row.u.toLowerCase(),
+            faktorKeDasar: row.i,
+            hargaJual: Number(price.jual) || 0,
+            ...(costMeta.showCost ? { hargaBeli: Number(price.beli) || 0 } : {}),
+            isDefault: Boolean(row.base),
+            isDefaultBeli: row.u === payload.satuanBeli && row.i === payload.isiBeli,
+          };
+        });
+
+        const baseBody: Record<string, unknown> = {
+          nama: payload.nama,
+          merek: payload.merek || null,
+          kategoriId: payload.kategoriId,
+          barcode: payload.barcode || null,
+          satuanDasar: payload.satuanDasar,
+          stokMinimum: payload.stokMinimum,
+          aktif: payload.aktif,
+          satuanList,
+        };
+
+        const needsManualSku = !payload.kategoriId;
+        const sequence = needsManualSku ? await skuSequence("PRD-LAI-") : 1;
+        const data = needsManualSku
+          ? await postWithSkuRetry(
+              "/api/products",
+              baseBody,
+              (seq) => ({ sku: `PRD-LAI-${String(seq).padStart(3, "0")}` }),
+              sequence
+            )
+          : await postWithSkuRetry("/api/products", baseBody, () => ({}), 1);
+
+        const createdId = data?.product?.id;
+        pinnedRef.current = createdId
+          ? await fetchCreatedEntry(
+              String(data?.product?.sku || ""),
+              new Set([createdId])
+            )
+          : null;
+        setSaveToast("Produk tersimpan");
+      } else {
+        const baseSatuanList = payload.satuanJual.map((row) => ({
+          namaSatuan: row.u.toLowerCase(),
+          faktorKeDasar: row.i,
+          isDefault: Boolean(row.base),
+          isDefaultBeli: row.u === payload.satuanBeli && row.i === payload.isiBeli,
+        }));
+        const baseBody: Record<string, unknown> = {
+          nama: payload.nama,
+          brand: payload.merek || payload.nama,
+          kategoriId: payload.kategoriId,
+        };
+        const sequence = await skuSequence("GRP-", true);
+        const data = await postWithSkuRetry(
+          "/api/product-groups",
+          baseBody,
+          (seq) => ({
+            variants: payload.variants.map((variant, index) => ({
+              sku: `GRP-${String(seq).padStart(3, "0")}-${index + 1}`,
+              variantName: variant.nama,
+              barcode: variant.barcode || null,
+              satuanDasar: payload.satuanDasar,
+              stokMinimum: payload.stokMinimum,
+              stokAwal: variant.stokAwal,
+              satuanList: baseSatuanList.map((unit) => ({
+                ...unit,
+                hargaJual: Number(variant.hargaJual) * unit.faktorKeDasar,
+                ...(costMeta.showCost
+                  ? { hargaBeli: Number(variant.hargaBeli) * unit.faktorKeDasar }
+                  : {}),
+              })),
+            })),
+          }),
+          sequence
+        );
+
+        const groupId = data?.group?.id;
+        const variants = Array.isArray(data?.variants) ? data.variants : [];
+        const firstSku = String(variants[0]?.sku || "");
+        pinnedRef.current = await fetchCreatedEntry(
+          firstSku.replace(/-\d+$/, "-"),
+          new Set(variants.map((v: any) => v.id))
+        );
+        if (groupId) setExpandedGroupIds((prev) => ({ ...prev, [groupId]: true }));
+        setSaveToast(`${payload.variants.length} varian tersimpan`);
+      }
+
+      setIsModalOpen(false);
+      setSearchInput("");
+      router.replace(
+        `${pathname}?tab=${tab}&mode=grouped`,
+        { scroll: false }
+      );
+      await fetchData(neutralFilters, pinnedRef.current);
+    } catch (err: any) {
+      setError(err?.message || "Gagal menyimpan produk");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleDuplicate = async (p: ProductItem) => {
     if (duplicatingId) return;
     setDuplicatingId(p.id);
@@ -2131,7 +2376,7 @@ function TabProduk() {
           </div>
           <button
             type="button"
-            onClick={fetchData}
+            onClick={() => fetchData()}
             className="h-8 w-8 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
             title="Muat ulang"
             aria-label="Muat ulang"
@@ -2272,6 +2517,11 @@ function TabProduk() {
 
         <PopupAlert type="error" message={error} onClear={() => setError(null)} />
         <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
+        {saveToast && (
+          <div className="fixed left-1/2 top-3.5 z-[80] -translate-x-1/2 rounded-lg bg-[#18181b] px-[18px] py-2.5 text-[14px] font-medium text-white">
+            {saveToast}
+          </div>
+        )}
       </div>
 
       {/* Tabel Produk — yang di-scroll adalah halaman, bukan kotak tabel */}
@@ -2518,7 +2768,10 @@ function TabProduk() {
                     }
 
                     const isExpanded = Boolean(expandedGroupIds[entry.group.id]);
-                    const groupSku = `GRP-${String(globalIdx).padStart(3, "0")}`;
+                    const storedGroupCode = entry.variants
+                      .map((variant) => /^(GRP-\d{3})-/.exec(String(variant.sku || ""))?.[1])
+                      .find(Boolean);
+                    const groupSku = storedGroupCode || `GRP-${String(globalIdx).padStart(3, "0")}`;
                     const outOfStockCount = entry.variants.filter((v) => Number(v.stokCache) <= 0).length;
                     const codes = entry.variants
                       .map((v) => v.barcode || v.barcodes?.[0]?.code)
@@ -3385,63 +3638,40 @@ function TabProduk() {
         );
       })()}
 
-      {isModalOpen && (
+      {isModalOpen && !editingProductId && (
+        <ProductCreateForm
+          ref={createFormRef}
+          categories={categories}
+          showCost={costMeta.showCost}
+          submitting={submitting}
+          initialBarcode={barcode}
+          onCancel={() => setIsModalOpen(false)}
+          onSubmit={handleCreateSubmit}
+          onRequestScan={(target, index) => {
+            setScannerTarget(target === "VARIANT" ? "VARIANT_ROW" : target);
+            setVariantScanIdx(target === "VARIANT" ? index ?? null : null);
+            setIsScannerOpen(true);
+          }}
+        />
+      )}
+
+      {isModalOpen && editingProductId && (
         <div
           className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
           onClick={() => setIsModalOpen(false)}
         >
           <div
-            className={`w-full ${!editingProductId && isMultiVariant ? "max-w-lg" : "max-w-md"} h-full bg-white text-slate-900 shadow-xl flex flex-col border-l border-slate-100 select-text drawer-panel transition-all`}
+            className="w-full max-w-md h-full bg-white text-slate-900 shadow-xl flex flex-col border-l border-slate-100 select-text drawer-panel transition-all"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header Minimalist */}
             <div className="flex items-start justify-between px-6 py-5 border-b border-slate-100 shrink-0">
               <div className="pr-3 flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2 mb-0.5">
-                  <span className="text-caption font-mono text-slate-400 tracking-wider">
-                    {editingProductId ? "EDIT PRODUK" : "PRODUK BARU"}
-                  </span>
-                  {!editingProductId && (
-                    <div className="inline-flex items-center gap-3 text-caption font-semibold">
-                      <button
-                        type="button"
-                        onClick={() => setIsMultiVariant(false)}
-                        className={`pb-0.5 transition-colors cursor-pointer ${
-                          !isMultiVariant
-                            ? "text-slate-900 border-b border-slate-900"
-                            : "text-slate-400 hover:text-slate-700"
-                        }`}
-                      >
-                        1 Produk
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsMultiVariant(true)}
-                        className={`pb-0.5 transition-colors cursor-pointer ${
-                          isMultiVariant
-                            ? "text-slate-900 border-b border-slate-900"
-                            : "text-slate-400 hover:text-slate-700"
-                        }`}
-                      >
-                        Multi Varian
-                      </button>
-                    </div>
-                  )}
-                </div>
-                {!editingProductId && isMultiVariant ? (
-                  <input
-                    type="text"
-                    required
-                    value={nama}
-                    onChange={(e) => setNama(e.target.value)}
-                    placeholder="Nama Induk / Merek (mis. Cimory)..."
-                    className="w-full mt-0.5 py-1 font-bold text-title text-slate-900 bg-transparent border-b border-slate-200 focus:outline-none focus:border-slate-900 transition-colors"
-                  />
-                ) : (
-                  <h3 className="text-title font-bold text-slate-900 mt-0.5 leading-snug truncate">
-                    {nama.trim() || (editingProductId ? "Edit Produk" : "Tambah Produk Baru")}
-                  </h3>
-                )}
+                <span className="text-caption font-mono text-slate-400 tracking-wider">
+                  EDIT PRODUK
+                </span>
+                <h3 className="text-title font-bold text-slate-900 mt-0.5 leading-snug truncate">
+                  {nama.trim() || "Edit Produk"}
+                </h3>
               </div>
               <button
                 type="button"
@@ -3453,238 +3683,15 @@ function TabProduk() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-body">
-              {!editingProductId && isMultiVariant ? (
-                <>
-                  <div>
-                    <div className="flex items-center justify-between mb-2.5">
-                      <h4 className="text-caption font-semibold uppercase tracking-wider text-slate-400">
-                        Daftar Produk
-                      </h4>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setVariantRows((prev) => [
-                            ...prev,
-                            { nama: "", barcode: "", hargaJual: 0, hargaBeli: 0, stokAwal: 0 },
-                          ])
-                        }
-                        className="text-caption font-semibold text-[#F0090F] hover:underline flex items-center gap-1 cursor-pointer focus:outline-none"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Tambah baris</span>
-                      </button>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
-                      <table className="w-full text-left text-caption border-collapse">
-                        <thead className="text-slate-500 border-b border-slate-200 bg-slate-50/70">
-                          <tr className="divide-x divide-slate-200">
-                            <th className="py-2 px-2.5 font-semibold">Nama</th>
-                            <th className="py-2 px-2.5 font-semibold w-28">Barcode</th>
-                            {costMeta.showCost && (
-                              <th className="py-2 px-2 font-semibold text-right w-20">Beli</th>
-                            )}
-                            <th className="py-2 px-2 font-semibold text-right w-20">Jual</th>
-                            <th className="py-2 px-2 font-semibold text-right w-14">Stok</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 text-slate-700">
-                          {variantRows.map((row, idx) => (
-                            <tr key={idx} className="group divide-x divide-slate-200">
-                              <td className="p-0">
-                                <input
-                                  type="text"
-                                  value={row.nama}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    setVariantRows((prev) =>
-                                      prev.map((r, i) => (i === idx ? { ...r, nama: val } : r))
-                                    );
-                                  }}
-                                  placeholder="Nama produk..."
-                                  className="w-full h-9 px-2.5 bg-transparent text-caption font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-blue-50/30"
-                                />
-                              </td>
-                              <td className="p-0 relative">
-                                <div className="flex items-center h-9">
-                                  <input
-                                    type="text"
-                                    value={row.barcode}
-                                    onChange={(e) => {
-                                      const val = e.target.value;
-                                      setVariantRows((prev) =>
-                                        prev.map((r, i) => (i === idx ? { ...r, barcode: val } : r))
-                                      );
-                                    }}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter") {
-                                        e.preventDefault();
-                                        if (idx === variantRows.length - 1) {
-                                          setVariantRows((prev) => [
-                                            ...prev,
-                                            { nama: "", barcode: "", hargaJual: 0, hargaBeli: 0, stokAwal: 0 },
-                                          ]);
-                                        }
-                                      }
-                                    }}
-                                    placeholder="scan barcode"
-                                    className="w-full h-full px-2 bg-transparent text-caption font-mono text-slate-900 placeholder:text-rose-500/80 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-rose-500 focus:bg-rose-50/20"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setVariantScanIdx(idx);
-                                      setScannerTarget("VARIANT_ROW");
-                                      setIsScannerOpen(true);
-                                    }}
-                                    className="absolute right-1 p-1 text-slate-300 hover:text-slate-600 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
-                                    title="Scan kamera"
-                                  >
-                                    <Camera className="w-3 h-3" />
-                                  </button>
-                                </div>
-                              </td>
-                              {costMeta.showCost && (
-                                <td className="p-0">
-                                  <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    placeholder="0"
-                                    value={row.hargaBeli ? row.hargaBeli.toLocaleString("id-ID") : ""}
-                                    onChange={(e) => {
-                                      const digits = e.target.value.replace(/\D/g, "");
-                                      const num = digits ? parseInt(digits, 10) : 0;
-                                      setVariantRows((prev) =>
-                                        prev.map((r, i) => (i === idx ? { ...r, hargaBeli: num } : r))
-                                      );
-                                    }}
-                                    className="w-full h-9 px-2 bg-transparent text-caption font-medium text-right text-slate-700 placeholder:text-slate-400 focus:outline-none focus:bg-blue-50/30 tabular-nums"
-                                  />
-                                </td>
-                              )}
-                              <td className="p-0">
-                                <input
-                                  type="text"
-                                  inputMode="numeric"
-                                  placeholder="0"
-                                  value={row.hargaJual ? row.hargaJual.toLocaleString("id-ID") : ""}
-                                  onChange={(e) => {
-                                    const digits = e.target.value.replace(/\D/g, "");
-                                    const num = digits ? parseInt(digits, 10) : 0;
-                                    setVariantRows((prev) =>
-                                      prev.map((r, i) => (i === idx ? { ...r, hargaJual: num } : r))
-                                    );
-                                  }}
-                                  className="w-full h-9 px-2 bg-transparent text-caption font-semibold text-right text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-blue-50/30 tabular-nums"
-                                />
-                              </td>
-                              <td className="p-0 relative">
-                                <NumberInput
-                                  min={0}
-                                  emptyFallback={0}
-                                  value={row.stokAwal}
-                                  onChange={(val) =>
-                                    setVariantRows((prev) =>
-                                      prev.map((r, i) => (i === idx ? { ...r, stokAwal: val } : r))
-                                    )
-                                  }
-                                  className="w-full h-9 px-2.5 bg-transparent text-caption font-semibold text-right text-slate-900 focus:outline-none focus:bg-blue-50/30 tabular-nums"
-                                />
-                                {variantRows.length > 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setVariantRows((prev) => prev.filter((_, i) => i !== idx))
-                                    }
-                                    className="absolute left-0.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-300 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                                    title="Hapus baris"
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-
-                  <div className="divide-y divide-slate-100">
-                    <div className="flex items-center justify-between py-2.5">
-                      <span className="text-slate-400 text-caption">Stok minimum</span>
-                      <NumberInput
-                        min={0}
-                        emptyFallback={0}
-                        value={stokMinimum}
-                        onChange={setStokMinimum}
-                        className="text-caption font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-20 text-right focus:outline-none focus:border-slate-900"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between py-2.5">
-                      <span className="text-slate-400 text-caption">Satuan dasar</span>
-                      <input
-                        type="text"
-                        required
-                        list="preset-satuan-dasar"
-                        value={satuanDasar}
-                        onChange={(e) => setSatuanDasar(e.target.value)}
-                        placeholder="Satuan dasar"
-                        className="text-caption font-medium py-0.5 bg-transparent border-b border-slate-200 text-slate-900 w-28 text-right focus:outline-none focus:border-slate-900"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between py-2.5">
-                      <span className="text-slate-400 text-caption">Kategori</span>
-                      <div className="flex justify-end">
-                        <Dropdown
-                          variant="underline"
-                          ariaLabel="Pilih kategori produk"
-                          value={kategoriId}
-                          onChange={setKategoriId}
-                          placeholder="-- Pilih Kategori --"
-                          searchPlaceholder="Cari kategori..."
-                          align="right"
-                          className="!w-auto"
-                          options={[
-                            { value: "", label: "-- Pilih Kategori --" },
-                            ...categories.map((c) => ({ value: c.id, label: c.nama })),
-                          ]}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setIsModalOpen(false)}
-                      className="flex-1 h-11 rounded-xl font-bold text-caption text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all flex items-center justify-center active:scale-95 cursor-pointer"
-                    >
-                      Batal
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="flex-[2] h-11 rounded-xl font-bold text-caption text-white transition-all shadow-sm flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 cursor-pointer"
-                      style={{ background: "var(--primary)" }}
-                    >
-                      <Save className="w-4 h-4" />
-                      <span>
-                        {submitting
-                          ? "Menyimpan..."
-                          : `Simpan ${variantRows.filter((r) => r.nama.trim()).length || variantRows.length} Varian`}
-                      </span>
-                    </button>
-                  </div>
-                </>
-              ) : (
-                renderStructuredProductFormFields({
-                  mode: editingProductId ? "EDIT" : "CREATE",
-                  onCancel: () => setIsModalOpen(false),
-                  isSubmitting: submitting,
-                })
-              )}
+            <form
+              onSubmit={handleSubmit}
+              className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-body"
+            >
+              {renderStructuredProductFormFields({
+                mode: "EDIT",
+                onCancel: () => setIsModalOpen(false),
+                isSubmitting: submitting,
+              })}
             </form>
           </div>
         </div>
@@ -3743,13 +3750,11 @@ function TabProduk() {
           } else if (scannerTarget === "VARIANT_ROW" && variantScanIdx !== null) {
             const parsed = parseScan(cleanCode);
             const finalCode = parsed.type === "product" ? parsed.code : cleanCode;
-            setVariantRows((prev) =>
-              prev.map((r, i) => (i === variantScanIdx ? { ...r, barcode: finalCode } : r))
-            );
+            createFormRef.current?.setVariantBarcode(variantScanIdx, finalCode);
             setVariantScanIdx(null);
             setIsScannerOpen(false);
           } else if (scannerTarget === "FORM") {
-            setBarcode(cleanCode);
+            createFormRef.current?.setBarcode(cleanCode);
             setIsScannerOpen(false);
           } else {
             // Cek apakah barcode sudah terdaftar di daftar produk

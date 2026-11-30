@@ -629,6 +629,22 @@ img {
   --tw-ring-shadow: 0 0 #0000 !important;
 }
 
+/* Form Tambah Produk Baru mengikuti prototype: fokus hanya garis bawah hitam. */
+.create-product-form input:disabled {
+  color: #8a8a92;
+}
+
+.create-product-form input:focus-visible,
+.create-product-form select:focus-visible,
+.create-product-form input:focus,
+.create-product-form select:focus,
+.create-product-form input.border-b:focus {
+  outline: none !important;
+  border-color: #18181b !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+
 .produk-table {
   display: block;
   width: 100%;
