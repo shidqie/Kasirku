@@ -619,3 +619,168 @@ img {
 
 
 
+
+/* Daftar Produk & Harga — mengikuti prototype Daftar_Produk.html */
+.produk-page :focus-visible,
+.produk-action-menu :focus-visible {
+  outline: 2px solid #000 !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+
+.produk-table {
+  display: block;
+  width: 100%;
+  border-collapse: collapse;
+}
+.produk-table thead,
+.produk-table tbody {
+  display: block;
+}
+thead.produk-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}
+.produk-header-row,
+.produk-row {
+  display: grid;
+  grid-template-columns: var(--produk-cols);
+  column-gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  padding: 6px 0 6px 8px;
+  border-bottom: 1px solid #eceef1;
+  background: #fff;
+}
+.produk-header-row {
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  border-bottom-color: #d9dce1;
+}
+.produk-header-row > th,
+.produk-row > td {
+  min-width: 0;
+  padding: 0;
+}
+.produk-row.produk-variant {
+  min-height: 56px;
+  background: #fafafa;
+  box-shadow: inset 3px 0 0 #d9dce1;
+}
+.produk-variant .produk-col-nama > div {
+  padding-left: 12px;
+}
+
+.produk-toggle,
+.produk-action-button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: #6b7280;
+}
+.produk-toggle:hover,
+.produk-action-button:hover,
+.produk-action-button.is-open {
+  background: #f3f4f6;
+  color: #111;
+}
+.produk-toggle svg {
+  transition: transform 0.15s;
+}
+
+.produk-action-menu {
+  position: fixed;
+  z-index: 1000;
+  background: #fff;
+  border: 1px solid #d9dce1;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  padding: 4px;
+  min-width: 140px;
+  text-align: left;
+}
+.produk-menu-item {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #374151;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.produk-menu-item:hover:not(:disabled),
+.produk-menu-item:focus-visible {
+  background: #f3f4f6;
+}
+.produk-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.produk-menu-danger {
+  color: #b42318;
+}
+
+/* Tablet: sembunyikan Kategori, tanpa scroll horizontal */
+@media (max-width: 1199px) {
+  .produk-header-row,
+  .produk-row {
+    grid-template-columns: var(--produk-cols-tablet);
+  }
+  .produk-col-kat {
+    display: none;
+  }
+}
+
+/* Layar sempit: tiap baris jadi kartu ringkas */
+@media (max-width: 760px) {
+  .produk-header,
+  .produk-header-row {
+    display: none;
+  }
+  .produk-row {
+    grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) 44px;
+    grid-template-areas:
+      "tog name name act"
+      "tog sku bc act"
+      "tog price stok act";
+    row-gap: 6px;
+    column-gap: 8px;
+    min-height: 0;
+    padding: 12px 0 12px 4px;
+    align-items: start;
+  }
+  .produk-col-tog { grid-area: tog; }
+  .produk-col-sku { grid-area: sku; font-size: 12px; }
+  .produk-col-bc { grid-area: bc; font-size: 12px; text-align: right; }
+  .produk-col-nama { grid-area: name; }
+  .produk-col-price { grid-area: price; text-align: left; }
+  .produk-col-price > div { align-items: flex-start; }
+  .produk-col-stok { grid-area: stok; }
+  .produk-col-stok::before {
+    content: "Stok ";
+    font-weight: 400;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .produk-col-act { grid-area: act; }
+  .produk-col-kat,
+  .produk-col-cost { display: none; }
+  .produk-variant .produk-col-nama > div { padding-left: 0; }
+}

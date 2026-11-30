@@ -15,12 +15,20 @@ const ALIGN_CLASS = {
 export function DataTableContainer({
   children,
   className,
+  scrollable = true,
 }: {
   children: React.ReactNode;
   className?: string;
+  /** Set false jika halaman yang harus di-scroll (header sticky perlu ini). */
+  scrollable?: boolean;
 }) {
   return (
-    <div className={cn("flex-1 min-h-0 overflow-auto", className)}>
+    <div
+      className={cn(
+        scrollable ? "flex-1 min-h-0 overflow-auto" : "overflow-visible",
+        className
+      )}
+    >
       {children}
     </div>
   );

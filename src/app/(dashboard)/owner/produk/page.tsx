@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { TableSkeletonRows, DetailPageSkeleton } from "@/components/shared/Skeleton";
 import { PopupAlert } from "@/components/shared/ToastProvider";
@@ -357,6 +358,38 @@ function MerekCombobox({
   );
 }
 
+/** Harga satuan dasar (eceran) — dipakai untuk rentang harga grup. */
+function getBaseSellPrice(p: Pick<ProductItem, "satuanProduk">): number {
+  if (!p.satuanProduk || p.satuanProduk.length === 0) return 0;
+  const base = p.satuanProduk.reduce((prev, cur) =>
+    Number(cur.faktorKeDasar) <= Number(prev.faktorKeDasar) ? cur : prev,
+    p.satuanProduk[0]
+  );
+  return Number(base?.hargaJual ?? 0);
+}
+
+/** Rentang harga yang mengabaikan harga 0; "-" jika semuanya 0. */
+function formatNonZeroPriceRange(values: number[]): string {
+  const prices = values
+    .map((n) => Math.round(Number(n) || 0))
+    .filter((n) => n > 0);
+  if (prices.length === 0) return "-";
+  const lo = Math.min(...prices);
+  const hi = Math.max(...prices);
+  return lo === hi ? formatRupiah(lo) : `${formatRupiah(lo)} – ${formatRupiah(hi)}`;
+}
+
+interface ProductActionMenu {
+  id: string;
+  top: number;
+  right: number;
+  disabled: { edit: boolean; hapus: boolean; duplikat: boolean };
+  onDetail: () => void;
+  onEdit: () => void;
+  onHapus: () => void;
+  onDuplikat: () => void;
+}
+
 function TabProduk() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [pageGroups, setPageGroups] = useState<GroupedDisplayItem<ProductItem>[]>([]);
@@ -444,14 +477,55 @@ function TabProduk() {
   const [isRefill, setIsRefill] = useState<boolean>(false);
   const [aktif, setAktif] = useState<boolean>(true);
   const [expandedGroupIds, setExpandedGroupIds] = useState<Record<string, boolean>>({});
-  const [openActionMenuId, setOpenActionMenuId] = useState<string | null>(null);
+  const [actionMenu, setActionMenu] = useState<ProductActionMenu | null>(null);
+  const actionMenuRef = useRef<HTMLDivElement | null>(null);
+  const autoExpandedQueryRef = useRef<string | null>(null);
+
+  const openActionMenu = (
+    id: string,
+    button: HTMLButtonElement,
+    actions: Omit<ProductActionMenu, "id" | "top" | "right">
+  ) => {
+    const rect = button.getBoundingClientRect();
+    setActionMenu((prev) =>
+      prev?.id === id
+        ? null
+        : {
+            id,
+            top: rect.bottom + 4,
+            right: window.innerWidth - rect.right,
+            ...actions,
+          }
+    );
+  };
+
+  // Menu adalah popover fixed: hitung ulang tinggi aslinya agar tidak terpotong viewport.
+  useLayoutEffect(() => {
+    if (!actionMenu || !actionMenuRef.current) return;
+    const maxTop = window.innerHeight - actionMenuRef.current.offsetHeight - 8;
+    const nextTop = Math.max(8, Math.min(actionMenu.top, maxTop));
+    if (nextTop !== actionMenu.top) {
+      setActionMenu((prev) => (prev ? { ...prev, top: nextTop } : prev));
+    }
+  }, [actionMenu]);
 
   useEffect(() => {
-    if (!openActionMenuId) return;
-    const handleClose = () => setOpenActionMenuId(null);
-    window.addEventListener("click", handleClose);
-    return () => window.removeEventListener("click", handleClose);
-  }, [openActionMenuId]);
+    if (!actionMenu) return;
+    const close = () => setActionMenu(null);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("click", close);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("click", close);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [actionMenu]);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pendingTabFocus = useRef<number | null>(null);
   const [isVariantGroupOpen, setIsVariantGroupOpen] = useState(false);
@@ -660,9 +734,14 @@ function TabProduk() {
     fetchData();
   }, [fetchData]);
 
-  // Saat mencari varian, grup induknya ikut terbuka.
+  // Saat mencari varian, grup induknya ikut terbuka sekali per kata kunci.
   useEffect(() => {
-    if (!filters.q || searchMatchedGroupIds.length === 0) return;
+    if (!filters.q || searchMatchedGroupIds.length === 0) {
+      autoExpandedQueryRef.current = null;
+      return;
+    }
+    if (autoExpandedQueryRef.current === filters.q) return;
+    autoExpandedQueryRef.current = filters.q;
     setExpandedGroupIds((prev) => {
       const next = { ...prev };
       for (const id of searchMatchedGroupIds) next[id] = true;
@@ -1814,7 +1893,7 @@ function TabProduk() {
   const filteredProducts = allMatched;
 
   return (
-    <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
+    <div className="produk-page w-full flex flex-col select-none">
       {/* Header & Filter Fixed at Top */}
       <div className="shrink-0">
         <div className="pb-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
@@ -2195,19 +2274,35 @@ function TabProduk() {
         <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
       </div>
 
-      {/* Tabel Produk Minimalist (Scrollable Internal, Sticky Header) */}
-      <DataTableContainer>
-        <DataTable>
-            <DataTableHeader>
-              <tr>
-                <DataTableHead className="w-8" />
-                <DataTableHead>SKU</DataTableHead>
-                <DataTableHead>Barcode</DataTableHead>
-                <DataTableHead>Nama Produk</DataTableHead>
-                {costMeta.showCost && <DataTableHead align="right">Harga Beli</DataTableHead>}
-                <DataTableHead align="right">Harga Eceran</DataTableHead>
-                <DataTableHead align="right">Stok</DataTableHead>
-                <DataTableHead align="center" className="w-12">Aksi</DataTableHead>
+      {/* Tabel Produk — yang di-scroll adalah halaman, bukan kotak tabel */}
+      <div
+        className="produk-table-cols"
+        style={
+          {
+            "--produk-cols": costMeta.showCost
+              ? "32px 112px 130px minmax(300px,1fr) 130px 140px 190px 90px 64px"
+              : "32px 112px 130px minmax(300px,1fr) 130px 190px 90px 64px",
+            "--produk-cols-tablet": costMeta.showCost
+              ? "32px 104px 124px minmax(180px,1fr) 140px 160px 84px 56px"
+              : "32px 104px 124px minmax(180px,1fr) 160px 84px 56px",
+          } as React.CSSProperties
+        }
+      >
+        <DataTableContainer scrollable={false}>
+          <DataTable className="produk-table">
+            <DataTableHeader className="produk-header">
+              <tr className="produk-header-row">
+                <DataTableHead className="produk-col-tog" />
+                <DataTableHead className="produk-col-sku">SKU</DataTableHead>
+                <DataTableHead className="produk-col-bc">Barcode</DataTableHead>
+                <DataTableHead className="produk-col-nama">Nama Produk</DataTableHead>
+                <DataTableHead className="produk-col-kat">Kategori</DataTableHead>
+                {costMeta.showCost && (
+                  <DataTableHead align="right" className="produk-col-cost">Harga Beli</DataTableHead>
+                )}
+                <DataTableHead align="right" className="produk-col-price">Harga Eceran</DataTableHead>
+                <DataTableHead align="right" className="produk-col-stok">Stok</DataTableHead>
+                <DataTableHead align="center" className="produk-col-act">Aksi</DataTableHead>
               </tr>
             </DataTableHeader>
             <DataTableBody>
@@ -2253,29 +2348,27 @@ function TabProduk() {
                     return (
                       <tr
                         key={p.id}
-                        className={`transition-colors duration-150 ${
-                          isVariantChild
-                            ? "bg-slate-50/50 dark:bg-zinc-900/40 hover:bg-slate-100/70 dark:hover:bg-zinc-800/60"
-                            : "hover:bg-slate-50/90 dark:hover:bg-zinc-800/60"
+                        className={`produk-row transition-colors duration-150 ${
+                          isVariantChild ? "produk-variant" : ""
                         }`}
                       >
-                        <td className="py-3 px-2 w-8" />
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <span className={`text-caption font-mono ${isVariantChild ? "text-slate-400 dark:text-zinc-500 pl-2" : "text-slate-500 dark:text-zinc-400"}`}>
+                        <td className="produk-col-tog" />
+                        <td className="produk-col-sku whitespace-nowrap">
+                          <span className={`text-caption font-mono ${isVariantChild ? "text-slate-400 dark:text-zinc-500" : "text-slate-500 dark:text-zinc-400"}`}>
                             {displaySku}
                           </span>
                         </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
+                        <td className="produk-col-bc whitespace-nowrap">
                           <span className={`text-caption font-mono ${displayBarcode ? "text-slate-700 dark:text-zinc-300" : "text-slate-300 dark:text-zinc-600"}`}>
                             {displayBarcode || "-"}
                           </span>
                         </td>
-                        <td className="py-3 px-4 min-w-[200px]">
+                        <td className="produk-col-nama">
                           <div className={`flex flex-col gap-0.5 ${isVariantChild ? "pl-3" : ""}`}>
                             <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body leading-tight">
                               {p.nama}
                             </span>
-                            {(p.penyesuaianHarga || p.isBaru || (!p.isBaru && p.isDiperbarui) || p.hargaNaik || p.aktif === false) && (
+                            {!isVariantChild && (p.penyesuaianHarga || p.isBaru) && (
                               <div className="flex items-center gap-2 flex-wrap text-micro font-medium">
                                 {p.penyesuaianHarga && (
                                   <span className="text-violet-600 dark:text-violet-400">Penyesuaian Harga</span>
@@ -2283,21 +2376,15 @@ function TabProduk() {
                                 {p.isBaru && (
                                   <span className="text-emerald-600 dark:text-emerald-400">Baru</span>
                                 )}
-                                {!p.isBaru && p.isDiperbarui && (
-                                  <span className="text-blue-600 dark:text-blue-400">Update</span>
-                                )}
-                                {p.hargaNaik && (
-                                  <span className="text-amber-600 dark:text-amber-400">Harga Naik</span>
-                                )}
-                                {p.aktif === false && (
-                                  <span className="text-slate-400 dark:text-zinc-500">Nonaktif</span>
-                                )}
                               </div>
                             )}
                           </div>
                         </td>
+                        <td className="produk-col-kat text-caption text-slate-500 dark:text-zinc-400">
+                          {p.kategori?.nama || p.group?.kategori?.nama || "-"}
+                        </td>
                         {costMeta.showCost && (
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <td className="produk-col-cost text-right whitespace-nowrap">
                             <div className="flex flex-col items-end">
                               <span className="text-caption font-medium text-slate-700 dark:text-zinc-300 tabular-nums">
                                 {typeof hargaBeliEceran === "number" ? formatRupiah(hargaBeliEceran) : "-"}
@@ -2316,26 +2403,38 @@ function TabProduk() {
                             </div>
                           </td>
                         )}
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <td className="produk-col-price text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
-                            <span className="text-body font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
-                              {formatRupiah(hargaEceran)}
+                            <span className={`text-body font-semibold tabular-nums ${
+                              hargaEceran > 0 ? "text-slate-900 dark:text-zinc-100" : "text-[#b42318]"
+                            }`}>
+                              {hargaEceran > 0 ? formatRupiah(hargaEceran) : "Belum diisi"}
                             </span>
                             {satuanGrosir && (
-                              <span className="text-micro text-slate-400 tabular-nums">
-                                {satuanGrosir.namaSatuan}{Number(satuanGrosir.faktorKeDasar) > 1 ? ` isi ${Number(satuanGrosir.faktorKeDasar)}` : ""}: {formatRupiah(satuanGrosir.hargaJual)}
+                              <span className="text-[12px] text-slate-400 tabular-nums">
+                                {Number(satuanGrosir.hargaJual) > 0
+                                  ? `${satuanGrosir.namaSatuan}${
+                                      Number(satuanGrosir.faktorKeDasar) > 1
+                                        ? ` isi ${Number(satuanGrosir.faktorKeDasar)}`
+                                        : ""
+                                    }: ${formatRupiah(Number(satuanGrosir.hargaJual))}`
+                                  : `${satuanGrosir.namaSatuan}: belum diisi`}
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <td className="produk-col-stok text-right whitespace-nowrap">
                           <span className={`text-body font-semibold tabular-nums ${
-                            isHabis ? "text-rose-600" : isMenipis ? "text-amber-600" : "text-slate-900 dark:text-zinc-100"
+                            isHabis
+                              ? "text-[#b42318]"
+                              : isMenipis
+                              ? "text-amber-600"
+                              : "text-slate-900 dark:text-zinc-100"
                           }`}>
                             {(p.isRefill ?? isRefillProduct(p.nama)) ? `Terisi: ${formatDecimal(stok)}` : formatDecimal(stok)}
                           </span>
                           {(p.isRefill ?? isRefillProduct(p.nama)) && (
-                            <div className="text-micro text-slate-400 dark:text-zinc-500 tabular-nums mt-0.5 space-y-0.5">
+                            <div className="text-[12px] text-slate-400 dark:text-zinc-500 tabular-nums mt-0.5 space-y-0.5">
                               <div>
                                 Kosong: <span className="font-semibold text-slate-600 dark:text-zinc-300">{formatDecimal(Number(p.stokKosong ?? 0))}</span>
                               </div>
@@ -2345,121 +2444,53 @@ function TabProduk() {
                             </div>
                           )}
                           {konversiStokDisplay !== null && (
-                            <div className="text-micro text-slate-400 font-normal mt-0.5 tabular-nums">
-                              ≈ {konversiStokDisplay} {satuanGrosir?.namaSatuan}
+                            <div className="text-[12px] text-slate-400 font-normal mt-0.5 tabular-nums">
+                              ≈ {konversiStokDisplay} {satuanGrosir?.namaSatuan?.toLowerCase()}
                             </div>
                           )}
                         </td>
-                        <td className="py-3 px-3 text-center whitespace-nowrap relative">
+                        <td className="produk-col-act text-center whitespace-nowrap">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setOpenActionMenuId((prev) => (prev === p.id ? null : p.id));
-                            }}
-                            className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer ${
-                              openActionMenuId === p.id
-                                ? "bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
-                                : "text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-zinc-800"
-                            }`}
-                            aria-label="Menu aksi"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
-                          {openActionMenuId === p.id && (
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-4 top-11 z-30 w-40 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg py-1.5 text-left"
-                            >
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenActionMenuId(null);
+                              const archived = filters.tab === "nonaktif";
+                              openActionMenu(p.id, e.currentTarget, {
+                                disabled: {
+                                  edit: !canEditPrice && !canPropose,
+                                  hapus: !canManageProduct,
+                                  duplikat: !canManageProduct,
+                                },
+                                onDetail: () => {
                                   setDetailProduct({ product: p, idBarang: displaySku });
-                                }}
-                                className="w-full px-3.5 py-2 text-body text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                              >
-                                Detail
-                              </button>
-                              {canEditPrice && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenActionMenuId(null);
+                                },
+                                onEdit: () => {
+                                  if (canEditPrice) {
                                     setDetailProduct({ product: p, idBarang: displaySku });
                                     openEditInDrawer(p);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-body text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                                >
-                                  Edit
-                                </button>
-                              )}
-                              {!canEditPrice && canPropose && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenActionMenuId(null);
+                                  } else if (canPropose) {
                                     setProposalMode("UBAH_HARGA");
                                     setProposalTargetProduct(p);
                                     setProposalInitialBarcode(null);
                                     setProposalDrawerOpen(true);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-body text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                                >
-                                  Ajukan harga
-                                </button>
-                              )}
-                              {canManageProduct && filters.tab === "nonaktif" ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    disabled={restoringId === p.id}
-                                    onClick={() => {
-                                      setOpenActionMenuId(null);
-                                      handleRestore(p);
-                                    }}
-                                    className="w-full px-3.5 py-2 text-body text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer disabled:opacity-40"
-                                  >
-                                    Aktifkan
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenActionMenuId(null);
-                                      setPermanentDeleteTarget(p);
-                                    }}
-                                    className="w-full px-3.5 py-2 text-body text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                                  >
-                                    Hapus permanen
-                                  </button>
-                                </>
-                              ) : canManageProduct ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    disabled={duplicatingId === p.id}
-                                    onClick={() => {
-                                      setOpenActionMenuId(null);
-                                      handleDuplicate(p);
-                                    }}
-                                    className="w-full px-3.5 py-2 text-body text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-40"
-                                  >
-                                    Duplikat
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenActionMenuId(null);
-                                      handleDelete(p);
-                                    }}
-                                    className="w-full px-3.5 py-2 text-body text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                                  >
-                                    Hapus
-                                  </button>
-                                </>
-                              ) : null}
-                            </div>
-                          )}
+                                  }
+                                },
+                                onHapus: () => {
+                                  if (archived) setPermanentDeleteTarget(p);
+                                  else handleDelete(p);
+                                },
+                                onDuplikat: () => handleDuplicate(p),
+                              });
+                            }}
+                            className={`produk-action-button ${
+                              actionMenu?.id === p.id ? "is-open" : ""
+                            }`}
+                            aria-label="Menu aksi"
+                            aria-haspopup="menu"
+                            aria-expanded={actionMenu?.id === p.id}
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </button>
                         </td>
                       </tr>
                     );
@@ -2493,6 +2524,8 @@ function TabProduk() {
                       .map((v) => v.barcode || v.barcodes?.[0]?.code)
                       .filter((c): c is string => Boolean(c));
 
+                    const groupPrices = entry.variants.map(getBaseSellPrice);
+                    const noPriceCount = groupPrices.filter((n) => n <= 0).length;
                     const grosirEntries = entry.variants
                       .map((v) =>
                         v.satuanProduk.length > 1
@@ -2504,57 +2537,72 @@ function TabProduk() {
                       )
                       .filter((s): s is NonNullable<typeof s> => Boolean(s));
                     const grosirLabel = grosirEntries[0]?.namaSatuan;
-                    const minGrosir = grosirEntries.length ? Math.min(...grosirEntries.map((s) => s.hargaJual)) : 0;
-                    const maxGrosir = grosirEntries.length ? Math.max(...grosirEntries.map((s) => s.hargaJual)) : 0;
+                    const grosirRange = formatNonZeroPriceRange(
+                      grosirEntries.map((s) => s.hargaJual)
+                    );
 
                     const parentRow = (
                       <tr
                         key={`group-${entry.group.id}`}
-                        onClick={() =>
-                          setExpandedGroupIds((prev) => ({
-                            ...prev,
-                            [entry.group.id]: !prev[entry.group.id],
-                          }))
-                        }
-                        className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer"
+                        className="produk-row hover:bg-slate-50/90 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer"
                       >
-                        <td className="py-3 px-2 w-8 text-center">
-                          {isExpanded ? (
-                            <ChevronDown className="w-4 h-4 text-slate-400 mx-auto" />
-                          ) : (
-                            <ChevronRight className="w-4 h-4 text-slate-400 mx-auto" />
-                          )}
+                        <td className="produk-col-tog text-center">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedGroupIds((prev) => ({
+                                ...prev,
+                                [entry.group.id]: !prev[entry.group.id],
+                              }));
+                            }}
+                            className="produk-toggle"
+                            aria-expanded={isExpanded}
+                            aria-label={isExpanded ? "Tutup varian" : "Buka varian"}
+                          >
+                            <ChevronRight
+                              className={`w-4 h-4 text-slate-400 transition-transform duration-150 ${
+                                isExpanded ? "rotate-90" : ""
+                              }`}
+                            />
+                          </button>
                         </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
+                        <td className="produk-col-sku whitespace-nowrap">
                           <span className="text-caption font-mono text-slate-500 dark:text-zinc-400">
                             {groupSku}
                           </span>
                         </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
+                        <td className="produk-col-bc whitespace-nowrap">
                           <span className={`text-caption ${codes.length ? "text-slate-500 dark:text-zinc-400" : "text-slate-300 dark:text-zinc-600"}`}>
                             {codes.length ? `${codes.length} barcode` : "-"}
                           </span>
                         </td>
-                        <td className="py-3 px-4 min-w-[200px]">
+                        <td className="produk-col-nama">
                           <div className="flex flex-col gap-0.5">
                             <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body leading-tight">
                               {entry.group.nama}
                             </span>
-                            <div className="flex items-center gap-2 text-micro">
+                            <div className="flex items-center gap-2 text-[12px]">
                               <span className="text-slate-500 dark:text-zinc-400">
                                 {entry.variantCount} varian
                               </span>
-                              {outOfStockCount > 0 ? (
-                                <span className="text-rose-600 dark:text-rose-400 font-medium">
+                              {outOfStockCount > 0 && (
+                                <span className="text-[#b42318] font-medium">
                                   {outOfStockCount} habis
                                 </span>
-                              ) : entry.hasLowStock ? (
-                                <span className="text-amber-600 dark:text-amber-400 font-medium">
-                                  Stok menipis
+                              )}
+                              {noPriceCount > 0 && (
+                                <span className="text-amber-700 dark:text-amber-500 font-medium">
+                                  Harga belum lengkap
                                 </span>
-                              ) : null}
+                              )}
                             </div>
                           </div>
+                        </td>
+                        <td className="produk-col-kat text-caption text-slate-500 dark:text-zinc-400">
+                          {entry.group.kategori?.nama ||
+                            entry.variants[0]?.kategori?.nama ||
+                            "-"}
                         </td>
                         {costMeta.showCost && (() => {
                           const buyPrices = entry.variants
@@ -2567,118 +2615,89 @@ function TabProduk() {
                           const minBuy = buyPrices.length ? Math.min(...buyPrices) : 0;
                           const maxBuy = buyPrices.length ? Math.max(...buyPrices) : 0;
                           return (
-                            <td className="py-3 px-4 text-right whitespace-nowrap text-caption text-slate-600 tabular-nums">
+                            <td className="produk-col-cost text-right whitespace-nowrap text-caption text-slate-600 tabular-nums">
                               {buyPrices.length > 0 ? formatPriceRange(minBuy, maxBuy) : "-"}
                             </td>
                           );
                         })()}
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <td className="produk-col-price text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
                             <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body tabular-nums">
-                              {formatPriceRange(entry.minPrice, entry.maxPrice)}
+                              {formatNonZeroPriceRange(groupPrices)}
                             </span>
-                            {grosirLabel && (
-                              <span className="text-micro text-slate-400 tabular-nums">
-                                {grosirLabel}: {formatPriceRange(minGrosir, maxGrosir)}
+                            {grosirLabel && grosirRange !== "-" && (
+                              <span className="text-[12px] text-slate-400 tabular-nums">
+                                {grosirLabel}: {grosirRange}
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <td className="produk-col-stok text-right whitespace-nowrap">
                           <span className={`text-body font-semibold tabular-nums ${
-                            entry.totalStok <= 0 ? "text-rose-600" : "text-slate-900 dark:text-zinc-100"
+                            entry.totalStok <= 0
+                              ? "text-[#b42318]"
+                              : "text-slate-900 dark:text-zinc-100"
                           }`}>
                             {formatDecimal(entry.totalStok)}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-center whitespace-nowrap relative">
+                        <td className="produk-col-act text-center whitespace-nowrap">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               const menuId = `group-${entry.group.id}`;
-                              setOpenActionMenuId((prev) => (prev === menuId ? null : menuId));
+                              openActionMenu(menuId, e.currentTarget, {
+                                disabled: {
+                                  edit: !canManageProduct,
+                                  hapus: !canManageProduct,
+                                  duplikat: !canManageProduct,
+                                },
+                                onDetail: () => {
+                                  if (entry.variants[0]) {
+                                    setDetailProduct({
+                                      product: entry.variants[0],
+                                      idBarang: groupSku,
+                                    });
+                                  }
+                                },
+                                onEdit: () => {
+                                  setEditingGroup({
+                                    id: entry.group.id,
+                                    nama: entry.group.nama,
+                                    brand: entry.group.brand,
+                                    kategoriId: entry.group.kategoriId,
+                                    variants: entry.variants.map((v) => ({
+                                      id: v.id,
+                                      variantName: v.variantName,
+                                      barcode: v.barcode,
+                                      satuanDasar: v.satuanDasar,
+                                      stokMinimum: v.stokMinimum,
+                                      satuanProduk: v.satuanProduk,
+                                    })),
+                                  });
+                                  setExpandedGroupIds((prev) => ({
+                                    ...prev,
+                                    [entry.group.id]: true,
+                                  }));
+                                },
+                                onHapus: () => {
+                                  entry.variants.forEach((v) => handleDelete(v));
+                                },
+                                onDuplikat: () => {
+                                  entry.variants.forEach((v) => handleDuplicate(v));
+                                },
+                              });
                             }}
-                            className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer ${
-                              openActionMenuId === `group-${entry.group.id}`
-                                ? "bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
-                                : "text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                            className={`produk-action-button ${
+                              actionMenu?.id === `group-${entry.group.id}` ? "is-open" : ""
                             }`}
                             aria-label="Menu aksi grup"
+                            aria-haspopup="menu"
+                            aria-expanded={actionMenu?.id === `group-${entry.group.id}`}
                           >
                             <MoreVertical className="w-4 h-4" />
                           </button>
-                          {openActionMenuId === `group-${entry.group.id}` && (
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-0 top-full z-50 w-44 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl py-1.5 text-left"
-                            >
-                              {/* Detail — buka detail varian pertama */}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenActionMenuId(null);
-                                  if (entry.variants[0]) {
-                                    setDetailProduct({ product: entry.variants[0], idBarang: groupSku });
-                                  }
-                                }}
-                                className="w-full px-4 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                              >
-                                Detail
-                              </button>
-                              {canManageProduct && (
-                                <>
-                                  {/* Edit varian */}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenActionMenuId(null);
-                                      setEditingGroup({
-                                        id: entry.group.id,
-                                        nama: entry.group.nama,
-                                        brand: entry.group.brand,
-                                        kategoriId: entry.group.kategoriId,
-                                        variants: entry.variants.map((v) => ({
-                                          id: v.id,
-                                          variantName: v.variantName,
-                                          barcode: v.barcode,
-                                          satuanDasar: v.satuanDasar,
-                                          stokMinimum: v.stokMinimum,
-                                          satuanProduk: v.satuanProduk,
-                                        })),
-                                      });
-                                    }}
-                                    className="w-full px-4 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                                  >
-                                    Edit varian
-                                  </button>
-                                  <div className="my-1 border-t border-slate-100 dark:border-zinc-800" />
-                                  {/* Duplikat — duplikat semua varian dalam grup */}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenActionMenuId(null);
-                                      entry.variants.forEach((v) => handleDuplicate(v));
-                                    }}
-                                    className="w-full px-4 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                                  >
-                                    Duplikat
-                                  </button>
-                                  {/* Hapus — hapus semua varian dalam grup */}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenActionMenuId(null);
-                                      entry.variants.forEach((v) => handleDelete(v));
-                                    }}
-                                    className="w-full px-4 py-2 text-sm text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
-                                  >
-                                    Hapus
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          )}
                         </td>
                       </tr>
                     );
@@ -2698,7 +2717,41 @@ function TabProduk() {
               )}
             </DataTableBody>
           </DataTable>
-      </DataTableContainer>
+        </DataTableContainer>
+      </div>
+
+      {actionMenu &&
+        createPortal(
+          <div
+            ref={actionMenuRef}
+            role="menu"
+            className="produk-action-menu"
+            style={{ top: actionMenu.top, right: actionMenu.right }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {([
+              ["Detail", actionMenu.onDetail, false],
+              ["Edit", actionMenu.onEdit, actionMenu.disabled.edit],
+              ["Hapus", actionMenu.onHapus, actionMenu.disabled.hapus],
+              ["Duplikat", actionMenu.onDuplikat, actionMenu.disabled.duplikat],
+            ] as const).map(([label, onSelect, disabled]) => (
+              <button
+                key={label}
+                type="button"
+                role="menuitem"
+                disabled={disabled}
+                onClick={() => {
+                  setActionMenu(null);
+                  onSelect();
+                }}
+                className={`produk-menu-item ${label === "Hapus" ? "produk-menu-danger" : ""}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>,
+          document.body
+        )}
 
       {totalRows > 0 && (
         <div className="shrink-0 flex items-center justify-between gap-3 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121214]">
@@ -4058,7 +4111,7 @@ function TabProduk() {
 
 function ProdukContent() {
   return (
-    <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
+    <div className="w-full select-none">
       <TabProduk />
     </div>
   );
