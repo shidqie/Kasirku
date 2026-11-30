@@ -65,7 +65,6 @@ import { hasPermission, hasAnyPermission } from "@/lib/auth/permissions";
 import {
   VariantGroupFormModal,
   SplitProductModal,
-  type EditableVariantGroup,
 } from "@/components/produk/ProductVariantModals";
 import {
   CreateProposalDrawer,
@@ -90,6 +89,9 @@ import ProductCreateForm, {
   type CreateProductFormHandle,
   type CreateProductPayload,
 } from "@/components/produk/ProductCreateForm";
+import ProductEditForm, {
+  type ProductEditTarget,
+} from "@/components/produk/ProductEditForm";
 
 interface SatuanInput {
   id?: string;
@@ -520,7 +522,7 @@ function TabProduk() {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pendingTabFocus = useRef<number | null>(null);
   const [isVariantGroupOpen, setIsVariantGroupOpen] = useState(false);
-  const [editingGroup, setEditingGroup] = useState<EditableVariantGroup | null>(null);
+  const [editTarget, setEditTarget] = useState<ProductEditTarget | null>(null);
   const [splitTarget, setSplitTarget] = useState<ProductItem | null>(null);
   const [satuanList, setSatuanList] = useState<SatuanInput[]>([
     { namaSatuan: "kg", faktorKeDasar: 1, hargaJual: 0, hargaBeli: 0, isDefault: true },
@@ -2798,8 +2800,14 @@ function TabProduk() {
                                 },
                                 onEdit: () => {
                                   if (canEditPrice) {
-                                    setDetailProduct({ product: p, idBarang: displaySku });
-                                    openEditInDrawer(p);
+                                    setDetailProduct(null);
+                                    setIsDrawerEditing(false);
+                                    setEditTarget({
+                                      type: p.groupId ? "variant" : "single",
+                                      product: p,
+                                      groupSku: p.sku || "",
+                                      groupName: p.group?.nama || "",
+                                    });
                                   } else if (canPropose) {
                                     setProposalMode("UBAH_HARGA");
                                     setProposalTargetProduct(p);
@@ -2850,9 +2858,22 @@ function TabProduk() {
                     }
 
                     const isExpanded = Boolean(expandedGroupIds[entry.group.id]);
-                    const storedGroupCode = entry.variants
-                      .map((variant) => /^(GRP-\d{3})-/.exec(String(variant.sku || ""))?.[1])
-                      .find(Boolean);
+                    const variantPrefixes = entry.variants.map((variant) => {
+                      const value = String(variant.sku || "");
+                      const match = /^(GRP-\d{3})-/.exec(value);
+                      if (match) return match[1];
+                      const dash = value.lastIndexOf("-");
+                      return dash > 0 ? value.slice(0, dash) : "";
+                    });
+                    const storedGroupCode =
+                      variantPrefixes.length > 0 &&
+                      variantPrefixes.every(
+                        (prefix) =>
+                          prefix &&
+                          prefix.toLowerCase() === variantPrefixes[0].toLowerCase()
+                      )
+                        ? variantPrefixes[0]
+                        : "";
                     const groupSku = storedGroupCode || `GRP-${String(globalIdx).padStart(3, "0")}`;
                     const outOfStockCount = entry.variants.filter((v) => Number(v.stokCache) <= 0).length;
                     const codes = entry.variants
@@ -2997,19 +3018,24 @@ function TabProduk() {
                                   }
                                 },
                                 onEdit: () => {
-                                  setEditingGroup({
-                                    id: entry.group.id,
-                                    nama: entry.group.nama,
-                                    brand: entry.group.brand,
-                                    kategoriId: entry.group.kategoriId,
-                                    variants: entry.variants.map((v) => ({
-                                      id: v.id,
-                                      variantName: v.variantName,
-                                      barcode: v.barcode,
-                                      satuanDasar: v.satuanDasar,
-                                      stokMinimum: v.stokMinimum,
-                                      satuanProduk: v.satuanProduk,
-                                    })),
+                                  setDetailProduct(null);
+                                  setIsDrawerEditing(false);
+                                  setEditTarget({
+                                    type: "group",
+                                    group: {
+                                      id: entry.group.id,
+                                      nama: entry.group.nama,
+                                      brand: entry.group.brand,
+                                      kategoriId: entry.group.kategoriId,
+                                      variants: entry.variants.map((v) => ({
+                                        id: v.id,
+                                        sku: v.sku,
+                                        nama: v.nama,
+                                        variantName: v.variantName,
+                                        aktif: v.aktif,
+                                      })),
+                                    },
+                                    groupSku,
                                   });
                                   setExpandedGroupIds((prev) => ({
                                     ...prev,
@@ -4144,18 +4170,17 @@ function TabProduk() {
         }}
       />
 
-      <VariantGroupFormModal
-        isOpen={Boolean(editingGroup)}
-        group={editingGroup}
-        onClose={() => setEditingGroup(null)}
-        categories={categories}
-        showHargaBeli={costMeta.showCost}
-        onSuccess={(msg) => {
-          setSuccess(msg);
-          setEditingGroup(null);
-          fetchData();
-        }}
-      />
+      {editTarget && (
+        <ProductEditForm
+          target={editTarget}
+          categories={categories}
+          onClose={() => setEditTarget(null)}
+          onSaved={(message) => {
+            setSaveToast(message);
+            fetchData();
+          }}
+        />
+      )}
 
       <SplitProductModal
         product={splitTarget}
