@@ -2138,7 +2138,7 @@ function TabProduk() {
   const filteredProducts = allMatched;
 
   return (
-    <div className="produk-page w-full flex flex-col select-none">
+    <div className="produk-page flex w-full flex-col select-none lg:min-h-0 lg:flex-1 lg:overflow-hidden">
       {/* Header & Filter Fixed at Top */}
       <div className="shrink-0">
         <div className="pb-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
@@ -2524,9 +2524,9 @@ function TabProduk() {
         )}
       </div>
 
-      {/* Tabel Produk — yang di-scroll adalah halaman, bukan kotak tabel */}
+      {/* Tabel Produk — hanya area tabel yang di-scroll, header tetap sticky */}
       <div
-        className="produk-table-cols"
+        className="produk-table-cols flex min-h-0 flex-1 flex-col overflow-hidden"
         style={
           {
             "--produk-cols": costMeta.showCost
@@ -2538,7 +2538,7 @@ function TabProduk() {
           } as React.CSSProperties
         }
       >
-        <DataTableContainer scrollable={false}>
+        <DataTableContainer>
           <DataTable className="produk-table">
             <DataTableHeader className="produk-header">
               <tr className="produk-header-row">
@@ -4116,7 +4116,7 @@ function TabProduk() {
 
 function ProdukContent() {
   return (
-    <div className="w-full select-none">
+    <div className="flex w-full flex-1 flex-col select-none lg:min-h-0">
       <TabProduk />
     </div>
   );
