@@ -1142,56 +1142,45 @@ function TabProduk() {
         </section>
 
         {/* PENGATURAN SATUAN PRODUK */}
-        <section className="space-y-4 pt-6 border-t border-slate-200 dark:border-[#344256]">
-          <div className="flex items-center justify-between gap-2">
-            <Text as="h4" size="caption" weight="bold" className="uppercase tracking-wider">
-              Pengaturan Satuan Produk
-            </Text>
+        <section className="space-y-4 pt-6 border-t border-slate-100 dark:border-[#344256]">
+          <div>
+            <h4 className="text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
+              Pengaturan Satuan
+            </h4>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Tentukan satuan stok, satuan beli, dan satuan jual.
+            </p>
           </div>
 
           <div>
-            <div className="text-caption font-medium text-slate-500 mb-1.5">
-              Pilih cepat pola satuan
+            <div className="text-xs font-medium text-slate-700 dark:text-[#CBD5E1] mb-2">
+              1. Produk ini biasanya dibeli dan dijual bagaimana?
             </div>
             {renderUnitTemplates()}
           </div>
 
-          {/* Satuan Stok */}
-          <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2">
-            <div className="text-caption font-bold text-slate-700 dark:text-[#CBD5E1]">
-              Satuan Stok
+          <div className="space-y-3">
+            <div className="text-xs font-medium text-slate-700 dark:text-[#CBD5E1]">
+              2. Atur detailnya
             </div>
-            <div>
-              <label className="block text-caption font-medium text-slate-600 mb-1">
-                Stok dihitung menggunakan <span className="text-rose-500">*</span>
-              </label>
+            <div className="flex flex-wrap items-baseline gap-2.5 text-sm text-slate-500">
+              <span>Stok dihitung per</span>
               <input
                 type="text"
                 required
                 list="preset-satuan-dasar"
                 value={satuanDasar}
                 onChange={(e) => setSatuanDasar(e.target.value)}
-                placeholder="Contoh: Pcs, Dus, Pack, Kg, Liter"
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-caption font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                placeholder="Pcs"
+                className="w-28 py-1 border-0 border-b border-slate-200 bg-transparent text-sm font-medium text-slate-900 focus:outline-none focus:border-slate-900 transition-colors"
               />
-              <p className="text-caption text-slate-400 mt-1">
-                Contoh: Pcs, Dus, Pack, Kg, Liter. Menjadi patokan hitungan stok.
-              </p>
             </div>
-          </div>
 
-          {/* Satuan Pembelian */}
-          <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2.5">
-            <div className="text-caption font-bold text-slate-700 dark:text-[#CBD5E1]">
-              Satuan Pembelian
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-caption font-medium text-slate-600 mb-1">
-                  Biasanya membeli produk dalam bentuk
-                </label>
+            <div className="flex flex-wrap items-baseline gap-2.5 text-sm text-slate-500">
+              <span>Saya beli per</span>
+              <div className="min-w-[110px]">
                 <Dropdown
-                  variant="box"
+                  variant="underline"
                   searchable={false}
                   ariaLabel="Pilih satuan pembelian"
                   value={String(selectedBuyIdx)}
@@ -1203,33 +1192,27 @@ function TabProduk() {
                   }))}
                 />
               </div>
-
               {buyUnit && (
-                <div>
-                  <label className="block text-caption font-medium text-slate-600 mb-1">
-                    Isi dalam 1 Kemasan ({buyUnit.namaSatuan || baseUnitLabel})
-                  </label>
-                  <div className="relative flex items-center">
-                    <NumberInput
-                      min={0.001}
-                      emptyFallback={1}
-                      value={buyUnit.faktorKeDasar}
-                      onChange={(val) => {
-                        const updated = [...satuanList];
-                        updated[selectedBuyIdx].faktorKeDasar = val;
-                        setSatuanList(updated);
-                      }}
-                      className="w-full h-10 pl-3 pr-12 rounded-xl border border-slate-200 bg-white text-caption font-mono font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
-                    />
-                    <span className="absolute right-3 text-caption text-slate-400 pointer-events-none">
-                      {baseUnitLabel}
-                    </span>
-                  </div>
-                </div>
+                <span className="inline-flex items-baseline gap-1.5">
+                  <span>isi</span>
+                  <NumberInput
+                    min={0.001}
+                    emptyFallback={1}
+                    value={buyUnit.faktorKeDasar}
+                    onChange={(val) => {
+                      const updated = [...satuanList];
+                      updated[selectedBuyIdx].faktorKeDasar = val;
+                      setSatuanList(updated);
+                    }}
+                    className="w-16 py-1 border-0 border-b border-slate-200 bg-transparent text-sm font-mono font-medium text-slate-900 text-center focus:outline-none focus:border-slate-900 transition-colors"
+                  />
+                  <span>{baseUnitLabel}</span>
+                </span>
               )}
             </div>
+
             {buyUnit && (
-              <p className="text-caption text-blue-600 dark:text-blue-400 font-medium">
+              <p className="text-xs text-slate-400">
                 Pratinjau: 1 {buyUnit.namaSatuan || baseUnitLabel} berisi{" "}
                 {formatDecimal(Number(buyUnit.faktorKeDasar) || 1)} {baseUnitLabel}.
               </p>
