@@ -108,6 +108,23 @@ export async function getCategories() {
   });
 }
 
+/**
+ * Satu query agregat untuk seluruh kategori (bukan satu query per kategori).
+ * Dipakai toolbar untuk jumlah chip yang tidak berubah saat tab/search dipakai.
+ */
+export async function getActiveCategoryCounts(): Promise<Record<string, number>> {
+  const rows = await prisma.produk.groupBy({
+    by: ["kategoriId"],
+    where: { aktif: true },
+    _count: { _all: true },
+  });
+  const counts: Record<string, number> = {};
+  for (const row of rows) {
+    if (row.kategoriId) counts[row.kategoriId] = row._count._all;
+  }
+  return counts;
+}
+
 export async function createCategory(nama: string, userId: string, ip?: string) {
   const existing = await prisma.kategori.findUnique({ where: { nama } });
   if (existing) throw new Error(`Kategori '${nama}' sudah ada`);

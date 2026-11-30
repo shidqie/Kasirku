@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { TableSkeletonRows, DetailPageSkeleton } from "@/components/shared/Skeleton";
 import { PopupAlert } from "@/components/shared/ToastProvider";
 import {
@@ -37,7 +37,18 @@ import {
   Check,
   RotateCcw,
 } from "lucide-react";
-import { groupProductsForDisplay, formatPriceRange } from "@/lib/product-grouping";
+import { formatPriceRange, type GroupedDisplayItem } from "@/lib/product-grouping";
+import {
+  buildToolbarChipCounts,
+  CHIP_BARU_UPDATE,
+  CHIP_PENYESUAIAN_HARGA,
+  parseToolbarFilters,
+  TOOLBAR_TABS,
+  TOOLBAR_PAGE_SIZE,
+  type ProductTab,
+  type ProductViewMode,
+  type ToolbarChipCounts,
+} from "@/lib/product-toolbar";
 import { parseScan } from "@/lib/barcode";
 import { detectBrandFromName } from "@/lib/brand-detector";
 import { calculateMargin } from "@/lib/product-visibility";
@@ -61,7 +72,6 @@ import { Pagination } from "@/components/shared/Pagination";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { NumberInput } from "@/components/shared/NumberInput";
 import { DataTable, DataTableContainer, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
-import { TableSearchRow, TableFilterPills } from "@/components/shared/TableToolbar";
 import { Heading, Text } from "@/components/shared/Type";
 import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
 import { HargaNaikModal } from "@/components/produk/HargaNaikModal";
@@ -348,13 +358,14 @@ function MerekCombobox({
 
 function TabProduk() {
   const [products, setProducts] = useState<ProductItem[]>([]);
+  const [pageGroups, setPageGroups] = useState<GroupedDisplayItem<ProductItem>[]>([]);
+  const [allMatched, setAllMatched] = useState<ProductItem[]>([]);
+  const [searchMatchedGroupIds, setSearchMatchedGroupIds] = useState<string[]>([]);
+  const [serverCounts, setServerCounts] = useState<ToolbarChipCounts | null>(null);
+  const [totalRows, setTotalRows] = useState(0);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedKategori, setSelectedKategori] = useState("");
-  const [filterStok, setFilterStok] = useState<
-    "SEMUA" | "MENIPIS" | "HABIS" | "TANPA_BARCODE" | "TANPA_HARGA" | "ARSIP"
-  >("SEMUA");
+  const [searchInput, setSearchInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -370,6 +381,14 @@ function TabProduk() {
   ]);
   const [variantScanIdx, setVariantScanIdx] = useState<number | null>(null);
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const filters = useMemo(() => parseToolbarFilters(searchParams), [searchParams]);
+  const searchQuery = filters.q;
+  const selectedKategori = filters.kategori;
+  const viewMode = filters.mode === "grouped" ? "grouped" : "flat";
+  const currentPage = filters.page;
+  const pageSize = TOOLBAR_PAGE_SIZE;
   const [userAccess, setUserAccess] = useState<{ role: string; permissions?: string[] } | null>(null);
   const [pendingProposalCount, setPendingProposalCount] = useState(0);
   const [proposalDrawerOpen, setProposalDrawerOpen] = useState(false);
@@ -423,8 +442,9 @@ function TabProduk() {
   const [stokKosong, setStokKosong] = useState<number>(0);
   const [isRefill, setIsRefill] = useState<boolean>(false);
   const [aktif, setAktif] = useState<boolean>(true);
-  const [viewMode, setViewMode] = useState<"flat" | "grouped">("grouped");
   const [expandedGroupIds, setExpandedGroupIds] = useState<Record<string, boolean>>({});
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const pendingTabFocus = useRef<number | null>(null);
   const [isVariantGroupOpen, setIsVariantGroupOpen] = useState(false);
   const [editingGroup, setEditingGroup] = useState<EditableVariantGroup | null>(null);
   const [splitTarget, setSplitTarget] = useState<ProductItem | null>(null);
@@ -433,19 +453,65 @@ function TabProduk() {
   ]);
   const [submitting, setSubmitting] = useState(false);
 
-  // Pagination
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  /** Satu tempat mengubah filter; semuanya tercermin di URL sehingga bisa di-refresh/dibagikan. */
+  const updateToolbar = useCallback(
+    (
+      patch: Partial<{
+        q: string;
+        kategori: string;
+        tab: ProductTab;
+        mode: ProductViewMode;
+        page: number;
+      }>,
+      resetPage = true
+    ) => {
+      const params = new URLSearchParams(searchParams.toString());
+      const apply = (key: string, value: string | undefined) => {
+        if (value) params.set(key, value);
+        else params.delete(key);
+      };
+      if (patch.q !== undefined) apply("q", patch.q.trim() || undefined);
+      if (patch.kategori !== undefined) apply("kategori", patch.kategori || undefined);
+      if (patch.tab !== undefined) apply("tab", patch.tab === "semua" ? undefined : patch.tab);
+      if (patch.mode !== undefined) apply("mode", patch.mode === "grouped" ? undefined : patch.mode);
+      if (patch.page !== undefined) {
+        apply("page", patch.page > 1 ? String(patch.page) : undefined);
+      } else if (resetPage) {
+        params.delete("page");
+      }
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
 
-  const fetchData = async () => {
+  const setSearchQuery = useCallback((value: string) => updateToolbar({ q: value }), [updateToolbar]);
+  const setSelectedKategori = useCallback(
+    (value: string) => updateToolbar({ kategori: value }),
+    [updateToolbar]
+  );
+  const setFilterStok = useCallback(
+    (value: ProductTab) => updateToolbar({ tab: value }),
+    [updateToolbar]
+  );
+  const setViewMode = useCallback(
+    (value: "flat" | "grouped") => updateToolbar({ mode: value === "grouped" ? "grouped" : "varian" }),
+    [updateToolbar]
+  );
+  const setCurrentPage = useCallback(
+    (value: number) => updateToolbar({ page: value }, false),
+    [updateToolbar]
+  );
+
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
-      params.set("includeInactive", "true");
-      if (searchQuery) params.set("search", searchQuery);
-      if (selectedKategori && !selectedKategori.startsWith("__")) {
-        params.set("kategoriId", selectedKategori);
-      }
+      params.set("q", filters.q);
+      params.set("kategori", filters.kategori);
+      params.set("tab", filters.tab);
+      params.set("mode", filters.mode);
+      params.set("page", String(filters.page));
 
       const [pRes, cRes] = await Promise.all([
         fetch(`/api/products?${params.toString()}`),
@@ -457,6 +523,17 @@ function TabProduk() {
 
       if (pRes.ok) {
         setProducts(pData.products || []);
+        setPageGroups(pData.grouped || []);
+        setAllMatched(pData.allMatched || pData.products || []);
+        setSearchMatchedGroupIds(pData.searchMatchedGroupIds || []);
+        setServerCounts(pData.counts || null);
+        setTotalRows(
+          typeof pData.totalRows === "number" ? pData.totalRows : (pData.allMatched || []).length
+        );
+        // Halaman di luar rentang dibatasi server; sinkronkan kembali ke URL.
+        if (typeof pData.page === "number" && pData.page !== filters.page) {
+          setCurrentPage(pData.page);
+        }
         if (pData.meta) setCostMeta(pData.meta);
       }
       if (cRes.ok) setCategories(cData.categories || []);
@@ -465,7 +542,7 @@ function TabProduk() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters.q, filters.kategori, filters.tab, filters.mode, filters.page]);
 
   const fetchProposalCount = () => {
     fetch("/api/proposals?status=MENUNGGU")
@@ -559,10 +636,44 @@ function TabProduk() {
     }
   };
 
+  // Debounce pencarian 250ms sebelum menulis ke URL & memuat data.
   useEffect(() => {
-    setCurrentPage(1);
+    setSearchInput(filters.q);
+  }, [filters.q]);
+
+  useEffect(() => {
+    if (searchInput === filters.q) return;
+    const timer = window.setTimeout(() => setSearchQuery(searchInput), 250);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, filters.q, setSearchQuery]);
+
+  useEffect(() => {
     fetchData();
-  }, [searchQuery, selectedKategori]);
+  }, [fetchData]);
+
+  // Saat mencari varian, grup induknya ikut terbuka.
+  useEffect(() => {
+    if (!filters.q || searchMatchedGroupIds.length === 0) return;
+    setExpandedGroupIds((prev) => {
+      const next = { ...prev };
+      for (const id of searchMatchedGroupIds) next[id] = true;
+      return next;
+    });
+  }, [filters.q, searchMatchedGroupIds]);
+
+  useEffect(() => {
+    if (pendingTabFocus.current === null) return;
+    tabRefs.current[pendingTabFocus.current]?.focus();
+    pendingTabFocus.current = null;
+  }, [filters.tab]);
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const next = (index + (event.key === "ArrowRight" ? 1 : -1) + TOOLBAR_TABS.length) % TOOLBAR_TABS.length;
+    pendingTabFocus.current = next;
+    setFilterStok(TOOLBAR_TABS[next].id);
+  };
 
   const openCreateModal = () => {
     setEditingProductId(null);
@@ -1723,13 +1834,12 @@ function TabProduk() {
     }
   };
 
-  const activeProducts = products.filter((p) => p.aktif !== false);
-  const archivedCount = products.filter(
-    (p) => p.aktif === false && !p.nama.startsWith("[Dihapus] ")
-  ).length;
-  const hargaNaikCount = activeProducts.filter((p) => p.hargaNaik).length;
-  const penyesuaianHargaCount = activeProducts.filter((p) => p.penyesuaianHarga).length;
-  const updatedOrNewCount = activeProducts.filter((p) => p.isBaru || p.isDiperbarui).length;
+  const activeProducts = allMatched.filter(
+    (p) => p.aktif !== false && !p.nama.startsWith("[Dihapus] ")
+  );
+  // Hitungan chip berasal dari agregat server, bukan dari tab/pencarian aktif.
+  const counts = serverCounts ?? buildToolbarChipCounts(allMatched);
+  const archivedCount = counts.nonaktif;
 
   const canManageProduct = Boolean(userAccess && hasPermission(userAccess, "produk:manage"));
   const canEditPrice = Boolean(
@@ -1748,40 +1858,8 @@ function TabProduk() {
     )
   ).sort((a, b) => a.localeCompare(b, "id"));
 
-  const hasBarcode = (p: ProductItem) =>
-    Boolean(p.barcode?.trim() || p.barcodes?.some((b) => b.code.trim()));
-  const hasPrice = (p: ProductItem) =>
-    Boolean(p.satuanProduk?.some((s) => Number(s.hargaJual) > 0));
-
-  const filteredProducts = products.filter((p) => {
-    if (filterStok === "ARSIP") {
-      if (p.aktif !== false || p.nama.startsWith("[Dihapus] ")) return false;
-    } else if (p.aktif === false) {
-      return false;
-    }
-    if (selectedKategori === "__HARGA_NAIK__" && !p.hargaNaik) return false;
-    if (selectedKategori === "__PENYESUAIAN_HARGA__" && !p.penyesuaianHarga) return false;
-    if (selectedKategori === "__UPDATED__" && !p.isBaru && !p.isDiperbarui) return false;
-    const qLower = searchQuery.trim().toLowerCase();
-    if (qLower) {
-      const matchName = p.nama.toLowerCase().includes(qLower);
-      const matchBrand = (p.merek || p.group?.brand || "").toLowerCase().includes(qLower);
-      const matchSku = (p.sku || "").toLowerCase().includes(qLower);
-      const matchBarcode =
-        (p.barcode || "").toLowerCase().includes(qLower) ||
-        Boolean(p.barcodes?.some((b) => b.code.toLowerCase().includes(qLower)));
-      const matchVariant = (p.variantName || "").toLowerCase().includes(qLower);
-      const matchGroup = (p.group?.nama || "").toLowerCase().includes(qLower);
-      if (!matchName && !matchBrand && !matchSku && !matchBarcode && !matchVariant && !matchGroup) return false;
-    }
-    const stok = Number(p.stokCache);
-    const min = Number(p.stokMinimum);
-    if (filterStok === "HABIS") return stok <= 0;
-    if (filterStok === "MENIPIS") return stok > 0 && stok <= min;
-    if (filterStok === "TANPA_BARCODE") return !hasBarcode(p);
-    if (filterStok === "TANPA_HARGA") return !hasPrice(p);
-    return true;
-  });
+  // Server sudah mengirim produk yang lolos seluruh filter (AND) untuk diekspor.
+  const filteredProducts = allMatched;
 
   return (
     <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
@@ -1793,7 +1871,7 @@ function TabProduk() {
               <Heading level={2} size="display">Daftar Produk &amp; Harga</Heading>
               {!loading && (
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 tabular-nums">
-                  {activeProducts.length.toLocaleString("id-ID")} produk
+                  {counts.semua.toLocaleString("id-ID")} produk
                 </span>
               )}
             </div>
@@ -2005,29 +2083,28 @@ function TabProduk() {
           </div>
         </div>
 
-        {/* Search bar compact + Reload ujung kanan */}
+        {/* Baris 1: pencarian tanpa kotak + muat ulang */}
         <div className="pt-4 flex items-center justify-between gap-4">
-          <div className="relative w-full max-w-xs">
+          <div className="relative w-full sm:max-w-xs">
             <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
               type="text"
               placeholder="Cari nama, merek, SKU, atau barcode"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-body text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              aria-label="Cari produk"
+              className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-body text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-slate-900 dark:focus:border-white focus-visible:ring-0 transition-colors"
             />
-            {searchQuery && (
+            {searchInput && (
               <button
                 type="button"
                 onClick={() => {
+                  setSearchInput("");
                   setSearchQuery("");
-                  setCurrentPage(1);
                 }}
-                className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
+                className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded"
                 title="Hapus pencarian"
+                aria-label="Hapus pencarian"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -2036,7 +2113,7 @@ function TabProduk() {
           <button
             type="button"
             onClick={fetchData}
-            className="h-8 w-8 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+            className="h-8 w-8 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
             title="Muat ulang"
             aria-label="Muat ulang"
           >
@@ -2044,133 +2121,133 @@ function TabProduk() {
           </button>
         </div>
 
-        {/* Category pills horizontal scroll */}
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1 text-caption">
+        {/* Baris 2: chip filter — satu baris, digeser ke samping tanpa scrollbar */}
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
           {[
-            { value: "", label: "Semua", count: activeProducts.length, accent: "default" as const },
-            ...(hargaNaikCount > 0
-              ? [{ value: "__HARGA_NAIK__", label: "Harga Naik", count: hargaNaikCount, accent: "amber" as const }]
-              : []),
-            ...(penyesuaianHargaCount > 0
-              ? [{ value: "__PENYESUAIAN_HARGA__", label: "Penyesuaian Harga", count: penyesuaianHargaCount, accent: "violet" as const }]
-              : []),
-            ...(updatedOrNewCount > 0
-              ? [{ value: "__UPDATED__", label: "Baru / Update", count: updatedOrNewCount, accent: "blue" as const }]
-              : []),
+            { value: "", label: "Semua", count: counts.semua, accent: "default" as const },
+            {
+              value: CHIP_PENYESUAIAN_HARGA,
+              label: "Penyesuaian Harga",
+              count: counts.penyesuaianHarga,
+              accent: "violet" as const,
+            },
+            {
+              value: CHIP_BARU_UPDATE,
+              label: "Baru / Update",
+              count: counts.baruUpdate,
+              accent: "blue" as const,
+            },
             ...categories.map((c) => ({
               value: c.id,
               label: c.nama,
-              count: activeProducts.filter((p) => p.kategori?.id === c.id).length,
+              count: counts.categories[c.id] || 0,
               accent: "default" as const,
             })),
-          ].map((cat) => {
-            const isSelected = selectedKategori === cat.value;
-            const pillStyle = isSelected
-              ? "bg-slate-900 dark:bg-white border-slate-900 dark:border-white text-white dark:text-zinc-900"
-              : cat.accent === "amber"
-              ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50"
-              : cat.accent === "violet"
-              ? "bg-violet-50 dark:bg-violet-950/30 border-violet-200 dark:border-violet-800/60 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-950/50"
-              : cat.accent === "blue"
-              ? "bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/50"
-              : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:border-slate-400 dark:hover:border-zinc-500 hover:text-slate-900 dark:hover:text-white";
-            return (
-              <button
-                key={cat.value}
-                type="button"
-                onClick={() => {
-                  setSelectedKategori(cat.value);
-                  setCurrentPage(1);
-                }}
-                className={`shrink-0 px-3.5 h-8 rounded-full border whitespace-nowrap transition-all cursor-pointer focus:outline-none text-caption font-medium inline-flex items-center gap-1.5 ${pillStyle}`}
-              >
-                {cat.accent === "amber" && <TrendingUp className="w-3.5 h-3.5 shrink-0" />}
-                <span>{cat.label}</span>
-                {cat.count > 0 && (
-                  <span className={`text-micro tabular-nums ${
-                    isSelected
-                      ? "text-white/70 dark:text-zinc-900/60"
-                      : cat.accent === "amber"
-                      ? "text-amber-600 dark:text-amber-400 font-semibold"
-                      : cat.accent === "violet"
-                      ? "text-violet-600 dark:text-violet-400 font-semibold"
-                      : cat.accent === "blue"
-                      ? "text-blue-600 dark:text-blue-400 font-semibold"
-                      : "text-slate-400 dark:text-zinc-500"
-                  }`}>{cat.count}</span>
-                )}
-              </button>
-            );
-          })}
+          ]
+            .filter((chip) => chip.value === "" || chip.count > 0)
+            .map((chip) => {
+              const isSelected = selectedKategori === chip.value;
+              const style = isSelected
+                ? chip.accent === "violet"
+                  ? "bg-[#6d28d9] border-[#6d28d9] text-white"
+                  : chip.accent === "blue"
+                  ? "bg-[#2563eb] border-[#2563eb] text-white"
+                  : "bg-[#111827] border-[#111827] text-white dark:bg-white dark:border-white dark:text-zinc-900"
+                : chip.accent === "violet"
+                ? "bg-[#f5f3ff] border-[#ddd6fe] text-[#6d28d9] hover:bg-[#ede9fe]"
+                : chip.accent === "blue"
+                ? "bg-[#eff6ff] border-[#bfdbfe] text-[#2563eb] hover:bg-[#dbeafe]"
+                : "bg-white border-slate-200 text-[#374151] hover:border-slate-400 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-300";
+              const countStyle = isSelected
+                ? "text-white/70 dark:text-zinc-900/60"
+                : chip.accent === "violet"
+                ? "text-[#6d28d9]/70"
+                : chip.accent === "blue"
+                ? "text-[#2563eb]/70"
+                : "text-slate-400 dark:text-zinc-500";
+              return (
+                <button
+                  key={chip.value}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedKategori(chip.value)}
+                  className={`shrink-0 h-[34px] px-3.5 rounded-full border whitespace-nowrap text-body font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 dark:focus-visible:ring-white ${style}`}
+                >
+                  <span>{chip.label}</span>
+                  <span className={`text-micro tabular-nums ${countStyle}`}>{chip.count}</span>
+                </button>
+              );
+            })}
         </div>
 
-        {/* Filter stok tabs + count */}
-        <div className="mt-0 flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 text-caption">
-          <div className="flex items-center gap-0 overflow-x-auto no-scrollbar">
-            {[
-              { id: "SEMUA", label: "Semua" },
-              { id: "MENIPIS", label: "Stok menipis" },
-              { id: "HABIS", label: "Stok habis" },
-              { id: "TANPA_BARCODE", label: "Tanpa barcode" },
-              { id: "TANPA_HARGA", label: "Tanpa harga" },
-              ...(archivedCount > 0
-                ? [{ id: "ARSIP", label: `Nonaktif (${archivedCount})` }]
-                : [{ id: "ARSIP", label: "Nonaktif" }]),
-            ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => {
-                  setFilterStok(f.id as any);
-                  setCurrentPage(1);
-                }}
-                className={`py-2.5 pr-5 border-b-2 whitespace-nowrap transition-colors cursor-pointer focus:outline-none shrink-0 ${
-                  filterStok === f.id
-                    ? "border-slate-900 text-slate-900 dark:border-white dark:text-white font-semibold"
-                    : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-2.5 shrink-0 pl-3 text-caption">
-            <div className="inline-flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setViewMode("grouped");
-                  setCurrentPage(1);
-                }}
-                className={`py-2.5 transition-colors cursor-pointer whitespace-nowrap focus:outline-none ${
-                  viewMode === "grouped"
-                    ? "text-slate-900 dark:text-white font-semibold"
-                    : "text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-300 font-normal"
-                }`}
-              >
-                Dikelompokkan
-              </button>
-              <span className="text-slate-300 dark:text-zinc-700 select-none">/</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setViewMode("flat");
-                  setCurrentPage(1);
-                }}
-                className={`py-2.5 transition-colors cursor-pointer whitespace-nowrap focus:outline-none ${
-                  viewMode === "flat"
-                    ? "text-slate-900 dark:text-white font-semibold"
-                    : "text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-300 font-normal"
-                }`}
-              >
-                Per varian
-              </button>
+        {/* Baris 3: tab + mode tampilan */}
+        <div className="mt-0 border-b border-slate-200 dark:border-zinc-800">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              role="tablist"
+              aria-label="Filter status produk"
+              className="flex items-center overflow-x-auto no-scrollbar"
+            >
+              {TOOLBAR_TABS.map((tab, idx) => {
+                const isSelected = filters.tab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
+                    onKeyDown={(event) => handleTabKeyDown(event, idx)}
+                    onClick={() => setFilterStok(tab.id)}
+                    className={`py-2.5 pr-5 -mb-px border-b-2 whitespace-nowrap text-body transition-colors cursor-pointer shrink-0 rounded-t-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white ${
+                      isSelected
+                        ? "border-slate-900 text-slate-900 font-semibold dark:border-white dark:text-white"
+                        : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
+                    }`}
+                  >
+                    {tab.label}
+                    {tab.id === "nonaktif" ? ` (${archivedCount})` : ""}
+                  </button>
+                );
+              })}
             </div>
-            {!loading && (
-              <span className="hidden sm:inline text-slate-400 dark:text-zinc-500 tabular-nums whitespace-nowrap">
-                · {Math.min(currentPage * pageSize, filteredProducts.length)}/{filteredProducts.length}
-              </span>
-            )}
+            <div className="flex items-center gap-2.5 pb-2 sm:pb-0 text-caption">
+              <div className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "grouped"}
+                  onClick={() => setViewMode("grouped")}
+                  className={`py-2.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-sm dark:focus-visible:ring-white ${
+                    viewMode === "grouped"
+                      ? "text-slate-900 dark:text-white font-semibold"
+                      : "text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-300 font-normal"
+                  }`}
+                >
+                  Dikelompokkan
+                </button>
+                <span className="text-slate-300 dark:text-zinc-700 select-none">/</span>
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "flat"}
+                  onClick={() => setViewMode("flat")}
+                  className={`py-2.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-sm dark:focus-visible:ring-white ${
+                    viewMode === "flat"
+                      ? "text-slate-900 dark:text-white font-semibold"
+                      : "text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-300 font-normal"
+                  }`}
+                >
+                  Per varian
+                </button>
+              </div>
+              {!loading && (
+                <span className="text-slate-400 dark:text-zinc-500 tabular-nums whitespace-nowrap">
+                  · {Math.min(currentPage * pageSize, totalRows)}/{totalRows}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -2405,7 +2482,7 @@ function TabProduk() {
                                 <Tag className="w-3.5 h-3.5" />
                               </button>
                             )}
-                            {canManageProduct && filterStok === "ARSIP" ? (
+                            {canManageProduct && filters.tab === "nonaktif" ? (
                               <>
                                 <button
                                   onClick={() => handleRestore(p)}
@@ -2453,21 +2530,15 @@ function TabProduk() {
                   };
 
                   if (viewMode === "flat") {
-                    return filteredProducts
-                      .slice((currentPage - 1) * pageSize, currentPage * pageSize)
-                      .map((p, idx) => {
-                        const globalIdx = (currentPage - 1) * pageSize + idx + 1;
-                        return renderProductRow(p, formatProductCode(p.kategori?.nama, globalIdx), false);
-                      });
+                    // Server sudah mengirim tepat satu halaman mode Per varian.
+                    return products.map((p, idx) => {
+                      const globalIdx = (currentPage - 1) * pageSize + idx + 1;
+                      return renderProductRow(p, formatProductCode(p.kategori?.nama, globalIdx), false);
+                    });
                   }
 
-                  const grouped = groupProductsForDisplay(filteredProducts);
-                  const pagedGroups = grouped.slice(
-                    (currentPage - 1) * pageSize,
-                    currentPage * pageSize
-                  );
-
-                  return pagedGroups.flatMap((entry, idx) => {
+                  // Server sudah mengirim grup yang lolos filter untuk halaman ini.
+                  return pageGroups.map((entry, idx) => {
                     const globalIdx = (currentPage - 1) * pageSize + idx + 1;
                     if (entry.type === "standalone") {
                       return [
@@ -2631,17 +2702,16 @@ function TabProduk() {
           </DataTable>
       </DataTableContainer>
 
-      {products.length > 0 && (
+      {totalRows > 0 && (
         <div className="shrink-0 flex items-center justify-between gap-3 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121214]">
           <Pagination
             currentPage={currentPage}
-            totalItems={filteredProducts.length}
+            totalItems={totalRows}
             pageSize={pageSize}
             onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
           />
           <span className="text-caption text-slate-500 dark:text-zinc-400 tabular-nums pr-1">
-            Total <strong className="text-slate-800 dark:text-zinc-200">{filteredProducts.length.toLocaleString("id-ID")}</strong> produk · {pageSize}/hal
+            Total <strong className="text-slate-800 dark:text-zinc-200">{totalRows.toLocaleString("id-ID")}</strong> baris · {pageSize}/hal
           </span>
         </div>
       )}

@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
-import { getProducts, createProduct, checkPrice } from "@/services/product.service";
+import { getProducts, createProduct, checkPrice, getActiveCategoryCounts } from "@/services/product.service";
 import { createProductSchema } from "@/lib/validations/product.schema";
+import {
+  buildToolbarChipCounts,
+  filterToolbarProducts,
+  matchesToolbarSearch,
+  parseToolbarFilters,
+  TOOLBAR_PAGE_SIZE,
+} from "@/lib/product-toolbar";
 import { groupProductsForDisplay } from "@/lib/product-grouping";
 import { getCostAccessContext, hasLiveAnyPermission } from "@/lib/auth/cost-access";
 import { sanitizeProductCost, sanitizeProductsCost } from "@/lib/product-visibility";
@@ -20,6 +27,75 @@ export async function GET(req: NextRequest) {
   const isCheckPrice = searchParams.get("checkPrice") === "true";
 
   const costCtx = await getCostAccessContext(session);
+
+  // Toolbar Daftar Produk: filter, hitungan, dan paginasi dikerjakan di server.
+  // Param lama (search/kategoriId/includeInactive/groupBy) tetap dipertahankan
+  // untuk kasir, offline, scan barcode, dan halaman lain.
+  const isToolbarRequest = ["kategori", "tab", "q", "mode", "page"].some((key) =>
+    searchParams.has(key)
+  );
+  if (isToolbarRequest) {
+    const filters = parseToolbarFilters(searchParams);
+    const allRaw = await getProducts({ aktifOnly: false });
+    const all = sanitizeProductsCost(allRaw, costCtx.showCost);
+    const categoryCounts = await getActiveCategoryCounts();
+    const counts = buildToolbarChipCounts(all as any, categoryCounts);
+    const matched = filterToolbarProducts(all as any, filters);
+
+    const normalized = matched.map((p: any) => ({
+      ...p,
+      stokCache: Number(p.stokCache),
+      stokMinimum: Number(p.stokMinimum),
+      satuanProduk: (p.satuanProduk || []).map((s: any) => ({
+        ...s,
+        faktorKeDasar: Number(s.faktorKeDasar),
+      })),
+    }));
+    const groupedAll = groupProductsForDisplay(normalized as any);
+    const displayItems =
+      filters.mode === "grouped"
+        ? groupedAll
+        : normalized.map((product) => ({ type: "standalone" as const, product }));
+    const totalRows = displayItems.length;
+    const page = Math.min(
+      filters.page,
+      Math.max(1, Math.ceil(totalRows / TOOLBAR_PAGE_SIZE))
+    );
+    const pageItems = displayItems.slice(
+      (page - 1) * TOOLBAR_PAGE_SIZE,
+      page * TOOLBAR_PAGE_SIZE
+    );
+    const products = pageItems.flatMap((item: any) =>
+      item.type === "group" ? item.variants : [item.product]
+    );
+    const grouped =
+      filters.mode === "grouped"
+        ? pageItems.filter((item: any) => item.type === "group")
+        : undefined;
+    const searchMatchedGroupIds = filters.q
+      ? Array.from(
+          new Set(
+            matched
+              .filter((p: any) => matchesToolbarSearch(p as any, filters.q))
+              .map((p: any) => p.group?.id || p.groupId)
+              .filter(Boolean)
+          )
+        )
+      : [];
+
+    return NextResponse.json({
+      products,
+      grouped,
+      allMatched: matched,
+      total: matched.length,
+      totalRows,
+      page,
+      pageSize: TOOLBAR_PAGE_SIZE,
+      counts,
+      searchMatchedGroupIds,
+      meta: costCtx,
+    });
+  }
 
   if (isCheckPrice && search) {
     const rawResults = await checkPrice(search);
