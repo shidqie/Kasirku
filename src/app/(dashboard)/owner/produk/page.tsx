@@ -2611,7 +2611,7 @@ function TabProduk() {
                           {openActionMenuId === `group-${entry.group.id}` && (
                             <div
                               onClick={(e) => e.stopPropagation()}
-                              className="absolute right-4 top-11 z-30 w-44 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg py-1.5 text-left"
+                              className="absolute right-0 top-full z-50 w-44 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl py-1.5 text-left"
                             >
                               {/* Detail — buka detail varian pertama */}
                               <button
@@ -2622,23 +2622,9 @@ function TabProduk() {
                                     setDetailProduct({ product: entry.variants[0], idBarang: groupSku });
                                   }
                                 }}
-                                className="w-full px-3.5 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                                className="w-full px-4 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                               >
                                 Detail
-                              </button>
-                              {/* Lihat / Tutup varian */}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenActionMenuId(null);
-                                  setExpandedGroupIds((prev) => ({
-                                    ...prev,
-                                    [entry.group.id]: !prev[entry.group.id],
-                                  }));
-                                }}
-                                className="w-full px-3.5 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                              >
-                                {isExpanded ? "Tutup varian" : "Lihat varian"}
                               </button>
                               {canManageProduct && (
                                 <>
@@ -2662,7 +2648,7 @@ function TabProduk() {
                                         })),
                                       });
                                     }}
-                                    className="w-full px-3.5 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                                    className="w-full px-4 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                                   >
                                     Edit varian
                                   </button>
@@ -2674,7 +2660,7 @@ function TabProduk() {
                                       setOpenActionMenuId(null);
                                       entry.variants.forEach((v) => handleDuplicate(v));
                                     }}
-                                    className="w-full px-3.5 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                                    className="w-full px-4 py-2 text-sm text-left text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                                   >
                                     Duplikat
                                   </button>
@@ -2685,7 +2671,7 @@ function TabProduk() {
                                       setOpenActionMenuId(null);
                                       entry.variants.forEach((v) => handleDelete(v));
                                     }}
-                                    className="w-full px-3.5 py-2 text-sm text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                                    className="w-full px-4 py-2 text-sm text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
                                   >
                                     Hapus
                                   </button>
