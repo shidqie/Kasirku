@@ -2246,7 +2246,8 @@ function TabProduk() {
                     const konversiStokDisplay = satuanGrosir && Number(satuanGrosir.faktorKeDasar) > 1
                       ? Math.floor(stok / Number(satuanGrosir.faktorKeDasar))
                       : null;
-                    const displaySku = p.sku || idBarang;
+                    // Untuk child variant, tampilkan idBarang (sequential GRP-001-1) bukan SKU asli produk
+                    const displaySku = isVariantChild ? idBarang : (p.sku || idBarang);
                     const displayBarcode = p.barcode || p.barcodes?.[0]?.code || "";
 
                     return (
