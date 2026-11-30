@@ -48,6 +48,8 @@ import {
   buildToolbarChipCounts,
   CHIP_BARU_UPDATE,
   CHIP_PENYESUAIAN_HARGA,
+  filterToolbarProducts,
+  matchesToolbarSearch,
   parseToolbarFilters,
   TOOLBAR_TABS,
   TOOLBAR_PAGE_SIZE,
@@ -492,6 +494,20 @@ function TabProduk() {
   const createFormRef = useRef<CreateProductFormHandle>(null);
   // Produk/grup yang baru dibuat dipaku di baris teratas sampai filter diubah pengguna.
   const pinnedRef = useRef<GroupedDisplayItem<ProductItem> | null>(null);
+  // Cache katalog per kombinasi chip/tab supaya pencarian langsung responsif
+  // tanpa menunggu request server selesai.
+  const catalogCacheRef = useRef<Map<string, ProductItem[]>>(new Map());
+  const [localSearch, setLocalSearch] = useState<{
+    query: string;
+    products: ProductItem[];
+    groups?: GroupedDisplayItem<ProductItem>[];
+    matched: ProductItem[];
+    matchedGroupIds: string[];
+    totalRows: number;
+  } | null>(null);
+  const localSearchRef = useRef<typeof localSearch>(null);
+  const displaySearchMatchedGroupIds = localSearch?.matchedGroupIds ?? searchMatchedGroupIds;
+  const displayQuery = localSearch?.query ?? filters.q;
 
   const openActionMenu = (
     id: string,
@@ -561,6 +577,15 @@ function TabProduk() {
       resetPage = true
     ) => {
       pinnedRef.current = null;
+      if (
+        patch.kategori !== undefined ||
+        patch.tab !== undefined ||
+        patch.mode !== undefined ||
+        patch.page !== undefined
+      ) {
+        setLocalSearch(null);
+        localSearchRef.current = null;
+      }
       const params = new URLSearchParams(searchParams.toString());
       const apply = (key: string, value: string | undefined) => {
         if (value) params.set(key, value);
@@ -597,6 +622,71 @@ function TabProduk() {
   const setCurrentPage = useCallback(
     (value: number) => updateToolbar({ page: value }, false),
     [updateToolbar]
+  );
+
+  const normalizeProducts = useCallback(
+    (list: ProductItem[]) =>
+      list.map((p) => ({
+        ...p,
+        stokCache: Number(p.stokCache),
+        stokMinimum: Number(p.stokMinimum),
+        satuanProduk: (p.satuanProduk || []).map((s) => ({
+          ...s,
+          faktorKeDasar: Number(s.faktorKeDasar),
+        })),
+      })),
+    []
+  );
+
+  const applyLocalSearch = useCallback(
+    (value: { query: string; products: ProductItem[]; groups?: GroupedDisplayItem<ProductItem>[]; matched: ProductItem[]; matchedGroupIds: string[]; totalRows: number } | null) => {
+      setLocalSearch(value);
+      localSearchRef.current = value;
+    },
+    []
+  );
+
+  // Filter katalog lokal mengikuti logika server yang sama, jadi hasilnya
+  // identik saat data server tiba.
+  const computeLocalSearch = useCallback(
+    (value: string) => {
+      const catalog = catalogCacheRef.current.get(`${filters.kategori}|${filters.tab}`);
+      if (!catalog) return null;
+      const q = value.trim();
+      const matched = filterToolbarProducts(catalog, {
+        q,
+        kategori: filters.kategori,
+        tab: filters.tab,
+      });
+      const normalized = normalizeProducts(matched);
+      const groupedAll = groupProductsForDisplay(normalized);
+      const displayItems =
+        filters.mode === "grouped"
+          ? groupedAll
+          : normalized.map((product) => ({ type: "standalone" as const, product }));
+      const pageItems = displayItems.slice(0, TOOLBAR_PAGE_SIZE);
+      return {
+        query: q,
+        products: pageItems.flatMap((item: any) =>
+          item.type === "group" ? item.variants : [item.product]
+        ) as ProductItem[],
+        groups:
+          filters.mode === "grouped"
+            ? (pageItems.filter((item: any) => item.type === "group") as GroupedDisplayItem<ProductItem>[])
+            : undefined,
+        matched,
+        matchedGroupIds: Array.from(
+          new Set(
+            matched
+              .filter((p) => matchesToolbarSearch(p as any, q))
+              .map((p: any) => p.group?.id || p.groupId)
+              .filter(Boolean)
+          )
+        ) as string[],
+        totalRows: displayItems.length,
+      };
+    },
+    [filters.kategori, filters.tab, filters.mode, normalizeProducts]
   );
 
   const fetchData = useCallback(
@@ -647,14 +737,23 @@ function TabProduk() {
             ];
           }
 
+          const matchedFromServer: ProductItem[] = pData.allMatched || pData.products || [];
           setProducts(nextProducts);
           setPageGroups(nextGroups);
-          setAllMatched(pData.allMatched || pData.products || []);
+          setAllMatched(matchedFromServer);
           setSearchMatchedGroupIds(pData.searchMatchedGroupIds || []);
           setServerCounts(pData.counts || null);
           setTotalRows(
-            typeof pData.totalRows === "number" ? pData.totalRows : (pData.allMatched || []).length
+            typeof pData.totalRows === "number" ? pData.totalRows : matchedFromServer.length
           );
+          // Simpan katalog tanpa pencarian untuk dipakai saat pengguna mengetik.
+          if (!active.q) {
+            catalogCacheRef.current.set(`${active.kategori}|${active.tab}`, matchedFromServer);
+          }
+          // Hasil lokal dipakai hanya sampai response untuk query yang sama tiba.
+          if (localSearchRef.current?.query === active.q.trim()) {
+            applyLocalSearch(null);
+          }
           // Halaman di luar rentang dibatasi server; sinkronkan kembali ke URL.
           if (typeof pData.page === "number" && pData.page !== active.page) {
             setCurrentPage(pData.page);
@@ -668,7 +767,7 @@ function TabProduk() {
         setLoading(false);
       }
     },
-    [filters.q, filters.kategori, filters.tab, filters.mode, filters.page, setCurrentPage]
+    [filters.q, filters.kategori, filters.tab, filters.mode, filters.page, setCurrentPage, applyLocalSearch]
   );
 
   const fetchProposalCount = () => {
@@ -786,18 +885,18 @@ function TabProduk() {
 
   // Saat mencari varian, grup induknya ikut terbuka sekali per kata kunci.
   useEffect(() => {
-    if (!filters.q || searchMatchedGroupIds.length === 0) {
+    if (!displayQuery || displaySearchMatchedGroupIds.length === 0) {
       autoExpandedQueryRef.current = null;
       return;
     }
-    if (autoExpandedQueryRef.current === filters.q) return;
-    autoExpandedQueryRef.current = filters.q;
+    if (autoExpandedQueryRef.current === displayQuery) return;
+    autoExpandedQueryRef.current = displayQuery;
     setExpandedGroupIds((prev) => {
       const next = { ...prev };
-      for (const id of searchMatchedGroupIds) next[id] = true;
+      for (const id of displaySearchMatchedGroupIds) next[id] = true;
       return next;
     });
-  }, [filters.q, searchMatchedGroupIds]);
+  }, [displayQuery, displaySearchMatchedGroupIds]);
 
   useEffect(() => {
     if (pendingTabFocus.current === null) return;
@@ -2135,7 +2234,11 @@ function TabProduk() {
   ).sort((a, b) => a.localeCompare(b, "id"));
 
   // Server sudah mengirim produk yang lolos seluruh filter (AND) untuk diekspor.
-  const filteredProducts = allMatched;
+  const displayProducts = localSearch?.products ?? products;
+  const displayGroups = localSearch?.groups ?? pageGroups;
+  const filteredProducts = localSearch?.matched ?? allMatched;
+  const displayTotalRows = localSearch?.totalRows ?? totalRows;
+  const displayLoading = loading && !localSearch;
 
   return (
     <div className="produk-page flex w-full flex-col select-none lg:min-h-0 lg:flex-1 lg:overflow-hidden">
@@ -2278,12 +2381,12 @@ function TabProduk() {
                     )}
                     <button
                       type="button"
-                      disabled={downloadingPriceList || products.length === 0}
+                      disabled={downloadingPriceList || displayProducts.length === 0}
                       onClick={async () => {
                         setIsDownloadMenuOpen(false);
                         setDownloadingPriceList(true);
                         try {
-                          await downloadPriceListPdf(products);
+                          await downloadPriceListPdf(displayProducts);
                         } finally {
                           setDownloadingPriceList(false);
                         }
@@ -2295,10 +2398,10 @@ function TabProduk() {
                     </button>
                     <button
                       type="button"
-                      disabled={products.length === 0}
+                      disabled={displayProducts.length === 0}
                       onClick={() => {
                         setIsDownloadMenuOpen(false);
-                        downloadPriceListCsv(products, costMeta.showCost);
+                        downloadPriceListCsv(displayProducts, costMeta.showCost);
                       }}
                       className="w-full px-3.5 py-2 text-left text-caption font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 cursor-pointer"
                     >
@@ -2355,7 +2458,11 @@ function TabProduk() {
               type="text"
               placeholder="Cari nama, merek, SKU, atau barcode"
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setSearchInput(value);
+                applyLocalSearch(computeLocalSearch(value));
+              }}
               aria-label="Cari produk"
               className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-body text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-slate-900 dark:focus:border-white focus-visible:ring-0 transition-colors"
             />
@@ -2364,6 +2471,7 @@ function TabProduk() {
                 type="button"
                 onClick={() => {
                   setSearchInput("");
+                  applyLocalSearch(computeLocalSearch(""));
                   setSearchQuery("");
                 }}
                 className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded"
@@ -2381,7 +2489,7 @@ function TabProduk() {
             title="Muat ulang"
             aria-label="Muat ulang"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-500" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${displayLoading ? "animate-spin text-blue-500" : ""}`} />
           </button>
         </div>
 
@@ -2508,7 +2616,7 @@ function TabProduk() {
               </div>
               {!loading && (
                 <span className="text-slate-400 dark:text-zinc-500 tabular-nums whitespace-nowrap">
-                  · {Math.min(currentPage * pageSize, totalRows)}/{totalRows}
+                  · {Math.min(currentPage * pageSize, displayTotalRows)}/{displayTotalRows}
                 </span>
               )}
             </div>
@@ -2556,7 +2664,7 @@ function TabProduk() {
               </tr>
             </DataTableHeader>
             <DataTableBody>
-              {loading ? (
+              {displayLoading ? (
                 <TableSkeletonRows rows={8} cols={costMeta.showCost ? 8 : 7} />
               ) : filteredProducts.length === 0 ? (
                 <DataTableEmpty colSpan={costMeta.showCost ? 8 : 7}>
@@ -2748,14 +2856,14 @@ function TabProduk() {
 
                   if (viewMode === "flat") {
                     // Server sudah mengirim tepat satu halaman mode Per varian.
-                    return products.map((p, idx) => {
+                    return displayProducts.map((p, idx) => {
                       const globalIdx = (currentPage - 1) * pageSize + idx + 1;
                       return renderProductRow(p, formatProductCode(p.kategori?.nama, globalIdx), false);
                     });
                   }
 
                   // Server sudah mengirim grup yang lolos filter untuk halaman ini.
-                  return pageGroups.map((entry, idx) => {
+                  return displayGroups.map((entry, idx) => {
                     const globalIdx = (currentPage - 1) * pageSize + idx + 1;
                     if (entry.type === "standalone") {
                       return [
@@ -3006,16 +3114,16 @@ function TabProduk() {
           document.body
         )}
 
-      {totalRows > 0 && (
+      {displayTotalRows > 0 && (
         <div className="shrink-0 flex items-center justify-between gap-3 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121214]">
           <Pagination
             currentPage={currentPage}
-            totalItems={totalRows}
+            totalItems={displayTotalRows}
             pageSize={pageSize}
             onPageChange={setCurrentPage}
           />
           <span className="text-caption text-slate-500 dark:text-zinc-400 tabular-nums pr-1">
-            Total <strong className="text-slate-800 dark:text-zinc-200">{totalRows.toLocaleString("id-ID")}</strong> baris · {pageSize}/hal
+            Total <strong className="text-slate-800 dark:text-zinc-200">{displayTotalRows.toLocaleString("id-ID")}</strong> baris · {pageSize}/hal
           </span>
         </div>
       )}
