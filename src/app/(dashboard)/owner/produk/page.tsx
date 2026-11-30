@@ -2183,8 +2183,8 @@ function TabProduk() {
         <DataTable>
             <DataTableHeader>
               <tr>
-                <DataTableHead>SKU</DataTableHead>
-                <DataTableHead>Nama Produk</DataTableHead>
+                <DataTableHead>Nama Barang</DataTableHead>
+                <DataTableHead>Barcode</DataTableHead>
                 <DataTableHead>Merek</DataTableHead>
                 <DataTableHead>Kategori</DataTableHead>
                 {costMeta.showCost && <DataTableHead align="right">Harga Beli</DataTableHead>}
@@ -2230,6 +2230,7 @@ function TabProduk() {
                       ? Math.floor(stok / Number(satuanGrosir.faktorKeDasar))
                       : null;
                     const displaySku = p.sku || idBarang;
+                    const displayBarcode = p.barcode || p.barcodes?.[0]?.code || "";
 
                     return (
                       <tr
@@ -2240,24 +2241,18 @@ function TabProduk() {
                             : "hover:bg-slate-50/90 dark:hover:bg-zinc-800/60"
                         }`}
                       >
-                        <td className="py-3.5 pr-4 whitespace-nowrap">
-                          <span className={`text-caption font-mono text-slate-500 dark:text-zinc-400 ${isVariantChild ? "pl-4" : ""}`}>
-                            {displaySku}
-                          </span>
-                        </td>
                         <td className="py-3.5 px-4 min-w-[180px]">
-                          <div className={`flex items-center gap-1.5 flex-wrap ${isVariantChild ? "pl-4" : ""}`}>
+                          <div className={`flex flex-col gap-0.5 ${isVariantChild ? "pl-4" : ""}`}>
+                            <span className="text-micro font-mono text-slate-400 dark:text-zinc-500">
+                              {displaySku}
+                            </span>
+                            <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body leading-tight">
                               {isVariantChild && p.variantName ? p.variantName : p.nama}
                             </span>
                             {!isVariantChild && p.variantName && (
                               <span className="px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-micro font-semibold">
                                 {p.variantName}
-                              </span>
-                            )}
-                            {p.barcode && isVariantChild && (
-                              <span className="text-micro font-mono text-slate-400">
-                                {p.barcode}
                               </span>
                             )}
                             {p.hargaNaik && (
@@ -2286,7 +2281,13 @@ function TabProduk() {
                                 Nonaktif
                               </span>
                             )}
+                            </div>
                           </div>
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <span className={`text-caption font-mono ${displayBarcode ? "text-slate-600 dark:text-zinc-300" : "text-slate-300 dark:text-zinc-600"}`}>
+                            {displayBarcode || "-"}
+                          </span>
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {(p.merek || p.group?.brand) ? (
@@ -2495,18 +2496,17 @@ function TabProduk() {
                         }
                         className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer"
                       >
-                        <td className="py-3.5 pr-4 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5 text-caption font-mono text-slate-500 dark:text-zinc-400">
-                            {isExpanded ? (
-                              <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
-                            ) : (
-                              <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
-                            )}
-                            GRP-{String(globalIdx).padStart(3, "0")}
-                          </span>
-                        </td>
                         <td className="py-3.5 px-4 min-w-[180px]">
-                          <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="inline-flex items-center gap-1.5 text-micro font-mono text-slate-400 dark:text-zinc-500">
+                              {isExpanded ? (
+                                <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+                              ) : (
+                                <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
+                              )}
+                              GRP-{String(globalIdx).padStart(3, "0")}
+                            </span>
+                            <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-bold text-slate-900 dark:text-zinc-100 text-body">
                               {entry.group.nama}
                             </span>
@@ -2518,7 +2518,23 @@ function TabProduk() {
                                 {entry.hasOutOfStock ? "Ada yg habis" : "Stok menipis"}
                               </span>
                             )}
+                            </div>
                           </div>
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {(() => {
+                            const codes = entry.variants
+                              .map((v) => v.barcode || v.barcodes?.[0]?.code)
+                              .filter((c): c is string => Boolean(c));
+                            return codes.length ? (
+                              <span className="text-caption font-mono text-slate-600 dark:text-zinc-300">
+                                {codes[0]}
+                                {codes.length > 1 ? ` +${codes.length - 1}` : ""}
+                              </span>
+                            ) : (
+                              <span className="text-caption text-slate-300 dark:text-zinc-600">-</span>
+                            );
+                          })()}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {(entry.group.brand || entry.variants[0]?.merek) ? (
