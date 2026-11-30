@@ -133,6 +133,11 @@ export const SATUAN_PATTERNS: SatuanPattern[] = [
   { id: "sendiri", label: "Atur sendiri", satuanStok: "Pcs", satuanBeli: "Dus", isi: 40 },
 ];
 
+/** Nama "Renteng" ditulis "Renceng" pada data produk yang sudah tersimpan. */
+export function unitForProduct(value: string): string {
+  return value === "Renteng" ? "Renceng" : value;
+}
+
 export const PATTERN_ATUR_SENDIRI = "sendiri";
 
 export function isCustomPattern(id: string): boolean {

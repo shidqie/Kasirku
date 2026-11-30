@@ -8,6 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { SATUAN_PATTERNS, unitForProduct } from "@/lib/satuan-options";
 
 export const CREATE_CATEGORY_NAMES = [
   "ATK",
@@ -30,28 +31,34 @@ export const CREATE_CATEGORY_NAMES = [
 
 const UNITS = [
   "Pcs",
+  "Kg",
+  "Gram",
+  "Liter",
+  "Ml",
   "Sachet",
-  "Batang",
   "Bungkus",
   "Renceng",
   "Pack",
   "Dus",
   "Karton",
-  "Kg",
-  "Liter",
+  "Karung",
   "Botol",
-  "Tablet",
+  "Kaleng",
+  "Galon",
+  "Slop",
+  "Batang",
   "Strip",
+  "Tablet",
+  "Lembar",
 ] as const;
 
-const PATTERNS = [
-  { label: "Satuan tunggal", su: "Pcs", sb: "Pcs", isi: 1 },
-  { label: "Dus → Pcs", su: "Pcs", sb: "Dus", isi: 24 },
-  { label: "Renceng → Sachet", su: "Sachet", sb: "Renceng", isi: 10 },
-  { label: "Bungkus → Batang", su: "Batang", sb: "Bungkus", isi: 12 },
-  { label: "Strip → Tablet", su: "Tablet", sb: "Strip", isi: 10 },
-  { label: "Atur sendiri", su: "Pcs", sb: "Pcs", isi: 1 },
-] as const;
+// Sumber pilihan yang sama dengan halaman Pengaturan Satuan.
+const PATTERNS = SATUAN_PATTERNS.map((pattern) => ({
+  label: pattern.label,
+  su: unitForProduct(pattern.satuanStok),
+  sb: unitForProduct(pattern.satuanBeli),
+  isi: pattern.isi,
+}));
 
 export type CreateMode = 1 | 2;
 
@@ -698,7 +705,7 @@ const ProductCreateForm = forwardRef<CreateProductFormHandle, Props>(function Pr
           <p className="mt-3.5 text-[13px] text-[#8a8a92]">
             {sb === su
               ? `Stok dihitung dan dibeli per ${lowerSu}.`
-              : `Pratinjau: 1 ${sb.toLowerCase()} berisi ${isi} ${lowerSu}.`}
+              : `Stok disimpan dalam ${lowerSu}. Setiap pembelian 1 ${sb.toLowerCase()} akan menambah stok sesuai isi ${sb.toLowerCase()}.`}
           </p>
           <p className={hintCls}>Stok dihitung dengan satuan terkecil agar akurat.</p>
 

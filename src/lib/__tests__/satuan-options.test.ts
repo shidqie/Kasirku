@@ -10,6 +10,7 @@ import {
   normalisasiSatuan,
   satuanBeliTerkait,
   toDropdownOptions,
+  unitForProduct,
   validateKonversi,
 } from "../satuan-options";
 
@@ -57,6 +58,11 @@ describe("Satuan options", () => {
     expect(normalisasiSatuan("Dus", "Pcs")).toEqual({ satuanStok: "Pcs", satuanBeli: "Dus" });
     expect(normalisasiSatuan("Pcs", "Dus")).toEqual({ satuanStok: "Pcs", satuanBeli: "Dus" });
     expect(normalisasiSatuan("Kg", "Karung")).toEqual({ satuanStok: "Kg", satuanBeli: "Karung" });
+  });
+
+  it("memakai ejaan lama pada data produk yang sudah tersimpan", () => {
+    expect(unitForProduct("Renteng")).toBe("Renceng");
+    expect(unitForProduct("Dus")).toBe("Dus");
   });
 });
 

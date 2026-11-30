@@ -57,6 +57,7 @@ import {
   type ProductViewMode,
   type ToolbarChipCounts,
 } from "@/lib/product-toolbar";
+import { SATUAN_OPTIONS, SATUAN_PATTERNS, unitForProduct } from "@/lib/satuan-options";
 import { parseScan } from "@/lib/barcode";
 import { detectBrandFromName } from "@/lib/brand-detector";
 import { calculateMargin } from "@/lib/product-visibility";
@@ -166,61 +167,23 @@ interface UnitTemplate {
   units: Array<{ namaSatuan: string; faktorKeDasar: number }>;
 }
 
-const UNIT_TEMPLATES: UnitTemplate[] = [
-  {
-    id: "pcs",
-    label: "Pcs",
-    satuanDasar: "pcs",
-    units: [{ namaSatuan: "pcs", faktorKeDasar: 1 }],
-  },
-  {
-    id: "pcs-pak-dus",
-    label: "Pcs · Pak · Dus",
-    satuanDasar: "pcs",
-    units: [
-      { namaSatuan: "pcs", faktorKeDasar: 1 },
-      { namaSatuan: "pak", faktorKeDasar: 12 },
-      { namaSatuan: "dus", faktorKeDasar: 24 },
-    ],
-  },
-  {
-    id: "sachet-renceng",
-    label: "Sachet · Renceng",
-    satuanDasar: "sachet",
-    units: [
-      { namaSatuan: "sachet", faktorKeDasar: 1 },
-      { namaSatuan: "renceng", faktorKeDasar: 10 },
-    ],
-  },
-  {
-    id: "kg-eceran",
-    label: "Kg · ½ · ¼",
-    satuanDasar: "kg",
-    units: [
-      { namaSatuan: "kg", faktorKeDasar: 1 },
-      { namaSatuan: "1/2 kg", faktorKeDasar: 0.5 },
-      { namaSatuan: "1/4 kg", faktorKeDasar: 0.25 },
-    ],
-  },
-  {
-    id: "botol-dus",
-    label: "Botol · Dus",
-    satuanDasar: "botol",
-    units: [
-      { namaSatuan: "botol", faktorKeDasar: 1 },
-      { namaSatuan: "dus", faktorKeDasar: 24 },
-    ],
-  },
-  {
-    id: "liter",
-    label: "Liter · ½",
-    satuanDasar: "liter",
-    units: [
-      { namaSatuan: "liter", faktorKeDasar: 1 },
-      { namaSatuan: "1/2 liter", faktorKeDasar: 0.5 },
-    ],
-  },
-];
+// Sumber pilihan yang sama dengan halaman Pengaturan Satuan dan form tambah produk.
+const UNIT_TEMPLATES: UnitTemplate[] = SATUAN_PATTERNS.map((pattern) => {
+  const satuanStok = unitForProduct(pattern.satuanStok).toLowerCase();
+  const satuanBeli = unitForProduct(pattern.satuanBeli).toLowerCase();
+  return {
+    id: pattern.id,
+    label: pattern.label,
+    satuanDasar: satuanStok,
+    units:
+      satuanStok === satuanBeli
+        ? [{ namaSatuan: satuanStok, faktorKeDasar: 1 }]
+        : [
+            { namaSatuan: satuanStok, faktorKeDasar: 1 },
+            { namaSatuan: satuanBeli, faktorKeDasar: pattern.isi },
+          ],
+  };
+});
 
 function MerekCombobox({
   value,
@@ -1121,7 +1084,7 @@ function TabProduk() {
   };
 
   const renderUnitTemplates = () => (
-    <div className="grid grid-cols-3 gap-1.5 mb-2.5">
+    <div className="mb-2.5 flex flex-wrap gap-2">
       {UNIT_TEMPLATES.map((tpl) => {
         const isActive =
           satuanDasar.trim().toLowerCase() === tpl.satuanDasar.toLowerCase() &&
@@ -1135,11 +1098,12 @@ function TabProduk() {
           <button
             key={tpl.id}
             type="button"
+            aria-pressed={isActive}
             onClick={() => applyUnitTemplate(tpl)}
-            className={`px-2 py-1 rounded-lg text-caption font-medium text-center truncate transition-colors cursor-pointer border ${
+            className={`h-9 rounded-full border px-3.5 text-caption font-medium transition-colors cursor-pointer ${
               isActive
-                ? "bg-slate-900 text-white border-slate-900 dark:bg-[#398FE5] dark:text-white dark:border-[#398FE5]"
-                : "bg-slate-100/80 text-slate-600 border-transparent hover:bg-slate-200/70 hover:text-slate-900 dark:bg-[#182333] dark:text-[#AAB7C8] dark:border-[#344256] dark:hover:bg-[#283548] dark:hover:text-[#F1F5F9]"
+                ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-zinc-900"
+                : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-[#344256] dark:bg-[#182333] dark:text-[#AAB7C8] dark:hover:border-slate-400"
             }`}
           >
             {tpl.label}
@@ -1380,6 +1344,16 @@ function TabProduk() {
 
         {/* PENGATURAN SATUAN PRODUK */}
         <section className="space-y-4 pt-6 border-t border-slate-100 dark:border-[#344256]">
+          <datalist id="preset-satuan-dasar">
+            {SATUAN_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value.toLowerCase()} />
+            ))}
+          </datalist>
+          <datalist id="preset-multi-satuan">
+            {SATUAN_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value.toLowerCase()} />
+            ))}
+          </datalist>
           <div>
             <h4 className="text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
               Pengaturan Satuan
