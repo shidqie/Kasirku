@@ -2530,11 +2530,11 @@ function TabProduk() {
         style={
           {
             "--produk-cols": costMeta.showCost
-              ? "32px 112px 130px minmax(300px,1fr) 130px 140px 190px 90px 64px"
-              : "32px 112px 130px minmax(300px,1fr) 130px 190px 90px 64px",
+              ? "28px minmax(88px,0.75fr) minmax(108px,1fr) minmax(160px,2.2fr) minmax(96px,0.9fr) minmax(96px,0.9fr) minmax(128px,1.2fr) minmax(64px,0.6fr) 44px"
+              : "28px minmax(88px,0.75fr) minmax(108px,1fr) minmax(160px,2.2fr) minmax(96px,0.9fr) minmax(128px,1.2fr) minmax(64px,0.6fr) 44px",
             "--produk-cols-tablet": costMeta.showCost
-              ? "32px 104px 124px minmax(180px,1fr) 140px 160px 84px 56px"
-              : "32px 104px 124px minmax(180px,1fr) 160px 84px 56px",
+              ? "28px minmax(64px,0.7fr) minmax(84px,1fr) minmax(140px,2fr) minmax(100px,1fr) minmax(110px,1.3fr) minmax(56px,0.7fr) 44px"
+              : "28px minmax(64px,0.7fr) minmax(84px,1fr) minmax(140px,2fr) minmax(110px,1.3fr) minmax(56px,0.7fr) 44px",
           } as React.CSSProperties
         }
       >

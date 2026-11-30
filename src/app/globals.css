@@ -650,6 +650,11 @@ img {
   width: 100%;
   border-collapse: collapse;
 }
+/* Tidak ada scroll horizontal: lebar kolom menyesuaikan wadah. */
+.produk-table-cols > div {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
 .produk-table thead,
 .produk-table tbody {
   display: block;
@@ -659,15 +664,23 @@ thead.produk-header {
   top: 0;
   z-index: 2;
   background: #fff;
+  border-bottom: 0;
+}
+/* Hapus garis bawah header yang tertumpuk (border thead + border row + shadow th). */
+.produk-table thead.produk-header th {
+  box-shadow: none;
+}
+.produk-table .produk-header-row {
+  border-bottom: 0;
 }
 .produk-header-row,
 .produk-row {
   display: grid;
   grid-template-columns: var(--produk-cols);
-  column-gap: 12px;
+  column-gap: 8px;
   align-items: center;
   min-height: 64px;
-  padding: 6px 0 6px 8px;
+  padding: 6px 8px;
   border-bottom: 1px solid #eceef1;
   background: #fff;
 }
@@ -682,6 +695,19 @@ thead.produk-header {
 .produk-row > td {
   min-width: 0;
   padding: 0;
+  overflow: hidden;
+}
+.produk-col-sku > span,
+.produk-col-bc > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.produk-col-nama > div > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .produk-row.produk-variant {
   min-height: 56px;
