@@ -17,6 +17,7 @@ import {
   CardContent,
   CardFooter,
   Modal,
+  Drawer,
   ResponsiveTable,
   Badge,
   Tabs,
@@ -47,6 +48,7 @@ export default function DesignSystemPage() {
   const [switchOn, setSwitchOn] = useState(true);
   const [checked, setChecked] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [inputVal, setInputVal] = useState("");
   const [priceVal, setPriceVal] = useState(1250000);
 
@@ -57,9 +59,14 @@ export default function DesignSystemPage() {
           title="Kasirku Design System"
           description="Token desain terpusat, tipografi, tema, dan komponen UI reusable."
           actions={
-            <Button onClick={() => setModalOpen(true)} leftIcon={<Plus className="w-4 h-4" />}>
-              Buka Modal
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="secondary" onClick={() => setDrawerOpen(true)}>
+                Buka Drawer
+              </Button>
+              <Button onClick={() => setModalOpen(true)} leftIcon={<Plus className="w-4 h-4" />}>
+                Buka Modal
+              </Button>
+            </div>
           }
         />
 
@@ -334,6 +341,25 @@ export default function DesignSystemPage() {
             Konten modal ini responsif dan mendukung penutupan dengan tombol Escape atau klik area luar.
           </p>
         </Modal>
+
+        <Drawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          title="Contoh Drawer"
+          subtitle="Panel kanan (480px) di desktop, bottom sheet di mobile"
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setDrawerOpen(false)}>
+                Tutup
+              </Button>
+              <Button onClick={() => setDrawerOpen(false)}>Simpan</Button>
+            </>
+          }
+        >
+          <p className="text-sm text-slate-600 dark:text-zinc-300">
+            Mendukung focus trap, tombol Escape, swipe untuk tutup di mobile, dan tombol Back HP.
+          </p>
+        </Drawer>
       </PageContainer>
     </div>
   );

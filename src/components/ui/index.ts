@@ -13,6 +13,7 @@ export {
   CardFooter,
 } from "./Card";
 export { Modal, type ModalProps } from "./Modal";
+export { Drawer, type DrawerProps } from "./Drawer";
 export { ResponsiveTable, type ResponsiveTableProps, type TableColumn } from "./Table";
 export { Badge, type BadgeVariant } from "./Badge";
 export { Tabs, type TabItem } from "./Tabs";

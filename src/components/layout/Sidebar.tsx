@@ -81,198 +81,85 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
       ];
     }
 
-    if (user.role === "OWNER") {
-      return [
-        {
-          key: "utama",
-          title: "UTAMA",
-          items: [{ label: "Dashboard", href: "/owner/dashboard", icon: LayoutDashboard }],
-        },
-        {
-          key: "bisnis",
-          title: "PENJUALAN & PIUTANG",
-          collapsible: true,
-          items: [
-            { label: "Piutang", href: "/member", icon: Users },
-          ],
-        },
-        {
-          key: "master",
-          title: "DATA MASTER",
-          collapsible: true,
-          items: [
-            { label: "Produk & Harga", href: "/owner/produk", icon: Package },
-            { label: "Satuan & Konversi", href: "/owner/satuan", icon: Boxes },
-            { label: "Kategori Produk", href: "/owner/kategori", icon: Layers },
-            { label: "Aturan Promo", href: "/owner/promo", icon: Tag },
-          ],
-        },
-        {
-          key: "laporan",
-          title: "LAPORAN",
-          collapsible: true,
-          items: [
-            { label: "Laporan Pendapatan", href: "/owner/laporan?tab=sales", icon: TrendingUp },
-            { label: "Laporan Piutang", href: "/owner/laporan?tab=debts", icon: Users },
-            { label: "Produk Terlaris", href: "/owner/produk-terlaris", icon: BarChart3 },
-          ],
-        },
-        {
-          key: "sistem",
-          title: "SISTEM",
-          collapsible: true,
-          items: [
-            { label: "Pengaturan", href: "/owner/pengaturan", icon: Settings },
-            { label: "Pengaturan Suara", href: "/pengaturan", icon: Volume2 },
-            { label: "Log Kontrol", href: "/owner/activity-log", icon: History },
-            { label: "Checklist Go-Live", href: "/owner/go-live", icon: ShieldCheck, hideIfGoLiveDone: true },
-          ],
-        },
-      ];
+    const isOwner = user.role === "OWNER";
+    const isKepala = user.role === "KEPALA_TOKO";
+
+    const utamaItems: NavItemConfig[] = [];
+    if (isOwner || isKepala) {
+      utamaItems.push({ label: "Dashboard", href: "/owner/dashboard", icon: LayoutDashboard });
     }
 
-    if (user.role === "KEPALA_TOKO") {
-      const kelolaItems: NavItemConfig[] = [];
-      if (hasAnyPermission(user, ["produk:view", "produk:manage"])) {
-        kelolaItems.push({ label: "Produk & Harga", href: "/owner/produk", icon: Package });
-      }
-      if (hasPermission(user, "satuan:manage")) {
-        kelolaItems.push({ label: "Satuan & Konversi", href: "/owner/satuan", icon: Boxes });
-      }
-      if (hasPermission(user, "kategori:manage")) {
-        kelolaItems.push({ label: "Kategori Produk", href: "/owner/kategori", icon: Layers });
-      }
-      if (hasAnyPermission(user, ["produk:view", "produk:manage"])) {
-        kelolaItems.push({ label: "Aturan Promo", href: "/owner/promo", icon: Tag });
-      }
-      if (hasAnyPermission(user, ["reports:sales", "reports:operational"])) {
-        kelolaItems.push({ label: "Laporan Pendapatan", href: "/owner/laporan?tab=sales", icon: TrendingUp });
-      }
-      if (hasAnyPermission(user, ["reports:debts", "reports:operational"])) {
-        kelolaItems.push({ label: "Laporan Piutang", href: "/owner/laporan?tab=debts", icon: Users });
-      }
-      if (hasPermission(user, "reports:top_products")) {
-        kelolaItems.push({ label: "Produk Terlaris", href: "/owner/produk-terlaris", icon: BarChart3 });
-      }
-      if (hasPermission(user, "users:manage")) {
-        kelolaItems.push({ label: "Kelola Staff", href: "/owner/pengaturan?tab=pengguna", icon: Settings });
-      }
-
-      const result: NavGroupConfig[] = [
-        {
-          key: "utama",
-          title: "UTAMA",
-          items: [{ label: "Dashboard", href: "/owner/dashboard", icon: LayoutDashboard }],
-        },
-        {
-          key: "operasional",
-          title: "OPERASIONAL",
-          collapsible: true,
-          items: [
-            { label: "Kasir", href: "/kasir", icon: ShoppingCart },
-      { label: "QRIS Dinamis", href: "/kasir?qris=1", icon: QrCode },
-            { label: "QRIS Dinamis", href: "/kasir?qris=1", icon: QrCode },
-            { label: "Riwayat Transaksi", href: "/transaksi", icon: History },
-            { label: "Piutang", href: "/member", icon: Users },
-          ],
-        },
-        {
-          key: "persediaan",
-          title: "PERSEDIAAN & STOK",
-          collapsible: true,
-          items: [
-            { label: "Stok Menipis", href: "/stok/perlu-belanja", icon: AlertTriangle, badgeKey: "lowStock" },
-            { label: "Stok Opname", href: "/stok/opname", icon: ClipboardCheck, badgeKey: "pendingOpname" },
-            { label: "Barang Masuk", href: "/stok/barang-masuk", icon: PackagePlus },
-          ],
-        },
-      ];
-
-      if (kelolaItems.length > 0) {
-        result.push({
-          key: "kelola",
-          title: "MASTER & LAPORAN",
-          collapsible: true,
-          items: kelolaItems,
-        });
-      }
-      result.push({
-        key: "preferensi",
-        title: "PREFERENSI",
-        collapsible: true,
-        items: [{ label: "Pengaturan Suara", href: "/pengaturan", icon: Volume2 }],
-      });
-      return result;
-    }
-
-    // Legacy STAFF_GUDANG tanpa izin operasional tidak lagi memakai menu gudang terpisah
-    // STAFF_KASIR / STAFF (default kasir) + izin delegasi tambahan
-    const delegatedItems: NavItemConfig[] = [];
-    if (hasPermission(user, "satuan:manage")) {
-      delegatedItems.push({ label: "Satuan & Konversi", href: "/owner/satuan", icon: Boxes });
-    }
-    if (hasPermission(user, "kategori:manage")) {
-      delegatedItems.push({ label: "Kategori Produk", href: "/owner/kategori", icon: Layers });
-    }
-    if (hasPermission(user, "stok:view")) {
-      delegatedItems.push({ label: "Stok Menipis", href: "/stok/perlu-belanja", icon: AlertTriangle, badgeKey: "lowStock" });
-    }
-    if (hasPermission(user, "stok:barang_masuk")) {
-      delegatedItems.push({ label: "Barang Masuk", href: "/stok/barang-masuk", icon: PackagePlus });
-    }
-    if (hasPermission(user, "reports:sales")) {
-      delegatedItems.push({ label: "Laporan Pendapatan", href: "/owner/laporan?tab=sales", icon: TrendingUp });
-    }
-    if (hasPermission(user, "reports:debts")) {
-      delegatedItems.push({ label: "Laporan Piutang", href: "/owner/laporan?tab=debts", icon: Users });
-    }
-    if (hasPermission(user, "users:manage")) {
-      delegatedItems.push({ label: "Kelola Staff", href: "/owner/pengaturan?tab=pengguna", icon: Settings });
-    }
-
-    const operasionalKasir: NavItemConfig[] = [
+    const penjualanItems: NavItemConfig[] = [
       { label: "Kasir", href: "/kasir", icon: ShoppingCart },
       { label: "QRIS Dinamis", href: "/kasir?qris=1", icon: QrCode },
+      { label: "Riwayat Transaksi", href: "/transaksi", icon: History },
       { label: "Piutang", href: "/member", icon: Users },
     ];
-    if (hasPermission(user, "transaksi:view")) {
-      operasionalKasir.splice(1, 0, { label: "Riwayat Transaksi", href: "/transaksi", icon: History });
+
+    const masterItems: NavItemConfig[] = [];
+    if (isOwner || (isKepala && hasAnyPermission(user, ["produk:view", "produk:manage"]))) {
+      masterItems.push({ label: "Produk & Harga", href: "/owner/produk", icon: Package });
+    }
+    if (isOwner || hasPermission(user, "satuan:manage")) {
+      masterItems.push({ label: "Satuan & Konversi", href: "/owner/satuan", icon: Boxes });
+    }
+    if (isOwner || hasPermission(user, "kategori:manage")) {
+      masterItems.push({ label: "Kategori Produk", href: "/owner/kategori", icon: Layers });
+    }
+    if (isOwner || (isKepala && hasAnyPermission(user, ["produk:view", "produk:manage"]))) {
+      masterItems.push({ label: "Aturan Promo", href: "/owner/promo", icon: Tag });
     }
 
-    const staffGroups: NavGroupConfig[] = [
-      {
-        key: "operasional",
-        title: "OPERASIONAL",
-        items: operasionalKasir,
-      },
-      {
-        key: "datamaster",
-        title: "PRODUK & HARGA",
-        collapsible: true,
-        items: [
-          { label: "Produk & Harga", href: "/owner/produk", icon: Package },
-          { label: "Aturan Promo", href: "/owner/promo", icon: Tag },
-        ],
-      },
-    ];
-
-    if (delegatedItems.length > 0) {
-      staffGroups.push({
-        key: "delegasi",
-        title: "IZIN TAMBAHAN",
-        collapsible: true,
-        items: delegatedItems,
-      });
+    const stokItems: NavItemConfig[] = [];
+    if (isOwner || isKepala || hasPermission(user, "stok:view")) {
+      stokItems.push({ label: "Stok Menipis", href: "/stok/perlu-belanja", icon: AlertTriangle, badgeKey: "lowStock" });
+    }
+    stokItems.push({ label: "Stok Opname", href: "/stok/opname", icon: ClipboardCheck, badgeKey: "pendingOpname" });
+    if (isOwner || isKepala || hasPermission(user, "stok:barang_masuk")) {
+      stokItems.push({ label: "Barang Masuk", href: "/stok/barang-masuk", icon: PackagePlus });
     }
 
-    staffGroups.push({
-      key: "preferensi",
-      title: "PREFERENSI",
-      collapsible: true,
-      items: [{ label: "Pengaturan Suara", href: "/pengaturan", icon: Volume2 }],
-    });
+    const laporanItems: NavItemConfig[] = [];
+    if (isOwner || hasAnyPermission(user, ["reports:sales", "reports:operational"])) {
+      laporanItems.push({ label: "Laporan Pendapatan", href: "/owner/laporan?tab=sales", icon: TrendingUp });
+    }
+    if (isOwner || hasAnyPermission(user, ["reports:debts", "reports:operational"])) {
+      laporanItems.push({ label: "Laporan Piutang", href: "/owner/laporan?tab=debts", icon: Users });
+    }
+    if (isOwner || (isKepala && hasPermission(user, "reports:top_products"))) {
+      laporanItems.push({ label: "Produk Terlaris", href: "/owner/produk-terlaris", icon: BarChart3 });
+    }
 
-    return staffGroups;
+    const sistemItems: NavItemConfig[] = [];
+    if (isOwner || hasPermission(user, "users:manage")) {
+      sistemItems.push({ label: "Pengguna", href: "/owner/pengaturan?tab=pengguna", icon: Users });
+    }
+    if (isOwner) {
+      sistemItems.push({ label: "Pengaturan", href: "/owner/pengaturan", icon: Settings });
+    }
+    sistemItems.push({ label: "Pengaturan Suara", href: "/pengaturan", icon: Volume2 });
+    if (isOwner) {
+      sistemItems.push({ label: "Log Aktivitas", href: "/owner/activity-log", icon: History });
+      sistemItems.push({ label: "Checklist Go-Live", href: "/owner/go-live", icon: ShieldCheck, hideIfGoLiveDone: true });
+    }
+
+    const matrixGroups: NavGroupConfig[] = [];
+    if (utamaItems.length > 0) {
+      matrixGroups.push({ key: "utama", title: "UTAMA", items: utamaItems });
+    }
+    matrixGroups.push({ key: "penjualan", title: "PENJUALAN & PIUTANG", collapsible: true, items: penjualanItems });
+    if (masterItems.length > 0) {
+      matrixGroups.push({ key: "master", title: "DATA MASTER", collapsible: true, items: masterItems });
+    }
+    if (stokItems.length > 0) {
+      matrixGroups.push({ key: "stok", title: "STOK", collapsible: true, items: stokItems });
+    }
+    if (laporanItems.length > 0) {
+      matrixGroups.push({ key: "laporan", title: "LAPORAN", collapsible: true, items: laporanItems });
+    }
+    matrixGroups.push({ key: "sistem", title: "SISTEM", collapsible: true, items: sistemItems });
+
+    return matrixGroups;
   })();
 
   const [collapsedGroups, setCollapsedGroups] = useState<{ [key: string]: boolean }>({});
