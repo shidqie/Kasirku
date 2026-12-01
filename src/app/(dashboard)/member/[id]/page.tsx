@@ -42,6 +42,8 @@ import { formatRupiah, formatDateTime, formatDecimal, formatDayDate } from "@/li
 import { generateBonMemberPDF } from "@/lib/pdf-bon-member";
 import { PinModal } from "@/components/shared/PinModal";
 import { Pagination } from "@/components/shared/Pagination";
+import { BayarKasbonModal } from "@/components/member/BayarKasbonModal";
+import { Button } from "@/components/ui";
 
 interface ManualItemRow {
   nama: string;
@@ -78,6 +80,7 @@ export default function MemberDetailPage() {
   const [bonPageSize, setBonPageSize] = useState(10);
   const [payPage, setPayPage] = useState(1);
   const [payPageSize, setPayPageSize] = useState(10);
+  const [showBayarFifoModal, setShowBayarFifoModal] = useState(false);
 
   const toggleExpandBon = (id: string) => {
     setExpandedBonIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -1332,6 +1335,17 @@ export default function MemberDetailPage() {
             >
               Riwayat perubahan
             </button>
+            {Number(member?.saldoKasbon || 0) > 0 && (
+              <div className="ml-auto pb-2">
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => setShowBayarFifoModal(true)}
+                >
+                  Bayar Kasbon
+                </Button>
+              </div>
+            )}
           </div>
 
           {activeTab === "KASBON" && allKasbonEntries.length > 0 && (
@@ -3857,6 +3871,21 @@ export default function MemberDetailPage() {
           setIsManualScannerOpen(false);
         }}
       />
+
+      {member && (
+        <BayarKasbonModal
+          open={showBayarFifoModal}
+          onClose={() => setShowBayarFifoModal(false)}
+          memberId={memberId}
+          memberName={member.nama || "Member"}
+          saldoKasbon={Number(member.saldoKasbon || 0)}
+          debts={(member.kasbonMutasi || []).filter((m: any) => m.tipe === "DEBIT" || Number(m.jumlah) > 0)}
+          payments={member.kasbonPembayaran || []}
+          onSuccess={() => {
+            window.location.reload();
+          }}
+        />
+      )}
     </div>
   );
 }

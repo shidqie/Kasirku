@@ -5,6 +5,7 @@ import { TableSkeletonRows } from "@/components/shared/Skeleton";
 import Link from "next/link";
 import {
   Users,
+  Receipt,
   UserPlus,
   AlertCircle,
   CheckCircle,
@@ -18,6 +19,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/formatters";
+import { Button, Card } from "@/components/ui";
 import { formatMemberCode } from "@/lib/codification";
 import { generateAllMembersPDF } from "@/lib/pdf-bon-member";
 import { Pagination } from "@/components/shared/Pagination";
@@ -390,37 +392,34 @@ export default function MemberListPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
-          <button
-            type="button"
+          <Button
+            variant="primary"
             onClick={() => setIsKasbonOpen(true)}
-            className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-caption inline-flex items-center gap-1.5 cursor-pointer"
+            leftIcon={<Plus className="w-4 h-4" />}
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Kasbon</span>
-          </button>
+            Tambah Kasbon
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={() => setIsAddOpen(true)}
-            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-caption inline-flex items-center gap-1.5 cursor-pointer"
+            leftIcon={<UserPlus className="w-4 h-4" />}
           >
-            <UserPlus className="w-3.5 h-3.5" />
-            <span>Pelanggan</span>
-          </button>
+            Pelanggan
+          </Button>
 
           {!isPdfSelectMode ? (
             <div ref={pdfMenuRef} className="relative">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 disabled={downloadingAllPdf || filteredMembers.length === 0}
                 onClick={() => setIsPdfMenuOpen((prev) => !prev)}
-                className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 active:scale-95 disabled:opacity-40 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl transition-all text-caption inline-flex items-center gap-1.5 cursor-pointer"
+                leftIcon={<FileText className="w-4 h-4 text-blue-500" />}
+                rightIcon={<ChevronDown className="w-4 h-4 text-slate-400" />}
                 title="Opsi unduh laporan PDF"
               >
-                <FileText className="w-3.5 h-3.5 text-blue-500" />
-                <span>{downloadingAllPdf ? "PDF..." : "PDF"}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-              </button>
+                {downloadingAllPdf ? "PDF..." : "PDF"}
+              </Button>
 
               {isPdfMenuOpen && (
                 <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg z-30 py-1 overflow-hidden">
@@ -481,38 +480,53 @@ export default function MemberListPage() {
         </div>
       </div>
 
-      {/* Ringkasan 3 Kolom (Flat Editorial Style + Hairline Dividers) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-zinc-800 border-b border-slate-200 dark:border-zinc-800">
-        <div className="py-5 sm:pr-6">
-          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
-            Total pelanggan
-          </span>
-          <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
-            {totalPelanggan}{" "}
-            <span className="text-caption font-normal text-slate-500 dark:text-zinc-400">orang</span>
-          </p>
-        </div>
-
-        <div className="py-5 sm:px-6">
-          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
-            Total saldo piutang
-          </span>
-          <p className="text-heading font-bold text-rose-600 dark:text-rose-500 mt-1 tabular-nums">
-            {formatRupiah(totalPiutang)}
-          </p>
-        </div>
-
-        <div className="py-5 sm:pl-6">
-          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
-            Pelanggan berutang
-          </span>
-          <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
-            {memberBerutang}{" "}
-            <span className="text-caption font-normal text-slate-500 dark:text-zinc-400">
-              dari {totalPelanggan} orang
+      {/* Ringkasan 3 Kolom (Design System Stat Cards) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4">
+        <Card className="p-5 flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+              Total pelanggan
             </span>
-          </p>
-        </div>
+            <p className="text-2xl font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
+              {totalPelanggan}{" "}
+              <span className="text-xs font-normal text-slate-500 dark:text-zinc-400">orang</span>
+            </p>
+          </div>
+          <span className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5" />
+          </span>
+        </Card>
+
+        <Card className="p-5 flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+              Total saldo piutang
+            </span>
+            <p className="text-2xl font-semibold text-rose-600 dark:text-rose-400 font-mono tabular-nums">
+              {formatRupiah(totalPiutang)}
+            </p>
+          </div>
+          <span className="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <Receipt className="w-5 h-5" />
+          </span>
+        </Card>
+
+        <Card className="p-5 flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
+              Pelanggan berutang
+            </span>
+            <p className="text-2xl font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+              {memberBerutang}{" "}
+              <span className="text-xs font-normal text-slate-500 dark:text-zinc-400">
+                dari {totalPelanggan} orang
+              </span>
+            </p>
+          </div>
+          <span className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <AlertCircle className="w-5 h-5" />
+          </span>
+        </Card>
       </div>
 
       {/* Filter Tab Garis Bawah & Pencarian Minimalis */}
