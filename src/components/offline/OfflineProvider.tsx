@@ -64,6 +64,8 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
 
   const nativeFetchRef = useRef<typeof window.fetch | null>(null);
   const syncingRef = useRef<boolean>(false);
+  const prevOnlineRef = useRef<boolean | null>(null);
+  const syncNowRef = useRef<() => Promise<void>>(async () => {});
 
   const refreshQueue = useCallback(async () => {
     const list = await getPendingSyncItems();
@@ -81,24 +83,35 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
 
     syncingRef.current = true;
     setIsSyncing(true);
+    toast.info(`Menyinkronkan ${before.length} data offline...`, undefined, "offline-sync");
     try {
       const { synced, failed } = await syncPendingQueue(nativeFetch);
       await refreshQueue();
       if (synced > 0) {
         setLastSyncAt(Date.now());
         toast.success(
-          `${synced} data offline berhasil disinkronkan ke server.${
+          `${synced} data offline berhasil disinkronkan.${
             failed > 0 ? ` (${failed} gagal)` : ""
-          }`
+          }`,
+          undefined,
+          "offline-sync"
         );
       } else if (failed > 0) {
-        toast.error(`${failed} data offline gagal disinkronkan. Periksa detail di indikator.`);
+        toast.error(
+          `${failed} data offline gagal disinkronkan. Periksa detail di indikator.`,
+          undefined,
+          "offline-sync"
+        );
       }
     } finally {
       syncingRef.current = false;
       setIsSyncing(false);
     }
   }, [refreshQueue, toast]);
+
+  useEffect(() => {
+    syncNowRef.current = syncNow;
+  }, [syncNow]);
 
   const removePendingItem = useCallback(
     async (id: string) => {
@@ -113,7 +126,9 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
   useIsomorphicLayoutEffect(() => {
     if (typeof window === "undefined") return;
 
-    setIsOnline(navigator.onLine);
+    const initialOnline = navigator.onLine;
+    prevOnlineRef.current = initialOnline;
+    setIsOnline(initialOnline);
     refreshQueue();
 
     // Daftarkan Service Worker untuk cache shell halaman & aset statis
@@ -279,10 +294,18 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
     }
 
     const handleOnline = () => {
+      if (prevOnlineRef.current === false) {
+        toast.info("Kembali online.", undefined, "connection-status");
+      }
+      prevOnlineRef.current = true;
       setIsOnline(true);
-      syncNow();
+      syncNowRef.current();
     };
     const handleOffline = () => {
+      if (prevOnlineRef.current !== false) {
+        toast.info("Koneksi terputus. Mode offline aktif.", undefined, "connection-status");
+      }
+      prevOnlineRef.current = false;
       setIsOnline(false);
     };
     const handleQueueEvent = () => {
@@ -293,9 +316,9 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("offline", handleOffline);
     window.addEventListener(OFFLINE_QUEUE_EVENT, handleQueueEvent);
 
-    // Cek sinkronisasi otomatis jika sebelumnya masih ada antrean tertunda saat online
+    // Cek sinkronisasi otomatis sekali saat mount jika online
     if (navigator.onLine) {
-      syncNow();
+      syncNowRef.current();
     }
 
     return () => {
@@ -304,7 +327,8 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener(OFFLINE_QUEUE_EVENT, handleQueueEvent);
     };
-  }, [refreshQueue, syncNow]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <OfflineContext.Provider

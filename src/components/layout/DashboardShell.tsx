@@ -6,7 +6,10 @@ import { MotionConfig, motion } from "motion/react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import { BottomNavbar } from "@/components/layout/BottomNavbar";
+import { PageContainer } from "@/components/ui/PageLayout";
 import { useTheme } from "@/components/shared/ThemeProvider";
+import { useOffline } from "@/components/offline/OfflineProvider";
+import { WifiOff } from "lucide-react";
 import { SessionPayload } from "@/lib/auth/session";
 
 interface DashboardShellProps {
@@ -19,6 +22,7 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const { bindUserId } = useTheme();
+  const { isOnline, pendingCount } = useOffline();
 
   useEffect(() => {
     bindUserId(user.userId);
@@ -84,9 +88,21 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
               storeName={storeName}
               onMenuToggle={() => setMobileMenuOpen((prev) => !prev)}
             />
+            {!isOnline && (
+              <div
+                role="status"
+                className="shrink-0 px-4 py-2 bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-center gap-2"
+              >
+                <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  Sedang offline — data disimpan di perangkat
+                  {pendingCount > 0 ? ` (${pendingCount} menunggu sinkronisasi)` : ""}.
+                </span>
+              </div>
+            )}
             <main
-              className={`flex-1 min-h-0 flex flex-col overflow-y-auto relative px-4 sm:px-8 pt-4 ${
-                pathname === "/kasir" ? "pb-6" : "pb-24 lg:pb-6"
+              className={`flex-1 min-h-0 flex flex-col overflow-y-auto overflow-x-hidden relative ${
+                pathname === "/kasir" ? "px-4 sm:px-6 pt-4 pb-6" : "pb-24 lg:pb-6"
               }`}
             >
               <motion.div
@@ -96,7 +112,7 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 className="flex-1 lg:min-h-0 flex flex-col"
               >
-                {children}
+                {pathname === "/kasir" ? children : <PageContainer>{children}</PageContainer>}
               </motion.div>
             </main>
             <Suspense fallback={null}>

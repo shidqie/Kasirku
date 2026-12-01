@@ -26,6 +26,7 @@ import {
   Tag,
   Volume2,
   VolumeX,
+  QrCode,
 } from "lucide-react";
 import { SessionPayload } from "@/lib/auth/session";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
@@ -169,6 +170,8 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
           collapsible: true,
           items: [
             { label: "Kasir", href: "/kasir", icon: ShoppingCart },
+      { label: "QRIS Dinamis", href: "/kasir?qris=1", icon: QrCode },
+            { label: "QRIS Dinamis", href: "/kasir?qris=1", icon: QrCode },
             { label: "Riwayat Transaksi", href: "/transaksi", icon: History },
             { label: "Piutang", href: "/member", icon: Users },
           ],
@@ -229,6 +232,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
 
     const operasionalKasir: NavItemConfig[] = [
       { label: "Kasir", href: "/kasir", icon: ShoppingCart },
+      { label: "QRIS Dinamis", href: "/kasir?qris=1", icon: QrCode },
       { label: "Piutang", href: "/member", icon: Users },
     ];
     if (hasPermission(user, "transaksi:view")) {

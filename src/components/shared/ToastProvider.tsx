@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AlertCircle, CheckCircle, Info, X } from "lucide-react";
 import { useSound, type SoundType } from "@/components/shared/SoundProvider";
@@ -14,51 +14,73 @@ interface ToastItem {
 }
 
 interface ToastContextValue {
-  showToast: (type: ToastType, message: string, soundType?: SoundType) => void;
-  success: (message: string, soundType?: SoundType) => void;
-  error: (message: string, soundType?: SoundType) => void;
-  info: (message: string, soundType?: SoundType) => void;
+  showToast: (type: ToastType, message: string, soundType?: SoundType, id?: string) => void;
+  success: (message: string, soundType?: SoundType, id?: string) => void;
+  error: (message: string, soundType?: SoundType, id?: string) => void;
+  info: (message: string, soundType?: SoundType, id?: string) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const { play } = useSound();
 
   const removeToast = useCallback((id: string) => {
+    const existingTimer = timersRef.current.get(id);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+      timersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
   const showToast = useCallback(
-    (type: ToastType, message: string, soundType?: SoundType) => {
+    (type: ToastType, message: string, soundType?: SoundType, customId?: string) => {
       if (!message) return;
       // Suara dipicu oleh aksi yang memanggil toast, bukan oleh render ulang.
       play(soundType ?? type);
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev, { id, type, message }]);
-      setTimeout(() => {
+      const id = customId || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+      setToasts((prev) => {
+        const exists = prev.some((t) => t.id === id);
+        if (exists) {
+          return prev.map((t) => (t.id === id ? { ...t, type, message } : t));
+        }
+        return [...prev, { id, type, message }];
+      });
+
+      const existingTimer = timersRef.current.get(id);
+      if (existingTimer) clearTimeout(existingTimer);
+      const timer = setTimeout(() => {
         removeToast(id);
       }, 4000);
+      timersRef.current.set(id, timer);
     },
     [play, removeToast]
   );
 
   const success = useCallback(
-    (msg: string, soundType?: SoundType) => showToast("success", msg, soundType),
+    (msg: string, soundType?: SoundType, id?: string) => showToast("success", msg, soundType, id),
     [showToast]
   );
   const error = useCallback(
-    (msg: string, soundType?: SoundType) => showToast("error", msg, soundType),
+    (msg: string, soundType?: SoundType, id?: string) => showToast("error", msg, soundType, id),
     [showToast]
   );
   const info = useCallback(
-    (msg: string, soundType?: SoundType) => showToast("info", msg, soundType),
+    (msg: string, soundType?: SoundType, id?: string) => showToast("info", msg, soundType, id),
     [showToast]
   );
 
+  const contextValue = useMemo(
+    () => ({ showToast, success, error, info }),
+    [showToast, success, error, info]
+  );
+
   return (
-    <ToastContext.Provider value={{ showToast, success, error, info }}>
+    <ToastContext.Provider value={contextValue}>
       {children}
 
       {/* Global Floating Toast Container */}

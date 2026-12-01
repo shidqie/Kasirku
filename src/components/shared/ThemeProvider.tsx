@@ -4,6 +4,18 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 
 export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
+export type AccentPreset = "blue" | "emerald" | "purple" | "orange" | "red";
+
+export const ACCENT_PRESETS: Record<
+  AccentPreset,
+  { label: string; p: string; h: string; a: string; l: string; b: string }
+> = {
+  blue: { label: "Biru", p: "#2563EB", h: "#1D4ED8", a: "#1E40AF", l: "#DBEAFE", b: "#93C5FD" },
+  emerald: { label: "Hijau", p: "#059669", h: "#047857", a: "#065F46", l: "#D1FAE5", b: "#6EE7B7" },
+  purple: { label: "Ungu", p: "#7C3AED", h: "#6D28D9", a: "#5B21B6", l: "#EDE9FE", b: "#C4B5FD" },
+  orange: { label: "Oranye", p: "#EA580C", h: "#C2410C", a: "#9A3412", l: "#FFEDD5", b: "#FDBA74" },
+  red: { label: "Merah", p: "#DC2626", h: "#B91C1C", a: "#991B1B", l: "#FEE2E2", b: "#FCA5A5" },
+};
 
 interface ThemeContextValue {
   themeMode: ThemeMode;
@@ -11,6 +23,8 @@ interface ThemeContextValue {
   setThemeMode: (mode: ThemeMode) => void;
   toggleTheme: () => void;
   bindUserId: (userId: string | null | undefined) => void;
+  accentColor: AccentPreset;
+  setAccentColor: (accent: AccentPreset) => void;
 }
 
 const ACTIVE_STORAGE_KEY = "kasirku_theme_active";
@@ -70,18 +84,44 @@ const ThemeContext = createContext<ThemeContextValue>({
   setThemeMode: () => {},
   toggleTheme: () => {},
   bindUserId: () => {},
+  accentColor: "red",
+  setAccentColor: () => {},
 });
+
+const ACCENT_STORAGE_KEY = "kasirku_accent_color";
+
+function applyAccentToDocument(accent: AccentPreset) {
+  const c = ACCENT_PRESETS[accent] || ACCENT_PRESETS.red;
+  if (typeof document !== "undefined") {
+    const r = document.documentElement;
+    r.style.setProperty("--primary", c.p);
+    r.style.setProperty("--primary-hover", c.h);
+    r.style.setProperty("--primary-active", c.a);
+    r.style.setProperty("--primary-light", c.l);
+    r.style.setProperty("--primary-border", c.b);
+  }
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [themeMode, setThemeModeState] = useState<ThemeMode>("system");
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
+  const [accentColor, setAccentColorState] = useState<AccentPreset>("red");
 
   // Initial read from storage
   useEffect(() => {
     const initial = readStoredMode(userId);
     setThemeModeState(initial);
     setResolvedTheme(applyThemeToDocument(initial));
+    try {
+      const savedAccent = localStorage.getItem(ACCENT_STORAGE_KEY) as AccentPreset | null;
+      if (savedAccent && ACCENT_PRESETS[savedAccent]) {
+        setAccentColorState(savedAccent);
+        applyAccentToDocument(savedAccent);
+      }
+    } catch {
+      // ignore storage errors
+    }
   }, [userId]);
 
   // Listen to OS/device theme changes when mode is "system"
@@ -130,6 +170,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setUserId((prev) => (prev === normalized ? prev : normalized));
   }, []);
 
+  const setAccentColor = useCallback((accent: AccentPreset) => {
+    setAccentColorState(accent);
+    applyAccentToDocument(accent);
+    try {
+      localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   return (
     <ThemeContext.Provider
       value={{
@@ -138,6 +188,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setThemeMode,
         toggleTheme,
         bindUserId,
+        accentColor,
+        setAccentColor,
       }}
     >
       {children}

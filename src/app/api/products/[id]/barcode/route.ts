@@ -14,7 +14,7 @@ export async function POST(
   }
 
   try {
-    const { barcode, source } = await req.json();
+    const { barcode, source, transfer } = await req.json();
     const cleanBarcode = String(barcode || "").trim();
 
     if (!cleanBarcode) {
@@ -34,31 +34,44 @@ export async function POST(
     const [existing, existingExtra] = await Promise.all([
       prisma.produk.findFirst({
         where: { barcode: cleanBarcode, id: { not: params.id } },
-        select: { id: true, nama: true },
+        select: { id: true, sku: true, nama: true },
       }),
       prisma.productBarcode.findFirst({
         where: { code: cleanBarcode, productId: { not: params.id } },
-        include: { product: { select: { nama: true } } },
+        include: { product: { select: { id: true, sku: true, nama: true } } },
       }),
     ]);
 
-    if (existing) {
+    const conflictProduct = existing || existingExtra?.product || null;
+
+    if (conflictProduct && !transfer) {
       return NextResponse.json(
-        { error: `Barcode ${cleanBarcode} sudah dipakai oleh produk "${existing.nama}"` },
-        { status: 409 }
-      );
-    }
-    if (existingExtra) {
-      return NextResponse.json(
-        { error: `Barcode ${cleanBarcode} sudah dipakai oleh produk "${existingExtra.product.nama}"` },
+        {
+          error: `Barcode ${cleanBarcode} sudah dipakai oleh produk "${conflictProduct.nama}"`,
+          conflict: {
+            id: conflictProduct.id,
+            sku: conflictProduct.sku || "",
+            nama: conflictProduct.nama,
+          },
+        },
         { status: 409 }
       );
     }
 
     const src = ["ean", "gtin", "qr", "manual"].includes(source) ? String(source) : "manual";
 
-    // Simpan ke ProductBarcode + update barcode utama jika belum ada
+    // Transaksi atomik: jika transfer=true, kosongkan barang lama dulu baru pasang di barang ini
     const updated = await prisma.$transaction(async (tx) => {
+      if (transfer) {
+        await tx.produk.updateMany({
+          where: { barcode: cleanBarcode, id: { not: params.id } },
+          data: { barcode: null },
+        });
+        await tx.productBarcode.deleteMany({
+          where: { code: cleanBarcode, productId: { not: params.id } },
+        });
+      }
+
       await tx.productBarcode.upsert({
         where: { code: cleanBarcode },
         update: { productId: params.id, source: src },
@@ -77,7 +90,12 @@ export async function POST(
 
     const costCtx = await getCostAccessContext(session);
     return NextResponse.json({
-      message: `Barcode berhasil didaftarkan ke produk "${updated.nama}"`,
+      message: conflictProduct
+        ? `Barcode dipindahkan dari "${conflictProduct.nama}" ke "${updated.nama}"`
+        : `Barcode berhasil didaftarkan ke produk "${updated.nama}"`,
+      transferredFrom: conflictProduct
+        ? { id: conflictProduct.id, sku: conflictProduct.sku || "", nama: conflictProduct.nama }
+        : null,
       product: sanitizeProductCost(updated, costCtx.showCost),
     });
   } catch (err: any) {

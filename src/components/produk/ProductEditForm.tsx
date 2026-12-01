@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { detectBrandFromName } from "@/lib/brand-detector";
+import { Modal, Button } from "@/components/ui";
 
 const UNITS = [
   "Pcs",
@@ -158,6 +159,10 @@ export function ProductEditForm({ target, categories, onClose, onSaved }: Props)
     isGroup ? group?.kategoriId || "" : product?.kategori?.id || ""
   );
   const [barcode, setBarcode] = useState(digits(product?.barcode || ""));
+
+  useEffect(() => {
+    setBarcode(digits(product?.barcode || ""));
+  }, [product?.id, product?.barcode]);
   const [sku, setSku] = useState(
     (isGroup ? target.groupSku : product?.sku) || ""
   );
@@ -188,6 +193,14 @@ export function ProductEditForm({ target, categories, onClose, onSaved }: Props)
   const [knownBarcodes, setKnownBarcodes] = useState<Set<string>>(() => new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [barcodeConflict, setBarcodeConflict] = useState<{
+    barcode: string;
+    owner: { id: string; sku: string; nama: string };
+  } | null>(null);
+  const [transferring, setTransferring] = useState(false);
+  const [knownBarcodeOwners, setKnownBarcodeOwners] = useState<
+    Map<string, { id: string; sku: string; nama: string }>
+  >(() => new Map());
 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nameRef = useRef<HTMLInputElement | null>(null);
@@ -231,20 +244,33 @@ export function ProductEditForm({ target, categories, onClose, onSaved }: Props)
         if (!alive) return;
         const skus = new Set<string>();
         const barcodes = new Set<string>();
+        const owners = new Map<string, { id: string; sku: string; nama: string }>();
         const entries: any[] = Array.isArray(data?.products) ? data.products : [];
         for (const entry of entries) {
           if (!entry || excludedIds.has(String(entry.id))) continue;
+          const ownerInfo = {
+            id: String(entry.id),
+            sku: String(entry.sku || ""),
+            nama: String(entry.nama || ""),
+          };
           const entrySku = String(entry.sku || "").trim();
           if (entrySku) skus.add(entrySku);
           const primary = String(entry.barcode || "").trim();
-          if (primary) barcodes.add(primary);
+          if (primary) {
+            barcodes.add(primary);
+            owners.set(primary, ownerInfo);
+          }
           for (const item of Array.isArray(entry.barcodes) ? entry.barcodes : []) {
             const code = String(item?.code || "").trim();
-            if (code) barcodes.add(code);
+            if (code) {
+              barcodes.add(code);
+              owners.set(code, ownerInfo);
+            }
           }
         }
         setKnownSkus(skus);
         setKnownBarcodes(barcodes);
+        setKnownBarcodeOwners(owners);
       })
       .catch(() => {});
     return () => {
@@ -367,6 +393,11 @@ export function ProductEditForm({ target, categories, onClose, onSaved }: Props)
         return;
       }
       if (knownBarcodes.has(nextBarcode)) {
+        const owner = knownBarcodeOwners.get(nextBarcode);
+        if (owner) {
+          setBarcodeConflict({ barcode: nextBarcode, owner });
+          return;
+        }
         showToast(`Barcode ${nextBarcode} sudah dipakai`);
         return;
       }
@@ -824,6 +855,84 @@ export function ProductEditForm({ target, categories, onClose, onSaved }: Props)
           </button>
         </div>
       </div>
+
+      {/* Dialog Pindahkan Barcode saat bentrok */}
+      <Modal
+        open={Boolean(barcodeConflict)}
+        onClose={() => {
+          if (!transferring) setBarcodeConflict(null);
+        }}
+        title="Barcode Sudah Dipakai"
+        description={
+          barcodeConflict
+            ? `Barcode ini dipakai oleh ${
+                barcodeConflict.owner.sku ? `${barcodeConflict.owner.sku} - ` : ""
+              }${barcodeConflict.owner.nama}`
+            : undefined
+        }
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              disabled={transferring}
+              onClick={() => setBarcodeConflict(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              variant="primary"
+              loading={transferring}
+              disabled={transferring}
+              onClick={async () => {
+                if (!barcodeConflict || !product || transferring) return;
+                setTransferring(true);
+                try {
+                  const res = await fetch(`/api/products/${product.id}/barcode`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      barcode: barcodeConflict.barcode,
+                      transfer: true,
+                    }),
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (!res.ok) {
+                    throw new Error(data?.error || "Gagal memindahkan barcode");
+                  }
+                  // Hapus dari daftar bentrok lokal agar bisa langsung simpan perubahan
+                  setKnownBarcodes((prev) => {
+                    const next = new Set(prev);
+                    next.delete(barcodeConflict.barcode);
+                    return next;
+                  });
+                  setKnownBarcodeOwners((prev) => {
+                    const next = new Map(prev);
+                    next.delete(barcodeConflict.barcode);
+                    return next;
+                  });
+                  const oldName = barcodeConflict.owner.nama;
+                  setBarcodeConflict(null);
+                  showToast(`Barcode dipindahkan dari "${oldName}" ke "${product.nama}"`);
+                } catch (err: any) {
+                  showToast(err?.message || "Gagal memindahkan barcode");
+                } finally {
+                  setTransferring(false);
+                }
+              }}
+            >
+              Pindahkan ke barang ini
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-slate-600 dark:text-zinc-300">
+          Jika Anda melanjutkan, barcode pada barang lama akan dikosongkan dan langsung dipasang ke{" "}
+          <span className="font-semibold text-slate-900 dark:text-zinc-100">
+            {product?.nama}
+          </span>
+          .
+        </p>
+      </Modal>
     </div>
   );
 }

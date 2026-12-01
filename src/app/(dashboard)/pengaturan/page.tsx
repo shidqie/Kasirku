@@ -11,6 +11,10 @@ import {
   PackageX,
   Ban,
   Info,
+  Sun,
+  Moon,
+  Monitor,
+  Palette,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -18,6 +22,12 @@ import {
   SOUND_EVENTS,
   type SoundType,
 } from "@/components/shared/SoundProvider";
+import {
+  useTheme,
+  ACCENT_PRESETS,
+  type AccentPreset,
+  type ThemeMode,
+} from "@/components/shared/ThemeProvider";
 
 const EVENT_ICONS: Record<SoundType, LucideIcon> = {
   click: MousePointerClick,
@@ -38,6 +48,7 @@ const EVENT_ICONS: Record<SoundType, LucideIcon> = {
 
 export default function PengaturanPage() {
   const { enabled, setEnabled, volume, setVolume, play } = useSound();
+  const { themeMode, setThemeMode, accentColor, setAccentColor } = useTheme();
 
   const preview = (next: boolean) => {
     setEnabled(next);
@@ -55,6 +66,88 @@ export default function PengaturanPage() {
           Preferensi aplikasi yang tersimpan di perangkat ini. Berlaku untuk semua peran.
         </p>
       </div>
+
+      {/* Kartu Tema & Warna Aksen */}
+      <section className="rounded-2xl border border-slate-200 dark:border-[#344256] bg-white dark:bg-[#202B3A]/60 overflow-hidden">
+        <div className="flex items-start gap-3 p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800">
+          <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-slate-100 dark:bg-[#182333] text-slate-700 dark:text-zinc-200">
+            <Palette className="w-5 h-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
+              Tampilan &amp; Warna Aksen
+            </h2>
+            <p className="text-caption text-slate-500 dark:text-[#AAB7C8] mt-0.5">
+              Pilih mode terang, gelap, atau ikuti sistem beserta warna aksen utama.
+            </p>
+          </div>
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-5">
+          <div className="space-y-2">
+            <p className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
+              Mode Tema
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { id: "light", label: "Terang", icon: Sun },
+                  { id: "dark", label: "Gelap", icon: Moon },
+                  { id: "system", label: "Ikuti Sistem", icon: Monitor },
+                ] as { id: ThemeMode; label: string; icon: typeof Sun }[]
+              ).map((m) => {
+                const Icon = m.icon;
+                const active = themeMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setThemeMode(m.id)}
+                    className={`min-h-[44px] px-3 rounded-xl border text-caption font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                      active
+                        ? "border-[var(--primary)] bg-[var(--primary-light)] text-slate-900 dark:bg-zinc-800 dark:text-zinc-100"
+                        : "border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
+              Warna Aksen
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(ACCENT_PRESETS) as AccentPreset[]).map((key) => {
+                const preset = ACCENT_PRESETS[key];
+                const active = accentColor === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setAccentColor(key)}
+                    className={`min-h-[44px] px-3.5 rounded-xl border text-caption font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                      active
+                        ? "border-slate-900 dark:border-zinc-100 bg-slate-50 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
+                        : "border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <span
+                      className="w-3.5 h-3.5 rounded-full shrink-0"
+                      style={{ backgroundColor: preset.p }}
+                    />
+                    <span>{preset.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Kartu suara feedback */}
       <section className="rounded-2xl border border-slate-200 dark:border-[#344256] bg-white dark:bg-[#202B3A]/60 overflow-hidden">
