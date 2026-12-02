@@ -83,6 +83,7 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
 
     const isOwner = user.role === "OWNER";
     const isKepala = user.role === "KEPALA_TOKO";
+    const isStaff = user.role === "STAFF_KASIR" || user.role === "STAFF";
 
     const utamaItems: NavItemConfig[] = [];
     if (isOwner || isKepala) {
@@ -97,16 +98,16 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
     ];
 
     const masterItems: NavItemConfig[] = [];
-    if (isOwner || (isKepala && hasAnyPermission(user, ["produk:view", "produk:manage"]))) {
+    if (isOwner || isStaff || (isKepala && hasAnyPermission(user, ["produk:view", "produk:manage"]))) {
       masterItems.push({ label: "Produk & Harga", href: "/owner/produk", icon: Package });
     }
-    if (isOwner || hasPermission(user, "satuan:manage")) {
+    if (isOwner || isStaff || hasPermission(user, "satuan:manage")) {
       masterItems.push({ label: "Satuan & Konversi", href: "/owner/satuan", icon: Boxes });
     }
-    if (isOwner || hasPermission(user, "kategori:manage")) {
+    if (isOwner || isStaff || hasPermission(user, "kategori:manage")) {
       masterItems.push({ label: "Kategori Produk", href: "/owner/kategori", icon: Layers });
     }
-    if (isOwner || (isKepala && hasAnyPermission(user, ["produk:view", "produk:manage"]))) {
+    if (isOwner || isStaff || (isKepala && hasAnyPermission(user, ["produk:view", "produk:manage"]))) {
       masterItems.push({ label: "Aturan Promo", href: "/owner/promo", icon: Tag });
     }
 
