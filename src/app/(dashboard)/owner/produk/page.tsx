@@ -2564,8 +2564,37 @@ function TabProduk() {
         )}
       </div>
 
-      {/* Tabel Produk — hanya area tabel yang di-scroll, header tetap sticky */}
-      <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
+      {/* Tabel Produk — header tetap di atas, hanya area isi tabel yang di-scroll */}
+      <div className="mt-4 flex flex-1 min-h-0 flex-col overflow-hidden">
+        {/* Header Tabel Tetap */}
+        <div className="shrink-0 border-t border-b border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417]">
+          <table className="w-full table-fixed text-sm text-left">
+            <colgroup>
+              <col />
+              <col className="w-[140px]" />
+              <col className="hidden md:table-column w-[150px]" />
+              {costMeta.showCost && <col className="hidden lg:table-column w-[130px]" />}
+              <col className="w-[175px]" />
+              <col className="w-[115px]" />
+              <col className="w-[52px]" />
+            </colgroup>
+            <thead className="bg-white dark:bg-[#141417] text-xs font-medium text-[#64748B] dark:text-zinc-400">
+              <tr className="divide-x divide-[#eef0f3] dark:divide-zinc-800/70">
+                <th className="py-3 px-4 !text-left">Produk</th>
+                <th className="py-3 px-4 !text-left">Barcode</th>
+                <th className="py-3 px-4 !text-left hidden md:table-cell">Kategori</th>
+                {costMeta.showCost && (
+                  <th className="py-3 px-4 !text-right hidden lg:table-cell">Harga Beli</th>
+                )}
+                <th className="py-3 px-4 !text-right">Harga</th>
+                <th className="py-3 px-4 !text-right">Stok</th>
+                <th className="py-3 px-3 !text-center">Aksi</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+
+        {/* Isi Tabel Scrollable (scrollbar mulai di bawah header) */}
         <div
           onScroll={(e) => {
             const el = e.currentTarget;
@@ -2577,22 +2606,18 @@ function TabProduk() {
               setVisibleLimit((prev) => prev + TOOLBAR_PAGE_SIZE);
             }
           }}
-          className="mt-4 flex-1 min-h-0 overflow-y-auto border-t border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-[#141417]"
+          className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-[#141417]"
         >
-          <table className="w-full text-sm text-left">
-            <thead className="sticky top-0 z-10 bg-white dark:bg-[#141417] border-b border-[#E2E8F0] dark:border-zinc-800 text-xs font-medium text-[#64748B] dark:text-zinc-400">
-              <tr className="divide-x divide-[#EBEFF4] dark:divide-zinc-800/70">
-                <th className="py-3 px-4 !text-left">Produk</th>
-                <th className="py-3 px-4 !text-left">Barcode</th>
-                <th className="py-3 px-4 !text-left hidden md:table-cell">Kategori</th>
-                {costMeta.showCost && (
-                  <th className="py-3 px-4 !text-right hidden lg:table-cell">Harga Beli</th>
-                )}
-                <th className="py-3 px-4 !text-right">Harga</th>
-                <th className="py-3 px-4 !text-right">Stok</th>
-                <th className="py-3 px-3 !text-center w-12">Aksi</th>
-              </tr>
-            </thead>
+          <table className="w-full table-fixed text-sm text-left">
+            <colgroup>
+              <col />
+              <col className="w-[140px]" />
+              <col className="hidden md:table-column w-[150px]" />
+              {costMeta.showCost && <col className="hidden lg:table-column w-[130px]" />}
+              <col className="w-[175px]" />
+              <col className="w-[115px]" />
+              <col className="w-[52px]" />
+            </colgroup>
             <tbody>
               {displayLoading ? (
                 <TableSkeletonRows rows={8} cols={costMeta.showCost ? 8 : 7} />
@@ -2636,7 +2661,7 @@ function TabProduk() {
                     return (
                       <tr
                         key={p.id}
-                        className={`divide-x divide-[#EBEFF4] dark:divide-zinc-800/70 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors duration-150 ${
+                        className={`divide-x divide-[#eef0f3] dark:divide-zinc-800/70 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors duration-150 ${
                           isVariantChild ? "bg-[#F8FAFC]/60 dark:bg-zinc-900/40" : ""
                         }`}
                       >
@@ -2859,7 +2884,7 @@ function TabProduk() {
                             [entry.group.id]: !prev[entry.group.id],
                           }))
                         }
-                        className="divide-x divide-[#EBEFF4] dark:divide-zinc-800/70 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
+                        className="divide-x divide-[#eef0f3] dark:divide-zinc-800/70 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
                       >
                         <td className="py-3.5 px-4">
                           <div className="flex items-start gap-2">
