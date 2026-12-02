@@ -58,6 +58,14 @@ export async function getMembers(search?: string) {
   const members = await prisma.member.findMany({
     where,
     orderBy: { nama: "asc" },
+    include: {
+      _count: {
+        select: {
+          kasbonMutasi: true,
+          kasbonPembayaran: true,
+        },
+      },
+    },
   });
 
   const settings = await getSettings();

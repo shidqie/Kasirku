@@ -108,7 +108,15 @@ export default function MemberListPage() {
       setLoading(true);
       const res = await fetch(`/api/members?search=${encodeURIComponent(search)}`);
       const data = await res.json();
-      if (res.ok) setMembers(data.members || []);
+      if (res.ok) {
+        const piutangMembers = (data.members || []).filter(
+          (m: any) =>
+            m.saldoUtangCache > 0 ||
+            (m._count?.kasbonMutasi ?? 0) > 0 ||
+            (m._count?.kasbonPembayaran ?? 0) > 0
+        );
+        setMembers(piutangMembers);
+      }
     } catch (err: any) {
       setError(err.message);
     } finally {
