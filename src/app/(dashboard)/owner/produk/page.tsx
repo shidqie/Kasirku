@@ -2670,7 +2670,7 @@ function TabProduk() {
                     return (
                       <tr
                         key={p.id}
-                        className={`produk-row transition-colors duration-150 ${
+                        className={`transition-colors duration-150 ${
                           isVariantChild ? "produk-variant" : ""
                         }`}
                       >
@@ -2888,7 +2888,7 @@ function TabProduk() {
                     const parentRow = (
                       <tr
                         key={`group-${entry.group.id}`}
-                        className="produk-row hover:bg-slate-50/90 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer"
+                        className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer"
                       >
                         <td className="produk-col-tog text-center">
                           <button
