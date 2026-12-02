@@ -2622,24 +2622,24 @@ function TabProduk() {
           } as React.CSSProperties
         }
       >
-        <DataTableContainer className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
-          <DataTable className="produk-table">
-            <DataTableHeader className="produk-header bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-200 dark:border-zinc-800">
-              <tr className="produk-header-row text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                <DataTableHead className="produk-col-tog" />
-                <DataTableHead className="produk-col-sku">Kode Barang</DataTableHead>
-                <DataTableHead className="produk-col-bc">Barcode</DataTableHead>
-                <DataTableHead className="produk-col-nama">Nama Produk</DataTableHead>
-                <DataTableHead className="produk-col-kat">Kategori</DataTableHead>
+        <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-200 dark:border-zinc-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+              <tr>
+                <th className="w-8 py-3 px-2" />
+                <th className="py-3 px-3">Kode Barang</th>
+                <th className="py-3 px-3">Barcode</th>
+                <th className="py-3 px-3">Nama Produk</th>
+                <th className="py-3 px-3 hidden md:table-cell">Kategori</th>
                 {costMeta.showCost && (
-                  <DataTableHead align="right" className="produk-col-cost">Harga Beli</DataTableHead>
+                  <th className="py-3 px-3 text-right hidden lg:table-cell">Harga Beli</th>
                 )}
-                <DataTableHead align="right" className="produk-col-price">Harga Eceran</DataTableHead>
-                <DataTableHead align="right" className="produk-col-stok">Stok</DataTableHead>
-                <DataTableHead align="center" className="produk-col-act">Aksi</DataTableHead>
+                <th className="py-3 px-3 text-right">Harga Eceran</th>
+                <th className="py-3 px-3 text-right">Stok</th>
+                <th className="py-3 px-3 text-center w-12">Aksi</th>
               </tr>
-            </DataTableHeader>
-            <DataTableBody>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
               {displayLoading ? (
                 <TableSkeletonRows rows={8} cols={costMeta.showCost ? 8 : 7} />
               ) : filteredProducts.length === 0 ? (
@@ -3076,9 +3076,9 @@ function TabProduk() {
                   });
                 })()
               )}
-            </DataTableBody>
-          </DataTable>
-        </DataTableContainer>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {actionMenu &&
