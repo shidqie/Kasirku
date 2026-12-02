@@ -2562,7 +2562,10 @@ function TabProduk() {
       {/* Tabel Produk — header tetap di atas, hanya area isi tabel yang di-scroll */}
       <div className="mt-4 flex flex-1 min-h-0 flex-col overflow-hidden">
         {/* Header Tabel Tetap */}
-        <div className="shrink-0 border-t border-b border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417]">
+        <div
+          style={{ scrollbarGutter: "stable" }}
+          className="shrink-0 overflow-y-auto border-t border-b border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417]"
+        >
           <table className="w-full table-fixed text-sm text-left">
             <colgroup>
               <col />
@@ -2590,7 +2593,10 @@ function TabProduk() {
         </div>
 
         {/* Isi Tabel Scrollable (scrollbar mulai di bawah header) */}
-        <div className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-[#141417]">
+        <div
+          style={{ scrollbarGutter: "stable" }}
+          className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-[#141417]"
+        >
           <table className="w-full table-fixed text-sm text-left">
             <colgroup>
               <col />
