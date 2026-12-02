@@ -397,7 +397,12 @@ function TabProduk() {
   const selectedKategori = filters.kategori;
   const viewMode = filters.mode === "grouped" ? "grouped" : "flat";
   const currentPage = filters.page;
-  const pageSize = TOOLBAR_PAGE_SIZE;
+  const [visibleLimit, setVisibleLimit] = useState(TOOLBAR_PAGE_SIZE);
+  const pageSize = visibleLimit;
+
+  useEffect(() => {
+    setVisibleLimit(TOOLBAR_PAGE_SIZE);
+  }, [filters.q, filters.kategori, filters.tab, filters.mode]);
   const [userAccess, setUserAccess] = useState<{ role: string; permissions?: string[] } | null>(null);
   const [pendingProposalCount, setPendingProposalCount] = useState(0);
   const [proposalDrawerOpen, setProposalDrawerOpen] = useState(false);
@@ -2559,10 +2564,22 @@ function TabProduk() {
       </div>
 
       {/* Tabel Produk — hanya area tabel yang di-scroll, header tetap sticky */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="mt-3 border-t border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
+      <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
+        <div
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            if (
+              !displayLoading &&
+              visibleLimit < displayTotalRows &&
+              el.scrollTop + el.clientHeight >= el.scrollHeight - 120
+            ) {
+              setVisibleLimit((prev) => prev + TOOLBAR_PAGE_SIZE);
+            }
+          }}
+          className="mt-4 flex-1 min-h-0 overflow-y-auto border-t border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-[#141417]"
+        >
           <table className="w-full text-sm text-left">
-            <thead className="bg-white dark:bg-[#141417] border-b border-[#E2E8F0] dark:border-zinc-800 text-xs font-medium text-[#64748B] dark:text-zinc-400">
+            <thead className="sticky top-0 z-10 bg-white dark:bg-[#141417] border-b border-[#E2E8F0] dark:border-zinc-800 text-xs font-medium text-[#64748B] dark:text-zinc-400">
               <tr className="divide-x divide-[#EBEFF4] dark:divide-zinc-800/70">
                 <th className="py-3 px-4 !text-left">Produk</th>
                 <th className="py-3 px-4 !text-left">Barcode</th>
@@ -3059,16 +3076,23 @@ function TabProduk() {
         )}
 
       {displayTotalRows > 0 && (
-        <div className="shrink-0 flex items-center justify-between gap-3 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121214]">
-          <Pagination
-            currentPage={currentPage}
-            totalItems={displayTotalRows}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-          />
-          <span className="text-caption text-slate-500 dark:text-zinc-400 tabular-nums pr-1">
-            Total <strong className="text-slate-800 dark:text-zinc-200">{displayTotalRows.toLocaleString("id-ID")}</strong> baris · {pageSize}/hal
+        <div className="shrink-0 py-2.5 px-1 flex items-center justify-between gap-3 border-t border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-[#141417] text-xs text-[#64748B] dark:text-zinc-400 tabular-nums">
+          <span>
+            Menampilkan {Math.min(visibleLimit, displayTotalRows)} dari{" "}
+            <strong className="font-semibold text-[#0F172A] dark:text-zinc-200">
+              {displayTotalRows.toLocaleString("id-ID")}
+            </strong>{" "}
+            produk
           </span>
+          {visibleLimit < displayTotalRows && (
+            <button
+              type="button"
+              onClick={() => setVisibleLimit((prev) => prev + TOOLBAR_PAGE_SIZE)}
+              className="text-xs font-medium text-[#475569] hover:text-[#0F172A] dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
+            >
+              {displayLoading ? "Memuat..." : "Muat lebih banyak"}
+            </button>
+          )}
         </div>
       )}
 
