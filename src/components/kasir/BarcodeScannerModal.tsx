@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, Camera, Volume2 } from "lucide-react";
+import { X, Volume2 } from "lucide-react";
 import { BarcodeScanner } from "./BarcodeScanner";
 
 interface BarcodeScannerModalProps {
@@ -20,34 +20,44 @@ export function BarcodeScannerModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-zinc-800 animate-in fade-in zoom-in-95 flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-red-50 text-[#F0090F] dark:bg-red-950/40 rounded-xl">
-              <Camera className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
-                Scan Barcode Produk
-              </h3>
-              <p className="text-caption text-slate-500 dark:text-zinc-400">
-                Arahkan kamera ke barcode kemasan
-              </p>
-            </div>
+    <div
+      className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-[#141417] rounded-t-2xl sm:rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#E2E8F0] dark:border-zinc-800 flex flex-col"
+      >
+        {/* Mobile drag handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1">
+          <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+        </div>
+
+        {/* Header Minimalis */}
+        <div className="flex items-start justify-between px-5 pt-4 pb-3">
+          <div>
+            <h3 className="font-semibold text-[#0F172A] dark:text-zinc-100 text-lg leading-tight">
+              Scan barcode
+            </h3>
+            <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5">
+              Arahkan kamera ke barcode kemasan
+            </p>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
+            aria-label="Tutup scanner"
+            className="w-9 h-9 -mr-1.5 rounded-lg inline-flex items-center justify-center text-[#64748B] hover:text-[#0F172A] dark:hover:text-zinc-200 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Scanner Cepat */}
-        <div className="p-4 space-y-3">
+        {/* Scanner */}
+        <div className="px-5 pb-5 space-y-3">
           <BarcodeScanner
             autoStart
             continuous
@@ -59,28 +69,16 @@ export function BarcodeScannerModal({
           />
 
           {lastScanned && (
-            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 rounded-xl flex items-center justify-between text-caption">
-              <span className="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1.5">
+            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 rounded-xl flex items-center justify-between text-xs">
+              <span className="text-[#047857] dark:text-emerald-300 font-medium flex items-center gap-1.5">
                 <Volume2 className="w-4 h-4" />
                 Terdeteksi: <strong className="font-mono">{lastScanned}</strong>
               </span>
-              <span className="text-micro text-emerald-600 font-bold uppercase tracking-wider">
+              <span className="text-[11px] text-[#047857] font-semibold uppercase tracking-wider">
                 Berhasil
               </span>
             </div>
           )}
-
-          <div className="flex items-center justify-between pt-1">
-            <p className="text-caption text-slate-400">
-              Mendukung QR Code, Data Matrix, PDF417, EAN-13, EAN-8, UPC &amp; Code-128.
-            </p>
-            <button
-              onClick={onClose}
-              className="h-10 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
-            >
-              Selesai
-            </button>
-          </div>
         </div>
       </div>
     </div>
