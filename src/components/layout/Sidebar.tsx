@@ -148,6 +148,15 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
       matrixGroups.push({ key: "utama", title: "UTAMA", items: utamaItems });
     }
     matrixGroups.push({ key: "penjualan", title: "PENJUALAN & PIUTANG", collapsible: true, items: penjualanItems });
+    matrixGroups.push({
+      key: "pelanggan",
+      title: "PELANGGAN",
+      collapsible: true,
+      items: [
+        { label: "Daftar Pelanggan", href: "/pelanggan", icon: Users },
+        { label: "Pelanggan Teratas", href: "/pelanggan/teratas", icon: TrendingUp },
+      ],
+    });
     if (masterItems.length > 0) {
       matrixGroups.push({ key: "master", title: "DATA MASTER", collapsible: true, items: masterItems });
     }
