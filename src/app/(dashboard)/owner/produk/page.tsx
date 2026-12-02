@@ -2562,17 +2562,15 @@ function TabProduk() {
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="rounded-xl border border-[#E2E8F0] dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
           <table className="w-full text-sm text-left">
-            <thead className="bg-[#F8FAFC] dark:bg-zinc-900/60 border-b border-[#E2E8F0] dark:border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-zinc-400">
-              <tr>
-                <th className="w-8 py-3 pl-3 pr-1 !text-left" />
-                <th className="py-3 px-4 !text-left">Kode Barang</th>
+            <thead className="bg-white dark:bg-[#141417] border-b border-[#E2E8F0] dark:border-zinc-800 text-xs font-medium text-[#64748B] dark:text-zinc-400">
+              <tr className="divide-x divide-[#EBEFF4] dark:divide-zinc-800/70">
+                <th className="py-3 px-4 !text-left">Produk</th>
                 <th className="py-3 px-4 !text-left">Barcode</th>
-                <th className="py-3 px-4 !text-left">Nama Produk</th>
                 <th className="py-3 px-4 !text-left hidden md:table-cell">Kategori</th>
                 {costMeta.showCost && (
                   <th className="py-3 px-4 !text-right hidden lg:table-cell">Harga Beli</th>
                 )}
-                <th className="py-3 px-4 !text-right">Harga Eceran</th>
+                <th className="py-3 px-4 !text-right">Harga</th>
                 <th className="py-3 px-4 !text-right">Stok</th>
                 <th className="py-3 px-3 !text-center w-12">Aksi</th>
               </tr>
@@ -2620,39 +2618,38 @@ function TabProduk() {
                     return (
                       <tr
                         key={p.id}
-                        className={`transition-colors duration-150 ${
-                          isVariantChild ? "produk-variant" : ""
+                        className={`divide-x divide-[#EBEFF4] dark:divide-zinc-800/70 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors duration-150 ${
+                          isVariantChild ? "bg-[#F8FAFC]/60 dark:bg-zinc-900/40" : ""
                         }`}
                       >
-                        <td className="produk-col-tog" />
-                        <td className="produk-col-sku whitespace-nowrap">
-                          <span className={`text-caption font-mono ${isVariantChild ? "text-slate-400 dark:text-zinc-500" : "text-slate-500 dark:text-zinc-400"}`}>
-                            {displaySku}
-                          </span>
-                        </td>
-                        <td className="produk-col-bc whitespace-nowrap">
-                          <span className={`text-caption font-mono ${displayBarcode ? "text-slate-700 dark:text-zinc-300" : "text-slate-300 dark:text-zinc-600"}`}>
-                            {displayBarcode || "-"}
-                          </span>
-                        </td>
-                        <td className="produk-col-nama">
-                          <div className={`flex flex-col gap-0.5 ${isVariantChild ? "pl-3" : ""}`}>
-                            <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body leading-tight">
+                        <td className="py-3.5 px-4">
+                          <div className={`flex flex-col gap-0.5 ${isVariantChild ? "pl-6" : "pl-6"}`}>
+                            <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
                               {p.nama}
                             </span>
-                            {!isVariantChild && (p.penyesuaianHarga || p.isBaru) && (
-                              <div className="flex items-center gap-2 flex-wrap text-micro font-medium">
-                                {p.penyesuaianHarga && (
-                                  <span className="text-violet-600 dark:text-violet-400">Penyesuaian Harga</span>
-                                )}
-                                {p.isBaru && (
-                                  <span className="text-emerald-600 dark:text-emerald-400">Baru</span>
-                                )}
-                              </div>
-                            )}
+                            <div className="flex items-center gap-2 flex-wrap text-xs text-[#64748B] dark:text-zinc-400">
+                              <span className="font-mono">{displaySku}</span>
+                              {!isVariantChild && p.penyesuaianHarga && (
+                                <span className="text-violet-600 dark:text-violet-400 font-medium">· Penyesuaian Harga</span>
+                              )}
+                              {!isVariantChild && p.isBaru && (
+                                <span className="text-[#047857] dark:text-emerald-400 font-medium">· Baru</span>
+                              )}
+                            </div>
                           </div>
                         </td>
-                        <td className="produk-col-kat text-caption text-slate-500 dark:text-zinc-400">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {displayBarcode ? (
+                            <span className="text-xs font-mono text-[#475569] dark:text-zinc-300">
+                              {displayBarcode}
+                            </span>
+                          ) : (
+                            <span className="text-xs italic text-[#94A3B8] dark:text-zinc-500">
+                              Tanpa barcode
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden md:table-cell">
                           {p.kategori?.nama || p.group?.kategori?.nama || "-"}
                         </td>
                         {costMeta.showCost && (
@@ -2838,62 +2835,64 @@ function TabProduk() {
                     const parentRow = (
                       <tr
                         key={`group-${entry.group.id}`}
-                        className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer"
+                        onClick={() =>
+                          setExpandedGroupIds((prev) => ({
+                            ...prev,
+                            [entry.group.id]: !prev[entry.group.id],
+                          }))
+                        }
+                        className="divide-x divide-[#EBEFF4] dark:divide-zinc-800/70 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
                       >
-                        <td className="produk-col-tog text-center">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setExpandedGroupIds((prev) => ({
-                                ...prev,
-                                [entry.group.id]: !prev[entry.group.id],
-                              }));
-                            }}
-                            className="produk-toggle"
-                            aria-expanded={isExpanded}
-                            aria-label={isExpanded ? "Tutup varian" : "Buka varian"}
-                          >
-                            <ChevronRight
-                              className={`w-4 h-4 text-slate-400 transition-transform duration-150 ${
-                                isExpanded ? "rotate-90" : ""
-                              }`}
-                            />
-                          </button>
-                        </td>
-                        <td className="produk-col-sku whitespace-nowrap">
-                          <span className="text-caption font-mono text-slate-500 dark:text-zinc-400">
-                            {groupSku}
-                          </span>
-                        </td>
-                        <td className="produk-col-bc whitespace-nowrap">
-                          <span className={`text-caption ${codes.length ? "text-slate-500 dark:text-zinc-400" : "text-slate-300 dark:text-zinc-600"}`}>
-                            {codes.length ? `${codes.length} barcode` : "-"}
-                          </span>
-                        </td>
-                        <td className="produk-col-nama">
-                          <div className="flex flex-col gap-0.5">
-                            <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body leading-tight">
-                              {entry.group.nama}
-                            </span>
-                            <div className="flex items-center gap-2 text-[12px]">
-                              <span className="text-slate-500 dark:text-zinc-400">
-                                {entry.variantCount} varian
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-start gap-2">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setExpandedGroupIds((prev) => ({
+                                  ...prev,
+                                  [entry.group.id]: !prev[entry.group.id],
+                                }));
+                              }}
+                              className="mt-0.5 text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
+                              aria-expanded={isExpanded}
+                              aria-label={isExpanded ? "Tutup varian" : "Buka varian"}
+                            >
+                              <ChevronRight
+                                className={`w-4 h-4 transition-transform duration-150 ${
+                                  isExpanded ? "rotate-90" : ""
+                                }`}
+                              />
+                            </button>
+                            <div className="flex flex-col gap-0.5 min-w-0">
+                              <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
+                                {entry.group.nama}
                               </span>
-                              {outOfStockCount > 0 && (
-                                <span className="text-[#b42318] font-medium">
-                                  {outOfStockCount} habis
-                                </span>
-                              )}
-                              {noPriceCount > 0 && (
-                                <span className="text-amber-700 dark:text-amber-500 font-medium">
-                                  Harga belum lengkap
-                                </span>
-                              )}
+                              <div className="flex items-center gap-1.5 flex-wrap text-xs text-[#64748B] dark:text-zinc-400">
+                                <span className="font-mono">{groupSku}</span>
+                                <span>·</span>
+                                <span>{entry.variantCount} varian</span>
+                                {noPriceCount > 0 && (
+                                  <span className="text-[#955700] dark:text-amber-500 font-medium">
+                                    · Harga belum lengkap
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </td>
-                        <td className="produk-col-kat text-caption text-slate-500 dark:text-zinc-400">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {codes.length ? (
+                            <span className="text-xs text-[#475569] dark:text-zinc-300">
+                              {codes.length} barcode
+                            </span>
+                          ) : (
+                            <span className="text-xs italic text-[#94A3B8] dark:text-zinc-500">
+                              Tanpa barcode
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden md:table-cell">
                           {entry.group.kategori?.nama ||
                             entry.variants[0]?.kategori?.nama ||
                             "-"}
@@ -2926,14 +2925,21 @@ function TabProduk() {
                             )}
                           </div>
                         </td>
-                        <td className="produk-col-stok text-right whitespace-nowrap">
-                          <span className={`text-body font-semibold tabular-nums ${
-                            entry.totalStok <= 0
-                              ? "text-[#b42318]"
-                              : "text-slate-900 dark:text-zinc-100"
-                          }`}>
-                            {formatDecimal(entry.totalStok)}
-                          </span>
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div className="flex flex-col items-end">
+                            <span className={`text-sm font-semibold tabular-nums ${
+                              entry.totalStok <= 0
+                                ? "text-[#E11D48]"
+                                : "text-[#0F172A] dark:text-zinc-100"
+                            }`}>
+                              {formatDecimal(entry.totalStok)}
+                            </span>
+                            {outOfStockCount > 0 && (
+                              <span className="text-[11px] font-medium text-[#BE123C]">
+                                {outOfStockCount} varian habis
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="produk-col-act text-center whitespace-nowrap">
                           <button
