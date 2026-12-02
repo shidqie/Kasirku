@@ -2560,7 +2560,7 @@ function TabProduk() {
 
       {/* Tabel Produk — hanya area tabel yang di-scroll, header tetap sticky */}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="border-t border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
+        <div className="mt-3 border-t border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
           <table className="w-full text-sm text-left">
             <thead className="bg-white dark:bg-[#141417] border-b border-[#E2E8F0] dark:border-zinc-800 text-xs font-medium text-[#64748B] dark:text-zinc-400">
               <tr className="divide-x divide-[#EBEFF4] dark:divide-zinc-800/70">
@@ -2575,7 +2575,7 @@ function TabProduk() {
                 <th className="py-3 px-3 !text-center w-12">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EBEFF4] dark:divide-zinc-800/80">
+            <tbody>
               {displayLoading ? (
                 <TableSkeletonRows rows={8} cols={costMeta.showCost ? 8 : 7} />
               ) : filteredProducts.length === 0 ? (
