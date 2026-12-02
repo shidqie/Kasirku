@@ -1898,13 +1898,14 @@ export default function MemberDetailPage() {
                     <th className="py-3 px-4">Metode</th>
                     <th className="py-3 px-4 text-right">Nominal Bayar</th>
                     <th className="py-3 px-4">Diterima Kasir</th>
+                    <th className="py-3 px-4">Catatan</th>
                     <th className="py-3 pl-4 text-center whitespace-nowrap">Bukti</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 font-sans">
                   {(member.kasbonPembayaran || []).length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="text-center py-12 text-slate-400 font-sans">
+                      <td colSpan={7} className="text-center py-12 text-slate-400 font-sans">
                         Belum ada riwayat pembayaran utang.
                       </td>
                     </tr>
@@ -1927,6 +1928,13 @@ export default function MemberDetailPage() {
                         </td>
                         <td className="py-3.5 px-4 font-medium text-slate-800 dark:text-zinc-200">
                           {p.kasir?.nama || "Kasir"}
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-500 dark:text-zinc-400 max-w-[220px]">
+                          {p.catatan ? (
+                            <span className="line-clamp-2" title={p.catatan}>{p.catatan}</span>
+                          ) : (
+                            <span className="text-slate-300 dark:text-zinc-600">-</span>
+                          )}
                         </td>
                         <td className="py-3.5 pl-4 text-center whitespace-nowrap">
                           {p.buktiUrl ? (
