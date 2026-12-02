@@ -155,7 +155,11 @@ export default function PelangganPage() {
       const res = await fetch(`/api/members/${deleteTarget.id}`, { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Gagal menghapus pelanggan");
-      toast.success(`Pelanggan "${deleteTarget.nama}" berhasil dihapus.`);
+      const msg =
+        data?.result?.mode === "DEACTIVATED"
+          ? `Pelanggan "${deleteTarget.nama}" dinonaktifkan karena sudah memiliki riwayat transaksi.`
+          : `Pelanggan "${deleteTarget.nama}" berhasil dihapus.`;
+      toast.success(msg);
       setDeleteTarget(null);
       fetchCustomers();
     } catch (err: any) {
