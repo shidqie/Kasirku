@@ -8,23 +8,23 @@ html, body, *, ::before, ::after {
 }
 
 :root {
-  --bg: #F5F7FA;
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
   --sidebar-bg: #FFFFFF;
-  --theme-primary: #1675D1;
-  --theme-success: #0F9D78;
-  --theme-warning: #F0A323;
-  --theme-danger: #DC4545;
+  --theme-primary: #0F172A;
+  --theme-success: #047857;
+  --theme-warning: #955700;
+  --theme-danger: #E11D48;
 
-  --canvas: #F5F7FA;
-  --shell: #F5F7FA;
+  --canvas: #FFFFFF;
+  --shell: #FFFFFF;
   --card: #FFFFFF;
   --raised: #FFFFFF;
-  --inset: #F1F5F9;
-  --text: #263445;
-  --text2: #718096;
-  --text3: #94A3B8;
-  --border: #E5EAF0;
+  --inset: #F8FAFC;
+  --text: #0F172A;
+  --text2: #475569;
+  --text3: #64748B;
+  --border: #E2E8F0;
   --soft: rgba(0, 0, 0, 0.04);
   --green: #0F9D78;
   --gs: #0F9D78;
