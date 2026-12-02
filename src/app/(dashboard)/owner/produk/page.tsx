@@ -2223,7 +2223,7 @@ function TabProduk() {
   const displayLoading = loading && !localSearch;
 
   return (
-    <div className="h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-6rem)] flex w-full flex-col overflow-hidden select-none">
+    <div className="flex-1 min-h-0 flex w-full flex-col overflow-hidden select-none">
       {/* Header & Filter Fixed at Top */}
       <div className="shrink-0">
         <div className="pb-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">

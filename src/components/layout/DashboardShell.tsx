@@ -101,8 +101,12 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
               </div>
             )}
             <main
-              className={`flex-1 min-h-0 flex flex-col overflow-y-auto overflow-x-hidden relative ${
-                pathname === "/kasir" ? "px-4 sm:px-6 pt-4 pb-6" : "pb-24 lg:pb-6"
+              className={`flex-1 min-h-0 flex flex-col overflow-x-hidden relative ${
+                pathname === "/kasir"
+                  ? "overflow-y-auto px-4 sm:px-6 pt-4 pb-6"
+                  : pathname === "/owner/produk"
+                  ? "overflow-hidden pb-16 lg:pb-0"
+                  : "overflow-y-auto pb-24 lg:pb-6"
               }`}
             >
               <motion.div
@@ -110,9 +114,17 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="flex-1 lg:min-h-0 flex flex-col"
+                className="flex-1 min-h-0 flex flex-col"
               >
-                {pathname === "/kasir" ? children : <PageContainer>{children}</PageContainer>}
+                {pathname === "/kasir" ? (
+                  children
+                ) : pathname === "/owner/produk" ? (
+                  <PageContainer className="flex-1 min-h-0 flex flex-col !py-4 !space-y-0">
+                    {children}
+                  </PageContainer>
+                ) : (
+                  <PageContainer>{children}</PageContainer>
+                )}
               </motion.div>
             </main>
             <Suspense fallback={null}>
