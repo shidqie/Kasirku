@@ -2568,23 +2568,19 @@ function TabProduk() {
         >
           <table className="w-full table-fixed text-sm text-left">
             <colgroup>
+              <col className="w-[120px]" />
               <col />
-              <col className="w-[130px]" />
-              <col className="hidden md:table-column w-[140px]" />
-              {costMeta.showCost && <col className="hidden lg:table-column w-[125px]" />}
-              <col className="w-[215px]" />
+              <col className="w-[140px]" />
+              <col className="hidden md:table-column w-[145px]" />
               <col className="w-[125px]" />
               <col className="w-[52px]" />
             </colgroup>
             <thead className="bg-white dark:bg-[#141417] text-xs font-medium text-[#64748B] dark:text-zinc-400">
               <tr className="divide-x divide-[#eef0f3] dark:divide-zinc-800/70">
-                <th className="py-3 px-4 !text-left">Produk</th>
+                <th className="py-3 px-4 !text-left">Kode Barang</th>
+                <th className="py-3 px-4 !text-left">Nama Barang</th>
                 <th className="py-3 px-4 !text-left">Barcode</th>
                 <th className="py-3 px-4 !text-left hidden md:table-cell">Kategori</th>
-                {costMeta.showCost && (
-                  <th className="py-3 px-4 !text-right hidden lg:table-cell">Harga Beli</th>
-                )}
-                <th className="py-3 px-4 !text-right">Harga</th>
                 <th className="py-3 px-4 !text-right">Stok</th>
                 <th className="py-3 px-3 !text-center">Aksi</th>
               </tr>
@@ -2599,11 +2595,10 @@ function TabProduk() {
         >
           <table className="w-full table-fixed text-sm text-left">
             <colgroup>
+              <col className="w-[120px]" />
               <col />
-              <col className="w-[130px]" />
-              <col className="hidden md:table-column w-[140px]" />
-              {costMeta.showCost && <col className="hidden lg:table-column w-[125px]" />}
-              <col className="w-[215px]" />
+              <col className="w-[140px]" />
+              <col className="hidden md:table-column w-[145px]" />
               <col className="w-[125px]" />
               <col className="w-[52px]" />
             </colgroup>
@@ -2654,13 +2649,20 @@ function TabProduk() {
                           isVariantChild ? "bg-[#F8FAFC]/60 dark:bg-zinc-900/40" : ""
                         }`}
                       >
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <span className={`text-xs font-mono ${isVariantChild ? "text-[#94A3B8] pl-3" : "text-[#475569] dark:text-zinc-300"}`}>
+                            {displaySku}
+                          </span>
+                        </td>
                         <td className="py-3.5 px-4">
-                          <div className={`flex flex-col gap-0.5 ${isVariantChild ? "pl-6" : "pl-6"}`}>
+                          <div className={`flex flex-col gap-0.5 ${isVariantChild ? "pl-3" : ""}`}>
                             <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
                               {p.nama}
                             </span>
-                            <div className="flex items-center gap-2 flex-wrap text-xs text-[#64748B] dark:text-zinc-400">
-                              <span className="font-mono">{displaySku}</span>
+                            <div className="flex items-center gap-2 flex-wrap text-xs text-[#64748B] dark:text-zinc-400 tabular-nums">
+                              <span className="font-medium text-[#0F172A] dark:text-zinc-200">
+                                {hargaEceran > 0 ? formatRupiah(hargaEceran) : "Belum diisi"}
+                              </span>
                               {!isVariantChild && p.penyesuaianHarga && (
                                 <span className="text-violet-600 dark:text-violet-400 font-medium">· Penyesuaian Harga</span>
                               )}
@@ -2683,46 +2685,6 @@ function TabProduk() {
                         </td>
                         <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden md:table-cell">
                           {p.kategori?.nama || p.group?.kategori?.nama || "-"}
-                        </td>
-                        {costMeta.showCost && (
-                          <td className="produk-col-cost text-right whitespace-nowrap">
-                            <div className="flex flex-col items-end">
-                              <span className="text-caption font-medium text-slate-700 dark:text-zinc-300 tabular-nums">
-                                {typeof hargaBeliEceran === "number" ? formatRupiah(hargaBeliEceran) : "-"}
-                              </span>
-                              {typeof hargaBeliEceran === "number" && hargaBeliEceran > 0 && (
-                                <span
-                                  className={`text-micro font-semibold tabular-nums ${
-                                    margin.nominal >= 0 ? "text-emerald-600" : "text-rose-600"
-                                  }`}
-                                >
-                                  {margin.nominal >= 0 ? "+" : ""}
-                                  {formatRupiah(margin.nominal)}
-                                  {margin.percent !== null ? ` (${margin.percent}%)` : ""}
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                        )}
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <div className="flex flex-col items-end">
-                            <span className={`text-body font-semibold tabular-nums ${
-                              hargaEceran > 0 ? "text-slate-900 dark:text-zinc-100" : "text-[#b42318]"
-                            }`}>
-                              {hargaEceran > 0 ? formatRupiah(hargaEceran) : "Belum diisi"}
-                            </span>
-                            {satuanGrosir && (
-                              <span className="text-[12px] text-slate-400 tabular-nums">
-                                {Number(satuanGrosir.hargaJual) > 0
-                                  ? `${satuanGrosir.namaSatuan}${
-                                      Number(satuanGrosir.faktorKeDasar) > 1
-                                        ? ` isi ${Number(satuanGrosir.faktorKeDasar)}`
-                                        : ""
-                                    }: ${formatRupiah(Number(satuanGrosir.hargaJual))}`
-                                  : `${satuanGrosir.namaSatuan}: belum diisi`}
-                              </span>
-                            )}
-                          </div>
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <span className={`text-body font-semibold tabular-nums ${
@@ -2875,8 +2837,8 @@ function TabProduk() {
                         }
                         className="divide-x divide-[#eef0f3] dark:divide-zinc-800/70 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
                       >
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-start gap-2">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={(e) => {
@@ -2886,7 +2848,7 @@ function TabProduk() {
                                   [entry.group.id]: !prev[entry.group.id],
                                 }));
                               }}
-                              className="mt-0.5 text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
+                              className="text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
                               aria-expanded={isExpanded}
                               aria-label={isExpanded ? "Tutup varian" : "Buka varian"}
                             >
@@ -2896,20 +2858,27 @@ function TabProduk() {
                                 }`}
                               />
                             </button>
-                            <div className="flex flex-col gap-0.5 min-w-0">
-                              <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
-                                {entry.group.nama}
+                            <span className="text-xs font-mono text-[#475569] dark:text-zinc-300">
+                              {groupSku}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="flex flex-col gap-0.5 min-w-0">
+                            <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
+                              {entry.group.nama}
+                            </span>
+                            <div className="flex items-center gap-1.5 flex-wrap text-xs text-[#64748B] dark:text-zinc-400 tabular-nums">
+                              <span className="font-medium text-[#0F172A] dark:text-zinc-200">
+                                {formatNonZeroPriceRange(groupPrices)}
                               </span>
-                              <div className="flex items-center gap-1.5 flex-wrap text-xs text-[#64748B] dark:text-zinc-400">
-                                <span className="font-mono">{groupSku}</span>
-                                <span>·</span>
-                                <span>{entry.variantCount} varian</span>
-                                {noPriceCount > 0 && (
-                                  <span className="text-[#955700] dark:text-amber-500 font-medium">
-                                    · Harga belum lengkap
-                                  </span>
-                                )}
-                              </div>
+                              <span>·</span>
+                              <span>{entry.variantCount} varian</span>
+                              {noPriceCount > 0 && (
+                                <span className="text-[#955700] dark:text-amber-500 font-medium">
+                                  · Harga belum lengkap
+                                </span>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -2928,34 +2897,6 @@ function TabProduk() {
                           {entry.group.kategori?.nama ||
                             entry.variants[0]?.kategori?.nama ||
                             "-"}
-                        </td>
-                        {costMeta.showCost && (() => {
-                          const buyPrices = entry.variants
-                            .map((v) => {
-                              const def =
-                                v.satuanProduk.find((s) => s.isDefault) || v.satuanProduk[0];
-                              return def?.hargaBeli;
-                            })
-                            .filter((n): n is number => typeof n === "number");
-                          const minBuy = buyPrices.length ? Math.min(...buyPrices) : 0;
-                          const maxBuy = buyPrices.length ? Math.max(...buyPrices) : 0;
-                          return (
-                            <td className="produk-col-cost text-right whitespace-nowrap text-caption text-slate-600 tabular-nums">
-                              {buyPrices.length > 0 ? formatPriceRange(minBuy, maxBuy) : "-"}
-                            </td>
-                          );
-                        })()}
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <div className="flex flex-col items-end">
-                            <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body tabular-nums">
-                              {formatNonZeroPriceRange(groupPrices)}
-                            </span>
-                            {grosirLabel && grosirRange !== "-" && (
-                              <span className="text-[12px] text-slate-400 tabular-nums">
-                                {grosirLabel}: {grosirRange}
-                              </span>
-                            )}
-                          </div>
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
