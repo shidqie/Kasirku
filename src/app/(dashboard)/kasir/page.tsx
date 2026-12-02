@@ -2195,25 +2195,24 @@ export default function KasirPOSPage() {
 
         return (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
           onClick={closeQuickQris}
         >
           <div
-            className="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-2xl border border-slate-200/80 dark:border-zinc-800 p-5 sm:p-6 space-y-4 max-h-[92dvh] overflow-y-auto"
+            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#141417] text-[#0F172A] dark:text-zinc-100 shadow-2xl border-t sm:border border-[#e3e6ea] dark:border-zinc-800 p-5 sm:p-6 space-y-5 max-h-[92dvh] overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile drag handle */}
+            <div className="sm:hidden flex justify-center -mt-2 pb-1">
+              <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
+            </div>
+
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-bold mb-1"
-                  style={{
-                    backgroundColor: "var(--primary-light, #FEE2E2)",
-                    color: "var(--primary, #F0090F)",
-                  }}
-                >
+                <p className="text-xs font-medium text-[#64748B] dark:text-zinc-400">
                   Quick QRIS Dinamis
-                </span>
-                <h3 className="text-body-lg font-extrabold text-slate-900 dark:text-zinc-100">
+                </p>
+                <h3 className="text-lg font-semibold text-[#0F172A] dark:text-zinc-100 mt-0.5 leading-snug">
                   {extractQrisMerchantName(storeInfo?.qrisPayload) || storeInfo?.namaToko || "Pembayaran QRIS"}
                 </h3>
               </div>
@@ -2221,9 +2220,9 @@ export default function KasirPOSPage() {
                 type="button"
                 disabled={!canCloseQuickQris}
                 onClick={closeQuickQris}
-                className={`w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-300 shrink-0 transition-opacity ${
+                className={`w-9 h-9 -mr-1.5 rounded-lg flex items-center justify-center text-[#64748B] dark:text-zinc-400 shrink-0 transition-colors ${
                   canCloseQuickQris
-                    ? "hover:bg-slate-200 cursor-pointer"
+                    ? "hover:bg-[#f6f7f8] hover:text-[#0F172A] dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
                     : "opacity-35 cursor-not-allowed"
                 }`}
                 title={
@@ -2237,8 +2236,8 @@ export default function KasirPOSPage() {
             </div>
 
             {!isValidQrisPayload(storeInfo?.qrisPayload) ? (
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700 text-center">
-                <p className="text-caption text-amber-600 dark:text-amber-400 py-3 leading-relaxed">
+              <div className="p-4 rounded-xl bg-[#f8fafc] dark:bg-zinc-900 border border-[#e3e6ea] dark:border-zinc-800 text-center">
+                <p className="text-xs text-[#955700] dark:text-amber-400 py-2 leading-relaxed">
                   Kode QRIS Dinamis toko belum diatur.{" "}
                   <Link href="/owner/pengaturan?tab=pembayaran" className="underline font-semibold">
                     Atur di Pengaturan Pembayaran
@@ -2247,19 +2246,18 @@ export default function KasirPOSPage() {
                 </p>
               </div>
             ) : quickQrisConfirmed && quickQrisAmount > 0 ? (
-              <div className="pt-1 pb-2 text-center space-y-4">
-                {/* Output Nominal di Atas QR (Clean & Borderless) */}
+              <div className="pt-1 pb-1 text-center space-y-4">
                 <div>
-                  <p className="text-caption uppercase tracking-wider font-semibold text-slate-400">
+                  <p className="text-xs font-medium text-[#64748B] dark:text-zinc-400">
                     Total Tagihan
                   </p>
-                  <p className="text-display font-black text-slate-900 dark:text-zinc-100 tabular-nums mt-0.5">
+                  <p className="text-3xl font-bold text-[#0F172A] dark:text-zinc-100 font-mono tabular-nums mt-0.5">
                     {formatRupiah(quickQrisAmount)}
                   </p>
                 </div>
 
-                {/* QR Code (Clean & Borderless) */}
-                <div className="w-60 h-60 mx-auto bg-white p-2 rounded-2xl flex items-center justify-center">
+                {/* QR Code */}
+                <div className="w-56 h-56 mx-auto bg-white p-2.5 rounded-xl border border-[#e3e6ea] dark:border-zinc-800 flex items-center justify-center">
                   {quickQrisDataUrl ? (
                     <img
                       src={quickQrisDataUrl}
@@ -2267,20 +2265,20 @@ export default function KasirPOSPage() {
                       className="w-full h-full object-contain rounded-lg"
                     />
                   ) : (
-                    <QrCode className="w-32 h-32 text-slate-800 animate-pulse" />
+                    <QrCode className="w-28 h-28 text-slate-800 animate-pulse" />
                   )}
                 </div>
 
                 {/* Timer 1 Menit (60s) */}
-                <div className="max-w-xs mx-auto space-y-1.5">
+                <div className="max-w-xs mx-auto space-y-2">
                   <div className="flex items-center justify-center">
                     <span
-                      className={`inline-flex items-center px-3 py-0.5 rounded-full text-caption font-bold tabular-nums ${
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium tabular-nums ${
                         quickQrisSecondsLeft === 0
-                          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                          ? "bg-emerald-50 text-[#047857] dark:bg-emerald-950/50 dark:text-emerald-300"
                           : quickQrisSecondsLeft <= 10
-                          ? "bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300 animate-pulse"
-                          : "bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                          ? "bg-rose-50 text-[#BE123C] dark:bg-rose-950/50 dark:text-rose-300"
+                          : "bg-amber-50 text-[#955700] dark:bg-amber-950/50 dark:text-amber-300"
                       }`}
                     >
                       {quickQrisSecondsLeft === 0
@@ -2302,13 +2300,13 @@ export default function KasirPOSPage() {
                   </div>
                 </div>
 
-                <p className="text-caption text-slate-400 dark:text-zinc-500">
+                <p className="text-xs text-[#64748B] dark:text-zinc-400">
                   Tunjukkan ke konsumen untuk langsung scan (nominal otomatis terisi).
                 </p>
 
-                <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 text-left space-y-2.5">
-                  <p className="text-caption font-semibold text-slate-600 dark:text-zinc-300">
-                    Bukti Transfer / QRIS <span className="text-rose-500">*Wajib</span>
+                <div className="pt-3 border-t border-[#eef0f3] dark:border-zinc-800 text-left space-y-3">
+                  <p className="text-xs font-medium text-[#475569] dark:text-zinc-300">
+                    Bukti Transfer / QRIS <span className="text-[#BE123C]">*Wajib</span>
                   </p>
                   <BuktiTransaksiUploader
                     source="quick-qris"
@@ -2320,8 +2318,7 @@ export default function KasirPOSPage() {
                     type="button"
                     disabled={!quickQrisBuktiKey || quickQrisSaving}
                     onClick={handleSaveQuickQris}
-                    className="w-full h-11 rounded-2xl text-white font-bold text-caption shadow-sm hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer"
-                    style={{ backgroundColor: "var(--primary, #F0090F)" }}
+                    className="w-full min-h-[44px] h-11 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 transition-colors cursor-pointer"
                   >
                     {quickQrisSaving
                       ? "Menyimpan ke Riwayat..."
@@ -2339,28 +2336,30 @@ export default function KasirPOSPage() {
                     setQuickQrisConfirmed(true);
                   }
                 }}
-                className="space-y-3"
+                className="space-y-4"
               >
-                <label className="text-caption font-semibold text-slate-400 uppercase tracking-wider block">
-                  Total yang harus dibayar
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-body font-bold text-slate-400 pointer-events-none">
-                    Rp
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    autoFocus
-                    value={quickQrisAmount ? quickQrisAmount.toLocaleString("id-ID") : ""}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, "");
-                      const val = digits ? parseInt(digits, 10) : 0;
-                      setQuickQrisAmount(val);
-                    }}
-                    placeholder="0"
-                    className="w-full h-12 pl-11 pr-4 rounded-2xl bg-slate-50 dark:bg-zinc-800 text-title font-black text-right text-slate-900 dark:text-zinc-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
-                  />
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-[#475569] dark:text-zinc-400 block">
+                    Nominal Pembayaran
+                  </label>
+                  <div className="relative flex items-center rounded-xl border border-[#e3e6ea] dark:border-zinc-700 bg-[#f8fafc] dark:bg-zinc-900 focus-within:border-[#0F172A] dark:focus-within:border-zinc-100 transition-colors">
+                    <span className="pl-3.5 text-sm font-medium text-[#64748B] dark:text-zinc-400 pointer-events-none select-none">
+                      Rp
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoFocus
+                      value={quickQrisAmount ? quickQrisAmount.toLocaleString("id-ID") : ""}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, "");
+                        const val = digits ? parseInt(digits, 10) : 0;
+                        setQuickQrisAmount(val);
+                      }}
+                      placeholder="0"
+                      className="w-full h-12 pl-2 pr-4 bg-transparent !border-0 !ring-0 !shadow-none text-2xl font-bold font-mono text-right text-[#0F172A] dark:text-zinc-100 tabular-nums focus:!outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -2369,7 +2368,7 @@ export default function KasirPOSPage() {
                       key={addVal}
                       type="button"
                       onClick={() => setQuickQrisAmount((prev) => prev + addVal)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-caption font-semibold text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                      className="min-h-[36px] px-3 rounded-lg border border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 text-xs font-medium text-[#475569] dark:text-zinc-300 transition-colors cursor-pointer"
                     >
                       +{addVal >= 1000 ? `${addVal / 1000}rb` : addVal}
                     </button>
@@ -2378,7 +2377,7 @@ export default function KasirPOSPage() {
                     <button
                       type="button"
                       onClick={() => setQuickQrisAmount(0)}
-                      className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-caption font-semibold hover:bg-rose-100 transition-colors cursor-pointer"
+                      className="min-h-[36px] px-3 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 text-[#BE123C] dark:text-rose-400 text-xs font-medium hover:bg-rose-100 transition-colors cursor-pointer"
                     >
                       Reset
                     </button>
@@ -2388,8 +2387,7 @@ export default function KasirPOSPage() {
                 <button
                   type="submit"
                   disabled={quickQrisAmount <= 0}
-                  className="w-full h-11 rounded-2xl text-white font-bold text-caption shadow-sm hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer mt-1"
-                  style={{ backgroundColor: "var(--primary, #F0090F)" }}
+                  className="w-full min-h-[44px] h-11 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 transition-colors cursor-pointer"
                 >
                   Tampilkan QRIS
                 </button>
