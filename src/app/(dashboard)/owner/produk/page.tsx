@@ -2609,19 +2609,7 @@ function TabProduk() {
       </div>
 
       {/* Tabel Produk — hanya area tabel yang di-scroll, header tetap sticky */}
-      <div
-        className="produk-table-cols flex min-h-0 flex-1 flex-col overflow-hidden"
-        style={
-          {
-            "--produk-cols": costMeta.showCost
-              ? "28px minmax(88px,0.75fr) minmax(108px,1fr) minmax(160px,2.2fr) minmax(96px,0.9fr) minmax(96px,0.9fr) minmax(128px,1.2fr) minmax(64px,0.6fr) 44px"
-              : "28px minmax(88px,0.75fr) minmax(108px,1fr) minmax(160px,2.2fr) minmax(96px,0.9fr) minmax(128px,1.2fr) minmax(64px,0.6fr) 44px",
-            "--produk-cols-tablet": costMeta.showCost
-              ? "28px minmax(64px,0.7fr) minmax(84px,1fr) minmax(140px,2fr) minmax(100px,1fr) minmax(110px,1.3fr) minmax(56px,0.7fr) 44px"
-              : "28px minmax(64px,0.7fr) minmax(84px,1fr) minmax(140px,2fr) minmax(110px,1.3fr) minmax(56px,0.7fr) 44px",
-          } as React.CSSProperties
-        }
-      >
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-200 dark:border-zinc-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">

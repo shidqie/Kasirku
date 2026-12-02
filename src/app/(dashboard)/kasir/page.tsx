@@ -926,6 +926,14 @@ export default function KasirPOSPage() {
   };
 
   /* ─── RENDER ───────────────────────────────────────────────── */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("qris") === "1") {
+      setIsQuickQrisOpen(true);
+    }
+  }, []);
+
   return (
     <div className="absolute inset-0 flex overflow-hidden select-none bg-white dark:bg-zinc-950">
 
@@ -943,7 +951,7 @@ export default function KasirPOSPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari barang atau scan barcode (tekan /)"
-                className="w-full pl-6 pr-6 h-10 bg-transparent border-b border-slate-200 dark:border-[#344256] text-body font-medium text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-blue-500 dark:focus:border-[#398FE5] transition-colors"
+                className="w-full pl-6 pr-6 min-h-[44px] h-11 bg-transparent border-b border-slate-200 dark:border-[#344256] text-body font-medium text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-[var(--primary)] transition-colors"
               />
               {searchQuery && (
                 <button
