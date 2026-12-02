@@ -2439,29 +2439,32 @@ function TabProduk() {
               )}
             </div>
 
-            <select
-              aria-label="Filter kategori produk"
-              value={selectedKategori}
-              onChange={(e) => setSelectedKategori(e.target.value)}
-              className="h-9 px-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-slate-900 dark:focus:border-zinc-100 cursor-pointer shrink-0"
-            >
-              {[
-                { value: "", label: "Semua Kategori", count: counts.semua },
-                { value: CHIP_PENYESUAIAN_HARGA, label: "Penyesuaian Harga", count: counts.penyesuaianHarga },
-                { value: CHIP_BARU_UPDATE, label: "Baru / Update", count: counts.baruUpdate },
-                ...categories.map((c) => ({
-                  value: c.id,
-                  label: c.nama,
-                  count: counts.categories[c.id] || 0,
-                })),
-              ]
-                .filter((chip) => chip.value === "" || chip.count > 0)
-                .map((chip) => (
-                  <option key={chip.value} value={chip.value}>
-                    {chip.label} ({chip.count})
-                  </option>
-                ))}
-            </select>
+            <div className="relative shrink-0">
+              <select
+                aria-label="Filter kategori produk"
+                value={selectedKategori}
+                onChange={(e) => setSelectedKategori(e.target.value)}
+                className="h-9 appearance-none pl-3 pr-8 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-slate-900 dark:focus:border-zinc-100 cursor-pointer"
+              >
+                {[
+                  { value: "", label: "Semua Kategori", count: counts.semua },
+                  { value: CHIP_PENYESUAIAN_HARGA, label: "Penyesuaian Harga", count: counts.penyesuaianHarga },
+                  { value: CHIP_BARU_UPDATE, label: "Baru / Update", count: counts.baruUpdate },
+                  ...categories.map((c) => ({
+                    value: c.id,
+                    label: c.nama,
+                    count: counts.categories[c.id] || 0,
+                  })),
+                ]
+                  .filter((chip) => chip.value === "" || chip.count > 0)
+                  .map((chip) => (
+                    <option key={chip.value} value={chip.value}>
+                      {chip.label} ({chip.count})
+                    </option>
+                  ))}
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
           </div>
 
           <button
@@ -2561,16 +2564,16 @@ function TabProduk() {
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-200 dark:border-zinc-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               <tr>
-                <th className="w-8 py-3 px-2" />
-                <th className="py-3 px-3">Kode Barang</th>
-                <th className="py-3 px-3">Barcode</th>
-                <th className="py-3 px-3">Nama Produk</th>
-                <th className="py-3 px-3 hidden md:table-cell">Kategori</th>
+                <th className="w-8 py-3 pl-3 pr-1 text-left" />
+                <th className="py-3 px-4 text-left">Kode Barang</th>
+                <th className="py-3 px-4 text-left">Barcode</th>
+                <th className="py-3 px-4 text-left">Nama Produk</th>
+                <th className="py-3 px-4 text-left hidden md:table-cell">Kategori</th>
                 {costMeta.showCost && (
-                  <th className="py-3 px-3 text-right hidden lg:table-cell">Harga Beli</th>
+                  <th className="py-3 px-4 text-right hidden lg:table-cell">Harga Beli</th>
                 )}
-                <th className="py-3 px-3 text-right">Harga Eceran</th>
-                <th className="py-3 px-3 text-right">Stok</th>
+                <th className="py-3 px-4 text-right">Harga Eceran</th>
+                <th className="py-3 px-4 text-right">Stok</th>
                 <th className="py-3 px-3 text-center w-12">Aksi</th>
               </tr>
             </thead>
