@@ -2254,10 +2254,10 @@ function TabProduk() {
               <button
                 type="button"
                 onClick={() => setIsReviewProposalOpen(true)}
-                className="h-10 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-caption cursor-pointer"
+                className="h-10 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-medium rounded-lg transition-all flex items-center gap-1.5 text-sm cursor-pointer"
                 title={canApproveProposal ? "Tinjau pengajuan kasir" : "Lihat status pengajuan saya"}
               >
-                <Inbox className="w-3.5 h-3.5 shrink-0" />
+                <Inbox className="w-4 h-4 shrink-0 text-slate-500" />
                 <span className="hidden sm:inline">Pengajuan</span>
                 {pendingProposalCount > 0 && (
                   <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-micro font-bold tabular-nums">
@@ -2266,37 +2266,16 @@ function TabProduk() {
                 )}
               </button>
             )}
-            {canManageProduct && (
-              <button
-                type="button"
-                onClick={() => setIsImportOpen(true)}
-                className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-caption cursor-pointer"
-                title="Import data barang dari CSV"
-              >
-                <Upload className="w-4 h-4 shrink-0 text-blue-600" />
-                <span className="hidden sm:inline">Import</span>
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={filteredProducts.length === 0}
-              onClick={() => downloadProductsCsv(filteredProducts, costMeta.showCost)}
-              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-caption cursor-pointer disabled:opacity-40"
-              title="Export data barang sesuai filter aktif ke CSV"
-            >
-              <Download className="w-4 h-4 shrink-0 text-emerald-600" />
-              <span className="hidden sm:inline">Export</span>
-            </button>
             <button
               onClick={() => {
                 setScannerTarget("SEARCH");
                 setIsScannerOpen(true);
               }}
-              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 text-caption cursor-pointer"
+              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer"
               title="Scan barcode produk untuk mencari barang"
             >
-              <Barcode className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Scan barcode</span>
+              <Barcode className="w-4 h-4 shrink-0 text-slate-500" />
+              <span className="hidden sm:inline">Scan</span>
             </button>
             <div className="relative">
               <button
@@ -2426,106 +2405,74 @@ function TabProduk() {
           </div>
         </div>
 
-        {/* Baris 1: pencarian tanpa kotak + muat ulang */}
-        <div className="pt-4 flex items-center justify-between gap-4">
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Cari nama, merek, SKU, atau barcode"
-              value={searchInput}
-              onChange={(e) => {
-                const value = e.target.value;
-                setSearchInput(value);
-                applyLocalSearch(computeLocalSearch(value));
-              }}
-              aria-label="Cari produk"
-              className="w-full pl-6 pr-6 h-9 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-body text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-slate-900 dark:focus:border-white focus-visible:ring-0 transition-colors"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput("");
-                  applyLocalSearch(computeLocalSearch(""));
-                  setSearchQuery("");
+        {/* Baris 1: pencarian + filter kategori bersih + muat ulang */}
+        <div className="pt-3 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-1 items-center gap-3 min-w-0">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Cari nama, merek, kode, atau barcode"
+                value={searchInput}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSearchInput(value);
+                  applyLocalSearch(computeLocalSearch(value));
                 }}
-                className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded"
-                title="Hapus pencarian"
-                aria-label="Hapus pencarian"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+                aria-label="Cari produk"
+                className="w-full pl-6 pr-6 min-h-[40px] h-10 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput("");
+                    applyLocalSearch(computeLocalSearch(""));
+                    setSearchQuery("");
+                  }}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer rounded"
+                  title="Hapus pencarian"
+                  aria-label="Hapus pencarian"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <select
+              aria-label="Filter kategori produk"
+              value={selectedKategori}
+              onChange={(e) => setSelectedKategori(e.target.value)}
+              className="h-9 px-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-slate-900 dark:focus:border-zinc-100 cursor-pointer shrink-0"
+            >
+              {[
+                { value: "", label: "Semua Kategori", count: counts.semua },
+                { value: CHIP_PENYESUAIAN_HARGA, label: "Penyesuaian Harga", count: counts.penyesuaianHarga },
+                { value: CHIP_BARU_UPDATE, label: "Baru / Update", count: counts.baruUpdate },
+                ...categories.map((c) => ({
+                  value: c.id,
+                  label: c.nama,
+                  count: counts.categories[c.id] || 0,
+                })),
+              ]
+                .filter((chip) => chip.value === "" || chip.count > 0)
+                .map((chip) => (
+                  <option key={chip.value} value={chip.value}>
+                    {chip.label} ({chip.count})
+                  </option>
+                ))}
+            </select>
           </div>
+
           <button
             type="button"
             onClick={() => fetchData()}
-            className="h-8 w-8 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+            className="h-9 w-9 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer self-end sm:self-auto"
             title="Muat ulang"
             aria-label="Muat ulang"
           >
-            <RefreshCw className={`w-4 h-4 ${displayLoading ? "animate-spin text-blue-500" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${displayLoading ? "animate-spin text-[var(--primary)]" : ""}`} />
           </button>
-        </div>
-
-        {/* Baris 2: chip filter — satu baris, digeser ke samping tanpa scrollbar */}
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-          {[
-            { value: "", label: "Semua", count: counts.semua, accent: "default" as const },
-            {
-              value: CHIP_PENYESUAIAN_HARGA,
-              label: "Penyesuaian Harga",
-              count: counts.penyesuaianHarga,
-              accent: "violet" as const,
-            },
-            {
-              value: CHIP_BARU_UPDATE,
-              label: "Baru / Update",
-              count: counts.baruUpdate,
-              accent: "blue" as const,
-            },
-            ...categories.map((c) => ({
-              value: c.id,
-              label: c.nama,
-              count: counts.categories[c.id] || 0,
-              accent: "default" as const,
-            })),
-          ]
-            .filter((chip) => chip.value === "" || chip.count > 0)
-            .map((chip) => {
-              const isSelected = selectedKategori === chip.value;
-              const style = isSelected
-                ? chip.accent === "violet"
-                  ? "bg-[#6d28d9] border-[#6d28d9] text-white"
-                  : chip.accent === "blue"
-                  ? "bg-[#2563eb] border-[#2563eb] text-white"
-                  : "bg-[#111827] border-[#111827] text-white dark:bg-white dark:border-white dark:text-zinc-900"
-                : chip.accent === "violet"
-                ? "bg-[#f5f3ff] border-[#ddd6fe] text-[#6d28d9] hover:bg-[#ede9fe]"
-                : chip.accent === "blue"
-                ? "bg-[#eff6ff] border-[#bfdbfe] text-[#2563eb] hover:bg-[#dbeafe]"
-                : "bg-white border-slate-200 text-[#374151] hover:border-slate-400 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-300";
-              const countStyle = isSelected
-                ? "text-white/70 dark:text-zinc-900/60"
-                : chip.accent === "violet"
-                ? "text-[#6d28d9]/70"
-                : chip.accent === "blue"
-                ? "text-[#2563eb]/70"
-                : "text-slate-400 dark:text-zinc-500";
-              return (
-                <button
-                  key={chip.value}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedKategori(chip.value)}
-                  className={`shrink-0 h-[34px] px-3.5 rounded-full border whitespace-nowrap text-body font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 dark:focus-visible:ring-white ${style}`}
-                >
-                  <span>{chip.label}</span>
-                  <span className={`text-micro tabular-nums ${countStyle}`}>{chip.count}</span>
-                </button>
-              );
-            })}
         </div>
 
         {/* Baris 3: tab + mode tampilan */}
