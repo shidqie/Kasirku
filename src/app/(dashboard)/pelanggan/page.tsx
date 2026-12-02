@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, Search, Users, Eye, Pencil, Power } from "lucide-react";
+import { Plus, Search, Users, Eye, Pencil, Power, Trash2 } from "lucide-react";
 import {
   PageHeader,
   Button,
@@ -47,6 +47,10 @@ export default function PelangganPage() {
   const [telepon, setTelepon] = useState("");
   const [alamat, setAlamat] = useState("");
   const [saving, setSaving] = useState(false);
+
+  // Modal Hapus
+  const [deleteTarget, setDeleteTarget] = useState<CustomerRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchCustomers = useCallback(async () => {
     setLoading(true);
@@ -141,6 +145,23 @@ export default function PelangganPage() {
       fetchCustomers();
     } catch (err: any) {
       toast.error(err?.message || "Gagal mengubah status");
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/members/${deleteTarget.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "Gagal menghapus pelanggan");
+      toast.success(`Pelanggan "${deleteTarget.nama}" berhasil dihapus.`);
+      setDeleteTarget(null);
+      fetchCustomers();
+    } catch (err: any) {
+      toast.error(err?.message || "Gagal menghapus pelanggan");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -305,6 +326,14 @@ export default function PelangganPage() {
                   >
                     <Power className="w-4 h-4" />
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(r)}
+                    className="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                    title="Hapus Pelanggan"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               ),
             },
@@ -373,6 +402,31 @@ export default function PelangganPage() {
             placeholder="Alamat lengkap (opsional)"
           />
         </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        title="Hapus Pelanggan"
+        description={
+          deleteTarget
+            ? `Yakin ingin menghapus pelanggan "${deleteTarget.nama}"?`
+            : undefined
+        }
+        footer={
+          <>
+            <Button variant="secondary" disabled={deleting} onClick={() => setDeleteTarget(null)}>
+              Batal
+            </Button>
+            <Button variant="danger" loading={deleting} disabled={deleting} onClick={handleDelete}>
+              Hapus
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-slate-600 dark:text-zinc-300">
+          Data pelanggan akan dihapus permanen. Pastikan tidak ada transaksi/piutang aktif yang masih bergantung pada pelanggan ini.
+        </p>
       </Modal>
     </div>
   );
