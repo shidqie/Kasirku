@@ -10,6 +10,7 @@ import {
   Plus,
   Pencil,
   Trash2,
+  Eye,
   Search,
   AlertCircle,
   CheckCircle,
@@ -2222,7 +2223,7 @@ function TabProduk() {
   const displayLoading = loading && !localSearch;
 
   return (
-    <div className="produk-page flex w-full flex-col select-none lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+    <div className="h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-6rem)] flex w-full flex-col overflow-hidden select-none">
       {/* Header & Filter Fixed at Top */}
       <div className="shrink-0">
         <div className="pb-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
@@ -3047,16 +3048,15 @@ function TabProduk() {
           <div
             ref={actionMenuRef}
             role="menu"
-            className="produk-action-menu"
+            className="fixed z-50 w-44 rounded-xl border border-[#e3e6ea] dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg p-1.5"
             style={{ top: actionMenu.top, right: actionMenu.right }}
             onClick={(e) => e.stopPropagation()}
           >
             {([
-              ["Detail", actionMenu.onDetail, false],
-              ["Edit", actionMenu.onEdit, actionMenu.disabled.edit],
-              ["Hapus", actionMenu.onHapus, actionMenu.disabled.hapus],
-              ["Duplikat", actionMenu.onDuplikat, actionMenu.disabled.duplikat],
-            ] as const).map(([label, onSelect, disabled]) => (
+              ["Detail", Eye, actionMenu.onDetail, false],
+              ["Edit", Pencil, actionMenu.onEdit, actionMenu.disabled.edit],
+              ["Duplikat", Copy, actionMenu.onDuplikat, actionMenu.disabled.duplikat],
+            ] as const).map(([label, Icon, onSelect, disabled]) => (
               <button
                 key={label}
                 type="button"
@@ -3066,11 +3066,27 @@ function TabProduk() {
                   setActionMenu(null);
                   onSelect();
                 }}
-                className={`produk-menu-item ${label === "Hapus" ? "produk-menu-danger" : ""}`}
+                className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-[#1d2127] dark:text-zinc-200 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 disabled:opacity-40 flex items-center gap-2.5 transition-colors cursor-pointer"
               >
-                {label}
+                <Icon className="w-4 h-4 text-[#68707c] dark:text-zinc-400 shrink-0" />
+                <span>{label}</span>
               </button>
             ))}
+            <div className="my-1 border-t border-[#e3e6ea] dark:border-zinc-800" />
+            <button
+              type="button"
+              role="menuitem"
+              disabled={actionMenu.disabled.hapus}
+              onClick={() => {
+                const fn = actionMenu.onHapus;
+                setActionMenu(null);
+                fn();
+              }}
+              className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-[#c4201a] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-40 flex items-center gap-2.5 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4 shrink-0" />
+              <span>Hapus</span>
+            </button>
           </div>,
           document.body
         )}
