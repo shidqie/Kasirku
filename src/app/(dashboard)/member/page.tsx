@@ -17,6 +17,10 @@ import {
   Check,
   Plus,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  MoreVertical,
+  Eye,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/formatters";
 import { Button, Card } from "@/components/ui";
@@ -84,6 +88,7 @@ export default function MemberListPage() {
 
   // Dropdown PDF & Slide Drawer Tambah Kasbon
   const [isPdfMenuOpen, setIsPdfMenuOpen] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const pdfMenuRef = useRef<HTMLDivElement>(null);
   const [isKasbonOpen, setIsKasbonOpen] = useState(false);
 
@@ -378,58 +383,50 @@ export default function MemberListPage() {
   );
 
   return (
-    <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
+    <div
+      onClick={() => setOpenMenuId(null)}
+      className="flex-1 min-h-0 w-full flex flex-col overflow-hidden select-none"
+    >
       <div className="shrink-0 space-y-2">
-      {/* Header Utama Minimalis (Flat Editorial Style) */}
-      <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-            Data Piutang &amp; Kasbon Pelanggan
+      {/* Header Utama Minimalis (Sesuai Prototipe Produk & Harga) */}
+      <div className="pb-2 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-display font-bold text-[#0F172A] dark:text-zinc-100 tracking-tight">
+            Piutang &amp; Kasbon
           </h2>
-          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-            Kelola data pelanggan, pantau status kasbon, dan rincian mutasi piutang.
-          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
-          <Button
-            variant="primary"
-            onClick={() => setIsKasbonOpen(true)}
-            leftIcon={<Plus className="w-4 h-4" />}
-          >
-            Tambah Kasbon
-          </Button>
-
-          <Button
-            variant="secondary"
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
             onClick={() => setIsAddOpen(true)}
-            leftIcon={<UserPlus className="w-4 h-4" />}
+            className="h-9 px-2 text-[#64748B] dark:text-zinc-400 hover:text-[#0F172A] dark:hover:text-zinc-100 font-medium transition-colors inline-flex items-center gap-1.5 text-sm cursor-pointer"
           >
-            Pelanggan
-          </Button>
+            <span>Pelanggan</span>
+          </button>
 
           {!isPdfSelectMode ? (
             <div ref={pdfMenuRef} className="relative">
-              <Button
-                variant="secondary"
+              <button
+                type="button"
                 disabled={downloadingAllPdf || filteredMembers.length === 0}
                 onClick={() => setIsPdfMenuOpen((prev) => !prev)}
-                leftIcon={<FileText className="w-4 h-4 text-blue-500" />}
-                rightIcon={<ChevronDown className="w-4 h-4 text-slate-400" />}
+                className="h-9 px-2 text-[#64748B] dark:text-zinc-400 hover:text-[#0F172A] dark:hover:text-zinc-100 disabled:opacity-40 font-medium transition-colors inline-flex items-center gap-1 text-sm cursor-pointer"
                 title="Opsi unduh laporan PDF"
               >
-                {downloadingAllPdf ? "PDF..." : "PDF"}
-              </Button>
+                <span>{downloadingAllPdf ? "PDF..." : "PDF"}</span>
+                <ChevronDown className="w-3.5 h-3.5" />
+              </button>
 
               {isPdfMenuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-lg z-30 py-1 overflow-hidden">
+                <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white dark:bg-zinc-900 border border-[#e3e6ea] dark:border-zinc-700 shadow-lg z-30 py-1 overflow-hidden">
                   <button
                     type="button"
                     onClick={() => {
                       setIsPdfMenuOpen(false);
                       handleDownloadAllPDF();
                     }}
-                    className="w-full px-3 py-2 text-left text-caption font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-xs font-medium text-[#1d2127] dark:text-zinc-200 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5 text-blue-500" />
                     <span>Unduh Semua</span>
@@ -441,7 +438,7 @@ export default function MemberListPage() {
                       setSelectedMemberIds([]);
                       setIsPdfSelectMode(true);
                     }}
-                    className="w-full px-3 py-2 text-left text-caption font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-xs font-medium text-[#1d2127] dark:text-zinc-200 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5 text-slate-500" />
                     <span>Pilih Pelanggan</span>
@@ -457,76 +454,51 @@ export default function MemberListPage() {
                   setIsPdfSelectMode(false);
                   setSelectedMemberIds([]);
                 }}
-                className="h-9 px-3 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 font-semibold rounded-xl transition-all text-caption cursor-pointer"
+                className="h-9 px-3 text-[#64748B] hover:text-[#0F172A] font-medium text-sm cursor-pointer"
               >
                 Batal
               </button>
-
               <button
                 type="button"
                 disabled={downloadingAllPdf || selectedMemberIds.length === 0}
                 onClick={handleDownloadAllPDF}
-                className="h-9 px-3 bg-blue-600 hover:bg-blue-700 border border-blue-600 text-white active:scale-95 disabled:opacity-40 font-semibold rounded-xl transition-all text-caption inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 font-medium rounded-full text-sm inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <FileText className="w-3.5 h-3.5 text-white" />
-                <span>
-                  {downloadingAllPdf
-                    ? "Membuat..."
-                    : `Unduh (${selectedMemberIds.length})`}
-                </span>
+                <span>{downloadingAllPdf ? "Membuat..." : `Unduh (${selectedMemberIds.length})`}</span>
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            onClick={() => setIsKasbonOpen(true)}
+            className="h-9 px-4 sm:px-5 bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-medium rounded-full transition-all inline-flex items-center gap-1.5 text-sm cursor-pointer"
+          >
+            <span>Tambah kasbon</span>
+          </button>
         </div>
       </div>
 
-      {/* Ringkasan 3 Kolom (Design System Stat Cards) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4">
-        <Card className="p-5 flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
-              Total pelanggan
-            </span>
-            <p className="text-2xl font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
-              {totalPelanggan}{" "}
-              <span className="text-xs font-normal text-slate-500 dark:text-zinc-400">orang</span>
-            </p>
-          </div>
-          <span className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
-            <Users className="w-5 h-5" />
-          </span>
-        </Card>
-
-        <Card className="p-5 flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
-              Total saldo piutang
-            </span>
-            <p className="text-2xl font-semibold text-rose-600 dark:text-rose-400 font-mono tabular-nums">
-              {formatRupiah(totalPiutang)}
-            </p>
-          </div>
-          <span className="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-            <Receipt className="w-5 h-5" />
-          </span>
-        </Card>
-
-        <Card className="p-5 flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 block">
-              Pelanggan berutang
-            </span>
-            <p className="text-2xl font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
-              {memberBerutang}{" "}
-              <span className="text-xs font-normal text-slate-500 dark:text-zinc-400">
-                dari {totalPelanggan} orang
-              </span>
-            </p>
-          </div>
-          <span className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-            <AlertCircle className="w-5 h-5" />
-          </span>
-        </Card>
+      {/* Ringkasan 3 Kolom Flat Hairline */}
+      <div className="grid grid-cols-3 divide-x divide-[#eef0f3] dark:divide-zinc-800 border-y border-[#eef0f3] dark:border-zinc-800 py-2.5">
+        <div className="pr-4">
+          <span className="text-xs text-[#64748B] dark:text-zinc-400 block">Total pelanggan</span>
+          <p className="text-base sm:text-lg font-semibold text-[#0F172A] dark:text-zinc-100 tabular-nums mt-0.5">
+            {totalPelanggan} <span className="text-xs font-normal text-[#64748B]">orang</span>
+          </p>
+        </div>
+        <div className="px-4">
+          <span className="text-xs text-[#64748B] dark:text-zinc-400 block">Total saldo piutang</span>
+          <p className="text-base sm:text-lg font-semibold text-[#BE123C] dark:text-rose-400 font-mono tabular-nums mt-0.5">
+            {formatRupiah(totalPiutang)}
+          </p>
+        </div>
+        <div className="pl-4">
+          <span className="text-xs text-[#64748B] dark:text-zinc-400 block">Pelanggan berutang</span>
+          <p className="text-base sm:text-lg font-semibold text-[#955700] dark:text-amber-400 tabular-nums mt-0.5">
+            {memberBerutang} <span className="text-xs font-normal text-[#64748B]">dari {totalPelanggan} orang</span>
+          </p>
+        </div>
       </div>
 
       {/* Filter Tab Garis Bawah & Pencarian Minimalis */}
@@ -603,10 +575,10 @@ export default function MemberListPage() {
       </div>
       </div>
 
-      {/* Tabel Daftar Member Minimalist (Scrollable Internal, Sticky Header) */}
-      <div className="flex-1 min-h-0 overflow-auto">
+      {/* Tabel Daftar Member Minimalist (Header Tetap + Body Scrollable) */}
+      <div className="mt-3 flex-1 min-h-0 flex flex-col overflow-hidden">
         {/* Mobile Card List (< md) */}
-        <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800">
+        <div className="md:hidden flex-1 overflow-y-auto divide-y divide-[#eef0f3] dark:divide-zinc-800">
           {loading ? (
             <div className="py-8 text-center text-caption text-slate-400">Memuat data pelanggan...</div>
           ) : filteredMembers.length === 0 ? (
@@ -689,160 +661,244 @@ export default function MemberListPage() {
           )}
         </div>
 
-        <DataTable className="hidden md:table">
-            <DataTableHeader>
-              <tr>
-                {isPdfSelectMode && (
-                  <DataTableHead className="pl-1 pr-2 w-9">
-                    <input
-                      type="checkbox"
-                      checked={allFilteredSelected}
-                      onChange={toggleSelectAllFiltered}
-                      aria-label="Pilih semua pelanggan untuk PDF"
-                      title="Pilih semua pelanggan"
-                      className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                    />
-                  </DataTableHead>
-                )}
-                <DataTableHead>Nama pelanggan</DataTableHead>
-                <DataTableHead>No. HP / WA</DataTableHead>
-                <DataTableHead>Alamat</DataTableHead>
-                <DataTableHead align="right">Total utang</DataTableHead>
-                <DataTableHead align="center">Aksi</DataTableHead>
-              </tr>
-            </DataTableHeader>
-            <DataTableBody>
-              {loading ? (
-                <TableSkeletonRows rows={6} cols={isPdfSelectMode ? 6 : 5} />
-              ) : filteredMembers.length === 0 ? (
-                <DataTableEmpty colSpan={isPdfSelectMode ? 6 : 5} className="py-12">
-                  <Users className="w-8 h-8 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
-                  {search
-                    ? "Tidak ada pelanggan yang cocok dengan pencarian."
-                    : filterDebt === "DEBT"
-                    ? "Tidak ada pelanggan yang memiliki utang aktif saat ini."
-                    : "Belum ada data pelanggan piutang."}
-                </DataTableEmpty>
-              ) : (
-                paginatedMembers.map((m) => {
-                  const hasDebt = (m.saldoUtangCache || 0) > 0;
+        {/* Desktop Fixed Header + Scrollable Body (Sesuai Prototipe Produk & Harga) */}
+        <div className="hidden md:flex flex-1 min-h-0 flex-col overflow-hidden">
+          <div
+            style={{ scrollbarGutter: "stable" }}
+            className="shrink-0 overflow-y-auto border-t border-b border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417]"
+          >
+            <table className="w-full table-fixed text-sm text-left">
+              <colgroup>
+                {isPdfSelectMode && <col className="w-10" />}
+                <col className="w-[110px]" />
+                <col />
+                <col className="w-[155px]" />
+                <col className="w-[180px]" />
+                <col className="w-[145px]" />
+                <col className="w-[52px]" />
+              </colgroup>
+              <thead className="bg-white dark:bg-[#141417] text-xs font-medium text-[#64748B] dark:text-zinc-400">
+                <tr>
+                  {isPdfSelectMode && (
+                    <th className="py-3 pl-2 pr-2">
+                      <input
+                        type="checkbox"
+                        checked={allFilteredSelected}
+                        onChange={toggleSelectAllFiltered}
+                        aria-label="Pilih semua pelanggan untuk PDF"
+                        title="Pilih semua pelanggan"
+                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      />
+                    </th>
+                  )}
+                  <th className="py-3 px-4 !text-left">Kode</th>
+                  <th className="py-3 px-4 !text-left">Nama pelanggan</th>
+                  <th className="py-3 px-4 !text-left">No. HP / WA</th>
+                  <th className="py-3 px-4 !text-left">Alamat</th>
+                  <th className="py-3 px-4 !text-right">Total utang</th>
+                  <th className="py-3 px-3 !text-center">Aksi</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
 
-                  return (
-                    <tr
-                      key={m.id}
-                      className={`hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150 group ${
-                        selectedMemberIds.includes(m.id) ? "bg-blue-50/50 dark:bg-blue-950/20" : ""
-                      }`}
-                    >
-                      {/* Checkbox Pilih PDF (tampil hanya saat mode pilih aktif) */}
-                      {isPdfSelectMode && (
-                        <td className="py-3.5 pl-1 pr-2 w-9">
-                          <input
-                            type="checkbox"
-                            checked={selectedMemberIds.includes(m.id)}
-                            onChange={() => toggleSelectMember(m.id)}
-                            aria-label={`Pilih ${m.nama} untuk PDF`}
-                            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                          />
-                        </td>
-                      )}
+          <div
+            style={{ scrollbarGutter: "stable" }}
+            className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-[#141417]"
+          >
+            <table className="w-full table-fixed text-sm text-left">
+              <colgroup>
+                {isPdfSelectMode && <col className="w-10" />}
+                <col className="w-[110px]" />
+                <col />
+                <col className="w-[155px]" />
+                <col className="w-[180px]" />
+                <col className="w-[145px]" />
+                <col className="w-[52px]" />
+              </colgroup>
+              <tbody className="divide-y divide-[#eef0f3] dark:divide-zinc-800/70">
+                {loading ? (
+                  <TableSkeletonRows rows={6} cols={isPdfSelectMode ? 7 : 6} />
+                ) : filteredMembers.length === 0 ? (
+                  <DataTableEmpty colSpan={isPdfSelectMode ? 7 : 6} className="py-12">
+                    <Users className="w-8 h-8 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
+                    {search
+                      ? "Tidak ada pelanggan yang cocok dengan pencarian."
+                      : filterDebt === "DEBT"
+                      ? "Tidak ada pelanggan yang memiliki utang aktif saat ini."
+                      : "Belum ada data pelanggan piutang."}
+                  </DataTableEmpty>
+                ) : (
+                  paginatedMembers.map((m) => {
+                    const hasDebt = (m.saldoUtangCache || 0) > 0;
 
-                      {/* Nama Pelanggan */}
-                      <td className="py-3.5 px-4">
-                        <Link
-                          href={`/member/${m.id}`}
-                          className="font-semibold text-slate-900 hover:text-blue-600 transition-colors flex items-center gap-2 truncate"
-                          title={`Lihat detail ${m.nama}`}
-                        >
-                          <span className="text-caption font-mono font-medium text-slate-400 shrink-0">
+                    return (
+                      <tr
+                        key={m.id}
+                        className={`hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors duration-150 ${
+                          selectedMemberIds.includes(m.id) ? "bg-blue-50/50 dark:bg-blue-950/20" : ""
+                        }`}
+                      >
+                        {isPdfSelectMode && (
+                          <td className="py-3.5 pl-2 pr-2">
+                            <input
+                              type="checkbox"
+                              checked={selectedMemberIds.includes(m.id)}
+                              onChange={() => toggleSelectMember(m.id)}
+                              aria-label={`Pilih ${m.nama} untuk PDF`}
+                              className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                            />
+                          </td>
+                        )}
+
+                        {/* Kode */}
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <span className="text-xs font-mono text-[#64748B] dark:text-zinc-400">
                             {memberCodeMap[m.id]}
                           </span>
-                          <span className="truncate">{m.nama}</span>
-                        </Link>
-                      </td>
+                        </td>
 
-                      {/* No HP */}
-                      <td className="py-3.5 px-4 text-slate-500 font-medium font-mono text-caption">
-                        {m.telepon ? (
-                          <span className="flex items-center gap-1.5">
-                            <Phone className="w-3 h-3 text-slate-300" />
-                            <span>{m.telepon}</span>
-                          </span>
-                        ) : (
-                          <span className="text-slate-300">-</span>
-                        )}
-                      </td>
-
-                      {/* Alamat */}
-                      <td className="py-3.5 px-4 text-slate-400 max-w-[200px] truncate" title={m.alamat || ""}>
-                        {m.alamat || <span className="text-slate-300">-</span>}
-                      </td>
-
-                      {/* Total Utang */}
-                      <td className="py-3.5 px-4 text-right tabular-nums">
-                        {hasDebt ? (
-                          <span className="font-bold text-rose-600 text-caption">
-                            {formatRupiah(m.saldoUtangCache)}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 font-normal text-caption">
-                            Rp 0
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Tombol Aksi Minimalist Berwarna & Rata Tengah */}
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1 justify-center">
+                        {/* Nama Pelanggan */}
+                        <td className="py-3.5 px-4">
                           <Link
                             href={`/member/${m.id}`}
-                            className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95"
-                            title="Buka Rincian Nota Bon"
+                            className="font-semibold text-sm text-[#0F172A] dark:text-zinc-100 hover:underline block truncate"
+                            title={`Lihat detail ${m.nama}`}
                           >
-                            <FileText className="w-3.5 h-3.5" />
-                            <span>Detail Bon</span>
+                            {m.nama}
                           </Link>
+                        </td>
 
+                        {/* No HP */}
+                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 font-mono truncate">
+                          {m.telepon || <span className="italic text-[#94A3B8]">-</span>}
+                        </td>
+
+                        {/* Alamat */}
+                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 truncate" title={m.alamat || ""}>
+                          {m.alamat || <span className="italic text-[#94A3B8]">-</span>}
+                        </td>
+
+                        {/* Total Utang */}
+                        <td className="py-3.5 px-4 text-right tabular-nums whitespace-nowrap">
+                          {hasDebt ? (
+                            <span className="font-semibold text-sm text-[#BE123C] dark:text-rose-400">
+                              {formatRupiah(m.saldoUtangCache)}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-[#94A3B8]">Rp 0</span>
+                          )}
+                        </td>
+
+                        {/* Aksi (Menu ⋮ Minimalis) */}
+                        <td className="py-3.5 px-3 text-center whitespace-nowrap relative">
                           <button
                             type="button"
-                            onClick={() => handleOpenEdit(m)}
-                            className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                            title="Edit Data Pelanggan"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenMenuId((prev) => (prev === m.id ? null : m.id));
+                            }}
+                            aria-label={`Aksi ${m.nama}`}
+                            className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#64748B] hover:text-[#0F172A] hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                           >
-                            <Pencil className="w-3.5 h-3.5" />
-                            <span>Edit</span>
+                            <MoreVertical className="w-4 h-4" />
                           </button>
 
-                          <button
-                            type="button"
-                            onClick={() => handleOpenDelete(m)}
-                            className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                            title="Hapus Pelanggan"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Hapus</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </DataTableBody>
-          </DataTable>
+                          {openMenuId === m.id && (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute right-3 top-11 z-40 w-40 rounded-xl border border-[#e3e6ea] dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg p-1.5 text-left"
+                            >
+                              <Link
+                                href={`/member/${m.id}`}
+                                className="w-full px-3 py-2 rounded-lg text-sm font-medium text-[#1d2127] dark:text-zinc-200 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 flex items-center gap-2.5 transition-colors"
+                              >
+                                <Eye className="w-4 h-4 text-[#68707c]" />
+                                <span>Detail Bon</span>
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  handleOpenEdit(m);
+                                }}
+                                className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-[#1d2127] dark:text-zinc-200 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 flex items-center gap-2.5 transition-colors cursor-pointer"
+                              >
+                                <Pencil className="w-4 h-4 text-[#68707c]" />
+                                <span>Edit</span>
+                              </button>
+                              <div className="my-1 border-t border-[#e3e6ea] dark:border-zinc-800" />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  handleOpenDelete(m);
+                                }}
+                                className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-[#c4201a] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2.5 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                                <span>Hapus</span>
+                              </button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      {filteredMembers.length > 0 && (
-        <div className="shrink-0">
-          <Pagination
-            currentPage={currentPage}
-            totalItems={filteredMembers.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-          />
-        </div>
-      )}
+      {filteredMembers.length > 0 && (() => {
+        const totalPages = Math.max(1, Math.ceil(filteredMembers.length / pageSize));
+        const startItem = (currentPage - 1) * pageSize + 1;
+        const endItem = Math.min(currentPage * pageSize, filteredMembers.length);
+        return (
+          <div className="shrink-0 py-2.5 px-1 flex items-center justify-between gap-3 border-t border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417] text-xs text-[#64748B] dark:text-zinc-400 tabular-nums">
+            <span>
+              Menampilkan {startItem}–{endItem} dari {filteredMembers.length.toLocaleString("id-ID")} pelanggan · {pageSize} / halaman
+            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => setCurrentPage(currentPage - 1)}
+                aria-label="Halaman sebelumnya"
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#475569] hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="text-[#64748B] dark:text-zinc-400">Halaman</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Nomor halaman"
+                value={currentPage}
+                onChange={(e) => {
+                  const n = parseInt(e.target.value.replace(/\D/g, ""), 10);
+                  if (!Number.isNaN(n) && n >= 1 && n <= totalPages) {
+                    setCurrentPage(n);
+                  }
+                }}
+                className="w-10 h-7 text-center font-semibold text-[#0F172A] dark:text-zinc-100 bg-transparent !border-0 !border-b !border-[#e3e6ea] dark:!border-zinc-700 !rounded-none !shadow-none focus:!outline-none focus:!ring-0 focus:!border-[#0F172A]"
+              />
+              <span className="text-[#64748B] dark:text-zinc-400">/ {totalPages}</span>
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => setCurrentPage(currentPage + 1)}
+                aria-label="Halaman berikutnya"
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#475569] hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* SLIDE DRAWER TAMBAH DATA PIUTANG (CREATE) */}
       {isAddOpen && (
