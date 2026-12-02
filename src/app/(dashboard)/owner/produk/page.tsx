@@ -2622,12 +2622,12 @@ function TabProduk() {
           } as React.CSSProperties
         }
       >
-        <DataTableContainer>
+        <DataTableContainer className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
           <DataTable className="produk-table">
-            <DataTableHeader className="produk-header">
-              <tr className="produk-header-row">
+            <DataTableHeader className="produk-header bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-200 dark:border-zinc-800">
+              <tr className="produk-header-row text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 <DataTableHead className="produk-col-tog" />
-                <DataTableHead className="produk-col-sku">SKU</DataTableHead>
+                <DataTableHead className="produk-col-sku">Kode Barang</DataTableHead>
                 <DataTableHead className="produk-col-bc">Barcode</DataTableHead>
                 <DataTableHead className="produk-col-nama">Nama Produk</DataTableHead>
                 <DataTableHead className="produk-col-kat">Kategori</DataTableHead>
