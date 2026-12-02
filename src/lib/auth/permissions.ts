@@ -153,6 +153,9 @@ const ROLE_DEFAULT_PERMISSIONS: Record<AppRole, Permission[]> = {
     "pelanggan:view",
     "piutang:view",
     "produk:view",
+    "produk:manage",
+    "satuan:manage",
+    "kategori:manage",
     "pengajuan:create",
   ],
   STAFF: [
@@ -164,6 +167,9 @@ const ROLE_DEFAULT_PERMISSIONS: Record<AppRole, Permission[]> = {
     "pelanggan:view",
     "piutang:view",
     "produk:view",
+    "produk:manage",
+    "satuan:manage",
+    "kategori:manage",
     "pengajuan:create",
   ],
   // Role Petugas Gudang dihapus dari operasional aktif; akun lama menunggu migrasi oleh Pemilik
