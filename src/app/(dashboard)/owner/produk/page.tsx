@@ -2254,10 +2254,10 @@ function TabProduk() {
               <button
                 type="button"
                 onClick={() => setIsReviewProposalOpen(true)}
-                className="h-10 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-medium rounded-lg transition-all flex items-center gap-1.5 text-sm cursor-pointer"
+                className="h-9 px-3.5 text-[#68707c] dark:text-zinc-400 hover:text-[#1d2127] dark:hover:text-zinc-100 font-medium rounded-lg transition-colors flex items-center gap-2 text-sm cursor-pointer"
                 title={canApproveProposal ? "Tinjau pengajuan kasir" : "Lihat status pengajuan saya"}
               >
-                <Inbox className="w-4 h-4 shrink-0 text-slate-500" />
+                <Inbox className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">Pengajuan</span>
                 {pendingProposalCount > 0 && (
                   <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-micro font-bold tabular-nums">
@@ -2271,17 +2271,17 @@ function TabProduk() {
                 setScannerTarget("SEARCH");
                 setIsScannerOpen(true);
               }}
-              className="h-10 w-10 sm:w-auto sm:px-3.5 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 active:scale-95 font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer"
+              className="h-9 w-9 sm:w-auto sm:px-3.5 text-[#68707c] dark:text-zinc-400 hover:text-[#1d2127] dark:hover:text-zinc-100 font-medium rounded-lg transition-colors flex items-center justify-center gap-2 text-sm cursor-pointer"
               title="Scan barcode produk untuk mencari barang"
             >
-              <Barcode className="w-4 h-4 shrink-0 text-slate-500" />
+              <Barcode className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Scan</span>
             </button>
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsDownloadMenuOpen((prev) => !prev)}
-                className="h-10 w-10 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 active:scale-95 rounded-xl transition-all flex items-center justify-center cursor-pointer"
+                className="h-9 w-9 text-[#68707c] dark:text-zinc-400 hover:text-[#1d2127] dark:hover:text-zinc-100 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
                 title="Menu lainnya"
                 aria-label="Menu lainnya"
               >
@@ -2444,7 +2444,7 @@ function TabProduk() {
                 aria-label="Filter kategori produk"
                 value={selectedKategori}
                 onChange={(e) => setSelectedKategori(e.target.value)}
-                className="h-9 appearance-none pl-3 pr-8 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-slate-700 dark:text-zinc-200 focus:outline-none focus:border-slate-900 dark:focus:border-zinc-100 cursor-pointer"
+                className="h-10 min-w-[200px] appearance-none pl-1 pr-7 border-0 border-b border-[#e3e6ea] dark:border-zinc-700 bg-transparent text-sm font-medium text-[#1d2127] dark:text-zinc-200 focus:outline-none focus:border-[#1d2127] dark:focus:border-zinc-100 cursor-pointer"
               >
                 {[
                   { value: "", label: "Semua Kategori", count: counts.semua },
@@ -2560,7 +2560,7 @@ function TabProduk() {
 
       {/* Tabel Produk — hanya area tabel yang di-scroll, header tetap sticky */}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="rounded-xl border border-[#E2E8F0] dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
+        <div className="border-t border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden">
           <table className="w-full text-sm text-left">
             <thead className="bg-white dark:bg-[#141417] border-b border-[#E2E8F0] dark:border-zinc-800 text-xs font-medium text-[#64748B] dark:text-zinc-400">
               <tr className="divide-x divide-[#EBEFF4] dark:divide-zinc-800/70">
