@@ -30,6 +30,7 @@ import {
   MoreHorizontal,
   MoreVertical,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Layers,
   Split,
@@ -2568,19 +2569,23 @@ function TabProduk() {
         >
           <table className="w-full table-fixed text-sm text-left">
             <colgroup>
-              <col className="w-[120px]" />
+              <col className="w-[115px]" />
+              <col className="w-[130px]" />
               <col />
-              <col className="w-[140px]" />
-              <col className="hidden md:table-column w-[145px]" />
-              <col className="w-[125px]" />
+              <col className="hidden md:table-column w-[135px]" />
+              <col className="hidden lg:table-column w-[95px]" />
+              <col className="w-[195px]" />
+              <col className="w-[115px]" />
               <col className="w-[52px]" />
             </colgroup>
             <thead className="bg-white dark:bg-[#141417] text-xs font-medium text-[#64748B] dark:text-zinc-400">
               <tr className="divide-x divide-[#eef0f3] dark:divide-zinc-800/70">
                 <th className="py-3 px-4 !text-left">Kode Barang</th>
-                <th className="py-3 px-4 !text-left">Nama Barang</th>
                 <th className="py-3 px-4 !text-left">Barcode</th>
+                <th className="py-3 px-4 !text-left">Nama Barang</th>
                 <th className="py-3 px-4 !text-left hidden md:table-cell">Kategori</th>
+                <th className="py-3 px-4 !text-left hidden lg:table-cell">Satuan</th>
+                <th className="py-3 px-4 !text-right">Harga Jual</th>
                 <th className="py-3 px-4 !text-right">Stok</th>
                 <th className="py-3 px-3 !text-center">Aksi</th>
               </tr>
@@ -2595,11 +2600,13 @@ function TabProduk() {
         >
           <table className="w-full table-fixed text-sm text-left">
             <colgroup>
-              <col className="w-[120px]" />
+              <col className="w-[115px]" />
+              <col className="w-[130px]" />
               <col />
-              <col className="w-[140px]" />
-              <col className="hidden md:table-column w-[145px]" />
-              <col className="w-[125px]" />
+              <col className="hidden md:table-column w-[135px]" />
+              <col className="hidden lg:table-column w-[95px]" />
+              <col className="w-[195px]" />
+              <col className="w-[115px]" />
               <col className="w-[52px]" />
             </colgroup>
             <tbody>
@@ -2650,27 +2657,9 @@ function TabProduk() {
                         }`}
                       >
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className={`text-xs font-mono ${isVariantChild ? "text-[#94A3B8] pl-3" : "text-[#475569] dark:text-zinc-300"}`}>
+                          <span className={`text-xs font-mono ${isVariantChild ? "text-[#94A3B8] pl-3" : "text-[#64748B]"} dark:text-zinc-400`}>
                             {displaySku}
                           </span>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className={`flex flex-col gap-0.5 ${isVariantChild ? "pl-3" : ""}`}>
-                            <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
-                              {p.nama}
-                            </span>
-                            <div className="flex items-center gap-2 flex-wrap text-xs text-[#64748B] dark:text-zinc-400 tabular-nums">
-                              <span className="font-medium text-[#0F172A] dark:text-zinc-200">
-                                {hargaEceran > 0 ? formatRupiah(hargaEceran) : "Belum diisi"}
-                              </span>
-                              {!isVariantChild && p.penyesuaianHarga && (
-                                <span className="text-violet-600 dark:text-violet-400 font-medium">· Penyesuaian Harga</span>
-                              )}
-                              {!isVariantChild && p.isBaru && (
-                                <span className="text-[#047857] dark:text-emerald-400 font-medium">· Baru</span>
-                              )}
-                            </div>
-                          </div>
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {displayBarcode ? (
@@ -2683,8 +2672,48 @@ function TabProduk() {
                             </span>
                           )}
                         </td>
+                        <td className="py-3.5 px-4">
+                          <div className={`flex flex-col gap-0.5 ${isVariantChild ? "pl-3" : ""}`}>
+                            <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
+                              {p.nama}
+                            </span>
+                            {!isVariantChild && (p.penyesuaianHarga || p.isBaru) && (
+                              <div className="flex items-center gap-2 flex-wrap text-xs">
+                                {p.penyesuaianHarga && (
+                                  <span className="text-violet-600 dark:text-violet-400 font-medium">Penyesuaian Harga</span>
+                                )}
+                                {p.isBaru && (
+                                  <span className="text-[#047857] dark:text-emerald-400 font-medium">Baru</span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </td>
                         <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden md:table-cell">
                           {p.kategori?.nama || p.group?.kategori?.nama || "-"}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden lg:table-cell whitespace-nowrap">
+                          {satuanEceran?.namaSatuan || p.satuanDasar || "Pcs"}
+                        </td>
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div className="flex flex-col items-end">
+                            <span className={`text-body font-semibold tabular-nums ${
+                              hargaEceran > 0 ? "text-slate-900 dark:text-zinc-100" : "text-[#b42318]"
+                            }`}>
+                              {hargaEceran > 0 ? formatRupiah(hargaEceran) : "Belum diisi"}
+                            </span>
+                            {satuanGrosir && (
+                              <span className="text-[12px] text-slate-400 tabular-nums">
+                                {Number(satuanGrosir.hargaJual) > 0
+                                  ? `${satuanGrosir.namaSatuan}${
+                                      Number(satuanGrosir.faktorKeDasar) > 1
+                                        ? ` isi ${Number(satuanGrosir.faktorKeDasar)}`
+                                        : ""
+                                    }: ${formatRupiah(Number(satuanGrosir.hargaJual))}`
+                                  : `${satuanGrosir.namaSatuan}: belum diisi`}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <span className={`text-body font-semibold tabular-nums ${
@@ -2858,28 +2887,9 @@ function TabProduk() {
                                 }`}
                               />
                             </button>
-                            <span className="text-xs font-mono text-[#475569] dark:text-zinc-300">
+                            <span className="text-xs font-mono text-[#64748B] dark:text-zinc-400">
                               {groupSku}
                             </span>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="flex flex-col gap-0.5 min-w-0">
-                            <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
-                              {entry.group.nama}
-                            </span>
-                            <div className="flex items-center gap-1.5 flex-wrap text-xs text-[#64748B] dark:text-zinc-400 tabular-nums">
-                              <span className="font-medium text-[#0F172A] dark:text-zinc-200">
-                                {formatNonZeroPriceRange(groupPrices)}
-                              </span>
-                              <span>·</span>
-                              <span>{entry.variantCount} varian</span>
-                              {noPriceCount > 0 && (
-                                <span className="text-[#955700] dark:text-amber-500 font-medium">
-                                  · Harga belum lengkap
-                                </span>
-                              )}
-                            </div>
                           </div>
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
@@ -2893,10 +2903,40 @@ function TabProduk() {
                             </span>
                           )}
                         </td>
+                        <td className="py-3.5 px-4">
+                          <div className="flex flex-col gap-0.5 min-w-0">
+                            <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
+                              {entry.group.nama}
+                            </span>
+                            <div className="flex items-center gap-1.5 flex-wrap text-xs text-[#64748B] dark:text-zinc-400">
+                              <span>{entry.variantCount} varian</span>
+                              {noPriceCount > 0 && (
+                                <span className="text-[#955700] dark:text-amber-500 font-medium">
+                                  · Harga belum lengkap
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
                         <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden md:table-cell">
                           {entry.group.kategori?.nama ||
                             entry.variants[0]?.kategori?.nama ||
                             "-"}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden lg:table-cell whitespace-nowrap">
+                          {entry.variants[0]?.satuanDasar || "Pcs"}
+                        </td>
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div className="flex flex-col items-end">
+                            <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body tabular-nums">
+                              {formatNonZeroPriceRange(groupPrices)}
+                            </span>
+                            {grosirLabel && grosirRange !== "-" && (
+                              <span className="text-[12px] text-slate-400 tabular-nums">
+                                {grosirLabel}: {grosirRange}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
@@ -3046,19 +3086,53 @@ function TabProduk() {
           document.body
         )}
 
-      {displayTotalRows > 0 && (
-        <div className="shrink-0 py-2 px-1 flex items-center justify-between gap-3 border-t border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417]">
-          <Pagination
-            currentPage={currentPage}
-            totalItems={displayTotalRows}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-          />
-          <span className="text-xs text-[#64748B] dark:text-zinc-400 tabular-nums pr-1">
-            Total <strong className="font-semibold text-[#0F172A] dark:text-zinc-200">{displayTotalRows.toLocaleString("id-ID")}</strong> baris · {pageSize}/hal
-          </span>
-        </div>
-      )}
+      {displayTotalRows > 0 && (() => {
+        const totalPages = Math.max(1, Math.ceil(displayTotalRows / pageSize));
+        const startItem = (currentPage - 1) * pageSize + 1;
+        const endItem = Math.min(currentPage * pageSize, displayTotalRows);
+        return (
+          <div className="shrink-0 py-2.5 px-1 flex items-center justify-between gap-3 border-t border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417] text-xs text-[#64748B] dark:text-zinc-400 tabular-nums">
+            <span>
+              Menampilkan {startItem}–{endItem} dari {displayTotalRows.toLocaleString("id-ID")} produk · {pageSize} / halaman
+            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => setCurrentPage(currentPage - 1)}
+                aria-label="Halaman sebelumnya"
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#475569] hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="text-[#64748B] dark:text-zinc-400">Halaman</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Nomor halaman"
+                value={currentPage}
+                onChange={(e) => {
+                  const n = parseInt(e.target.value.replace(/\D/g, ""), 10);
+                  if (!Number.isNaN(n) && n >= 1 && n <= totalPages) {
+                    setCurrentPage(n);
+                  }
+                }}
+                className="w-10 h-7 text-center font-semibold text-[#0F172A] dark:text-zinc-100 bg-transparent !border-0 !border-b !border-[#e3e6ea] dark:!border-zinc-700 !rounded-none !shadow-none focus:!outline-none focus:!ring-0 focus:!border-[#0F172A]"
+              />
+              <span className="text-[#64748B] dark:text-zinc-400">/ {totalPages}</span>
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => setCurrentPage(currentPage + 1)}
+                aria-label="Halaman berikutnya"
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#475569] hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Drawer Detail / Edit / Hapus Produk (Global Minimalist Style) */}
       {detailProduct && (() => {
