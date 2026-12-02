@@ -2569,11 +2569,11 @@ function TabProduk() {
           <table className="w-full table-fixed text-sm text-left">
             <colgroup>
               <col />
-              <col className="w-[140px]" />
-              <col className="hidden md:table-column w-[150px]" />
-              {costMeta.showCost && <col className="hidden lg:table-column w-[130px]" />}
-              <col className="w-[175px]" />
-              <col className="w-[115px]" />
+              <col className="w-[130px]" />
+              <col className="hidden md:table-column w-[140px]" />
+              {costMeta.showCost && <col className="hidden lg:table-column w-[125px]" />}
+              <col className="w-[215px]" />
+              <col className="w-[125px]" />
               <col className="w-[52px]" />
             </colgroup>
             <thead className="bg-white dark:bg-[#141417] text-xs font-medium text-[#64748B] dark:text-zinc-400">
@@ -2600,11 +2600,11 @@ function TabProduk() {
           <table className="w-full table-fixed text-sm text-left">
             <colgroup>
               <col />
-              <col className="w-[140px]" />
-              <col className="hidden md:table-column w-[150px]" />
-              {costMeta.showCost && <col className="hidden lg:table-column w-[130px]" />}
-              <col className="w-[175px]" />
-              <col className="w-[115px]" />
+              <col className="w-[130px]" />
+              <col className="hidden md:table-column w-[140px]" />
+              {costMeta.showCost && <col className="hidden lg:table-column w-[125px]" />}
+              <col className="w-[215px]" />
+              <col className="w-[125px]" />
               <col className="w-[52px]" />
             </colgroup>
             <tbody>
@@ -2704,7 +2704,7 @@ function TabProduk() {
                             </div>
                           </td>
                         )}
-                        <td className="produk-col-price text-right whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
                             <span className={`text-body font-semibold tabular-nums ${
                               hargaEceran > 0 ? "text-slate-900 dark:text-zinc-100" : "text-[#b42318]"
@@ -2724,7 +2724,7 @@ function TabProduk() {
                             )}
                           </div>
                         </td>
-                        <td className="produk-col-stok text-right whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <span className={`text-body font-semibold tabular-nums ${
                             isHabis
                               ? "text-[#b42318]"
@@ -2945,7 +2945,7 @@ function TabProduk() {
                             </td>
                           );
                         })()}
-                        <td className="produk-col-price text-right whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
                             <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body tabular-nums">
                               {formatNonZeroPriceRange(groupPrices)}
