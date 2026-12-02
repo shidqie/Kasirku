@@ -2405,46 +2405,46 @@ function TabProduk() {
           </div>
         </div>
 
-        {/* Baris 1: pencarian + filter kategori bersih + muat ulang */}
-        <div className="pt-3 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-1 items-center gap-3 min-w-0">
-            <div className="relative flex-1 sm:max-w-xs">
-              <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Cari nama, merek, kode, atau barcode"
-                value={searchInput}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setSearchInput(value);
-                  applyLocalSearch(computeLocalSearch(value));
+        {/* Baris 1: pencarian di kiri + filter kategori & muat ulang di ujung kanan */}
+        <div className="pt-3 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Cari nama, merek, kode, atau barcode"
+              value={searchInput}
+              onChange={(e) => {
+                const value = e.target.value;
+                setSearchInput(value);
+                applyLocalSearch(computeLocalSearch(value));
+              }}
+              aria-label="Cari produk"
+              className="w-full pl-6 pr-6 min-h-[40px] h-10 bg-transparent !border-0 !border-b !border-[#e3e6ea] dark:!border-zinc-700 !rounded-none !shadow-none text-sm text-[#1d2127] dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:!outline-none focus:!ring-0 focus:!border-[#1d2127] dark:focus:!border-white transition-colors"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchInput("");
+                  applyLocalSearch(computeLocalSearch(""));
+                  setSearchQuery("");
                 }}
-                aria-label="Cari produk"
-                className="w-full pl-6 pr-6 min-h-[40px] h-10 bg-transparent border-b border-slate-200 dark:border-zinc-700 text-sm text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchInput("");
-                    applyLocalSearch(computeLocalSearch(""));
-                    setSearchQuery("");
-                  }}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer rounded"
-                  title="Hapus pencarian"
-                  aria-label="Hapus pencarian"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+                className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer rounded"
+                title="Hapus pencarian"
+                aria-label="Hapus pencarian"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
 
+          <div className="flex items-center gap-2 shrink-0 justify-end">
             <div className="relative shrink-0">
               <select
                 aria-label="Filter kategori produk"
                 value={selectedKategori}
                 onChange={(e) => setSelectedKategori(e.target.value)}
-                className="h-10 min-w-[200px] appearance-none pl-1 pr-7 border-0 border-b border-[#e3e6ea] dark:border-zinc-700 bg-transparent text-sm font-medium text-[#1d2127] dark:text-zinc-200 focus:outline-none focus:border-[#1d2127] dark:focus:border-zinc-100 cursor-pointer"
+                className="h-10 min-w-[200px] appearance-none pl-1 pr-7 !border-0 !border-b !border-[#e3e6ea] dark:!border-zinc-700 !rounded-none !shadow-none bg-transparent text-sm font-medium text-[#1d2127] dark:text-zinc-200 focus:!outline-none focus:!ring-0 focus:!border-[#1d2127] dark:focus:!border-zinc-100 cursor-pointer"
               >
                 {[
                   { value: "", label: "Semua Kategori", count: counts.semua },
@@ -2463,19 +2463,19 @@ function TabProduk() {
                     </option>
                   ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={() => fetchData()}
-            className="h-9 w-9 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer self-end sm:self-auto"
-            title="Muat ulang"
-            aria-label="Muat ulang"
-          >
-            <RefreshCw className={`w-4 h-4 ${displayLoading ? "animate-spin text-[var(--primary)]" : ""}`} />
-          </button>
+            <button
+              type="button"
+              onClick={() => fetchData()}
+              className="h-9 w-9 rounded-lg text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              title="Muat ulang"
+              aria-label="Muat ulang"
+            >
+              <RefreshCw className={`w-4 h-4 ${displayLoading ? "animate-spin text-[var(--primary)]" : ""}`} />
+            </button>
+          </div>
         </div>
 
         {/* Baris 3: tab + mode tampilan */}
