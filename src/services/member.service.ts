@@ -279,46 +279,27 @@ export async function deleteMember(
     );
   }
 
-  // Jika sudah ada riwayat transaksi/mutasi, nonaktifkan (soft delete) untuk menjaga integritas data akuntansi
-  const hasHistory =
-    member._count.transaksi > 0 ||
-    member._count.kasbonMutasi > 0 ||
-    member._count.kasbonPembayaran > 0;
-
-  if (hasHistory) {
-    const updated = await prisma.member.update({
-      where: { id },
-      data: { aktif: false },
+  await prisma.$transaction(async (tx) => {
+    await tx.transaksi.updateMany({
+      where: { memberId: id },
+      data: { memberId: null },
     });
+    await tx.kasbonMutasi.deleteMany({ where: { memberId: id } });
+    await tx.kasbonPembayaran.deleteMany({ where: { memberId: id } });
+    await tx.member.delete({ where: { id } });
+  });
 
-    await logActivity({
-      userId: actor.id,
-      role: actor.role,
-      aksi: "NONAKTIFKAN_MEMBER",
-      entitas: "Member",
-      entitasId: id,
-      sebelumJson: { aktif: true },
-      sesudahJson: { aktif: false, alasan: "Hapus member dengan riwayat transaksi" },
-      ip,
-    });
+  await logActivity({
+    userId: actor.id,
+    role: actor.role,
+    aksi: "HAPUS_MEMBER",
+    entitas: "Member",
+    entitasId: id,
+    sebelumJson: { nama: member.nama },
+    ip,
+  });
 
-    return { success: true, mode: "DEACTIVATED", member: updated };
-  } else {
-    // Jika member baru dan belum pernah bertransaksi, hapus permanen
-    await prisma.member.delete({ where: { id } });
-
-    await logActivity({
-      userId: actor.id,
-      role: actor.role,
-      aksi: "HAPUS_MEMBER",
-      entitas: "Member",
-      entitasId: id,
-      sebelumJson: { nama: member.nama },
-      ip,
-    });
-
-    return { success: true, mode: "DELETED" };
-  }
+  return { success: true, mode: "DELETED" };
 }
 
 // 4. User Story D4: Menerima Pembayaran Kasbon (Sebagian atau Lunas)
