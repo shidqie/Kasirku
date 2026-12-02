@@ -2222,44 +2222,19 @@ function TabProduk() {
     <div className="flex-1 min-h-0 flex w-full flex-col overflow-hidden select-none">
       {/* Header & Filter Fixed at Top */}
       <div className="shrink-0">
-        <div className="pb-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+        <div className="pb-3 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <Heading level={2} size="display">Daftar Produk &amp; Harga</Heading>
+            <Heading level={2} size="display">Produk &amp; Harga</Heading>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {canManageProduct && (
-              <button
-                onClick={openCreateModal}
-                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-caption cursor-pointer"
-              >
-                <span className="hidden sm:inline">Tambah produk</span>
-                <span className="sm:hidden">Tambah</span>
-              </button>
-            )}
-            {!canManageProduct && canPropose && (
-              <button
-                onClick={() => {
-                  setProposalMode("PRODUK_BARU");
-                  setProposalTargetProduct(null);
-                  setProposalInitialBarcode(null);
-                  setProposalDrawerOpen(true);
-                }}
-                className="h-10 px-3.5 sm:px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-1.5 text-caption cursor-pointer"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Ajukan produk baru</span>
-                <span className="sm:hidden">Ajukan</span>
-              </button>
-            )}
+          <div className="flex items-center gap-3 shrink-0">
             {(canApproveProposal || canPropose) && (
               <button
                 type="button"
                 onClick={() => setIsReviewProposalOpen(true)}
-                className="h-9 px-3.5 text-[#68707c] dark:text-zinc-400 hover:text-[#1d2127] dark:hover:text-zinc-100 font-medium rounded-lg transition-colors flex items-center gap-2 text-sm cursor-pointer"
+                className="h-9 px-2 text-[#64748B] dark:text-zinc-400 hover:text-[#0F172A] dark:hover:text-zinc-100 font-medium transition-colors flex items-center gap-1.5 text-sm cursor-pointer"
                 title={canApproveProposal ? "Tinjau pengajuan kasir" : "Lihat status pengajuan saya"}
               >
-                <Inbox className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">Pengajuan</span>
                 {pendingProposalCount > 0 && (
                   <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-micro font-bold tabular-nums">
@@ -2273,17 +2248,40 @@ function TabProduk() {
                 setScannerTarget("SEARCH");
                 setIsScannerOpen(true);
               }}
-              className="h-9 w-9 sm:w-auto sm:px-3.5 text-[#68707c] dark:text-zinc-400 hover:text-[#1d2127] dark:hover:text-zinc-100 font-medium rounded-lg transition-colors flex items-center justify-center gap-2 text-sm cursor-pointer"
+              className="h-9 px-2 text-[#64748B] dark:text-zinc-400 hover:text-[#0F172A] dark:hover:text-zinc-100 font-medium transition-colors flex items-center justify-center gap-1.5 text-sm cursor-pointer"
               title="Scan barcode produk untuk mencari barang"
             >
-              <Barcode className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Scan</span>
+              <span>Scan</span>
             </button>
+            {canManageProduct && (
+              <button
+                onClick={openCreateModal}
+                className="h-9 px-4 sm:px-5 bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-medium rounded-full transition-all flex items-center gap-1.5 text-sm cursor-pointer"
+              >
+                <span className="hidden sm:inline">Tambah produk</span>
+                <span className="sm:hidden">Tambah</span>
+              </button>
+            )}
+            {!canManageProduct && canPropose && (
+              <button
+                onClick={() => {
+                  setProposalMode("PRODUK_BARU");
+                  setProposalTargetProduct(null);
+                  setProposalInitialBarcode(null);
+                  setProposalDrawerOpen(true);
+                }}
+                className="h-9 px-4 sm:px-5 bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-medium rounded-full transition-all flex items-center gap-1.5 text-sm cursor-pointer"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Ajukan produk baru</span>
+                <span className="sm:hidden">Ajukan</span>
+              </button>
+            )}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsDownloadMenuOpen((prev) => !prev)}
-                className="h-9 w-9 text-[#68707c] dark:text-zinc-400 hover:text-[#1d2127] dark:hover:text-zinc-100 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+                className="h-9 w-9 text-[#64748B] dark:text-zinc-400 hover:text-[#0F172A] dark:hover:text-zinc-100 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
                 title="Menu lainnya"
                 aria-label="Menu lainnya"
               >
@@ -2579,7 +2577,7 @@ function TabProduk() {
               <col className="w-[52px]" />
             </colgroup>
             <thead className="bg-white dark:bg-[#141417] text-xs font-medium text-[#64748B] dark:text-zinc-400">
-              <tr className="divide-x divide-[#eef0f3] dark:divide-zinc-800/70">
+              <tr>
                 <th className="py-3 px-4 !text-left">Kode Barang</th>
                 <th className="py-3 px-4 !text-left">Barcode</th>
                 <th className="py-3 px-4 !text-left">Nama Barang</th>
@@ -2604,12 +2602,12 @@ function TabProduk() {
               <col className="w-[130px]" />
               <col />
               <col className="hidden md:table-column w-[135px]" />
-              <col className="hidden lg:table-column w-[95px]" />
+              <col className="hidden lg:table-column w-[110px]" />
               <col className="w-[195px]" />
-              <col className="w-[115px]" />
+              <col className="w-[125px]" />
               <col className="w-[52px]" />
             </colgroup>
-            <tbody>
+            <tbody className="divide-y divide-[#eef0f3] dark:divide-zinc-800/70">
               {displayLoading ? (
                 <TableSkeletonRows rows={8} cols={costMeta.showCost ? 8 : 7} />
               ) : filteredProducts.length === 0 ? (
@@ -2652,7 +2650,7 @@ function TabProduk() {
                     return (
                       <tr
                         key={p.id}
-                        className={`divide-x divide-[#eef0f3] dark:divide-zinc-800/70 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors duration-150 ${
+                        className={`hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors duration-150 ${
                           isVariantChild ? "bg-[#F8FAFC]/60 dark:bg-zinc-900/40" : ""
                         }`}
                       >
@@ -2864,7 +2862,7 @@ function TabProduk() {
                             [entry.group.id]: !prev[entry.group.id],
                           }))
                         }
-                        className="divide-x divide-[#eef0f3] dark:divide-zinc-800/70 hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
+                        className="hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
                       >
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
@@ -2923,8 +2921,16 @@ function TabProduk() {
                             entry.variants[0]?.kategori?.nama ||
                             "-"}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden lg:table-cell whitespace-nowrap">
-                          {entry.variants[0]?.satuanDasar || "Pcs"}
+                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden lg:table-cell">
+                          {Array.from(
+                            new Set(
+                              entry.variants.flatMap((v) =>
+                                v.satuanProduk.length > 0
+                                  ? v.satuanProduk.map((s) => s.namaSatuan)
+                                  : [v.satuanDasar || "Pcs"]
+                              )
+                            )
+                          ).join(", ")}
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
@@ -2939,20 +2945,15 @@ function TabProduk() {
                           </div>
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <div className="flex flex-col items-end">
-                            <span className={`text-sm font-semibold tabular-nums ${
-                              entry.totalStok <= 0
-                                ? "text-[#E11D48]"
-                                : "text-[#0F172A] dark:text-zinc-100"
-                            }`}>
+                          {outOfStockCount > 0 ? (
+                            <span className="text-xs font-medium text-[#BE123C]">
+                              {outOfStockCount} varian habis
+                            </span>
+                          ) : (
+                            <span className="text-sm font-semibold tabular-nums text-[#0F172A] dark:text-zinc-100">
                               {formatDecimal(entry.totalStok)}
                             </span>
-                            {outOfStockCount > 0 && (
-                              <span className="text-[11px] font-medium text-[#BE123C]">
-                                {outOfStockCount} varian habis
-                              </span>
-                            )}
-                          </div>
+                          )}
                         </td>
                         <td className="produk-col-act text-center whitespace-nowrap">
                           <button
