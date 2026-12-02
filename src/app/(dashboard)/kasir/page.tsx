@@ -1381,7 +1381,7 @@ export default function KasirPOSPage() {
               playSound("click");
             }}
             className="w-full h-11 px-3 rounded-[14px] bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-750 text-slate-800 dark:text-zinc-200 font-semibold text-caption transition-colors flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700"
-            title="Scan kemasan barang langsung dengan kamera"
+            title={isCustomerModalOpen ? undefined : "Scan kemasan barang langsung dengan kamera"}
           >
             <Barcode className="w-4 h-4 text-slate-600 dark:text-zinc-400" />
             <span>Scan barcode barang</span>
@@ -1402,15 +1402,23 @@ export default function KasirPOSPage() {
               <div className="absolute left-3 right-3 top-[102%] z-50 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-slate-200/90 dark:border-zinc-700 p-3 animate-in fade-in slide-in-from-top-2 duration-150">
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-zinc-800">
                   <span className="text-caption font-bold text-slate-900 dark:text-zinc-100">Pilih Pelanggan</span>
-                  <button
-                    onClick={() => {
-                      setIsCustomerModalOpen(false);
-                      setCustomerSearchQuery("");
-                    }}
-                    className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      href="/pelanggan"
+                      className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline px-1.5 py-0.5 rounded-md hover:bg-blue-50 dark:hover:bg-blue-950/40"
+                    >
+                      Kelola Pelanggan
+                    </Link>
+                    <button
+                      onClick={() => {
+                        setIsCustomerModalOpen(false);
+                        setCustomerSearchQuery("");
+                      }}
+                      className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Input Pencarian Pelanggan */}
