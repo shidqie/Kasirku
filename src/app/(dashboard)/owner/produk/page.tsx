@@ -2558,8 +2558,248 @@ function TabProduk() {
         )}
       </div>
 
-      {/* Tabel Produk — header tetap di atas, hanya area isi tabel yang di-scroll */}
-      <div className="mt-4 flex flex-1 min-h-0 flex-col overflow-hidden">
+      {/* Mobile List View (< md) — sesuai desain prototype Dikelompokkan & Per varian */}
+      <div className="mt-4 flex md:hidden flex-1 min-h-0 flex-col overflow-hidden bg-white dark:bg-[#141417]">
+        <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-t border-b border-[#eef0f3] dark:border-zinc-800 text-xs font-semibold text-[#0F172A] dark:text-zinc-200">
+          <span>
+            {viewMode === "grouped" ? "Nama barang" : "Nama varian"} ·{" "}
+            {viewMode === "grouped" ? displayGroups.length : displayProducts.length}
+          </span>
+          <span>Harga jual · Stok</span>
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[#eef0f3] dark:divide-zinc-800">
+          {loading ? (
+            <div className="py-12 text-center text-sm text-[#64748B]">Memuat data produk...</div>
+          ) : viewMode === "flat" ? (
+            displayProducts.length === 0 ? (
+              <div className="py-12 text-center text-sm text-[#64748B]">Tidak ada produk.</div>
+            ) : (
+              displayProducts.map((p) => {
+                const stok = Number(p.stokCache || 0);
+                const harga = Number(p.satuanProduk?.[0]?.hargaJual || 0);
+                return (
+                  <div
+                    key={p.id}
+                    onClick={() => openEditInDrawer(p)}
+                    className="flex items-center justify-between gap-3 px-4 py-3 active:bg-slate-50 dark:active:bg-zinc-800/60 cursor-pointer"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14px] font-semibold text-[#0F172A] dark:text-zinc-100 truncate">
+                        {p.nama}
+                      </p>
+                      <p
+                        className={`text-xs mt-0.5 truncate ${
+                          p.barcode
+                            ? "font-mono text-[#64748B] dark:text-zinc-400"
+                            : "italic text-[#94A3B8] dark:text-zinc-500"
+                        }`}
+                      >
+                        {p.barcode || "Tanpa barcode"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="text-right">
+                        <p className="text-[14px] font-semibold text-[#0F172A] dark:text-zinc-100 tabular-nums">
+                          {formatRupiah(harga)}
+                        </p>
+                        <p
+                          className={`text-xs mt-0.5 tabular-nums ${
+                            stok <= 0 ? "text-red-600 dark:text-red-400" : "text-[#64748B] dark:text-zinc-400"
+                          }`}
+                        >
+                          Stok {stok}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditInDrawer(p);
+                        }}
+                        className="p-1 text-[#64748B] hover:text-[#0F172A] dark:text-zinc-400"
+                        aria-label="Aksi produk"
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )
+          ) : displayGroups.length === 0 ? (
+            <div className="py-12 text-center text-sm text-[#64748B]">Tidak ada produk.</div>
+          ) : (
+            displayGroups.map((entry) => {
+              if (entry.type === "standalone") {
+                const p = entry.product;
+                const stok = Number(p.stokCache || 0);
+                const harga = Number(p.satuanProduk?.[0]?.hargaJual || 0);
+                return (
+                  <div
+                    key={p.id}
+                    onClick={() => openEditInDrawer(p)}
+                    className="flex items-center justify-between gap-3 px-4 py-3 active:bg-slate-50 dark:active:bg-zinc-800/60 cursor-pointer"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14px] font-semibold text-[#0F172A] dark:text-zinc-100 truncate">
+                        {p.nama}
+                      </p>
+                      <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5 truncate">
+                        {p.kategori?.nama || "-"} · {p.satuanDasar || "pcs"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="text-right">
+                        <p className="text-[14px] font-semibold text-[#0F172A] dark:text-zinc-100 tabular-nums">
+                          {formatRupiah(harga)}
+                        </p>
+                        <p
+                          className={`text-xs mt-0.5 tabular-nums ${
+                            stok <= 0 ? "text-red-600 dark:text-red-400" : "text-[#64748B] dark:text-zinc-400"
+                          }`}
+                        >
+                          Stok {stok}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditInDrawer(p);
+                        }}
+                        className="p-1 text-[#64748B] hover:text-[#0F172A] dark:text-zinc-400"
+                        aria-label="Aksi produk"
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
+              const isExpanded = Boolean(expandedGroupIds[entry.group.id]);
+              const prices = entry.variants
+                .map((v) => Number(v.satuanProduk?.[0]?.hargaJual || 0))
+                .filter((n) => n > 0);
+              const minPrice = prices.length ? Math.min(...prices) : 0;
+              const maxPrice = prices.length ? Math.max(...prices) : 0;
+              const priceLabel =
+                minPrice === maxPrice
+                  ? formatRupiah(minPrice)
+                  : `${formatRupiah(minPrice)} – ${formatRupiah(maxPrice)}`;
+              const habisCount = entry.variants.filter((v) => Number(v.stokCache || 0) <= 0).length;
+              const totalStok = entry.variants.reduce((sum, v) => sum + Math.max(0, Number(v.stokCache || 0)), 0);
+              const firstKat = entry.variants[0]?.kategori?.nama || "-";
+              const firstSat = entry.variants[0]?.satuanDasar || "pcs";
+
+              return (
+                <div key={entry.group.id}>
+                  <div
+                    onClick={() =>
+                      setExpandedGroupIds((prev) => ({
+                        ...prev,
+                        [entry.group.id]: !prev[entry.group.id],
+                      }))
+                    }
+                    className="flex items-start justify-between gap-3 px-4 py-3 active:bg-slate-50 dark:active:bg-zinc-800/60 cursor-pointer"
+                  >
+                    <div className="flex items-start gap-2 min-w-0 flex-1">
+                      <ChevronRight
+                        className={`w-4 h-4 mt-0.5 text-[#64748B] shrink-0 transition-transform ${
+                          isExpanded ? "rotate-90" : ""
+                        }`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[14px] font-semibold text-[#0F172A] dark:text-zinc-100 truncate">
+                          {entry.group.nama}
+                        </p>
+                        <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5 truncate">
+                          {firstKat} · {firstSat}
+                        </p>
+                        <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5">
+                          {entry.variants.length} varian
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="text-right">
+                        <p className="text-[14px] font-semibold text-[#0F172A] dark:text-zinc-100 tabular-nums">
+                          {priceLabel}
+                        </p>
+                        <p
+                          className={`text-xs mt-0.5 tabular-nums ${
+                            habisCount > 0 ? "text-red-600 dark:text-red-400" : "text-[#64748B] dark:text-zinc-400"
+                          }`}
+                        >
+                          {habisCount > 0 ? `${habisCount} varian habis` : `Stok ${totalStok}`}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (entry.variants[0]) openEditInDrawer(entry.variants[0]);
+                        }}
+                        className="p-1 text-[#64748B] hover:text-[#0F172A] dark:text-zinc-400"
+                        aria-label="Aksi grup produk"
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="bg-slate-50/70 dark:bg-zinc-900/50 divide-y divide-[#eef0f3] dark:divide-zinc-800 border-t border-[#eef0f3] dark:border-zinc-800">
+                      {entry.variants.map((v) => {
+                        const vStok = Number(v.stokCache || 0);
+                        const vHarga = Number(v.satuanProduk?.[0]?.hargaJual || 0);
+                        return (
+                          <div
+                            key={v.id}
+                            onClick={() => openEditInDrawer(v)}
+                            className="flex items-center justify-between gap-3 pl-10 pr-4 py-2.5 active:bg-slate-100 dark:active:bg-zinc-800 cursor-pointer"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[13px] font-medium text-[#0F172A] dark:text-zinc-100 truncate">
+                                {v.nama}
+                              </p>
+                              <p
+                                className={`text-[11px] mt-0.5 truncate ${
+                                  v.barcode
+                                    ? "font-mono text-[#64748B] dark:text-zinc-400"
+                                    : "italic text-[#94A3B8] dark:text-zinc-500"
+                                }`}
+                              >
+                                {v.barcode || "Tanpa barcode"}
+                              </p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <p className="text-[13px] font-semibold text-[#0F172A] dark:text-zinc-100 tabular-nums">
+                                {formatRupiah(vHarga)}
+                              </p>
+                              <p
+                                className={`text-[11px] mt-0.5 tabular-nums ${
+                                  vStok <= 0 ? "text-red-600 dark:text-red-400" : "text-[#64748B] dark:text-zinc-400"
+                                }`}
+                              >
+                                Stok {vStok}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* Tabel Produk Desktop (>= md) — header tetap di atas, hanya area isi tabel yang di-scroll */}
+      <div className="mt-4 hidden md:flex flex-1 min-h-0 flex-col overflow-hidden">
         {/* Header Tabel Tetap */}
         <div
           style={{ scrollbarGutter: "stable" }}
