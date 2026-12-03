@@ -5,8 +5,10 @@ import { Lock, User, AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, CheckCircle
 import { getDefaultLandingRoute } from "@/lib/auth/permissions";
 import { useTheme } from "@/components/shared/ThemeProvider";
 
-// Kunci localStorage untuk fitur "Ingat saya" (hanya menyimpan username, TIDAK pernah password)
+// Kunci localStorage untuk fitur "Ingat saya" (berlaku 7 hari)
 const REMEMBER_KEY = "kasirku:remembered-username";
+const REMEMBER_CRED_KEY = "kasirku:remembered-cred";
+const REMEMBER_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function LoginClient({
   storeName,
@@ -33,10 +35,23 @@ export function LoginClient({
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
 
-  // Isi username otomatis jika sebelumnya dicentang "Ingat saya",
-  // lalu isi password dari password manager browser (jika tersedia)
+  // Isi username & password otomatis jika sebelumnya dicentang "Ingat saya" (maks 7 hari)
   useEffect(() => {
     try {
+      const rawCred = localStorage.getItem(REMEMBER_CRED_KEY);
+      if (rawCred) {
+        const parsed = JSON.parse(rawCred);
+        if (parsed?.expiresAt && Date.now() < parsed.expiresAt) {
+          if (parsed.username) setUsername(parsed.username);
+          if (parsed.password) {
+            setPassword(decodeURIComponent(escape(atob(parsed.password))));
+          }
+          setRemember(true);
+          return;
+        } else {
+          localStorage.removeItem(REMEMBER_CRED_KEY);
+        }
+      }
       const saved = localStorage.getItem(REMEMBER_KEY);
       if (saved) {
         setUsername(saved);
@@ -127,10 +142,22 @@ export function LoginClient({
         setError(data?.error || "Gagal masuk ke sistem.");
         setLoading(false);
       } else {
-        // Simpan / hapus username sesuai pilihan "Ingat saya"
+        // Simpan / hapus username & password (7 hari) sesuai pilihan "Ingat saya"
         try {
-          if (remember) localStorage.setItem(REMEMBER_KEY, username.trim());
-          else localStorage.removeItem(REMEMBER_KEY);
+          if (remember) {
+            localStorage.setItem(REMEMBER_KEY, username.trim());
+            localStorage.setItem(
+              REMEMBER_CRED_KEY,
+              JSON.stringify({
+                username: username.trim(),
+                password: btoa(unescape(encodeURIComponent(password))),
+                expiresAt: Date.now() + REMEMBER_TTL_MS,
+              })
+            );
+          } else {
+            localStorage.removeItem(REMEMBER_KEY);
+            localStorage.removeItem(REMEMBER_CRED_KEY);
+          }
         } catch {}
 
         // Simpan password ke password manager browser (terenkripsi oleh browser),
@@ -447,7 +474,7 @@ export function LoginClient({
                   className="w-4 h-4 rounded border-slate-300 dark:border-zinc-700 accent-[var(--primary,#DC2626)] cursor-pointer"
                 />
                 <span className="text-xs text-slate-600 dark:text-zinc-300">
-                  Ingat saya
+                  Ingat saya (7 hari)
                 </span>
               </label>
 
