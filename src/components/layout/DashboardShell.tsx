@@ -128,10 +128,7 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
               </motion.div>
             </main>
             <Suspense fallback={null}>
-              <BottomNavbar
-                user={user}
-                onMenuToggle={() => setMobileMenuOpen((prev) => !prev)}
-              />
+              <BottomNavbar user={user} />
             </Suspense>
           </div>
         </div>
