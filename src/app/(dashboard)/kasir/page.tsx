@@ -2754,23 +2754,23 @@ export default function KasirPOSPage() {
                 }}
                 className="space-y-3"
               >
-                {/* Tampilan nominal (bukan input, supaya keyboard HP tidak muncul) */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#475569] dark:text-zinc-400 block">
-                    Nominal Pembayaran
-                  </label>
+                {/* Tampilan nominal minimalist (bukan input, supaya keyboard HP tidak muncul) */}
+                <div className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/60 px-4 py-4 text-center">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1">
+                    Tambah Nominal
+                  </p>
                   <div
                     aria-live="polite"
-                    className="flex items-center justify-between h-14 px-4 rounded-xl border border-[#e3e6ea] dark:border-zinc-700 bg-[#f8fafc] dark:bg-zinc-900"
+                    className="flex items-baseline justify-center gap-1.5"
                   >
-                    <span className="text-sm font-medium text-[#64748B] dark:text-zinc-400 select-none">
+                    <span className="text-sm font-semibold text-slate-400 dark:text-zinc-500 select-none">
                       Rp
                     </span>
                     <span
-                      className={`font-mono tabular-nums text-right ${
+                      className={`font-mono tabular-nums tracking-tight ${
                         quickQrisAmount
-                          ? "text-2xl font-bold text-[#0F172A] dark:text-zinc-100"
-                          : "text-xl text-[#64748B] dark:text-zinc-500"
+                          ? "text-3xl font-bold text-[#0F172A] dark:text-zinc-100"
+                          : "text-3xl font-semibold text-slate-300 dark:text-zinc-600"
                       }`}
                     >
                       {quickQrisAmount ? quickQrisAmount.toLocaleString("id-ID") : "0"}
@@ -2803,20 +2803,20 @@ export default function KasirPOSPage() {
                   )}
                 </div>
 
-                {/* Keypad ala telepon */}
-                <div className="grid grid-cols-3 gap-2">
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "del"].map((k) => (
+                {/* Keypad ala telepon — minimalist */}
+                <div className="grid grid-cols-3 gap-1 pt-1">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "000", "del"].map((k) => (
                     <button
                       key={k}
                       type="button"
                       aria-label={k === "del" ? "Hapus" : k}
                       onClick={() => pressQuickQrisKey(k)}
-                      className="h-[52px] rounded-xl bg-[#f1f5f9] dark:bg-zinc-900 hover:bg-[#e8edf3] dark:hover:bg-zinc-800 active:bg-[#e2e8f0] dark:active:bg-zinc-700 text-[#0F172A] dark:text-zinc-100 flex items-center justify-center select-none transition-colors cursor-pointer"
+                      className="h-12 rounded-xl bg-transparent hover:bg-slate-100 dark:hover:bg-zinc-800/70 active:bg-slate-200/80 dark:active:bg-zinc-700 text-[#0F172A] dark:text-zinc-100 flex items-center justify-center select-none transition-colors cursor-pointer"
                     >
                       {k === "del" ? (
-                        <Delete className="w-6 h-6" />
+                        <Delete className="w-5 h-5 text-slate-600 dark:text-zinc-300" />
                       ) : (
-                        <span className={k === "000" ? "text-lg font-medium" : "text-2xl font-medium"}>
+                        <span className={k === "000" ? "text-base font-semibold" : "text-xl font-semibold"}>
                           {k}
                         </span>
                       )}
