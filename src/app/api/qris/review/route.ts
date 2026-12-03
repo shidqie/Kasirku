@@ -15,7 +15,8 @@ export async function GET() {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
-  const [notifs, intents] = await Promise.all([
+  try {
+    const [notifs, intents] = await Promise.all([
     prisma.notifPembayaran.findMany({
       where: {
         status: { in: ["UNMATCHED", "LATE", "UNPARSED"] },
@@ -68,6 +69,12 @@ export async function GET() {
   ].sort((a, b) => b.at.localeCompare(a.at));
 
   return NextResponse.json({ items });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || "Gagal memuat data review QRIS", items: [] },
+      { status: 500 }
+    );
+  }
 }
 
 const MarkBody = z.object({ kind: z.enum(["notif", "intent"]) }).strict();

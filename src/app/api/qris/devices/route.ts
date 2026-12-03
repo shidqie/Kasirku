@@ -13,25 +13,32 @@ export async function GET() {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
-  const staleSec = Number(process.env.QRIS_HEARTBEAT_STALE_SEC ?? 300);
-  const staleBefore = new Date(Date.now() - staleSec * 1000);
+  try {
+    const staleSec = Number(process.env.QRIS_HEARTBEAT_STALE_SEC ?? 300);
+    const staleBefore = new Date(Date.now() - staleSec * 1000);
 
-  const devices = await prisma.perangkatNotif.findMany({
-    orderBy: { dibuatPada: "desc" },
-    select: {
-      id: true,
-      nama: true,
-      paketDiizinkan: true,
-      aktif: true,
-      terakhirAktif: true,
-      dibuatPada: true,
-    },
-  });
+    const devices = await prisma.perangkatNotif.findMany({
+      orderBy: { dibuatPada: "desc" },
+      select: {
+        id: true,
+        nama: true,
+        paketDiizinkan: true,
+        aktif: true,
+        terakhirAktif: true,
+        dibuatPada: true,
+      },
+    });
 
-  return NextResponse.json({
-    devices: devices.map((d) => ({
-      ...d,
-      online: Boolean(d.aktif && d.terakhirAktif && d.terakhirAktif >= staleBefore),
-    })),
-  });
+    return NextResponse.json({
+      devices: devices.map((d) => ({
+        ...d,
+        online: Boolean(d.aktif && d.terakhirAktif && d.terakhirAktif >= staleBefore),
+      })),
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || "Gagal memuat perangkat notifikasi", devices: [] },
+      { status: 500 }
+    );
+  }
 }
