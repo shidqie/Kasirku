@@ -18,13 +18,25 @@ export const checkoutSchema = z.object({
   uangDiterima: z.number().int().optional(),
   pinOwner: z.string().optional(), // Wajib jika diskon > batasDiskonStaff untuk kasir staff
   buktiKey: z.string().nullable().optional(),
+  qrisIntentId: z.string().uuid().nullable().optional(),
   refillDikembalikan: z.enum(["SUDAH", "BELUM"]).nullable().optional(),
 });
 
-export const quickQrisSchema = z.object({
-  amount: z.number().int().positive("Nominal harus lebih dari 0"),
-  buktiKey: z.string().min(1, "Bukti transfer wajib diupload"),
-});
+export const quickQrisSchema = z
+  .object({
+    amount: z.number().int().positive("Nominal harus lebih dari 0"),
+    buktiKey: z.string().min(1, "Bukti transfer wajib diupload").optional().nullable(),
+    qrisIntentId: z.string().uuid().optional().nullable(),
+  })
+  .superRefine((val, ctx) => {
+    if (!val.buktiKey && !val.qrisIntentId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["buktiKey"],
+        message: "Bukti transfer wajib diupload atau selesaikan lewat QRIS otomatis",
+      });
+    }
+  });
 
 export const voidTransactionSchema = z.object({
   alasan: z.string().min(3, "Alasan pembatalan minimal 3 karakter"),

@@ -1,0 +1,105 @@
+// ===== TAMBAHKAN ke prisma/schema.prisma =====
+//
+// 1) Di dalam model Transaksi yang sudah ada, tambahkan SATU baris ini:
+//        qrisIntent QrisIntent?
+//    (tidak menambah kolom; hanya sisi balik relasi)
+//
+// 2) Tempel semua yang di bawah ini di akhir file.
+
+enum QrisIntentStatus {
+  PENDING
+  PAID
+  EXPIRED
+  CANCELLED
+}
+
+enum NotifStatus {
+  MATCHED
+  UNMATCHED // nominal tidak cocok dengan intent mana pun -> review manual
+  LATE      // cocok dengan intent yang sudah kedaluwarsa -> review manual
+  UNPARSED  // terlihat seperti pembayaran masuk tapi nominal tak terbaca -> review manual
+}
+
+/// HP merchant yang boleh mengirim notifikasi. Secret disimpan terenkripsi (AES-256-GCM).
+model PerangkatNotif {
+  id             String    @id // deviceId acak, dibuat oleh scripts/qris-device.ts
+  nama           String
+  secretEnc      String    @map("secret_enc")
+  paketDiizinkan String[]  @map("paket_diizinkan")
+  aktif          Boolean   @default(true)
+  terakhirAktif  DateTime? @map("terakhir_aktif") // heartbeat terakhir
+  dibuatPada     DateTime  @default(now()) @map("dibuat_pada")
+
+  nonces WebhookNonce[]
+  events NotifPembayaran[]
+
+  @@map("perangkat_notif")
+}
+
+/// Nonce yang sudah dipakai (anti replay).
+model WebhookNonce {
+  perangkatId String   @map("perangkat_id")
+  nonce       String
+  dibuatPada  DateTime @default(now()) @map("dibuat_pada")
+
+  perangkat PerangkatNotif @relation(fields: [perangkatId], references: [id], onDelete: Cascade)
+
+  @@id([perangkatId, nonce])
+  @@index([dibuatPada])
+  @@map("webhook_nonce")
+}
+
+/// Setiap notifikasi pembayaran yang lolos autentikasi.
+model NotifPembayaran {
+  id           String      @id @default(uuid())
+  perangkatId  String      @map("perangkat_id")
+  eventHash    String      @unique @map("event_hash") // idempotensi
+  paket        String
+  jumlah       Int?
+  teks         String // dipotong 160 karakter; hapus berkala (lihat README)
+  status       NotifStatus
+  waktuNotif   DateTime    @map("waktu_notif")
+  diterimaPada DateTime    @default(now()) @map("diterima_pada")
+
+  perangkat PerangkatNotif @relation(fields: [perangkatId], references: [id])
+  intent    QrisIntent?
+
+  @@index([status, diterimaPada])
+  @@map("notif_pembayaran")
+}
+
+/// Satu permintaan pembayaran QRIS untuk satu keranjang/nominal.
+model QrisIntent {
+  id          String           @id @default(uuid())
+  kasirId     String           @map("kasir_id")
+  baseTotal   Int              @map("base_total") // total keranjang menurut server
+  offset      Int              @default(0)        // selisih Rp agar nominal unik (biasanya 0)
+  amount      Int                                 // nominal di QR = baseTotal + offset
+  status      QrisIntentStatus @default(PENDING)
+  expiresAt   DateTime         @map("expires_at")
+  paidAt      DateTime?        @map("paid_at")
+  eventId     String?          @unique @map("event_id")
+  transaksiId String?          @unique @map("transaksi_id")
+  dibuatPada  DateTime         @default(now()) @map("dibuat_pada")
+
+  event     NotifPembayaran? @relation(fields: [eventId], references: [id])
+  transaksi Transaksi?       @relation(fields: [transaksiId], references: [id], onDelete: SetNull)
+
+  @@index([status, expiresAt])
+  @@index([kasirId, status])
+  @@map("qris_intent")
+}
+
+/// Jejak audit setiap request webhook (diterima / ditolak / diabaikan).
+model WebhookAudit {
+  id          String   @id @default(uuid())
+  perangkatId String?  @map("perangkat_id") // tanpa FK: bisa berisi id yang tidak dikenal
+  ip          String?
+  hasil       String // DITERIMA | DITOLAK | DIABAIKAN
+  alasan      String
+  dibuatPada  DateTime @default(now()) @map("dibuat_pada")
+
+  @@index([hasil, dibuatPada])
+  @@index([ip, dibuatPada])
+  @@map("webhook_audit")
+}

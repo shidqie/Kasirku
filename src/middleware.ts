@@ -58,6 +58,12 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Webhook HP merchant memakai HMAC, bukan sesi login. Hanya dua path ini (bukan wildcard).
+  const PUBLIC_HMAC_PATHS = ["/api/webhooks/payment-notif", "/api/webhooks/heartbeat"];
+  if (PUBLIC_HMAC_PATHS.includes(pathname)) {
+    return NextResponse.next();
+  }
+
   const token = request.cookies.get("kasirku_session")?.value;
   let user: JwtUser | null = null;
 
@@ -156,6 +162,10 @@ export async function middleware(request: NextRequest) {
     { prefix: "/owner/satuan", anyOf: ["satuan:manage"] },
     { prefix: "/owner/kategori", anyOf: ["kategori:manage"] },
     { prefix: "/owner/pengaturan", anyOf: ["settings:manage", "users:manage"] },
+    { prefix: "/owner/qris-review", anyOf: ["dashboard:view"] },
+    { prefix: "/owner/qris-devices", anyOf: ["settings:manage"] },
+    { prefix: "/api/qris/review", anyOf: ["dashboard:view"] },
+    { prefix: "/api/qris/devices", anyOf: ["settings:manage"] },
     { prefix: "/owner/activity-log", anyOf: ["audit:view"] },
     { prefix: "/owner/go-live", anyOf: ["golive:view"] },
     { prefix: "/api/users", anyOf: ["users:manage"] },

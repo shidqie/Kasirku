@@ -6,6 +6,7 @@ import { Prisma, Pembulatan, MetodePembayaran } from "@prisma/client";
 import { generateUUID } from "@/lib/formatters";
 import { isRefillProduct } from "@/lib/refill";
 import { evaluateCartPromos } from "@/lib/promo";
+import { assertPaidIntent, linkIntentToTransaksi, IntentError } from "@/lib/qris-auto/intents";
 
 export interface CheckoutItemInput {
   produkId: string;
@@ -25,6 +26,7 @@ export interface CheckoutInput {
   uangDiterima?: number;
   pinOwner?: string;
   buktiKey?: string | null;
+  qrisIntentId?: string | null;
   refillDikembalikan?: "SUDAH" | "BELUM" | null;
 }
 
@@ -204,6 +206,11 @@ export async function checkout(
   const pembulatan = hitungPembulatan(subtotalSetelahDiskon, settings.pembulatan);
   const totalAkhir = subtotalSetelahDiskon + pembulatan;
 
+  // Intent QRIS otomatis hanya boleh dipakai untuk pembayaran TRANSFER.
+  if (input.qrisIntentId && input.metodePembayaran !== "TRANSFER") {
+    throw new Error("Pembayaran QRIS otomatis hanya untuk metode TRANSFER");
+  }
+
   // 4. Validasi Pembayaran
   let kembalian = 0;
   if (input.metodePembayaran === "TUNAI") {
@@ -240,6 +247,14 @@ export async function checkout(
 
   // 5. ATOMIC CHECKOUT TRANSACTION (Prinsip 5.2 #6)
   const resultTransaksi = await prisma.$transaction(async (tx) => {
+    // QRIS otomatis: validasi intent LUNAS + total server HARUS sama dengan baseTotal intent.
+    // Offset (biasanya 0) ikut masuk ke total & pembulatan agar struk konsisten.
+    const qrisOffset = input.qrisIntentId
+      ? await assertPaidIntent(tx, input.qrisIntentId, totalAkhir)
+      : 0;
+    const totalDibayar = totalAkhir + qrisOffset;
+    const pembulatanFinal = pembulatan + qrisOffset;
+
     const nomorStruk = await generateReceiptNumber(tx);
 
     // A. Simpan Transaksi
@@ -251,8 +266,8 @@ export async function checkout(
         memberId: input.memberId || null,
         subtotal: subtotalKotor,
         diskon: totalDiskon,
-        pembulatan,
-        total: totalAkhir,
+        pembulatan: pembulatanFinal,
+        total: totalDibayar,
         status: "SELESAI",
         buktiKey: input.buktiKey || null,
       },
@@ -271,8 +286,8 @@ export async function checkout(
       data: {
         transaksiId: trx.id,
         metode: input.metodePembayaran,
-        jumlah: totalAkhir,
-        uangDiterima: input.metodePembayaran === "TUNAI" ? input.uangDiterima : totalAkhir,
+        jumlah: totalDibayar,
+        uangDiterima: input.metodePembayaran === "TUNAI" ? input.uangDiterima : totalDibayar,
         kembalian: input.metodePembayaran === "TUNAI" ? kembalian : 0,
       },
     });
@@ -355,7 +370,7 @@ export async function checkout(
         data: {
           memberId: input.memberId,
           tipe: "KASBON",
-          jumlah: totalAkhir, // (+) menambah utang
+          jumlah: totalDibayar, // (+) menambah utang
           transaksiId: trx.id,
           userId: kasir.id,
           catatan: `Kasbon Belanja Struk ${nomorStruk}`,
@@ -365,9 +380,14 @@ export async function checkout(
       await tx.member.update({
         where: { id: input.memberId },
         data: {
-          saldoUtangCache: { increment: totalAkhir },
+          saldoUtangCache: { increment: totalDibayar },
         },
       });
+    }
+
+    // F. Ikat intent QRIS ke transaksi. Atomik: intent yang sudah dipakai akan ditolak.
+    if (input.qrisIntentId) {
+      await linkIntentToTransaksi(tx, input.qrisIntentId, trx.id);
     }
 
     return tx.transaksi.findUnique({
@@ -581,15 +601,23 @@ export async function getTransactionById(id: string) {
 }
 
 export async function createQuickQrisTransaction(
-  input: { amount: number; buktiKey: string },
+  input: { amount: number; buktiKey?: string | null; qrisIntentId?: string | null },
   kasir: { id: string; role: string },
   ip?: string
 ) {
-  if (!input.buktiKey || !input.buktiKey.startsWith("bukti-transaksi/")) {
-    throw new Error("Bukti transfer wajib diupload");
+  if (input.buktiKey && !input.buktiKey.startsWith("bukti-transaksi/")) {
+    throw new Error("Bukti transfer tidak valid");
+  }
+  if (!input.buktiKey && !input.qrisIntentId) {
+    throw new Error("Bukti transfer wajib diupload atau selesaikan lewat QRIS otomatis");
   }
 
   const created = await prisma.$transaction(async (tx) => {
+    const qrisOffset = input.qrisIntentId
+      ? await assertPaidIntent(tx, input.qrisIntentId, input.amount)
+      : 0;
+    const totalDibayar = input.amount + qrisOffset;
+
     const nomorStruk = await generateReceiptNumber(tx);
     const trx = await tx.transaksi.create({
       data: {
@@ -598,15 +626,15 @@ export async function createQuickQrisTransaction(
         kasirId: kasir.id,
         subtotal: input.amount,
         diskon: 0,
-        pembulatan: 0,
-        total: input.amount,
+        pembulatan: qrisOffset,
+        total: totalDibayar,
         status: "SELESAI",
-        buktiKey: input.buktiKey,
+        buktiKey: input.buktiKey || null,
         pembayaran: {
           create: {
             metode: "TRANSFER",
-            jumlah: input.amount,
-            uangDiterima: input.amount,
+            jumlah: totalDibayar,
+            uangDiterima: totalDibayar,
             kembalian: 0,
           },
         },
@@ -617,6 +645,10 @@ export async function createQuickQrisTransaction(
         kasir: { select: { nama: true, username: true } },
       },
     });
+
+    if (input.qrisIntentId) {
+      await linkIntentToTransaksi(tx, input.qrisIntentId, trx.id);
+    }
 
     await tx.activityLog.create({
       data: {
@@ -629,6 +661,7 @@ export async function createQuickQrisTransaction(
           total: trx.total,
           metode: "TRANSFER",
           buktiKey: trx.buktiKey,
+          ...(input.qrisIntentId ? { qrisIntentId: input.qrisIntentId } : {}),
         },
         ip,
       },

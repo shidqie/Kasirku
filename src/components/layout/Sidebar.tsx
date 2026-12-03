@@ -27,6 +27,7 @@ import {
   Volume2,
   VolumeX,
   QrCode,
+  Smartphone,
 } from "lucide-react";
 import { SessionPayload } from "@/lib/auth/session";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/permissions";
@@ -139,6 +140,12 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
       sistemItems.push({ label: "Pengaturan", href: "/owner/pengaturan", icon: Settings });
     }
     sistemItems.push({ label: "Pengaturan Suara", href: "/pengaturan", icon: Volume2 });
+    if (isOwner || isKepala) {
+      sistemItems.push({ label: "Review Pembayaran QRIS", href: "/owner/qris-review", icon: QrCode });
+    }
+    if (isOwner) {
+      sistemItems.push({ label: "Perangkat Notifikasi", href: "/owner/qris-devices", icon: Smartphone });
+    }
     if (isOwner) {
       sistemItems.push({ label: "Log Aktivitas", href: "/owner/activity-log", icon: History });
       sistemItems.push({ label: "Checklist Go-Live", href: "/owner/go-live", icon: ShieldCheck, hideIfGoLiveDone: true });

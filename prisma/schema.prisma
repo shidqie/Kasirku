@@ -71,18 +71,18 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  stokMutasi         StokMutasi[]
-  barangMasuk        BarangMasuk[]
-  opnameDibuat       StokOpname[]        @relation("OpnameDibuat")
-  opnameDisetujui    StokOpname[]        @relation("OpnameDisetujui")
-  kasbonMutasi       KasbonMutasi[]
-  transaksiKasir     Transaksi[]         @relation("TransaksiKasir")
-  transaksiBatal     Transaksi[]         @relation("TransaksiDibatalkan")
-  activityLogs       ActivityLog[]
-  kasbonPembayaran   KasbonPembayaran[]
-  riwayatHarga       RiwayatHarga[]
-  pengajuanDiajukan  PengajuanPerubahan[] @relation("PengajuanDiajukan")
-  pengajuanDitinjau  PengajuanPerubahan[] @relation("PengajuanDitinjau")
+  stokMutasi        StokMutasi[]
+  barangMasuk       BarangMasuk[]
+  opnameDibuat      StokOpname[]         @relation("OpnameDibuat")
+  opnameDisetujui   StokOpname[]         @relation("OpnameDisetujui")
+  kasbonMutasi      KasbonMutasi[]
+  transaksiKasir    Transaksi[]          @relation("TransaksiKasir")
+  transaksiBatal    Transaksi[]          @relation("TransaksiDibatalkan")
+  activityLogs      ActivityLog[]
+  kasbonPembayaran  KasbonPembayaran[]
+  riwayatHarga      RiwayatHarga[]
+  pengajuanDiajukan PengajuanPerubahan[] @relation("PengajuanDiajukan")
+  pengajuanDitinjau PengajuanPerubahan[] @relation("PengajuanDitinjau")
 
   @@map("user")
 }
@@ -134,12 +134,12 @@ model Kategori {
 
 // 3b. Grup / Induk Produk Varian (mis. "Cimory Fresh Milk", "Cimory Fruit")
 model ProductGroup {
-  id         String    @id @default(cuid())
+  id         String   @id @default(cuid())
   nama       String
   brand      String?
-  kategoriId String?   @map("kategori_id")
-  createdAt  DateTime  @default(now()) @map("created_at")
-  updatedAt  DateTime  @updatedAt @map("updated_at")
+  kategoriId String?  @map("kategori_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
 
   kategori Kategori? @relation(fields: [kategoriId], references: [id], onDelete: SetNull)
   produk   Produk[]
@@ -150,25 +150,25 @@ model ProductGroup {
 
 // 4. Master Produk & Satuan
 model Produk {
-  id           String         @id @default(cuid())
-  sku          String?        @unique
-  nama         String
-  merek        String?
-  kategoriId   String?        @map("kategori_id")
-  groupId      String?        @map("group_id")
-  variantName  String?        @map("variant_name")
-  barcode      String?        @unique
-  satuanDasar  String         @map("satuan_dasar")
-  stokMinimum  Decimal        @default(0) @map("stok_minimum") @db.Decimal(12, 3)
-  aktif        Boolean        @default(true)
-  stokCache    Decimal        @default(0) @map("stok_cache") @db.Decimal(12, 3)
-  stokKosong   Decimal        @default(0) @map("stok_kosong") @db.Decimal(12, 3)
-  isRefill     Boolean        @default(false) @map("is_refill")
-  createdAt    DateTime       @default(now()) @map("created_at")
-  updatedAt    DateTime       @updatedAt @map("updated_at")
+  id          String   @id @default(cuid())
+  sku         String?  @unique
+  nama        String
+  merek       String?
+  kategoriId  String?  @map("kategori_id")
+  groupId     String?  @map("group_id")
+  variantName String?  @map("variant_name")
+  barcode     String?  @unique
+  satuanDasar String   @map("satuan_dasar")
+  stokMinimum Decimal  @default(0) @map("stok_minimum") @db.Decimal(12, 3)
+  aktif       Boolean  @default(true)
+  stokCache   Decimal  @default(0) @map("stok_cache") @db.Decimal(12, 3)
+  stokKosong  Decimal  @default(0) @map("stok_kosong") @db.Decimal(12, 3)
+  isRefill    Boolean  @default(false) @map("is_refill")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
-  kategori        Kategori?         @relation(fields: [kategoriId], references: [id])
-  group           ProductGroup?     @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  kategori        Kategori?            @relation(fields: [kategoriId], references: [id])
+  group           ProductGroup?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
   satuanProduk    SatuanProduk[]
   barcodes        ProductBarcode[]
   stokMutasi      StokMutasi[]
@@ -213,7 +213,7 @@ model RiwayatHarga {
 // 4d. Pengajuan Produk Baru & Perubahan Harga oleh Kasir -> Persetujuan Kepala Toko / Pemilik
 model PengajuanPerubahan {
   id              String    @id @default(cuid())
-  tipe            String    // "PRODUK_BARU" | "UBAH_HARGA"
+  tipe            String // "PRODUK_BARU" | "UBAH_HARGA"
   status          String    @default("MENUNGGU") // "MENUNGGU" | "DISETUJUI" | "DITOLAK"
   produkId        String?   @map("produk_id")
   namaProduk      String    @map("nama_produk")
@@ -287,12 +287,12 @@ model StokMutasi {
 
 // 6. Barang Masuk
 model BarangMasuk {
-  id        String            @id @default(cuid())
-  nomor     String            @unique
-  tanggal   DateTime          @default(now())
-  userId    String            @map("user_id")
+  id        String   @id @default(cuid())
+  nomor     String   @unique
+  tanggal   DateTime @default(now())
+  userId    String   @map("user_id")
   catatan   String?
-  createdAt DateTime          @default(now()) @map("created_at")
+  createdAt DateTime @default(now()) @map("created_at")
 
   user  User              @relation(fields: [userId], references: [id])
   items BarangMasukItem[]
@@ -301,14 +301,14 @@ model BarangMasuk {
 }
 
 model BarangMasukItem {
-  id                 String   @id @default(cuid())
-  barangMasukId      String   @map("barang_masuk_id")
-  produkId           String   @map("produk_id")
-  namaSatuan         String   @map("nama_satuan")
-  faktorKeDasar      Decimal  @map("faktor_ke_dasar") @db.Decimal(12, 3)
-  qty                Decimal  @db.Decimal(12, 3)
-  qtyDasar           Decimal  @map("qty_dasar") @db.Decimal(12, 3)
-  hargaBeliPerSatuan Int      @map("harga_beli_per_satuan")
+  id                 String  @id @default(cuid())
+  barangMasukId      String  @map("barang_masuk_id")
+  produkId           String  @map("produk_id")
+  namaSatuan         String  @map("nama_satuan")
+  faktorKeDasar      Decimal @map("faktor_ke_dasar") @db.Decimal(12, 3)
+  qty                Decimal @db.Decimal(12, 3)
+  qtyDasar           Decimal @map("qty_dasar") @db.Decimal(12, 3)
+  hargaBeliPerSatuan Int     @map("harga_beli_per_satuan")
   subtotal           Int
 
   barangMasuk BarangMasuk @relation(fields: [barangMasukId], references: [id], onDelete: Cascade)
@@ -319,16 +319,16 @@ model BarangMasukItem {
 
 // 7. Stok Opname
 model StokOpname {
-  id                 String         @id @default(cuid())
-  nomor              String         @unique
-  tanggal            DateTime       @default(now())
-  status             StatusOpname   @default(MENUNGGU)
-  dibuatOlehId       String         @map("dibuat_oleh_id")
-  disetujuiOlehId    String?        @map("disetujui_oleh_id")
+  id                 String       @id @default(cuid())
+  nomor              String       @unique
+  tanggal            DateTime     @default(now())
+  status             StatusOpname @default(MENUNGGU)
+  dibuatOlehId       String       @map("dibuat_oleh_id")
+  disetujuiOlehId    String?      @map("disetujui_oleh_id")
   catatan            String?
-  tanggalPersetujuan DateTime?      @map("tanggal_persetujuan")
-  createdAt          DateTime       @default(now()) @map("created_at")
-  updatedAt          DateTime       @updatedAt @map("updated_at")
+  tanggalPersetujuan DateTime?    @map("tanggal_persetujuan")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
 
   dibuatOleh    User             @relation("OpnameDibuat", fields: [dibuatOlehId], references: [id])
   disetujuiOleh User?            @relation("OpnameDisetujui", fields: [disetujuiOlehId], references: [id])
@@ -436,6 +436,7 @@ model Transaksi {
   items          TransaksiItem[]
   pembayaran     Pembayaran[]
   kasbonMutasi   KasbonMutasi[]
+  qrisIntent     QrisIntent?
 
   @@index([dibuatPada])
   @@index([status])
@@ -443,16 +444,16 @@ model Transaksi {
 }
 
 model TransaksiItem {
-  id                    String   @id @default(cuid())
-  transaksiId           String   @map("transaksi_id")
-  produkId              String   @map("produk_id")
-  namaSnapshot          String   @map("nama_snapshot")
-  satuanSnapshot        String   @map("satuan_snapshot")
-  faktorKeDasarSnapshot Decimal  @map("faktor_ke_dasar_snapshot") @db.Decimal(12, 3)
-  qty                   Decimal  @db.Decimal(12, 3)
-  qtyDasar              Decimal  @map("qty_dasar") @db.Decimal(12, 3)
-  hargaJualSnapshot     Int      @map("harga_jual_snapshot")
-  hargaBeliSnapshot     Int      @map("harga_beli_snapshot")
+  id                    String  @id @default(cuid())
+  transaksiId           String  @map("transaksi_id")
+  produkId              String  @map("produk_id")
+  namaSnapshot          String  @map("nama_snapshot")
+  satuanSnapshot        String  @map("satuan_snapshot")
+  faktorKeDasarSnapshot Decimal @map("faktor_ke_dasar_snapshot") @db.Decimal(12, 3)
+  qty                   Decimal @db.Decimal(12, 3)
+  qtyDasar              Decimal @map("qty_dasar") @db.Decimal(12, 3)
+  hargaJualSnapshot     Int     @map("harga_jual_snapshot")
+  hargaBeliSnapshot     Int     @map("harga_beli_snapshot")
   subtotal              Int
 
   transaksi Transaksi @relation(fields: [transaksiId], references: [id], onDelete: Cascade)
@@ -538,3 +539,104 @@ model PromoRule {
   @@map("promo_rule")
 }
 
+// ===== QRIS otomatis (deteksi pembayaran dari notifikasi HP merchant) =====
+
+enum QrisIntentStatus {
+  PENDING
+  PAID
+  EXPIRED
+  CANCELLED
+}
+
+enum NotifStatus {
+  MATCHED
+  UNMATCHED
+  LATE
+  UNPARSED
+}
+
+/// HP merchant yang boleh mengirim notifikasi. Secret disimpan terenkripsi (AES-256-GCM).
+model PerangkatNotif {
+  id             String    @id
+  nama           String
+  secretEnc      String    @map("secret_enc")
+  paketDiizinkan String[]  @map("paket_diizinkan")
+  aktif          Boolean   @default(true)
+  terakhirAktif  DateTime? @map("terakhir_aktif")
+  dibuatPada     DateTime  @default(now()) @map("dibuat_pada")
+
+  nonces WebhookNonce[]
+  events NotifPembayaran[]
+
+  @@map("perangkat_notif")
+}
+
+/// Nonce yang sudah dipakai (anti replay).
+model WebhookNonce {
+  perangkatId String   @map("perangkat_id")
+  nonce       String
+  dibuatPada  DateTime @default(now()) @map("dibuat_pada")
+
+  perangkat PerangkatNotif @relation(fields: [perangkatId], references: [id], onDelete: Cascade)
+
+  @@id([perangkatId, nonce])
+  @@index([dibuatPada])
+  @@map("webhook_nonce")
+}
+
+/// Setiap notifikasi pembayaran yang lolos autentikasi.
+model NotifPembayaran {
+  id           String      @id @default(uuid())
+  perangkatId  String      @map("perangkat_id")
+  eventHash    String      @unique @map("event_hash")
+  paket        String
+  jumlah       Int?
+  teks         String
+  status       NotifStatus
+  waktuNotif   DateTime    @map("waktu_notif")
+  diterimaPada DateTime    @default(now()) @map("diterima_pada")
+  ditinjauPada DateTime?   @map("ditinjau_pada")
+
+  perangkat PerangkatNotif @relation(fields: [perangkatId], references: [id])
+  intent    QrisIntent?
+
+  @@index([status, diterimaPada])
+  @@map("notif_pembayaran")
+}
+
+/// Satu permintaan pembayaran QRIS untuk satu keranjang/nominal.
+model QrisIntent {
+  id           String           @id @default(uuid())
+  kasirId      String           @map("kasir_id")
+  baseTotal    Int              @map("base_total")
+  offset       Int              @default(0)
+  amount       Int
+  status       QrisIntentStatus @default(PENDING)
+  expiresAt    DateTime         @map("expires_at")
+  paidAt       DateTime?        @map("paid_at")
+  eventId      String?          @unique @map("event_id")
+  transaksiId  String?          @unique @map("transaksi_id")
+  ditinjauPada DateTime?        @map("ditinjau_pada")
+  dibuatPada   DateTime         @default(now()) @map("dibuat_pada")
+
+  event     NotifPembayaran? @relation(fields: [eventId], references: [id])
+  transaksi Transaksi?       @relation(fields: [transaksiId], references: [id], onDelete: SetNull)
+
+  @@index([status, expiresAt])
+  @@index([kasirId, status])
+  @@map("qris_intent")
+}
+
+/// Jejak audit setiap request webhook.
+model WebhookAudit {
+  id          String   @id @default(uuid())
+  perangkatId String?  @map("perangkat_id")
+  ip          String?
+  hasil       String
+  alasan      String
+  dibuatPada  DateTime @default(now()) @map("dibuat_pada")
+
+  @@index([hasil, dibuatPada])
+  @@index([ip, dibuatPada])
+  @@map("webhook_audit")
+}

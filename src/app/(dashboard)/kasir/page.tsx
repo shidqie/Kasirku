@@ -101,6 +101,19 @@ interface MemberOption {
   saldoUtangCache: number;
 }
 
+interface QrisIntentInfo {
+  id: string;
+  amount: number;
+  offset: number;
+  baseTotal: number;
+  expiresAt: string;
+}
+
+function secondsUntil(iso: string): number {
+  const ms = new Date(iso).getTime() - Date.now();
+  return Math.max(0, Math.ceil(ms / 1000));
+}
+
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   "Minuman Sachet": Coffee,
   "Minuman Dingin": CupSoda,
@@ -220,9 +233,27 @@ export default function KasirPOSPage() {
   const [quickQrisAmount, setQuickQrisAmount] = useState<number>(0);
   const [quickQrisConfirmed, setQuickQrisConfirmed] = useState(false);
   const [quickQrisSecondsLeft, setQuickQrisSecondsLeft] = useState<number>(60);
+  const [quickQrisSecondsTotal, setQuickQrisSecondsTotal] = useState<number>(0);
   const [quickQrisDataUrl, setQuickQrisDataUrl] = useState<string | null>(null);
   const [quickQrisBuktiKey, setQuickQrisBuktiKey] = useState<string | null>(null);
   const [quickQrisSaving, setQuickQrisSaving] = useState(false);
+  const [quickQrisIntent, setQuickQrisIntent] = useState<QrisIntentInfo | null>(null);
+  const [quickQrisIntentStatus, setQuickQrisIntentStatus] = useState<
+    "PENDING" | "PAID" | "EXPIRED" | "CANCELLED" | null
+  >(null);
+  const [quickQrisIntentError, setQuickQrisIntentError] = useState<string | null>(null);
+  const [quickQrisCreating, setQuickQrisCreating] = useState(false);
+  const [quickQrisDeviceOnline, setQuickQrisDeviceOnline] = useState<boolean | null>(null);
+  const quickQrisAutoDone = useRef(false);
+
+  const [qrisIntent, setQrisIntent] = useState<QrisIntentInfo | null>(null);
+  const [qrisIntentStatus, setQrisIntentStatus] = useState<
+    "PENDING" | "PAID" | "EXPIRED" | "CANCELLED" | null
+  >(null);
+  const [qrisIntentError, setQrisIntentError] = useState<string | null>(null);
+  const [qrisIntentLoading, setQrisIntentLoading] = useState(false);
+  const [qrisDeviceOnline, setQrisDeviceOnline] = useState<boolean | null>(null);
+  const [qrisSecondsLeft, setQrisSecondsLeft] = useState(0);
   const [transferBuktiKey, setTransferBuktiKey] = useState<string | null>(null);
   const [refillStatus, setRefillStatus] = useState<"PENDING" | "SUDAH" | "BELUM">("PENDING");
   const [uangDiterima, setUangDiterima] = useState<number>(0);
@@ -675,6 +706,89 @@ export default function KasirPOSPage() {
   const kembalian = uangDiterima >= grandTotal ? uangDiterima - grandTotal : 0;
   const isUangKurang = metodeBayar === "TUNAI" && uangDiterima < grandTotal;
 
+  // Minta nominal QR dari server saat dialog pembayaran QRIS dinamis dibuka.
+  // Nominal QR memakai `amount` dari server (bisa +offset), BUKAN grandTotal langsung.
+  useEffect(() => {
+    if (
+      !isPayModalOpen ||
+      metodeBayar !== "TRANSFER" ||
+      qrisMode !== "DINAMIS" ||
+      !isValidQrisPayload(storeInfo?.qrisPayload)
+    ) {
+      setQrisIntent(null);
+      setQrisIntentStatus(null);
+      setQrisIntentError(null);
+      setQrisIntentLoading(false);
+      return;
+    }
+
+    let active = true;
+    let createdId: string | null = null;
+    setQrisIntentLoading(true);
+    setQrisIntent(null);
+    setQrisIntentStatus(null);
+    setQrisIntentError(null);
+
+    fetch("/api/qris/intents", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ total: grandTotal }),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.error || "Gagal membuat intent QRIS");
+        const intent = data as QrisIntentInfo;
+        createdId = intent.id;
+        if (!active) return;
+        setQrisIntent(intent);
+        setQrisIntentStatus("PENDING");
+        setQrisSecondsLeft(secondsUntil(intent.expiresAt));
+      })
+      .catch((e) => {
+        if (active) setQrisIntentError(e instanceof Error ? e.message : "Deteksi otomatis tidak tersedia");
+      })
+      .finally(() => {
+        if (active) setQrisIntentLoading(false);
+      });
+
+    return () => {
+      active = false;
+      // Bebaskan nominal PENDING saat dialog ditutup / keranjang berubah.
+      if (createdId) {
+        fetch(`/api/qris/intents/${createdId}`, { method: "DELETE", keepalive: true }).catch(() => {});
+      }
+    };
+  }, [isPayModalOpen, metodeBayar, qrisMode, grandTotal, storeInfo?.qrisPayload]);
+
+  // Status perangkat notifikasi (heartbeat HP merchant).
+  useEffect(() => {
+    if (!isPayModalOpen || metodeBayar !== "TRANSFER" || qrisMode !== "DINAMIS") return;
+    let active = true;
+    fetch("/api/qris/device-status", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active) setQrisDeviceOnline(Boolean(d?.online));
+      })
+      .catch(() => {
+        if (active) setQrisDeviceOnline(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isPayModalOpen, metodeBayar, qrisMode]);
+
+  // Hitung mundur masa berlaku intent.
+  useEffect(() => {
+    if (!qrisIntent) {
+      setQrisSecondsLeft(0);
+      return;
+    }
+    const tick = () => setQrisSecondsLeft(secondsUntil(qrisIntent.expiresAt));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [qrisIntent]);
+
   useEffect(() => {
     let active = true;
     const rawPayload = storeInfo?.qrisPayload;
@@ -683,10 +797,10 @@ export default function KasirPOSPage() {
       return;
     }
 
-    const generateFromPayload = async (payloadStr: string) => {
+    const generateFromPayload = async (payloadStr: string, amount?: number) => {
       const targetPayload =
-        qrisMode === "DINAMIS"
-          ? convertStaticQrisToDynamic(payloadStr, grandTotal)
+        amount !== undefined
+          ? convertStaticQrisToDynamic(payloadStr, amount)
           : payloadStr.trim();
 
       const url = await QRCode.toDataURL(targetPayload, {
@@ -697,8 +811,16 @@ export default function KasirPOSPage() {
       if (active) setQrisDataUrl(url);
     };
 
+    if (qrisMode === "DINAMIS" && !qrisIntent && !qrisIntentError) {
+      setQrisDataUrl(null);
+      return;
+    }
+
     if (isValidQrisPayload(rawPayload)) {
-      generateFromPayload(rawPayload).catch(() => {
+      generateFromPayload(
+        rawPayload,
+        qrisMode === "DINAMIS" ? qrisIntent?.amount ?? grandTotal : undefined
+      ).catch(() => {
         if (active) setQrisDataUrl(null);
       });
     } else if (storeInfo?.qrisStaticImage) {
@@ -719,7 +841,10 @@ export default function KasirPOSPage() {
           scanner.clear();
           if (decoded && isValidQrisPayload(decoded) && active) {
             setStoreInfo((prev: any) => ({ ...prev, qrisPayload: decoded.trim() }));
-            await generateFromPayload(decoded.trim());
+            await generateFromPayload(
+              decoded.trim(),
+              qrisMode === "DINAMIS" ? qrisIntent?.amount ?? grandTotal : undefined
+            );
             return;
           }
         } catch {
@@ -736,17 +861,44 @@ export default function KasirPOSPage() {
     return () => {
       active = false;
     };
-  }, [isPayModalOpen, metodeBayar, qrisMode, grandTotal, storeInfo?.qrisPayload, storeInfo?.qrisStaticImage]);
+  }, [
+    isPayModalOpen,
+    metodeBayar,
+    qrisMode,
+    grandTotal,
+    qrisIntent?.amount,
+    qrisIntentError,
+    storeInfo?.qrisPayload,
+    storeInfo?.qrisStaticImage,
+  ]);
+
+  // Status perangkat untuk Quick QRIS.
+  useEffect(() => {
+    if (!isQuickQrisOpen) return;
+    let active = true;
+    fetch("/api/qris/device-status", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active) setQuickQrisDeviceOnline(Boolean(d?.online));
+      })
+      .catch(() => {
+        if (active) setQuickQrisDeviceOnline(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isQuickQrisOpen]);
 
   useEffect(() => {
     let active = true;
     const rawPayload = storeInfo?.qrisPayload;
-    if (!isQuickQrisOpen || !quickQrisConfirmed || quickQrisAmount <= 0 || !isValidQrisPayload(rawPayload)) {
+    const qrAmount = quickQrisIntent?.amount ?? quickQrisAmount;
+    if (!isQuickQrisOpen || !quickQrisConfirmed || qrAmount <= 0 || !isValidQrisPayload(rawPayload)) {
       setQuickQrisDataUrl(null);
       return;
     }
 
-    const dynamicPayload = convertStaticQrisToDynamic(rawPayload, quickQrisAmount);
+    const dynamicPayload = convertStaticQrisToDynamic(rawPayload, qrAmount);
     QRCode.toDataURL(dynamicPayload, {
       width: 560,
       margin: 2,
@@ -762,26 +914,69 @@ export default function KasirPOSPage() {
     return () => {
       active = false;
     };
-  }, [isQuickQrisOpen, quickQrisConfirmed, quickQrisAmount, storeInfo?.qrisPayload]);
+  }, [isQuickQrisOpen, quickQrisConfirmed, quickQrisIntent, quickQrisAmount, storeInfo?.qrisPayload]);
 
   useEffect(() => {
-    if (!isQuickQrisOpen || !quickQrisConfirmed) return;
-
-    const timer = setInterval(() => {
-      setQuickQrisSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
+    if (!quickQrisIntent) {
+      setQuickQrisSecondsLeft(0);
+      return;
+    }
+    const tick = () => setQuickQrisSecondsLeft(secondsUntil(quickQrisIntent.expiresAt));
+    tick();
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [isQuickQrisOpen, quickQrisConfirmed]);
+  }, [quickQrisIntent]);
 
-  const handleSaveQuickQris = async () => {
-    if (!quickQrisBuktiKey || quickQrisAmount <= 0) return;
+  const resetQuickQrisState = () => {
+    setIsQuickQrisOpen(false);
+    setQuickQrisConfirmed(false);
+    setQuickQrisAmount(0);
+    setQuickQrisBuktiKey(null);
+    setQuickQrisSecondsLeft(0);
+    setQuickQrisSecondsTotal(0);
+    setQuickQrisIntent(null);
+    setQuickQrisIntentStatus(null);
+    setQuickQrisIntentError(null);
+    setQuickQrisCreating(false);
+    quickQrisAutoDone.current = false;
+  };
+
+  const handleCreateQuickQrisIntent = async () => {
+    if (quickQrisAmount <= 0) return;
+    setQuickQrisCreating(true);
+    setQuickQrisIntentError(null);
+    setQuickQrisIntent(null);
+    setQuickQrisIntentStatus(null);
+    setQuickQrisBuktiKey(null);
+    quickQrisAutoDone.current = false;
+    try {
+      const res = await fetch("/api/qris/intents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ total: quickQrisAmount }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || "Gagal membuat QRIS otomatis");
+      const intent = data as QrisIntentInfo;
+      setQuickQrisIntent(intent);
+      setQuickQrisIntentStatus("PENDING");
+      setQuickQrisSecondsLeft(secondsUntil(intent.expiresAt));
+      setQuickQrisSecondsTotal(secondsUntil(intent.expiresAt));
+      setQuickQrisConfirmed(true);
+      playSound("info");
+    } catch (err: any) {
+      setQuickQrisIntentError(err?.message || "Gagal membuat QRIS otomatis");
+      // Tetap tampilkan QR dari nominal manual agar konfirmasi manual dengan bukti bisa dipakai.
+      setQuickQrisConfirmed(true);
+      playSound("error");
+    } finally {
+      setQuickQrisCreating(false);
+    }
+  };
+
+  const handleSaveQuickQris = async (qrisIntentId?: string) => {
+    const amountToUse = quickQrisIntent?.baseTotal ?? quickQrisAmount;
+    if (!qrisIntentId && (!quickQrisBuktiKey || amountToUse <= 0)) return;
     setQuickQrisSaving(true);
     setError(null);
     try {
@@ -789,19 +984,16 @@ export default function KasirPOSPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: quickQrisAmount,
+          amount: amountToUse,
           buktiKey: quickQrisBuktiKey,
+          ...(qrisIntentId ? { qrisIntentId } : {}),
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan transaksi Quick QRIS");
 
       setCompletedTrx(data.transaksi);
-      setIsQuickQrisOpen(false);
-      setQuickQrisConfirmed(false);
-      setQuickQrisAmount(0);
-      setQuickQrisBuktiKey(null);
-      setQuickQrisSecondsLeft(60);
+      resetQuickQrisState();
       setIsStrukOpen(true);
       playSound("paymentSuccess");
     } catch (err: any) {
@@ -811,6 +1003,40 @@ export default function KasirPOSPage() {
       setQuickQrisSaving(false);
     }
   };
+
+  // Polling status intent Quick QRIS. Saat PAID -> selesaikan transaksi otomatis.
+  useEffect(() => {
+    if (!isQuickQrisOpen || !quickQrisIntent || quickQrisIntentStatus !== "PENDING") return;
+    let stopped = false;
+
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/qris/intents/${quickQrisIntent.id}`, { cache: "no-store" });
+        if (!res.ok || stopped) return;
+        const data = await res.json();
+        if (data.status === "PAID") {
+          stopped = true;
+          setQuickQrisIntentStatus("PAID");
+          if (!quickQrisAutoDone.current) {
+            quickQrisAutoDone.current = true;
+            playSound("paymentSuccess");
+            await handleSaveQuickQris(quickQrisIntent.id);
+          }
+        } else if (data.status === "EXPIRED" || data.status === "CANCELLED") {
+          setQuickQrisIntentStatus(data.status);
+        }
+      } catch {
+        // diamkan; polling berikutnya mencoba lagi
+      }
+    };
+
+    const timer = setInterval(poll, 2500);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isQuickQrisOpen, quickQrisIntent, quickQrisIntentStatus]);
 
   const refillItems = cart.filter((it) => it.isRefill ?? isRefillProduct(it.nama));
 
@@ -823,7 +1049,7 @@ export default function KasirPOSPage() {
     playSound("click");
   };
 
-  const handleCheckout = async (pin?: string) => {
+  const handleCheckout = async (pin?: string, qrisIntentId?: string) => {
     if (cart.length === 0) return;
     if (refillItems.length > 0 && refillStatus === "PENDING") {
       setError("Harap konfirmasi apakah tabung gas / galon kosong sudah dikembalikan.");
@@ -849,6 +1075,7 @@ export default function KasirPOSPage() {
         uangDiterima: metodeBayar === "TUNAI" ? uangDiterima : grandTotal,
         pinOwner: pin || cachedPinOwner,
         buktiKey: metodeBayar === "TRANSFER" ? transferBuktiKey : null,
+        qrisIntentId: qrisIntentId || null,
         refillDikembalikan: refillItems.length > 0 ? refillStatus : null,
       };
 
@@ -925,11 +1152,54 @@ export default function KasirPOSPage() {
     }
   };
 
+  // Polling status intent pada dialog pembayaran QRIS utama.
+  useEffect(() => {
+    if (!isPayModalOpen || !qrisIntent || qrisIntentStatus !== "PENDING") return;
+    let stopped = false;
+    let handled = false;
+
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/qris/intents/${qrisIntent.id}`, { cache: "no-store" });
+        if (!res.ok || stopped) return;
+        const data = await res.json();
+        if (data.status === "PAID") {
+          stopped = true;
+          setQrisIntentStatus("PAID");
+          if (!handled) {
+            handled = true;
+            playSound("paymentSuccess");
+            await handleCheckout(undefined, qrisIntent.id);
+          }
+        } else if (data.status === "EXPIRED" || data.status === "CANCELLED") {
+          setQrisIntentStatus(data.status);
+        }
+      } catch {
+        // diamkan; polling berikutnya mencoba lagi
+      }
+    };
+
+    const timer = setInterval(poll, 2500);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPayModalOpen, qrisIntent, qrisIntentStatus]);
+
   /* ─── RENDER ───────────────────────────────────────────────── */
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("qris") === "1") {
+      setQuickQrisAmount(0);
+      setQuickQrisConfirmed(false);
+      setQuickQrisIntent(null);
+      setQuickQrisIntentStatus(null);
+      setQuickQrisIntentError(null);
+      setQuickQrisBuktiKey(null);
+      setQuickQrisSecondsLeft(0);
+      quickQrisAutoDone.current = false;
       setIsQuickQrisOpen(true);
     }
   }, []);
@@ -968,9 +1238,7 @@ export default function KasirPOSPage() {
             <button
               type="button"
               onClick={() => {
-                setQuickQrisAmount(0);
-                setQuickQrisConfirmed(false);
-                setQuickQrisSecondsLeft(30);
+                resetQuickQrisState();
                 setIsQuickQrisOpen(true);
                 playSound("click");
               }}
@@ -1921,6 +2189,58 @@ export default function KasirPOSPage() {
                   ))}
                 </div>
 
+                {/* Status QRIS otomatis */}
+                {qrisMode === "DINAMIS" && (
+                  <div className="space-y-2">
+                    {qrisIntentLoading && (
+                      <p className="text-caption text-slate-500 dark:text-zinc-400">
+                        Menyiapkan nominal QRIS...
+                      </p>
+                    )}
+                    {qrisIntent && qrisIntentStatus !== "EXPIRED" && qrisIntentStatus !== "CANCELLED" && (
+                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-3 py-2 text-caption">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-800 dark:text-zinc-100">
+                            Nominal QR {formatRupiah(qrisIntent.amount)}
+                          </span>
+                          <span className="tabular-nums text-slate-500 dark:text-zinc-400">
+                            {qrisIntentStatus === "PAID"
+                              ? "Pembayaran diterima"
+                              : `${Math.floor(qrisSecondsLeft / 60)}:${String(qrisSecondsLeft % 60).padStart(2, "0")}`}
+                          </span>
+                        </div>
+                        {qrisIntent.offset > 0 && (
+                          <p className="text-amber-600 dark:text-amber-400 mt-0.5">
+                            Termasuk +{formatRupiah(qrisIntent.offset)} agar nominal unik.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    {qrisIntentStatus === "PAID" && (
+                      <p className="text-caption font-semibold text-emerald-600 dark:text-emerald-400">
+                        Pembayaran diterima. Menyelesaikan transaksi otomatis...
+                      </p>
+                    )}
+                    {(qrisIntentStatus === "EXPIRED" ||
+                      qrisIntentStatus === "CANCELLED" ||
+                      (qrisIntent && qrisSecondsLeft === 0 && qrisIntentStatus === "PENDING")) && (
+                      <p className="text-caption font-semibold text-amber-600 dark:text-amber-400">
+                        QR kedaluwarsa. Tutup dialog lalu buka lagi untuk membuat QR baru.
+                      </p>
+                    )}
+                    {qrisIntentError && (
+                      <p className="text-caption text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl px-3 py-2">
+                        Deteksi otomatis tidak aktif. Gunakan konfirmasi manual dengan bukti.
+                      </p>
+                    )}
+                    {qrisDeviceOnline === false && (
+                      <p className="text-caption text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl px-3 py-2">
+                        Perangkat notifikasi offline. Pembayaran tidak terdeteksi otomatis; gunakan konfirmasi manual dengan bukti.
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 {/* Kotak QRIS (Klik untuk Perbesar) */}
                 {(() => {
                   const hasStaticImg = Boolean(storeInfo?.qrisStaticImage);
@@ -1991,7 +2311,7 @@ export default function KasirPOSPage() {
                         ) : (
                           <p className="text-caption text-slate-500 dark:text-zinc-400 max-w-xs mx-auto leading-relaxed">
                             {qrisMode === "DINAMIS"
-                              ? `Nominal ${formatRupiah(grandTotal)} otomatis terisi saat konsumen scan via GoPay, OVO, Dana, ShopeePay, atau mobile banking.`
+                              ? `Nominal ${formatRupiah(qrisIntent?.amount ?? grandTotal)} otomatis terisi saat konsumen scan via GoPay, OVO, Dana, ShopeePay, atau mobile banking.`
                               : "Konsumen scan kartu QRIS toko lalu memasukkan nominal tagihan secara manual."}
                           </p>
                         )}
@@ -2171,10 +2491,15 @@ export default function KasirPOSPage() {
                   submitting ||
                   isUangKurang ||
                   (metodeBayar === "KASBON" && !selectedMember) ||
-                  (metodeBayar === "TRANSFER" && !transferBuktiKey) ||
+                  (metodeBayar === "TRANSFER" && !transferBuktiKey && qrisIntentStatus !== "PAID") ||
                   (refillItems.length > 0 && refillStatus === "PENDING")
                 }
-                onClick={() => handleCheckout()}
+                onClick={() =>
+                  handleCheckout(
+                    undefined,
+                    qrisIntentStatus === "PAID" ? qrisIntent?.id : undefined
+                  )
+                }
                 className="flex-1 h-12 rounded-2xl text-white font-bold text-caption shadow-md hover:opacity-90 disabled:opacity-40 transition-all"
                 style={{ background: "var(--primary)" }}
               >
@@ -2187,18 +2512,21 @@ export default function KasirPOSPage() {
 
       {/* Modal Quick QRIS Dinamis (Input Nominal -> Tampil Nominal di Atas QR, Input di Bawah) */}
       {isQuickQrisOpen && (() => {
-        const canCloseQuickQris =
-          !quickQrisConfirmed ||
-          Boolean(quickQrisBuktiKey) ||
-          quickQrisSecondsLeft === 0;
+        const quickQrisExpired =
+          quickQrisIntentStatus === "EXPIRED" ||
+          quickQrisIntentStatus === "CANCELLED" ||
+          (Boolean(quickQrisIntent) && quickQrisSecondsLeft <= 0 && quickQrisIntentStatus !== "PAID");
+        const canCloseQuickQris = !quickQrisSaving;
         const closeQuickQris = () => {
           if (!canCloseQuickQris) return;
-          setIsQuickQrisOpen(false);
-          if (quickQrisSecondsLeft === 0 && !quickQrisBuktiKey) {
-            setQuickQrisConfirmed(false);
-            setQuickQrisAmount(0);
-            setQuickQrisSecondsLeft(60);
+          // Bebaskan nominal PENDING saat dialog ditutup (keepalive agar tetap terkirim).
+          if (quickQrisIntent && quickQrisIntentStatus === "PENDING") {
+            fetch(`/api/qris/intents/${quickQrisIntent.id}`, {
+              method: "DELETE",
+              keepalive: true,
+            }).catch(() => {});
           }
+          resetQuickQrisState();
         };
 
         return (
@@ -2243,6 +2571,17 @@ export default function KasirPOSPage() {
               </button>
             </div>
 
+            {quickQrisDeviceOnline === false && (
+              <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+                Perangkat notifikasi offline. Pembayaran tidak terdeteksi otomatis; gunakan konfirmasi manual dengan bukti.
+              </div>
+            )}
+            {quickQrisIntentError && !quickQrisIntent && (
+              <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+                Gagal menyiapkan QRIS otomatis: {quickQrisIntentError}. Coba lagi atau gunakan konfirmasi manual.
+              </div>
+            )}
+
             {!isValidQrisPayload(storeInfo?.qrisPayload) ? (
               <div className="p-4 rounded-xl bg-[#f8fafc] dark:bg-zinc-900 border border-[#e3e6ea] dark:border-zinc-800 text-center">
                 <p className="text-xs text-[#955700] dark:text-amber-400 py-2 leading-relaxed">
@@ -2253,15 +2592,64 @@ export default function KasirPOSPage() {
                   .
                 </p>
               </div>
-            ) : quickQrisConfirmed && quickQrisAmount > 0 ? (
+            ) : quickQrisExpired && quickQrisIntent ? (
+              <div className="pt-1 pb-1 text-center space-y-4">
+                <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-4 py-3">
+                  <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+                    QR kedaluwarsa
+                  </p>
+                  <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+                    Nominal {formatRupiah(quickQrisIntent.amount)} tidak lagi dipantau otomatis.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickQrisIntent(null);
+                    setQuickQrisIntentStatus(null);
+                    setQuickQrisConfirmed(false);
+                    quickQrisAutoDone.current = false;
+                    handleCreateQuickQrisIntent();
+                  }}
+                  className="w-full min-h-[44px] h-11 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 transition-colors cursor-pointer"
+                >
+                  Buat ulang QR
+                </button>
+                <div className="pt-3 border-t border-[#eef0f3] dark:border-zinc-800 text-left space-y-3">
+                  <p className="text-xs font-medium text-[#475569] dark:text-zinc-300">
+                    Atau konfirmasi manual dengan bukti
+                  </p>
+                  <BuktiTransaksiUploader
+                    source="quick-qris"
+                    initialKey={quickQrisBuktiKey}
+                    onUploaded={({ key }) => setQuickQrisBuktiKey(key)}
+                    compact
+                  />
+                  <button
+                    type="button"
+                    disabled={!quickQrisBuktiKey || quickQrisSaving}
+                    onClick={() => handleSaveQuickQris()}
+                    className="w-full min-h-[44px] h-11 rounded-xl border border-slate-300 dark:border-zinc-700 text-slate-800 dark:text-zinc-100 font-medium text-sm hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 transition-colors cursor-pointer"
+                  >
+                    {quickQrisSaving ? "Menyimpan ke Riwayat..." : "Simpan dengan Bukti"}
+                  </button>
+                </div>
+              </div>
+            ) : quickQrisConfirmed && (quickQrisIntent || quickQrisIntentError) ? (
               <div className="pt-1 pb-1 text-center space-y-4">
                 <div>
                   <p className="text-xs font-medium text-[#64748B] dark:text-zinc-400">
                     Total Tagihan
                   </p>
                   <p className="text-3xl font-bold text-[#0F172A] dark:text-zinc-100 font-mono tabular-nums mt-0.5">
-                    {formatRupiah(quickQrisAmount)}
+                    {formatRupiah(quickQrisIntent?.amount ?? quickQrisAmount)}
                   </p>
+                  {quickQrisIntent && quickQrisIntent.offset > 0 && (
+                    <p className="text-xs text-[#955700] dark:text-amber-400 mt-1">
+                      Nominal QR Rp{quickQrisIntent.amount.toLocaleString("id-ID")} (termasuk +
+                      Rp{quickQrisIntent.offset.toLocaleString("id-ID")})
+                    </p>
+                  )}
                 </div>
 
                 {/* QR Code */}
@@ -2277,36 +2665,45 @@ export default function KasirPOSPage() {
                   )}
                 </div>
 
-                {/* Timer 1 Menit (60s) */}
+                {/* Timer masa berlaku intent */}
+                {quickQrisIntent && (
                 <div className="max-w-xs mx-auto space-y-2">
                   <div className="flex items-center justify-center">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium tabular-nums ${
-                        quickQrisSecondsLeft === 0
+                        quickQrisIntentStatus === "PAID"
                           ? "bg-emerald-50 text-[#047857] dark:bg-emerald-950/50 dark:text-emerald-300"
                           : quickQrisSecondsLeft <= 10
                           ? "bg-rose-50 text-[#BE123C] dark:bg-rose-950/50 dark:text-rose-300"
                           : "bg-amber-50 text-[#955700] dark:bg-amber-950/50 dark:text-amber-300"
                       }`}
                     >
-                      {quickQrisSecondsLeft === 0
-                        ? "Waktu selesai · Silakan upload bukti transfer"
-                        : `Berlaku ${quickQrisSecondsLeft} detik`}
+                      {quickQrisIntentStatus === "PAID"
+                        ? "Pembayaran diterima · menyelesaikan transaksi"
+                        : `Berlaku ${Math.floor(quickQrisSecondsLeft / 60)}:${String(
+                            quickQrisSecondsLeft % 60
+                          ).padStart(2, "0")}`}
                     </span>
                   </div>
                   <div className="w-full h-1 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
                     <div
                       className={`h-full transition-all duration-1000 ease-linear ${
-                        quickQrisSecondsLeft === 0
+                        quickQrisIntentStatus === "PAID"
                           ? "bg-emerald-500"
                           : quickQrisSecondsLeft <= 10
                           ? "bg-rose-500"
                           : "bg-amber-500"
                       }`}
-                      style={{ width: `${(quickQrisSecondsLeft / 60) * 100}%` }}
+                      style={{
+                        width: `${Math.max(
+                          0,
+                          Math.min(100, (quickQrisSecondsLeft / Math.max(1, quickQrisSecondsTotal)) * 100)
+                        )}%`,
+                      }}
                     />
                   </div>
                 </div>
+                )}
 
                 <p className="text-xs text-[#64748B] dark:text-zinc-400">
                   Tunjukkan ke konsumen untuk langsung scan (nominal otomatis terisi).
@@ -2314,7 +2711,7 @@ export default function KasirPOSPage() {
 
                 <div className="pt-3 border-t border-[#eef0f3] dark:border-zinc-800 text-left space-y-3">
                   <p className="text-xs font-medium text-[#475569] dark:text-zinc-300">
-                    Bukti Transfer / QRIS <span className="text-[#BE123C]">*Wajib</span>
+                    Cadangan: konfirmasi manual dengan bukti
                   </p>
                   <BuktiTransaksiUploader
                     source="quick-qris"
@@ -2325,12 +2722,16 @@ export default function KasirPOSPage() {
                   <button
                     type="button"
                     disabled={!quickQrisBuktiKey || quickQrisSaving}
-                    onClick={handleSaveQuickQris}
+                    onClick={() =>
+                      handleSaveQuickQris(
+                        quickQrisIntentStatus === "PAID" ? quickQrisIntent?.id : undefined
+                      )
+                    }
                     className="w-full min-h-[44px] h-11 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 transition-colors cursor-pointer"
                   >
                     {quickQrisSaving
                       ? "Menyimpan ke Riwayat..."
-                      : "Selesai & Simpan ke Riwayat"}
+                      : "Selesai & Simpan dengan Bukti"}
                   </button>
                 </div>
               </div>
@@ -2339,9 +2740,7 @@ export default function KasirPOSPage() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (quickQrisAmount > 0) {
-                    setQuickQrisSecondsLeft(60);
-                    setQuickQrisBuktiKey(null);
-                    setQuickQrisConfirmed(true);
+                    handleCreateQuickQrisIntent();
                   }
                 }}
                 className="space-y-4"
@@ -2394,10 +2793,10 @@ export default function KasirPOSPage() {
 
                 <button
                   type="submit"
-                  disabled={quickQrisAmount <= 0}
+                  disabled={quickQrisAmount <= 0 || quickQrisCreating}
                   className="w-full min-h-[44px] h-11 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 transition-colors cursor-pointer"
                 >
-                  Tampilkan QRIS
+                  {quickQrisCreating ? "Menyiapkan QRIS..." : "Tampilkan QRIS"}
                 </button>
               </form>
             )}
