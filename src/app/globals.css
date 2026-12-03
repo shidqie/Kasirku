@@ -963,3 +963,16 @@ thead.produk-header {
     box-shadow: inset 3px 0 0 #3f3f46;
   }
 }
+
+.produk-list-scroll {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 639px) {
+  .produk-page-title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+}

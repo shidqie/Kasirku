@@ -2224,7 +2224,7 @@ function TabProduk() {
       <div className="shrink-0">
         <div className="pb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="min-w-0">
-            <Heading level={2} size="display">Produk &amp; Harga</Heading>
+            <Heading level={2} size="display" className="produk-page-title">Produk &amp; Harga</Heading>
           </div>
 
           <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0">
@@ -2594,7 +2594,7 @@ function TabProduk() {
         {/* Isi Tabel Scrollable (scrollbar mulai di bawah header) */}
         <div
           style={{ scrollbarGutter: "stable" }}
-          className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-[#141417]"
+          className="produk-list-scroll flex-1 min-h-0 overflow-y-auto bg-white dark:bg-[#141417]"
         >
           <table className="produk-list w-full table-fixed text-sm text-left">
             <colgroup>
@@ -4251,7 +4251,7 @@ function TabProduk() {
 
 function ProdukContent() {
   return (
-    <div className="flex w-full flex-1 flex-col select-none lg:min-h-0">
+    <div className="flex w-full flex-1 flex-col select-none min-h-0">
       <TabProduk />
     </div>
   );
