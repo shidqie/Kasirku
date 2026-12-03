@@ -9,7 +9,7 @@ import { CardListSkeleton } from "@/components/shared/Skeleton";
 const METODE_LABEL: Record<string, string> = {
   TUNAI: "Tunai",
   QRIS: "QRIS",
-  TRANSFER: "Transfer",
+  TRANSFER: "QRIS",
   KASBON: "Kasbon",
 };
 
@@ -84,13 +84,10 @@ export default function OwnerDashboardPage() {
               <div className="flex justify-between text-slate-600 dark:text-zinc-300">
                 <span>QRIS</span>
                 <span className="font-medium text-slate-800 dark:text-zinc-200 tabular-nums">
-                  {formatRupiah(data?.pendapatanPerMetode?.QRIS || 0)}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-600 dark:text-zinc-300">
-                <span>Transfer bank</span>
-                <span className="font-medium text-slate-800 dark:text-zinc-200 tabular-nums">
-                  {formatRupiah(data?.pendapatanPerMetode?.TRANSFER || 0)}
+                  {formatRupiah(
+                    (data?.pendapatanPerMetode?.QRIS || 0) +
+                      (data?.pendapatanPerMetode?.TRANSFER || 0)
+                  )}
                 </span>
               </div>
               {(data?.pendapatanPerMetode?.KASBON || 0) > 0 && (
