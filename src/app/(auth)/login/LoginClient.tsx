@@ -33,7 +33,8 @@ export function LoginClient({
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
 
-  // Isi username otomatis jika sebelumnya dicentang "Ingat saya"
+  // Isi username otomatis jika sebelumnya dicentang "Ingat saya",
+  // lalu isi password dari password manager browser (jika tersedia)
   useEffect(() => {
     try {
       const saved = localStorage.getItem(REMEMBER_KEY);
@@ -42,6 +43,20 @@ export function LoginClient({
         setRemember(true);
       }
     } catch {}
+
+    const nav: any = typeof navigator !== "undefined" ? navigator : null;
+    if (nav?.credentials?.get && "PasswordCredential" in window) {
+      nav.credentials
+        .get({ password: true, mediation: "silent" })
+        .then((cred: any) => {
+          if (cred?.type === "password") {
+            setUsername(cred.id);
+            setPassword(cred.password);
+            setRemember(true);
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
 
   // Baca pesan error dari query parameter (misal dari form redirect fallback)
@@ -116,6 +131,24 @@ export function LoginClient({
         try {
           if (remember) localStorage.setItem(REMEMBER_KEY, username.trim());
           else localStorage.removeItem(REMEMBER_KEY);
+        } catch {}
+
+        // Simpan password ke password manager browser (terenkripsi oleh browser),
+        // bukan ke localStorage. Jika tidak dicentang, matikan isi otomatis.
+        try {
+          const nav: any = navigator;
+          if (nav?.credentials) {
+            if (remember && "PasswordCredential" in window) {
+              const cred = new (window as any).PasswordCredential({
+                id: username.trim(),
+                password,
+                name: username.trim(),
+              });
+              await nav.credentials.store(cred);
+            } else if (nav.credentials.preventSilentAccess) {
+              await nav.credentials.preventSilentAccess();
+            }
+          }
         } catch {}
 
         // Login Berhasil: Redirect sesuai role
