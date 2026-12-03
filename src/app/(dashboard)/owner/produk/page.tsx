@@ -2248,7 +2248,7 @@ function TabProduk() {
                 setScannerTarget("SEARCH");
                 setIsScannerOpen(true);
               }}
-              className="h-9 px-2 text-[#64748B] dark:text-zinc-400 hover:text-[#0F172A] dark:hover:text-zinc-100 font-medium transition-colors flex items-center justify-center gap-1.5 text-sm cursor-pointer"
+              className="hidden sm:flex h-9 px-2 text-[#64748B] dark:text-zinc-400 hover:text-[#0F172A] dark:hover:text-zinc-100 font-medium transition-colors items-center justify-center gap-1.5 text-sm cursor-pointer"
               title="Scan barcode produk untuk mencari barang"
             >
               <span>Scan</span>
@@ -2256,10 +2256,9 @@ function TabProduk() {
             {canManageProduct && (
               <button
                 onClick={openCreateModal}
-                className="h-9 px-4 sm:px-5 bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-medium rounded-full transition-all flex items-center gap-1.5 text-sm cursor-pointer"
+                className="hidden sm:flex h-9 px-4 sm:px-5 bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-medium rounded-full transition-all items-center gap-1.5 text-sm cursor-pointer"
               >
-                <span className="hidden sm:inline">Tambah produk</span>
-                <span className="sm:hidden">Tambah</span>
+                <span>Tambah produk</span>
               </button>
             )}
             {!canManageProduct && canPropose && (
@@ -2270,11 +2269,10 @@ function TabProduk() {
                   setProposalInitialBarcode(null);
                   setProposalDrawerOpen(true);
                 }}
-                className="h-9 px-4 sm:px-5 bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-medium rounded-full transition-all flex items-center gap-1.5 text-sm cursor-pointer"
+                className="hidden sm:flex h-9 px-4 sm:px-5 bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-medium rounded-full transition-all items-center gap-1.5 text-sm cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Ajukan produk baru</span>
-                <span className="sm:hidden">Ajukan</span>
+                <span>Ajukan produk baru</span>
               </button>
             )}
             <div className="relative">
@@ -2513,7 +2511,7 @@ function TabProduk() {
               })}
             </div>
             <div className="flex items-center gap-2.5 pb-2 sm:pb-0 text-caption">
-              <div className="inline-flex items-center gap-1.5">
+              <div className="inline-flex items-center gap-3 sm:gap-1.5">
                 <button
                   type="button"
                   aria-pressed={viewMode === "grouped"}
@@ -2526,7 +2524,7 @@ function TabProduk() {
                 >
                   Dikelompokkan
                 </button>
-                <span className="text-slate-300 dark:text-zinc-700 select-none">/</span>
+                <span className="hidden sm:inline text-slate-300 dark:text-zinc-700 select-none">/</span>
                 <button
                   type="button"
                   aria-pressed={viewMode === "flat"}
@@ -2541,7 +2539,7 @@ function TabProduk() {
                 </button>
               </div>
               {!loading && (
-                <span className="text-slate-400 dark:text-zinc-500 tabular-nums whitespace-nowrap">
+                <span className="hidden sm:inline text-slate-400 dark:text-zinc-500 tabular-nums whitespace-nowrap">
                   · {Math.min(currentPage * pageSize, displayTotalRows)}/{displayTotalRows}
                 </span>
               )}
