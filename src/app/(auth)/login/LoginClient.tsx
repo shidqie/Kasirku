@@ -5,6 +5,9 @@ import { Lock, User, AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, CheckCircle
 import { getDefaultLandingRoute } from "@/lib/auth/permissions";
 import { useTheme } from "@/components/shared/ThemeProvider";
 
+// Kunci localStorage untuk fitur "Ingat saya" (hanya menyimpan username, TIDAK pernah password)
+const REMEMBER_KEY = "kasirku:remembered-username";
+
 export function LoginClient({
   storeName,
   logoToko = "/logo.png",
@@ -16,6 +19,7 @@ export function LoginClient({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -28,6 +32,17 @@ export function LoginClient({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
+
+  // Isi username otomatis jika sebelumnya dicentang "Ingat saya"
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(REMEMBER_KEY);
+      if (saved) {
+        setUsername(saved);
+        setRemember(true);
+      }
+    } catch {}
+  }, []);
 
   // Baca pesan error dari query parameter (misal dari form redirect fallback)
   useEffect(() => {
@@ -56,6 +71,7 @@ export function LoginClient({
     setError(null);
 
     const formElement = e.currentTarget;
+    const payload = JSON.stringify({ username, password, remember });
 
     try {
       let data: any;
@@ -65,7 +81,7 @@ export function LoginClient({
         const res = await fetch("/api/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password }),
+          body: payload,
         });
         ok = res.ok;
         data = await res.json();
@@ -86,7 +102,7 @@ export function LoginClient({
           xhr.onerror = function () {
             reject(new Error("Gagal menghubungi server"));
           };
-          xhr.send(JSON.stringify({ username, password }));
+          xhr.send(payload);
         });
         ok = xhrRes.ok;
         data = xhrRes.data;
@@ -96,6 +112,12 @@ export function LoginClient({
         setError(data?.error || "Gagal masuk ke sistem.");
         setLoading(false);
       } else {
+        // Simpan / hapus username sesuai pilihan "Ingat saya"
+        try {
+          if (remember) localStorage.setItem(REMEMBER_KEY, username.trim());
+          else localStorage.removeItem(REMEMBER_KEY);
+        } catch {}
+
         // Login Berhasil: Redirect sesuai role
         const user = data?.user;
         const targetUrl = getDefaultLandingRoute(user?.role || "STAFF_KASIR");
@@ -380,6 +402,21 @@ export function LoginClient({
                   </button>
                 </div>
               </div>
+
+              {/* Ingat saya */}
+              <label className="flex items-center gap-2.5 cursor-pointer select-none w-fit">
+                <input
+                  type="checkbox"
+                  name="remember"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  disabled={loading}
+                  className="w-4 h-4 rounded border-slate-300 dark:border-zinc-700 accent-[var(--primary,#DC2626)] cursor-pointer"
+                />
+                <span className="text-xs text-slate-600 dark:text-zinc-300">
+                  Ingat saya
+                </span>
+              </label>
 
               <div className="pt-2">
                 <button
