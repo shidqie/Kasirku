@@ -34,7 +34,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { formatRupiah, formatDecimal, generateUUID } from "@/lib/formatters";
 import { isRefillProduct } from "@/lib/refill";
-import { Gift } from "lucide-react";
+import { Gift, Delete } from "lucide-react";
 import { evaluateCartPromos, formatPromoShortLabel, isPromoActiveNow, PromoRuleDTO } from "@/lib/promo";
 import { KasirGridSkeleton } from "@/components/shared/Skeleton";
 import {
@@ -2509,17 +2509,6 @@ export default function KasirPOSPage() {
           </div>
         </div>
       )}
-
-    // ============================================================
-// 1) Tambahkan Delete ke import lucide-react yang sudah ada, contoh:
-//    import { X, QrCode, Delete } from "lucide-react";
-//
-// 2) Ganti SELURUH blok "Modal Quick QRIS Dinamis" lama
-//    (dari {/* Modal Quick QRIS Dinamis ... */} sampai sebelum
-//    {/* Modal Perbesar QRIS untuk Konsumen */}) dengan kode di bawah.
-//    Modal "Perbesar QRIS" tidak berubah.
-// ============================================================
-
       {/* Modal Quick QRIS Dinamis (Input Nominal -> Tampil Nominal di Atas QR, Input di Bawah) */}
       {isQuickQrisOpen && (() => {
         const quickQrisExpired =
