@@ -2510,6 +2510,16 @@ export default function KasirPOSPage() {
         </div>
       )}
 
+    // ============================================================
+// 1) Tambahkan Delete ke import lucide-react yang sudah ada, contoh:
+//    import { X, QrCode, Delete } from "lucide-react";
+//
+// 2) Ganti SELURUH blok "Modal Quick QRIS Dinamis" lama
+//    (dari {/* Modal Quick QRIS Dinamis ... */} sampai sebelum
+//    {/* Modal Perbesar QRIS untuk Konsumen */}) dengan kode di bawah.
+//    Modal "Perbesar QRIS" tidak berubah.
+// ============================================================
+
       {/* Modal Quick QRIS Dinamis (Input Nominal -> Tampil Nominal di Atas QR, Input di Bawah) */}
       {isQuickQrisOpen && (() => {
         const quickQrisExpired =
@@ -2529,13 +2539,23 @@ export default function KasirPOSPage() {
           resetQuickQrisState();
         };
 
+        // Keypad: tambah digit / hapus digit terakhir
+        const MAX_QUICK_QRIS = 999_999_999;
+        const pressQuickQrisKey = (key: string) => {
+          setQuickQrisAmount((prev) => {
+            if (key === "del") return Math.floor(prev / 10);
+            const next = parseInt(`${prev || ""}${key}`, 10);
+            return next > MAX_QUICK_QRIS ? prev : next;
+          });
+        };
+
         return (
         <div
           className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
           onClick={closeQuickQris}
         >
           <div
-            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#141417] text-[#0F172A] dark:text-zinc-100 shadow-2xl border-t sm:border border-[#e3e6ea] dark:border-zinc-800 p-5 sm:p-6 space-y-5 max-h-[92dvh] overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#141417] text-[#0F172A] dark:text-zinc-100 shadow-2xl border-t sm:border border-[#e3e6ea] dark:border-zinc-800 p-5 sm:p-6 space-y-4 max-h-[92dvh] overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile drag handle */}
@@ -2743,58 +2763,82 @@ export default function KasirPOSPage() {
                     handleCreateQuickQrisIntent();
                   }
                 }}
-                className="space-y-4"
+                className="space-y-3"
               >
+                {/* Tampilan nominal (bukan input, supaya keyboard HP tidak muncul) */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-[#475569] dark:text-zinc-400 block">
                     Nominal Pembayaran
                   </label>
-                  <div className="relative flex items-center overflow-hidden rounded-xl border border-[#e3e6ea] dark:border-zinc-700 bg-[#f8fafc] dark:bg-zinc-900 focus-within:border-[#0F172A] dark:focus-within:border-zinc-100 transition-colors">
-                    <span className="pl-3.5 text-sm font-medium text-[#64748B] dark:text-zinc-400 pointer-events-none select-none">
+                  <div
+                    aria-live="polite"
+                    className="flex items-center justify-between h-14 px-4 rounded-xl border border-[#e3e6ea] dark:border-zinc-700 bg-[#f8fafc] dark:bg-zinc-900"
+                  >
+                    <span className="text-sm font-medium text-[#64748B] dark:text-zinc-400 select-none">
                       Rp
                     </span>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      autoFocus
-                      value={quickQrisAmount ? quickQrisAmount.toLocaleString("id-ID") : ""}
-                      onChange={(e) => {
-                        const digits = e.target.value.replace(/\D/g, "");
-                        const val = digits ? parseInt(digits, 10) : 0;
-                        setQuickQrisAmount(val);
-                      }}
-                      placeholder="0"
-                      className="w-full h-12 pl-2 pr-4 bg-transparent !border-0 !ring-0 !shadow-none text-2xl font-bold font-mono text-right text-[#0F172A] dark:text-zinc-100 tabular-nums outline-none focus:!outline-none focus-visible:!outline-none focus-visible:!ring-0"
-                    />
+                    <span
+                      className={`font-mono tabular-nums text-right ${
+                        quickQrisAmount
+                          ? "text-2xl font-bold text-[#0F172A] dark:text-zinc-100"
+                          : "text-xl text-[#64748B] dark:text-zinc-500"
+                      }`}
+                    >
+                      {quickQrisAmount ? quickQrisAmount.toLocaleString("id-ID") : "0"}
+                    </span>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                {/* Shortcut tetap di atas keypad */}
+                <div className="flex gap-1.5 overflow-x-auto">
                   {[5000, 10000, 20000, 50000, 100000].map((addVal) => (
                     <button
                       key={addVal}
                       type="button"
-                      onClick={() => setQuickQrisAmount((prev) => prev + addVal)}
-                      className="min-h-[36px] px-3 rounded-lg border border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 text-xs font-medium text-[#475569] dark:text-zinc-300 transition-colors cursor-pointer"
+                      onClick={() =>
+                        setQuickQrisAmount((prev) => Math.min(MAX_QUICK_QRIS, prev + addVal))
+                      }
+                      className="shrink-0 min-h-[40px] px-3.5 rounded-lg border border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 active:bg-[#e2e8f0] text-sm font-medium text-[#475569] dark:text-zinc-300 transition-colors cursor-pointer"
                     >
-                      +{addVal >= 1000 ? `${addVal / 1000}rb` : addVal}
+                      +{addVal / 1000}rb
                     </button>
                   ))}
                   {quickQrisAmount > 0 && (
                     <button
                       type="button"
                       onClick={() => setQuickQrisAmount(0)}
-                      className="min-h-[36px] px-3 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 text-[#BE123C] dark:text-rose-400 text-xs font-medium hover:bg-rose-100 transition-colors cursor-pointer"
+                      className="shrink-0 min-h-[40px] px-3.5 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 text-[#BE123C] dark:text-rose-400 text-sm font-medium hover:bg-rose-100 transition-colors cursor-pointer"
                     >
                       Reset
                     </button>
                   )}
                 </div>
 
+                {/* Keypad ala telepon */}
+                <div className="grid grid-cols-3 gap-2">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "del"].map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-label={k === "del" ? "Hapus" : k}
+                      onClick={() => pressQuickQrisKey(k)}
+                      className="h-[52px] rounded-xl bg-[#f1f5f9] dark:bg-zinc-900 hover:bg-[#e8edf3] dark:hover:bg-zinc-800 active:bg-[#e2e8f0] dark:active:bg-zinc-700 text-[#0F172A] dark:text-zinc-100 flex items-center justify-center select-none transition-colors cursor-pointer"
+                    >
+                      {k === "del" ? (
+                        <Delete className="w-6 h-6" />
+                      ) : (
+                        <span className={k === "000" ? "text-lg font-medium" : "text-2xl font-medium"}>
+                          {k}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
                 <button
                   type="submit"
                   disabled={quickQrisAmount <= 0 || quickQrisCreating}
-                  className="w-full min-h-[44px] h-11 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] h-12 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 transition-colors cursor-pointer"
                 >
                   {quickQrisCreating ? "Menyiapkan QRIS..." : "Tampilkan QRIS"}
                 </button>
@@ -2804,140 +2848,6 @@ export default function KasirPOSPage() {
         </div>
         );
       })()}
-
-      {/* Modal Perbesar QRIS untuk Konsumen */}
-      {isQrisZoomed && isPayModalOpen && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
-          onClick={() => setIsQrisZoomed(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-3xl bg-white text-slate-900 shadow-2xl p-6 space-y-5 text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="text-left">
-                <span
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-bold mb-1.5"
-                  style={{
-                    backgroundColor: "var(--primary-light)",
-                    color: "var(--primary)",
-                  }}
-                >
-                  {qrisMode === "DINAMIS"
-                    ? "QRIS Dinamis • Nominal Otomatis"
-                    : "QRIS Statis • Input Nominal Manual"}
-                </span>
-                <h3 className="text-body-lg font-extrabold text-slate-900">
-                  {extractQrisMerchantName(storeInfo?.qrisPayload) || storeInfo?.namaToko || "Scan QRIS"}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsQrisZoomed(false)}
-                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 shrink-0"
-                title="Tutup"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="py-2 px-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <p className="text-caption font-semibold uppercase tracking-wider text-slate-500">
-                Total Tagihan
-              </p>
-              <p className="text-display font-black text-slate-900 tracking-tight mt-0.5">
-                {formatRupiah(grandTotal)}
-              </p>
-            </div>
-
-            {/* Kartu QRIS Digital Bersih */}
-            <div className="relative mx-auto w-full max-w-[310px] rounded-3xl border-2 border-slate-200 bg-white p-5 shadow-sm overflow-hidden">
-              {/* Dekorasi sudut QRIS merah */}
-              <div className="pointer-events-none absolute top-0 left-0 w-16 h-3 bg-[#E11D2A] rounded-br-2xl" />
-              <div className="pointer-events-none absolute bottom-0 right-0 w-24 h-3 bg-[#E11D2A] rounded-tl-2xl" />
-
-              {/* Header QRIS */}
-              <div className="flex items-center justify-between pt-1 pb-2 border-b border-slate-100">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-body font-black tracking-tight text-slate-900">QRIS</span>
-                  <span className="text-micro leading-tight text-left text-slate-400 font-medium">
-                    QR Code Standar<br />Pembayaran Nasional
-                  </span>
-                </div>
-                <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                  {qrisMode === "DINAMIS" ? "DINAMIS" : "STATIS"}
-                </span>
-              </div>
-
-              {/* Nama Merchant */}
-              <p className="text-caption font-extrabold text-slate-900 uppercase tracking-wide pt-2.5 pb-1 truncate">
-                {extractQrisMerchantName(storeInfo?.qrisPayload) || storeInfo?.namaToko || "MERCHANT QRIS"}
-              </p>
-
-              {/* Gambar QR Code */}
-              <div className="w-60 h-60 mx-auto flex items-center justify-center p-2">
-                {(() => {
-                  const hasStaticImg = Boolean(storeInfo?.qrisStaticImage);
-                  const hasValidPayload = isValidQrisPayload(storeInfo?.qrisPayload);
-                  const zoomedImg =
-                    qrisMode === "DINAMIS"
-                      ? hasValidPayload
-                        ? qrisDataUrl
-                        : null
-                      : hasValidPayload
-                      ? qrisDataUrl
-                      : hasStaticImg
-                      ? storeInfo.qrisStaticImage
-                      : null;
-
-                  return zoomedImg ? (
-                    <img
-                      src={zoomedImg}
-                      alt="QRIS Konsumen"
-                      className="w-full h-full object-contain rounded-lg"
-                    />
-                  ) : (
-                    <QrCode className="w-44 h-44 text-slate-800" />
-                  );
-                })()}
-              </div>
-
-              <p className="text-micro font-extrabold tracking-wider text-slate-700 pt-1">
-                SATU QRIS UNTUK SEMUA
-              </p>
-            </div>
-
-            <p className="text-caption text-slate-500 leading-relaxed">
-              {qrisMode === "DINAMIS"
-                ? "Arahkan kamera aplikasi GoPay, OVO, Dana, ShopeePay, atau mobile banking ke QRIS di atas."
-                : `Scan QRIS lalu masukkan nominal ${formatRupiah(grandTotal)} di aplikasi pembayaran Anda.`}
-            </p>
-
-            <div className="flex gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setIsQrisZoomed(false)}
-                className="h-12 px-5 rounded-2xl border border-slate-200 text-slate-700 font-bold text-caption hover:bg-slate-50"
-              >
-                Tutup
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => {
-                  setIsQrisZoomed(false);
-                  handleCheckout();
-                }}
-                className="flex-1 h-12 rounded-2xl text-white font-bold text-caption shadow-md hover:opacity-90 disabled:opacity-40 transition-all"
-                style={{ background: "var(--primary)" }}
-              >
-                {submitting ? "Memproses..." : "Konfirmasi Pembayaran"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Live Barcode Scanner Modal untuk Produk Sembako Indonesia */}
       <BarcodeScannerModal
