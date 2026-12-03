@@ -2749,7 +2749,7 @@ export default function KasirPOSPage() {
                   <label className="text-xs font-medium text-[#475569] dark:text-zinc-400 block">
                     Nominal Pembayaran
                   </label>
-                  <div className="relative flex items-center rounded-xl border border-[#e3e6ea] dark:border-zinc-700 bg-[#f8fafc] dark:bg-zinc-900 focus-within:border-[#0F172A] dark:focus-within:border-zinc-100 transition-colors">
+                  <div className="relative flex items-center overflow-hidden rounded-xl border border-[#e3e6ea] dark:border-zinc-700 bg-[#f8fafc] dark:bg-zinc-900 focus-within:border-[#0F172A] dark:focus-within:border-zinc-100 transition-colors">
                     <span className="pl-3.5 text-sm font-medium text-[#64748B] dark:text-zinc-400 pointer-events-none select-none">
                       Rp
                     </span>
@@ -2764,7 +2764,7 @@ export default function KasirPOSPage() {
                         setQuickQrisAmount(val);
                       }}
                       placeholder="0"
-                      className="w-full h-12 pl-2 pr-4 bg-transparent !border-0 !ring-0 !shadow-none text-2xl font-bold font-mono text-right text-[#0F172A] dark:text-zinc-100 tabular-nums focus:!outline-none"
+                      className="w-full h-12 pl-2 pr-4 bg-transparent !border-0 !ring-0 !shadow-none text-2xl font-bold font-mono text-right text-[#0F172A] dark:text-zinc-100 tabular-nums outline-none focus:!outline-none focus-visible:!outline-none focus-visible:!ring-0"
                     />
                   </div>
                 </div>
