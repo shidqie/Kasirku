@@ -104,7 +104,7 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
               className={`flex-1 min-h-0 flex flex-col overflow-x-hidden relative ${
                 pathname === "/kasir"
                   ? "overflow-y-auto px-4 sm:px-6 pt-4 pb-6"
-                  : pathname === "/owner/produk" || pathname === "/member"
+                  : pathname === "/owner/produk"
                   ? "overflow-hidden pb-16 lg:pb-0"
                   : "overflow-y-auto pb-24 lg:pb-6"
               }`}
@@ -118,7 +118,7 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
               >
                 {pathname === "/kasir" ? (
                   children
-                ) : pathname === "/owner/produk" || pathname === "/member" ? (
+                ) : pathname === "/owner/produk" ? (
                   <PageContainer className="flex-1 min-h-0 flex flex-col !py-4 !space-y-0">
                     {children}
                   </PageContainer>

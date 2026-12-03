@@ -2222,12 +2222,12 @@ function TabProduk() {
     <div className="flex-1 min-h-0 flex w-full flex-col overflow-hidden select-none">
       {/* Header & Filter Fixed at Top */}
       <div className="shrink-0">
-        <div className="pb-3 flex items-center justify-between gap-4">
+        <div className="pb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="min-w-0">
             <Heading level={2} size="display">Produk &amp; Harga</Heading>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0">
             {(canApproveProposal || canPropose) && (
               <button
                 type="button"
@@ -2563,7 +2563,7 @@ function TabProduk() {
         {/* Header Tabel Tetap */}
         <div
           style={{ scrollbarGutter: "stable" }}
-          className="shrink-0 overflow-y-auto border-t border-b border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417]"
+          className="produk-list-head shrink-0 overflow-y-auto border-t border-b border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417]"
         >
           <table className="w-full table-fixed text-sm text-left">
             <colgroup>
@@ -2596,7 +2596,7 @@ function TabProduk() {
           style={{ scrollbarGutter: "stable" }}
           className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-[#141417]"
         >
-          <table className="w-full table-fixed text-sm text-left">
+          <table className="produk-list w-full table-fixed text-sm text-left">
             <colgroup>
               <col className="w-[115px]" />
               <col className="w-[130px]" />
@@ -2650,16 +2650,16 @@ function TabProduk() {
                     return (
                       <tr
                         key={p.id}
-                        className={`hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors duration-150 ${
-                          isVariantChild ? "bg-[#F8FAFC]/60 dark:bg-zinc-900/40" : ""
-                        }`}
+                        className={`produk-list-row ${
+                          isVariantChild ? "produk-list-variant bg-[#F8FAFC]/60 dark:bg-zinc-900/40" : ""
+                        } hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors duration-150`}
                       >
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="produk-col-sku py-3.5 px-4 whitespace-nowrap">
                           <span className={`text-xs font-mono ${isVariantChild ? "text-[#94A3B8] pl-3" : "text-[#64748B]"} dark:text-zinc-400`}>
                             {displaySku}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="produk-col-bc py-3.5 px-4 whitespace-nowrap">
                           {displayBarcode ? (
                             <span className="text-xs font-mono text-[#475569] dark:text-zinc-300">
                               {displayBarcode}
@@ -2670,7 +2670,7 @@ function TabProduk() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td className="produk-col-nama py-3.5 px-4">
                           <div className={`flex flex-col gap-0.5 ${isVariantChild ? "pl-3" : ""}`}>
                             <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
                               {p.nama}
@@ -2687,13 +2687,13 @@ function TabProduk() {
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden md:table-cell">
+                        <td className="produk-col-kat py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden md:table-cell">
                           {p.kategori?.nama || p.group?.kategori?.nama || "-"}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden lg:table-cell whitespace-nowrap">
+                        <td className="produk-col-sat py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden lg:table-cell whitespace-nowrap">
                           {satuanEceran?.namaSatuan || p.satuanDasar || "Pcs"}
                         </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td className="produk-col-price py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
                             <span className={`text-body font-semibold tabular-nums ${
                               hargaEceran > 0 ? "text-slate-900 dark:text-zinc-100" : "text-[#b42318]"
@@ -2713,7 +2713,7 @@ function TabProduk() {
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td className="produk-col-stok py-3.5 px-4 text-right whitespace-nowrap">
                           <span className={`text-body font-semibold tabular-nums ${
                             isHabis
                               ? "text-[#b42318]"
@@ -2862,9 +2862,9 @@ function TabProduk() {
                             [entry.group.id]: !prev[entry.group.id],
                           }))
                         }
-                        className="hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
+                        className="produk-list-row produk-list-group hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
                       >
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="produk-col-sku py-3.5 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
@@ -2875,7 +2875,7 @@ function TabProduk() {
                                   [entry.group.id]: !prev[entry.group.id],
                                 }));
                               }}
-                              className="text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
+                              className="hidden xl:inline-flex text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
                               aria-expanded={isExpanded}
                               aria-label={isExpanded ? "Tutup varian" : "Buka varian"}
                             >
@@ -2890,7 +2890,7 @@ function TabProduk() {
                             </span>
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="produk-col-bc py-3.5 px-4 whitespace-nowrap">
                           {codes.length ? (
                             <span className="text-xs text-[#475569] dark:text-zinc-300">
                               {codes.length} barcode
@@ -2901,27 +2901,48 @@ function TabProduk() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4">
-                          <div className="flex flex-col gap-0.5 min-w-0">
-                            <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
-                              {entry.group.nama}
-                            </span>
-                            <div className="flex items-center gap-1.5 flex-wrap text-xs text-[#64748B] dark:text-zinc-400">
-                              <span>{entry.variantCount} varian</span>
-                              {noPriceCount > 0 && (
-                                <span className="text-[#955700] dark:text-amber-500 font-medium">
-                                  · Harga belum lengkap
-                                </span>
-                              )}
+                        <td className="produk-col-nama py-3.5 px-4">
+                          <div className="flex items-start gap-1.5 min-w-0">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setExpandedGroupIds((prev) => ({
+                                  ...prev,
+                                  [entry.group.id]: !prev[entry.group.id],
+                                }));
+                              }}
+                              className="xl:hidden -ml-1 mt-0.5 text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
+                              aria-expanded={isExpanded}
+                              aria-label={isExpanded ? "Tutup varian" : "Buka varian"}
+                            >
+                              <ChevronRight
+                                className={`w-4 h-4 transition-transform duration-150 ${
+                                  isExpanded ? "rotate-90" : ""
+                                }`}
+                              />
+                            </button>
+                            <div className="flex flex-col gap-0.5 min-w-0">
+                              <span className="font-semibold text-[#0F172A] dark:text-zinc-100 text-sm leading-tight">
+                                {entry.group.nama}
+                              </span>
+                              <div className="flex items-center gap-1.5 flex-wrap text-xs text-[#64748B] dark:text-zinc-400">
+                                <span>{entry.variantCount} varian</span>
+                                {noPriceCount > 0 && (
+                                  <span className="text-[#955700] dark:text-amber-500 font-medium">
+                                    · Harga belum lengkap
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden md:table-cell">
+                        <td className="produk-col-kat py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden md:table-cell">
                           {entry.group.kategori?.nama ||
                             entry.variants[0]?.kategori?.nama ||
                             "-"}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden lg:table-cell">
+                        <td className="produk-col-sat py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 hidden lg:table-cell">
                           {Array.from(
                             new Set(
                               entry.variants.flatMap((v) =>
@@ -2932,7 +2953,7 @@ function TabProduk() {
                             )
                           ).join(", ")}
                         </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td className="produk-col-price py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="flex flex-col items-end">
                             <span className="font-semibold text-slate-900 dark:text-zinc-100 text-body tabular-nums">
                               {formatNonZeroPriceRange(groupPrices)}
@@ -2944,7 +2965,7 @@ function TabProduk() {
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td className="produk-col-stok py-3.5 px-4 text-right whitespace-nowrap">
                           {outOfStockCount > 0 ? (
                             <span className="text-xs font-medium text-[#BE123C]">
                               {outOfStockCount} varian habis

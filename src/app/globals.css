@@ -826,3 +826,140 @@ thead.produk-header {
   .produk-col-cost { display: none; }
   .produk-variant .produk-col-nama > div { padding-left: 0; }
 }
+
+/* Daftar Produk & Harga layar < 1280px: tiap baris tabel menjadi kartu ringkas. */
+@media (max-width: 1279px) {
+  .produk-list-head {
+    display: none;
+  }
+
+  .produk-list {
+    display: block;
+    table-layout: auto;
+  }
+
+  .produk-list colgroup {
+    display: none;
+  }
+
+  .produk-list tbody {
+    display: block;
+  }
+
+  .produk-list tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+    grid-template-areas:
+      "name name act"
+      "sku bc act"
+      "price stok act";
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 3px;
+    min-height: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid #eef0f3;
+  }
+
+  .produk-list tr:last-child {
+    border-bottom: 0;
+  }
+
+  .dark .produk-list tr {
+    border-bottom-color: #27272a;
+  }
+
+  .produk-list td {
+    display: block;
+    min-width: 0;
+    padding: 0 !important;
+    border: 0;
+  }
+
+  .produk-list .produk-col-nama {
+    grid-area: name;
+    padding-bottom: 2px !important;
+  }
+
+  .produk-list .produk-col-sku {
+    grid-area: sku;
+    font-size: 12px;
+    line-height: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .produk-list .produk-col-sku > div {
+    min-width: 0;
+  }
+
+  .produk-list .produk-col-sku > div > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .produk-list .produk-col-bc {
+    grid-area: bc;
+    font-size: 12px;
+    line-height: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .produk-list tr {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 44px;
+    }
+  }
+
+  .produk-list .produk-col-price {
+    grid-area: price;
+    text-align: left;
+    padding-top: 4px !important;
+    white-space: normal;
+  }
+
+  .produk-list .produk-col-price > div {
+    align-items: flex-start;
+  }
+
+  .produk-list .produk-col-stok {
+    grid-area: stok;
+    text-align: right;
+    padding-top: 4px !important;
+    white-space: normal;
+  }
+
+  .produk-list .produk-col-stok::before {
+    content: none;
+  }
+
+  .produk-list .produk-col-act {
+    grid-area: act;
+    align-self: center;
+    justify-self: end;
+    text-align: center;
+  }
+
+  .produk-list .produk-col-kat,
+  .produk-list .produk-col-sat {
+    display: none;
+  }
+
+  .produk-list .produk-list-variant .produk-col-nama > div {
+    padding-left: 0;
+  }
+
+  .produk-list .produk-list-variant {
+    background: #fafafa;
+    box-shadow: inset 3px 0 0 #d9dce1;
+  }
+
+  .dark .produk-list .produk-list-variant {
+    background: rgba(24, 24, 27, 0.4);
+    box-shadow: inset 3px 0 0 #3f3f46;
+  }
+}
