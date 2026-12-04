@@ -84,10 +84,7 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
 
           {/* Main Content Area */}
           <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-white dark:bg-[#151C27]">
-            <Navbar
-              storeName={storeName}
-              onMenuToggle={() => setMobileMenuOpen((prev) => !prev)}
-            />
+            <Navbar storeName={storeName} />
             {!isOnline && (
               <div
                 role="status"
