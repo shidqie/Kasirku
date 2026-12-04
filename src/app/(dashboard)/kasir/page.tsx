@@ -1580,7 +1580,7 @@ export default function KasirPOSPage() {
       </div>
 
       {/* ═══ MOBILE FLOATING CART BAR ════════════════════════════ */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 p-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 shadow-lg">
+      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 p-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 shadow-lg">
         <div className="min-w-0">
           <p className="text-caption text-slate-500 dark:text-zinc-400">
             {cart.reduce((s, i) => s + Number(i.qty || 0), 0)} item di keranjang
