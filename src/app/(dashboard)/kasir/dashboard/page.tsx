@@ -81,7 +81,7 @@ export default function KasirDashboardPage() {
   ];
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+    <div className="space-y-6">
       <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
         {greeting}, {userName}
       </h1>
