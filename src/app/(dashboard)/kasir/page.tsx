@@ -34,7 +34,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { formatRupiah, formatDecimal, generateUUID } from "@/lib/formatters";
 import { isRefillProduct } from "@/lib/refill";
-import { Gift, Delete } from "lucide-react";
+import { Gift, Delete, ScanLine } from "lucide-react";
 import { evaluateCartPromos, formatPromoShortLabel, isPromoActiveNow, PromoRuleDTO } from "@/lib/promo";
 import { KasirGridSkeleton } from "@/components/shared/Skeleton";
 import {
@@ -1213,28 +1213,40 @@ export default function KasirPOSPage() {
         <div className="shrink-0 px-4 pt-4 pb-2 space-y-3">
           <div className="flex items-center gap-3">
             {/* Search */}
-            <div className="flex-1 relative">
-              <Search className="w-4 h-4 text-slate-400 dark:text-[#AAB7C8] absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="flex-1 relative flex items-center bg-slate-100/80 dark:bg-zinc-800/80 rounded-2xl px-3.5 h-11 focus-within:ring-2 focus-within:ring-slate-900/10 dark:focus-within:ring-white/15 transition-all">
+              <Search className="w-4 h-4 text-slate-400 dark:text-[#AAB7C8] shrink-0 mr-2.5 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari barang atau scan barcode (tekan /)"
-                className="w-full pl-6 pr-6 min-h-[44px] h-11 bg-transparent border-b border-slate-200 dark:border-[#344256] text-body font-medium text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus:border-[var(--primary)] transition-colors"
+                placeholder="Cari barang atau scan barcode"
+                className="w-full bg-transparent border-0 text-sm font-medium text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus-visible:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-0.5 cursor-pointer"
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-1 mr-1 cursor-pointer shrink-0"
                   title="Hapus pencarian"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsScannerOpen(true);
+                  playSound("click");
+                }}
+                className="text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 p-1 -mr-1 cursor-pointer shrink-0"
+                title="Scan barcode barang"
+                aria-label="Scan barcode barang"
+              >
+                <ScanLine className="w-4 h-4" />
+              </button>
             </div>
-            {/* Button Quick QRIS Dinamis */}
+            {/* Button Quick QRIS Dinamis (Desktop) */}
             <button
               type="button"
               onClick={() => {
@@ -1242,23 +1254,11 @@ export default function KasirPOSPage() {
                 setIsQuickQrisOpen(true);
                 playSound("click");
               }}
-              className="h-11 px-3 sm:px-3.5 rounded-[14px] text-caption font-semibold bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 shrink-0 transition-all hover:bg-slate-50 dark:hover:bg-zinc-700 active:scale-95 flex items-center gap-2 shadow-2xs cursor-pointer"
+              className="hidden md:flex h-11 px-3.5 rounded-[14px] text-caption font-semibold bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 shrink-0 transition-all hover:bg-slate-50 dark:hover:bg-zinc-700 active:scale-95 items-center gap-2 shadow-2xs cursor-pointer"
               title="Buat QRIS Dinamis Cepat"
             >
               <QrCode className="w-4 h-4 text-[#F0090F]" />
-              <span className="hidden sm:inline">Quick QRIS</span>
-            </button>
-            {/* Mobile Quick Scan Button */}
-            <button
-              onClick={() => {
-                setIsScannerOpen(true);
-                playSound("click");
-              }}
-              className="md:hidden h-11 w-11 rounded-[14px] bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 shrink-0 flex items-center justify-center active:scale-95"
-              title="Scan barcode barang"
-              aria-label="Scan barcode barang"
-            >
-              <Barcode className="w-4 h-4" />
+              <span>Quick QRIS</span>
             </button>
           </div>
 
