@@ -298,6 +298,7 @@ export function getDefaultLandingRoute(role: AppRole | string): string {
       return "/owner/dashboard";
     case "STAFF_KASIR":
     case "STAFF":
+      return "/kasir/dashboard";
     case "STAFF_GUDANG":
     default:
       return "/kasir";

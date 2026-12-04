@@ -89,6 +89,8 @@ export function Sidebar({ user, storeName, isOpen = false, onClose }: SidebarPro
     const utamaItems: NavItemConfig[] = [];
     if (isOwner || isKepala) {
       utamaItems.push({ label: "Dashboard", href: "/owner/dashboard", icon: LayoutDashboard });
+    } else if (isStaff) {
+      utamaItems.push({ label: "Dashboard", href: "/kasir/dashboard", icon: LayoutDashboard });
     }
 
     const penjualanItems: NavItemConfig[] = [
