@@ -1,46 +1,27 @@
 "use client";
 
-import { useEffect, useState, useRef, useMemo } from "react";
-import { Plus, Trash2, RefreshCw, Search } from "lucide-react";
-import { formatRupiah, formatDecimal, formatDateTime } from "@/lib/formatters";
-import { Pagination } from "@/components/shared/Pagination";
-import { Dropdown } from "@/components/shared/Dropdown";
-import { NumberInput } from "@/components/shared/NumberInput";
-import { TableSkeletonRows } from "@/components/shared/Skeleton";
-import { PopupAlert } from "@/components/shared/ToastProvider";
-import { DataTable, DataTableContainer, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Plus, Search, Trash2 } from "lucide-react";
+import { useToast } from "@/components/shared/ToastProvider";
+import { PageWrap, PageHead, SmTabs, SmEmpty, Select } from "@/components/ui/proto";
+import { formatDecimal, formatDateTime, formatRupiah } from "@/lib/formatters";
+
+interface SatuanProduk {
+  id: string;
+  namaSatuan: string;
+  faktorKeDasar: number;
+  hargaBeli: number;
+  isDefault?: boolean;
+  isDefaultBeli?: boolean;
+}
 
 interface ProductOption {
   id: string;
   nama: string;
   barcode?: string | null;
   satuanDasar: string;
-  satuanProduk: {
-    id: string;
-    namaSatuan: string;
-    faktorKeDasar: number;
-    hargaBeli: number;
-    isDefault?: boolean;
-    isDefaultBeli?: boolean;
-  }[];
-}
-
-const pickPurchaseSatuan = (list: ProductOption["satuanProduk"]) =>
-  list.find((s) => s.isDefaultBeli) ||
-  list.reduce<ProductOption["satuanProduk"][number] | undefined>(
-    (best, cur) =>
-      !best || Number(cur.faktorKeDasar) > Number(best.faktorKeDasar) ? cur : best,
-    undefined
-  ) ||
-  list[0];
-
-interface ItemRow {
-  produkId: string;
-  namaSatuan: string;
-  faktorKeDasar: number;
-  qty: number;
-  hargaBeliPerSatuan: number;
-  satuanDasar: string;
+  stokCache?: number | string;
+  satuanProduk: SatuanProduk[];
 }
 
 interface ReceiptHistoryItem {
@@ -48,80 +29,58 @@ interface ReceiptHistoryItem {
   nomor: string;
   tanggal: string;
   catatan: string | null;
-  user: { nama: string; username: string };
+  user?: { nama: string; username: string } | null;
   items: {
     id: string;
     namaSatuan: string;
     qty: string | number;
     qtyDasar: string | number;
-    hargaBeliPerSatuan: number;
-    subtotal: number;
+    hargaBeliPerSatuan?: number;
+    subtotal?: number;
     produk: { nama: string; satuanDasar: string };
   }[];
 }
 
+interface Row {
+  key: number;
+  produkId: string;
+  namaSatuan: string;
+  faktor: number;
+  qty: number;
+  harga: number;
+}
+
+const pickPurchaseSatuan = (list: SatuanProduk[]) =>
+  list.find((s) => s.isDefaultBeli) ||
+  list.reduce<SatuanProduk | undefined>(
+    (best, cur) =>
+      !best || Number(cur.faktorKeDasar) > Number(best.faktorKeDasar) ? cur : best,
+    undefined
+  ) ||
+  list[0];
+
 export default function BarangMasukPage() {
+  const toast = useToast();
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [receipts, setReceipts] = useState<ReceiptHistoryItem[]>([]);
+  const [showCost, setShowCost] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [tab, setTab] = useState<"form" | "riwayat">("form");
 
-  // Tabs & Pagination
-  const [activeTab, setActiveTab] = useState<"FORM" | "RIWAYAT">("FORM");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [submitting, setSubmitting] = useState(false);
-
-  // Form State
+  const [rows, setRows] = useState<Row[]>([]);
   const [catatan, setCatatan] = useState("");
-  const [items, setItems] = useState<ItemRow[]>([]);
-  const [quickSearch, setQuickSearch] = useState("");
-  const [isQuickDropdownOpen, setIsQuickDropdownOpen] = useState(false);
-  const quickSearchRef = useRef<HTMLDivElement>(null);
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onClickOutside = (e: MouseEvent) => {
-      if (quickSearchRef.current && !quickSearchRef.current.contains(e.target as Node)) {
-        setIsQuickDropdownOpen(false);
-      }
+    const onClick = (e: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
   }, []);
-
-  const quickFilteredProducts = useMemo(() => {
-    const q = quickSearch.trim().toLowerCase();
-    if (!q) return products.slice(0, 8);
-    return products
-      .filter(
-        (p) =>
-          p.nama.toLowerCase().includes(q) ||
-          (p.barcode && p.barcode.toLowerCase().includes(q))
-      )
-      .slice(0, 10);
-  }, [products, quickSearch]);
-
-  const handleSelectQuickProduct = (p: ProductOption) => {
-    const s = pickPurchaseSatuan(p.satuanProduk) || {
-      namaSatuan: p.satuanDasar,
-      faktorKeDasar: 1,
-      hargaBeli: 0,
-    };
-    setItems((prev) => [
-      ...prev,
-      {
-        produkId: p.id,
-        namaSatuan: s.namaSatuan,
-        faktorKeDasar: Number(s.faktorKeDasar),
-        hargaBeliPerSatuan: s.hargaBeli,
-        satuanDasar: p.satuanDasar,
-        qty: 1,
-      },
-    ]);
-    setQuickSearch("");
-    setIsQuickDropdownOpen(false);
-  };
 
   const fetchData = async () => {
     try {
@@ -132,528 +91,392 @@ export default function BarangMasukPage() {
       ]);
       const pData = await pRes.json();
       const rData = await rRes.json();
-
-      if (pRes.ok) {
-        setProducts(pData.products || []);
-        if (typeof pData.meta?.showCost === "boolean") {
-          setShowCost(pData.meta.showCost);
-        }
-      }
-      if (rRes.ok) {
-        setReceipts(rData.receipts || []);
-        if (typeof rData.meta?.showCost === "boolean") {
-          setShowCost(rData.meta.showCost);
-        }
-      }
-    } catch (err: any) {
-      setError(err.message);
+      if (pRes.ok) setProducts(pData.products || []);
+      if (rRes.ok) setReceipts(rData.receipts || []);
+      if (typeof pData.meta?.showCost === "boolean") setShowCost(pData.meta.showCost);
+      else if (typeof rData.meta?.showCost === "boolean") setShowCost(rData.meta.showCost);
+    } catch {
+      toast.error("Gagal memuat data barang masuk.");
     } finally {
       setLoading(false);
     }
   };
 
-  const [showCost, setShowCost] = useState(false);
-
   useEffect(() => {
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleAddItemRow = () => {
-    if (products.length === 0) return;
-    const firstP = products[0];
-    const firstS = pickPurchaseSatuan(firstP.satuanProduk) || {
-      namaSatuan: firstP.satuanDasar,
-      faktorKeDasar: 1,
-      hargaBeli: 0,
-    };
+  const byId = (id: string) => products.find((p) => p.id === id);
 
-    setItems([
-      ...items,
-      {
-        produkId: firstP.id,
-        namaSatuan: firstS.namaSatuan,
-        faktorKeDasar: Number(firstS.faktorKeDasar),
-        hargaBeliPerSatuan: firstS.hargaBeli,
-        satuanDasar: firstP.satuanDasar,
-        qty: 1,
-      },
-    ]);
-  };
+  const hits = useMemo(() => {
+    const k = q.trim().toLowerCase();
+    if (!k) return [];
+    return products
+      .filter((p) => `${p.nama} ${p.barcode || ""}`.toLowerCase().includes(k))
+      .slice(0, 6);
+  }, [q, products]);
 
-  const handleProductChange = (index: number, newProductId: string) => {
-    const p = products.find((x) => x.id === newProductId);
-    if (!p) return;
-    const s = pickPurchaseSatuan(p.satuanProduk) || {
-      namaSatuan: p.satuanDasar,
-      faktorKeDasar: 1,
-      hargaBeli: 0,
-    };
-
-    const updated = [...items];
-    updated[index] = {
-      produkId: p.id,
-      namaSatuan: s.namaSatuan,
-      faktorKeDasar: Number(s.faktorKeDasar),
-      hargaBeliPerSatuan: s.hargaBeli,
-      satuanDasar: p.satuanDasar,
-      qty: 1,
-    };
-    setItems(updated);
-  };
-
-  const handleSatuanChange = (index: number, namaSatuan: string) => {
-    const row = items[index];
-    const p = products.find((x) => x.id === row.produkId);
-    if (!p) return;
-    const s = p.satuanProduk.find((x) => x.namaSatuan === namaSatuan);
-    if (!s) return;
-
-    const updated = [...items];
-    updated[index] = {
-      ...row,
-      namaSatuan: s.namaSatuan,
-      faktorKeDasar: Number(s.faktorKeDasar),
-      hargaBeliPerSatuan: s.hargaBeli,
-    };
-    setItems(updated);
-  };
-
-  const handleRemoveItem = (index: number) => {
-    setItems(items.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (items.length === 0) {
-      setError("Silakan tambahkan minimal 1 item barang masuk.");
+  const addProduct = (id: string) => {
+    if (!id) {
+      setRows((prev) => [
+        ...prev,
+        { key: Date.now() + Math.random(), produkId: "", namaSatuan: "", faktor: 1, qty: 1, harga: 0 },
+      ]);
       return;
     }
+    const existing = rows.find((r) => r.produkId === id);
+    if (existing) {
+      setRows((prev) =>
+        prev.map((r) => (r.produkId === id ? { ...r, qty: r.qty + 1 } : r))
+      );
+    } else {
+      const p = byId(id);
+      if (!p) return;
+      const s = pickPurchaseSatuan(p.satuanProduk);
+      setRows((prev) => [
+        ...prev,
+        {
+          key: Date.now() + Math.random(),
+          produkId: p.id,
+          namaSatuan: s?.namaSatuan || p.satuanDasar,
+          faktor: Number(s?.faktorKeDasar) || 1,
+          qty: 1,
+          harga: Number(s?.hargaBeli) || 0,
+        },
+      ]);
+    }
+    setQ("");
+    setOpen(false);
+  };
 
+  const setRowProduct = (key: number, id: string) => {
+    const p = byId(id);
+    if (!p) return;
+    const s = pickPurchaseSatuan(p.satuanProduk);
+    setRows((prev) =>
+      prev.map((r) =>
+        r.key === key
+          ? {
+              ...r,
+              produkId: p.id,
+              namaSatuan: s?.namaSatuan || p.satuanDasar,
+              faktor: Number(s?.faktorKeDasar) || 1,
+              harga: Number(s?.hargaBeli) || 0,
+            }
+          : r
+      )
+    );
+  };
+
+  const setRowUnit = (key: number, namaSatuan: string) => {
+    setRows((prev) =>
+      prev.map((r) => {
+        if (r.key !== key) return r;
+        const p = byId(r.produkId);
+        const s = p?.satuanProduk.find((x) => x.namaSatuan === namaSatuan);
+        return s
+          ? { ...r, namaSatuan: s.namaSatuan, faktor: Number(s.faktorKeDasar) || 1, harga: Number(s.hargaBeli) || 0 }
+          : r;
+      })
+    );
+  };
+
+  const valid = rows.filter((r) => r.produkId && r.qty > 0);
+  const grandTotal = valid.reduce((sum, r) => sum + r.qty * r.harga, 0);
+
+  const save = async () => {
+    if (!valid.length || submitting) return;
     setSubmitting(true);
-    setError(null);
-    setSuccess(null);
-
     try {
       const res = await fetch("/api/stock/receipts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           catatan: catatan.trim() || null,
-          items: items.map((i) => ({
-            produkId: i.produkId,
-            namaSatuan: i.namaSatuan,
-            faktorKeDasar: i.faktorKeDasar,
-            qty: i.qty,
-            hargaBeliPerSatuan: showCost ? i.hargaBeliPerSatuan : 0,
+          items: valid.map((r) => ({
+            produkId: r.produkId,
+            namaSatuan: r.namaSatuan,
+            faktorKeDasar: r.faktor,
+            qty: r.qty,
+            hargaBeliPerSatuan: showCost ? r.harga : 0,
           })),
         }),
       });
-
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal mencatat barang masuk");
-
-      setSuccess(`Barang masuk no. ${data.result.bm.nomor} berhasil dicatat.`);
-      setItems([]);
+      toast.success(`${valid.length} barang masuk dicatat, stok bertambah.`);
+      setRows([]);
       setCatatan("");
       fetchData();
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err?.message || "Gagal mencatat barang masuk");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const grandTotal = items.reduce(
-    (sum, item) => sum + item.qty * item.hargaBeliPerSatuan,
-    0
-  );
-
   return (
-    <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
-      {/* Header & Tabs Fixed at Top */}
+    <PageWrap width="6xl">
       <div className="shrink-0">
-        <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-              Penerimaan Barang Masuk
-            </h2>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-              Catat stok barang yang baru tiba dari belanja/suplier. Sistem akan mengonversi otomatis ke satuan dasar dan menambah stok ledger.
-            </p>
-          </div>
-          {activeTab === "RIWAYAT" && (
-            <button
-              type="button"
-              onClick={fetchData}
-              title="Muat ulang"
-              aria-label="Muat ulang"
-              className="h-8 w-8 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-600" : ""}`} />
-            </button>
-          )}
-        </div>
-
-        {/* Tabs Garis Bawah */}
-        <div className="pt-4 flex items-center gap-6 border-b border-slate-200 dark:border-zinc-800 text-caption">
-          <button
-            type="button"
-            onClick={() => setActiveTab("FORM")}
-            className={`pb-3 border-b-2 transition-colors cursor-pointer ${
-              activeTab === "FORM"
-                ? "border-slate-900 text-slate-900 dark:border-white dark:text-white font-semibold"
-                : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
-            }`}
-          >
-            Form barang masuk
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("RIWAYAT")}
-            className={`pb-3 border-b-2 transition-colors cursor-pointer ${
-              activeTab === "RIWAYAT"
-                ? "border-slate-900 text-slate-900 dark:border-white dark:text-white font-semibold"
-                : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
-            }`}
-          >
-            Riwayat barang masuk ({receipts.length})
-          </button>
-        </div>
-
-        <PopupAlert type="error" message={error} onClear={() => setError(null)} />
-        <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
+        <PageHead
+          title="Penerimaan Barang Masuk"
+          sub="Catat stok barang yang baru tiba dari belanja/suplier. Sistem akan mengonversi otomatis ke satuan dasar dan menambah stok ledger."
+        />
       </div>
 
-      {/* Tab 1: Form Input Barang Masuk (Gaya Minimalis seperti Input Bon) */}
-      {activeTab === "FORM" && (
-        <div className="flex-1 min-h-0 overflow-y-auto pt-5 pb-8">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Quick Search Produk dari Data Master */}
-            <div ref={quickSearchRef} className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Cari produk dari data master (nama atau barcode)..."
-                value={quickSearch}
-                onFocus={() => setIsQuickDropdownOpen(true)}
-                onChange={(e) => {
-                  setQuickSearch(e.target.value);
-                  setIsQuickDropdownOpen(true);
-                }}
-                className="w-full pl-10 pr-4 h-11 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
-              />
+      <SmTabs
+        tabs={[
+          ["form", "Form barang masuk"],
+          ["riwayat", `Riwayat barang masuk (${receipts.length})`],
+        ]}
+        value={tab}
+        onChange={(v) => setTab(v as typeof tab)}
+      />
 
-              {isQuickDropdownOpen && quickFilteredProducts.length > 0 && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
-                  {quickFilteredProducts.map((p) => {
-                    const defaultSat = pickPurchaseSatuan(p.satuanProduk);
-                    return (
+      <div
+        data-scroll
+        className="min-h-0 flex-1 overflow-y-auto pb-24 pt-5 lg:pb-6"
+      >
+        {tab === "form" ? (
+          <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-10 lg:gap-y-6">
+            <div ref={boxRef} className="relative lg:col-start-1 lg:row-start-1">
+              <label className="flex h-11 items-center gap-2 rounded-xl bg-slate-50 px-3.5 focus-within:bg-white focus-within:ring-1 focus-within:ring-slate-300">
+                <Search className="h-4 w-4 shrink-0 text-slate-400" />
+                <input
+                  value={q}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    setOpen(true);
+                  }}
+                  onFocus={() => setOpen(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && hits[0]) {
+                      e.preventDefault();
+                      addProduct(hits[0].id);
+                    }
+                  }}
+                  placeholder="Cari produk (nama atau barcode)"
+                  aria-label="Cari produk"
+                  className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+                />
+              </label>
+
+              {!!q.trim() && open && (
+                <ul className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-64 overflow-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+                  {hits.map((p) => (
+                    <li key={p.id}>
                       <button
-                        key={p.id}
                         type="button"
-                        onClick={() => handleSelectQuickProduct(p)}
-                        className="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center justify-between gap-3 text-caption transition-colors cursor-pointer"
+                        onClick={() => addProduct(p.id)}
+                        className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-slate-100"
                       >
-                        <div>
-                          <span className="font-semibold text-slate-900 dark:text-zinc-100 block">
-                            {p.nama}
-                          </span>
-                          <span className="text-caption text-slate-400">
-                            Satuan dasar: {p.satuanDasar}
-                            {p.barcode ? ` · ${p.barcode}` : ""}
-                          </span>
-                        </div>
-                        <span className="font-semibold text-slate-700 dark:text-zinc-300 tabular-nums shrink-0">
-                          {showCost
-                            ? defaultSat
-                              ? formatRupiah(defaultSat.hargaBeli)
-                              : "-"
-                            : defaultSat?.namaSatuan || p.satuanDasar}
+                        <span className="min-w-0 truncate">{p.nama}</span>
+                        <span className="shrink-0 text-xs text-slate-400">
+                          Stok {formatDecimal(p.stokCache ?? 0)} {p.satuanDasar}
                         </span>
                       </button>
-                    );
-                  })}
-                </div>
+                    </li>
+                  ))}
+                  {!hits.length && (
+                    <li className="px-3 py-3 text-sm text-slate-400">Produk tidak ditemukan</li>
+                  )}
+                </ul>
               )}
             </div>
 
-            {/* Catatan (Opsional) */}
-            <div>
-              <label className="text-caption font-medium text-slate-600 dark:text-zinc-400 block mb-1.5">
-                Catatan Penerimaan / No. Faktur Suplier (Opsional)
-              </label>
+            <label className="block lg:col-start-2 lg:row-start-1">
+              <span className="sr-only">Catatan penerimaan</span>
               <input
-                type="text"
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
-                placeholder="Contoh: Belanja Pasar Induk Toko Jaya"
-                className="w-full px-3.5 h-11 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
+                placeholder="Catatan / No. faktur (opsional)"
+                className="h-11 w-full rounded-xl bg-slate-50 px-3.5 text-sm outline-none placeholder:text-slate-400 focus:bg-white focus:ring-1 focus:ring-slate-300"
               />
-            </div>
+            </label>
 
-            {/* Tabel Daftar Barang Masuk (Gaya Input Bon) */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-caption">
-                <span className="font-bold text-slate-900 dark:text-zinc-100">
-                  Daftar Barang ({items.length})
-                </span>
-                <span className="text-caption text-slate-400">
-                  {showCost
-                    ? "Tekan Enter di kolom harga untuk tambah baris"
-                    : "Isi qty dan satuan barang yang diterima"}
-                </span>
+            <div className="lg:col-start-1 lg:row-start-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-sm font-semibold">Daftar barang ({rows.length})</h2>
+                <p className="hidden text-xs text-slate-400 sm:block">
+                  Isi qty dan satuan yang diterima
+                </p>
               </div>
 
-              <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-caption text-slate-600 dark:text-zinc-300">
-                    <thead className="border-b border-slate-100 dark:border-zinc-800 text-caption font-medium text-slate-400">
-                      <tr>
-                        <th className="py-2.5 px-3.5 min-w-[200px]">Barang</th>
-                        <th className="py-2.5 px-2 w-24">Qty</th>
-                        <th className="py-2.5 px-2 w-32">Satuan</th>
-                        {showCost && (
-                          <>
-                            <th className="py-2.5 px-2 w-36 text-right">Harga Beli</th>
-                            <th className="py-2.5 px-3.5 w-32 text-right">Subtotal</th>
-                          </>
-                        )}
-                        <th className="py-2.5 pr-3 w-10" />
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                      {items.length === 0 ? (
-                        <tr>
-                          <td colSpan={showCost ? 6 : 4} className="text-center py-8 text-slate-400 text-caption">
-                            Cari produk di atas atau klik &ldquo;+ Tambah Baris&rdquo; di bawah untuk mulai mencatat.
-                          </td>
-                        </tr>
-                      ) : (
-                        items.map((row, idx) => {
-                          const p = products.find((x) => x.id === row.produkId);
-                          const konversiTotal = row.qty * row.faktorKeDasar;
-                          const subtotal = row.qty * row.hargaBeliPerSatuan;
-
-                          return (
-                            <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/40">
-                              <td className="py-2.5 px-3.5">
-                                <Dropdown
-                                  variant="underline"
-                                  searchable
-                                  className="w-full"
-                                  ariaLabel="Pilih produk barang masuk"
-                                  value={row.produkId}
-                                  onChange={(val) => handleProductChange(idx, val)}
-                                  searchPlaceholder="Cari barang..."
-                                  options={products.map((prod) => ({
-                                    value: prod.id,
-                                    label: prod.nama,
-                                  }))}
-                                />
-                                <span className="text-micro text-emerald-600 font-medium block mt-0.5 tabular-nums">
-                                  +{formatDecimal(konversiTotal)} {row.satuanDasar}
-                                </span>
-                              </td>
-                              <td className="py-2.5 px-2">
-                                <NumberInput
-                                  min={0.001}
-                                  emptyFallback={1}
-                                  required
-                                  value={row.qty}
-                                  onChange={(val) => {
-                                    const updated = [...items];
-                                    updated[idx].qty = val;
-                                    setItems(updated);
-                                  }}
-                                  className="w-20 bg-transparent text-caption font-bold text-slate-900 dark:text-zinc-100 focus:outline-none tabular-nums"
-                                />
-                              </td>
-                              <td className="py-2.5 px-2">
-                                <Dropdown
-                                  variant="underline"
-                                  searchable={false}
-                                  className="w-full"
-                                  ariaLabel="Pilih satuan barang masuk"
-                                  value={row.namaSatuan}
-                                  onChange={(val) => handleSatuanChange(idx, val)}
-                                  options={(p?.satuanProduk || []).map((sat) => ({
-                                    value: sat.namaSatuan,
-                                    label: sat.namaSatuan,
-                                  }))}
-                                />
-                              </td>
-                              {showCost && (
-                                <>
-                                  <td className="py-2.5 px-2">
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      <span className="text-caption text-slate-400">Rp</span>
-                                      <input
-                                        type="text"
-                                        inputMode="numeric"
-                                        required
-                                        placeholder="0"
-                                        value={
-                                          row.hargaBeliPerSatuan
-                                            ? row.hargaBeliPerSatuan.toLocaleString("id-ID")
-                                            : ""
-                                        }
-                                        onChange={(e) => {
-                                          const digits = e.target.value.replace(/\D/g, "");
-                                          const updated = [...items];
-                                          updated[idx].hargaBeliPerSatuan = digits
-                                            ? parseInt(digits, 10)
-                                            : 0;
-                                          setItems(updated);
-                                        }}
-                                        onKeyDown={(e) => {
-                                          if (e.key === "Enter") {
-                                            e.preventDefault();
-                                            handleAddItemRow();
-                                          }
-                                        }}
-                                        className="w-24 bg-transparent text-caption font-semibold text-right text-slate-900 dark:text-zinc-100 focus:outline-none tabular-nums"
-                                      />
-                                    </div>
-                                  </td>
-                                  <td className="py-2.5 px-3.5 text-right font-bold text-slate-900 dark:text-zinc-100 tabular-nums whitespace-nowrap">
-                                    {formatRupiah(subtotal)}
-                                  </td>
-                                </>
-                              )}
-                              <td className="py-2.5 pr-3 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemoveItem(idx)}
-                                  className="p-1 text-slate-400 hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
-                                  title="Hapus baris"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="border-t border-slate-100 dark:border-zinc-800 px-3.5 py-2.5">
-                  <button
-                    type="button"
-                    onClick={handleAddItemRow}
-                    className="inline-flex items-center gap-1.5 text-caption font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Tambah Baris</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {items.length > 0 && (
-              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                {showCost ? (
-                  <div>
-                    <span className="text-caption text-slate-500 dark:text-zinc-400">
-                      Total Nilai Belanja Masuk:{" "}
-                    </span>
-                    <span className="text-title font-bold text-slate-900 dark:text-zinc-100 tabular-nums ml-1">
-                      {formatRupiah(grandTotal)}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="text-caption text-slate-500 dark:text-zinc-400">
-                    Total item diterima: <strong className="text-slate-900 dark:text-zinc-100">{items.length} baris</strong>
+              <div className="mt-2">
+                {!!rows.length && (
+                  <div className="hidden grid-cols-[minmax(0,1fr)_6rem_9rem_2rem] gap-3 border-b border-slate-100 pb-2 text-xs text-slate-400 sm:grid">
+                    <span>Barang</span>
+                    <span>Qty</span>
+                    <span>Satuan</span>
+                    <span />
                   </div>
                 )}
 
+                {!rows.length && (
+                  <p className="py-10 text-center text-sm text-slate-400">
+                    Belum ada barang. Cari produk di atas atau tambah baris.
+                  </p>
+                )}
+
+                {rows.map((r) => {
+                  const p = byId(r.produkId);
+                  const m = r.faktor;
+                  return (
+                    <div key={r.key} className="border-b border-slate-100 py-3">
+                      <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_2rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_6rem_9rem_2rem] sm:gap-3">
+                        {p ? (
+                          <div className="col-span-3 min-w-0 sm:col-span-1">
+                            <p className="min-w-0 truncate text-sm font-medium">{p.nama}</p>
+                            {showCost && (
+                              <div className="mt-1 flex items-center gap-1 text-xs text-slate-400">
+                                <span>Rp</span>
+                                <input
+                                  type="text"
+                                  inputMode="numeric"
+                                  value={r.harga ? r.harga.toLocaleString("id-ID") : ""}
+                                  onChange={(e) => {
+                                    const digits = e.target.value.replace(/\D/g, "");
+                                    const val = digits ? parseInt(digits, 10) : 0;
+                                    setRows((prev) =>
+                                      prev.map((x) => (x.key === r.key ? { ...x, harga: val } : x))
+                                    );
+                                  }}
+                                  placeholder="0"
+                                  aria-label="Harga beli per satuan"
+                                  className="w-24 border-0 border-b border-slate-200 bg-transparent text-right text-xs outline-none focus:border-slate-900"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="col-span-3 min-w-0 sm:col-span-1">
+                            <Select
+                              value={r.produkId}
+                              onChange={(v) => setRowProduct(r.key, v)}
+                              ariaLabel="Pilih barang"
+                              placeholder="Pilih barang"
+                              options={products.map((x) => ({ value: x.id, label: x.nama }))}
+                            />
+                          </div>
+                        )}
+
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          value={r.qty}
+                          onChange={(e) => {
+                            const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+                            setRows((prev) =>
+                              prev.map((x) => (x.key === r.key ? { ...x, qty: val } : x))
+                            );
+                          }}
+                          aria-label="Qty"
+                          className="h-10 w-full rounded-lg bg-slate-50 text-center text-sm outline-none focus:bg-white focus:ring-1 focus:ring-slate-300 sm:h-9"
+                        />
+
+                        <Select
+                          value={r.namaSatuan}
+                          onChange={(v) => setRowUnit(r.key, v)}
+                          disabled={!p}
+                          ariaLabel="Satuan"
+                          className="min-w-0"
+                          options={p ? p.satuanProduk.map((u) => u.namaSatuan) : []}
+                        />
+
+                        <button
+                          type="button"
+                          aria-label="Hapus baris"
+                          onClick={() => setRows((prev) => prev.filter((x) => x.key !== r.key))}
+                          className="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-red-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      {p && m > 1 && (
+                        <p className="mt-1.5 text-xs text-slate-400">
+                          = {r.qty * m} {p.satuanDasar} ditambahkan ke stok
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+
                 <button
-                  type="submit"
-                  disabled={submitting}
-                  className="h-10 px-6 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  type="button"
+                  onClick={() => addProduct("")}
+                  className="flex h-11 w-full items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
                 >
-                  {submitting ? "Menyimpan ke Stok..." : "Konfirmasi & simpan stok masuk"}
+                  <Plus className="h-4 w-4" />
+                  Tambah baris
                 </button>
               </div>
-            )}
-          </form>
-        </div>
-      )}
-
-      {/* Tab 2: Tabel Riwayat Penerimaan Sebelumnya (Flat Minimalist, Scrollable Internal) */}
-      {activeTab === "RIWAYAT" && (
-        <>
-          <DataTableContainer>
-            <DataTable>
-                <DataTableHeader>
-              <tr>
-                <DataTableHead>No. Dokumen</DataTableHead>
-                <DataTableHead>Waktu</DataTableHead>
-                <DataTableHead>Diterima oleh</DataTableHead>
-                <DataTableHead>Rincian barang</DataTableHead>
-                {showCost && <DataTableHead align="right">Total nilai</DataTableHead>}
-              </tr>
-            </DataTableHeader>
-            <DataTableBody>
-              {loading ? (
-                <TableSkeletonRows rows={5} cols={showCost ? 5 : 4} />
-              ) : receipts.length === 0 ? (
-                <DataTableEmpty colSpan={showCost ? 5 : 4} className="py-8">
-                  Belum ada riwayat penerimaan barang masuk.
-                </DataTableEmpty>
-              ) : (
-                receipts
-                  .slice((currentPage - 1) * pageSize, currentPage * pageSize)
-                  .map((r) => {
-                  const totalNilai = r.items.reduce((s, it) => s + (it.subtotal ?? 0), 0);
-                  return (
-                    <tr key={r.id} className="hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150">
-                      <td className="py-3.5 px-4 font-sans font-bold text-[#F0090F]">{r.nomor}</td>
-                      <td className="py-3.5 px-4 text-caption text-slate-500">
-                        {formatDateTime(r.tanggal)}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-slate-800">{r.user.nama}</span>
-                        <span className="text-caption text-slate-400 block font-sans">@{r.user.username}</span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="space-y-1 text-caption">
-                          {r.items.map((it) => (
-                            <div key={it.id} className="flex items-center gap-1.5">
-                              <span className="font-semibold text-slate-800">{it.produk.nama}:</span>
-                              <span className="font-sans text-slate-600">
-                                {formatDecimal(it.qty)} {it.namaSatuan} (+{formatDecimal(it.qtyDasar)} {it.produk.satuanDasar})
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </td>
-                      {showCost && (
-                        <td className="py-3.5 px-4 text-right font-sans font-bold text-slate-800">
-                          {formatRupiah(totalNilai)}
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })
-              )}
-            </DataTableBody>
-              </DataTable>
-          </DataTableContainer>
-          {receipts.length > 0 && (
-            <div className="shrink-0">
-              <Pagination
-                currentPage={currentPage}
-                totalItems={receipts.length}
-                pageSize={pageSize}
-                onPageChange={setCurrentPage}
-                onPageSizeChange={setPageSize}
-              />
             </div>
-          )}
-        </>
-      )}
-    </div>
+
+            <div className="lg:col-start-2 lg:row-start-2">
+              {showCost && valid.length > 0 && (
+                <div className="mb-2 flex items-baseline justify-between text-sm">
+                  <span className="text-slate-500">Total belanja</span>
+                  <span className="font-semibold">{formatRupiah(grandTotal)}</span>
+                </div>
+              )}
+              <button
+                type="button"
+                disabled={!valid.length || submitting}
+                onClick={save}
+                className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-slate-900 text-sm font-medium text-white transition-colors hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
+              >
+                {submitting ? "Menyimpan…" : "Simpan penerimaan"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {loading ? (
+              <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-400">
+                Memuat riwayat…
+              </p>
+            ) : (
+              <ul>
+                {receipts.map((r) => (
+                  <li key={r.id} className="border-t border-slate-100 py-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium">{r.catatan || "Tanpa catatan"}</p>
+                        <p className="mt-0.5 truncate text-xs text-slate-400">
+                          {r.nomor}
+                          {r.user?.nama ? ` · ${r.user.nama}` : ""}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-xs text-slate-400">
+                        {formatDateTime(r.tanggal)}
+                      </span>
+                    </div>
+                    <ul className="mt-2 space-y-1">
+                      {r.items.map((x) => (
+                        <li
+                          key={x.id}
+                          className="flex items-center justify-between gap-3 text-sm"
+                        >
+                          <span className="min-w-0 truncate">{x.produk.nama}</span>
+                          <span className="shrink-0 text-slate-500">
+                            {formatDecimal(x.qty)} {x.namaSatuan}
+                            {Number(x.qtyDasar) !== Number(x.qty)
+                              ? ` (+${formatDecimal(x.qtyDasar)} ${x.produk.satuanDasar})`
+                              : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!loading && !receipts.length && <SmEmpty>Belum ada riwayat barang masuk.</SmEmpty>}
+          </>
+        )}
+      </div>
+    </PageWrap>
   );
 }

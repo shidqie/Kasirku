@@ -1,12 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Pencil, Trash2, RefreshCw, X } from "lucide-react";
-import { Pagination } from "@/components/shared/Pagination";
-import { TableSkeletonRows } from "@/components/shared/Skeleton";
-import { DataTable, DataTableContainer, DataTableHeader, DataTableHead, DataTableBody, DataTableRow, DataTableCell, DataTableEmpty } from "@/components/shared/DataTable";
-import { PopupAlert } from "@/components/shared/ToastProvider";
-import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { useEffect, useMemo, useState } from "react";
+import { RefreshCw } from "lucide-react";
+import { useToast } from "@/components/shared/ToastProvider";
+import { PageHead, FormSheet, UF, SmEmpty } from "@/components/ui/proto";
 
 interface CategoryItem {
   id: string;
@@ -14,20 +11,15 @@ interface CategoryItem {
   _count?: { produk: number };
 }
 
+const GK =
+  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_8rem]";
+
 export default function CategoriesPage() {
+  const toast = useToast();
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
-
-  // Modal State
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<CategoryItem | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [namaInput, setNamaInput] = useState("");
+  const [editing, setEditing] = useState<{ id: string; nama: string } | null>(null);
+  const [deleting, setDeleting] = useState<CategoryItem | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const fetchCategories = async () => {
@@ -36,9 +28,9 @@ export default function CategoriesPage() {
       const res = await fetch("/api/categories");
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal memuat kategori");
-      setCategories(data.categories);
+      setCategories(data.categories || []);
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -46,267 +38,173 @@ export default function CategoriesPage() {
 
   useEffect(() => {
     fetchCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const openCreateModal = () => {
-    setEditingCategory(null);
-    setNamaInput("");
-    setError(null);
-    setIsModalOpen(true);
-  };
+  const duplicate = useMemo(() => {
+    if (!editing) return false;
+    const nama = editing.nama.trim().toLowerCase();
+    return categories.some((c) => c.id !== editing.id && c.nama.toLowerCase() === nama);
+  }, [editing, categories]);
 
-  const openEditModal = (cat: CategoryItem) => {
-    setEditingCategory(cat);
-    setNamaInput(cat.nama);
-    setError(null);
-    setIsModalOpen(true);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async () => {
+    if (!editing) return;
+    const nama = editing.nama.trim();
+    if (!nama || duplicate) return;
     setSubmitting(true);
-    setError(null);
-    setSuccess(null);
-
     try {
-      const url = editingCategory ? `/api/categories/${editingCategory.id}` : "/api/categories";
-      const method = editingCategory ? "PATCH" : "POST";
-
+      const url = editing.id ? `/api/categories/${editing.id}` : "/api/categories";
+      const method = editing.id ? "PATCH" : "POST";
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nama: namaInput }),
+        body: JSON.stringify({ nama }),
       });
-
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan kategori");
-
-      setSuccess(
-        editingCategory
-          ? `Kategori berhasil diubah menjadi "${namaInput}"`
-          : `Kategori "${namaInput}" berhasil ditambahkan`
-      );
-      setIsModalOpen(false);
+      toast.success(editing.id ? "Kategori diperbarui." : `Kategori ${nama} ditambahkan.`);
+      setEditing(null);
       fetchCategories();
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleDelete = (cat: CategoryItem) => {
-    setDeleteTarget(cat);
-  };
-
   const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    setError(null);
-    setSuccess(null);
+    if (!deleting) return;
+    setSubmitting(true);
     try {
-      const res = await fetch(`/api/categories/${deleteTarget.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/categories/${deleting.id}`, { method: "DELETE" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menghapus kategori");
-
-      setSuccess(`Kategori "${deleteTarget.nama}" berhasil dihapus`);
-      setDeleteTarget(null);
+      toast.success(`${deleting.nama} dihapus.`);
+      setDeleting(null);
       fetchCategories();
     } catch (err: any) {
-      setError(err.message);
-      setDeleteTarget(null);
+      toast.error(err.message);
     } finally {
-      setDeleting(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
-      {/* Header Fixed */}
-      <div className="shrink-0">
-        <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-              Master Kategori Produk
-            </h2>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-              Kelompokkan sembako (Beras, Minyak, Gula, Telur, Mie, dll.) untuk memudahkan pencarian di kasir.
-            </p>
-          </div>
+    <section className="mx-auto flex h-full min-h-0 w-full max-w-4xl flex-col overflow-hidden bg-white p-4 text-slate-900 sm:p-6">
+      <PageHead
+        title="Kategori Produk"
+        sub="Kelompokkan produk untuk memudahkan pencarian di kasir."
+      >
+        <button
+          type="button"
+          onClick={() => setEditing({ id: "", nama: "" })}
+          className="h-10 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-700 sm:h-9"
+        >
+          + Tambah
+        </button>
+      </PageHead>
 
-          <button
-            onClick={openCreateModal}
-            className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all text-caption shrink-0 self-start sm:self-auto cursor-pointer"
-          >
-            Tambah kategori
-          </button>
-        </div>
-
-        <div className="py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400">
-            Daftar kategori ({categories.length})
-          </span>
-          <button
-            type="button"
-            onClick={fetchCategories}
-            title="Muat ulang"
-            aria-label="Muat ulang"
-            className="h-8 w-8 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-600" : ""}`} />
-          </button>
-        </div>
-
-        <PopupAlert type="error" message={error} onClear={() => setError(null)} />
-        <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
+      <div className="mt-4 flex shrink-0 items-center justify-between border-t border-slate-200 pt-3 text-xs text-slate-400">
+        <span>Daftar kategori ({categories.length})</span>
+        <button
+          type="button"
+          aria-label="Muat ulang"
+          title="Muat ulang"
+          onClick={fetchCategories}
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+        </button>
       </div>
 
-      {/* Tabel Kategori Minimalist (Scrollable Internal, Sticky Header) */}
-      <DataTableContainer>
-        <DataTable>
-            <DataTableHeader>
-              <tr>
-                <DataTableHead>Nama kategori</DataTableHead>
-                <DataTableHead align="center">Jumlah produk</DataTableHead>
-                <DataTableHead align="center">Aksi</DataTableHead>
-              </tr>
-            </DataTableHeader>
-            <DataTableBody>
-              {loading ? (
-                <TableSkeletonRows rows={6} cols={3} />
-              ) : categories.length === 0 ? (
-                <DataTableEmpty colSpan={3}>
-                  Belum ada kategori. Silakan tambahkan kategori baru.
-                </DataTableEmpty>
-              ) : (
-                categories
-                  .slice((currentPage - 1) * pageSize, currentPage * pageSize)
-                  .map((cat) => (
-                  <DataTableRow key={cat.id}>
-                    <DataTableCell className="font-semibold text-slate-900 dark:text-zinc-100">{cat.nama}</DataTableCell>
-                    <DataTableCell align="center" className="text-slate-500 dark:text-zinc-400 tabular-nums">
-                      {cat._count?.produk ?? 0} produk
-                    </DataTableCell>
-                    <DataTableCell align="center" className="whitespace-nowrap">
-                      <div className="inline-flex items-center justify-center gap-1">
-                        <button
-                          onClick={() => openEditModal(cat)}
-                          className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                          title="Ubah nama kategori"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          onClick={() => handleDelete(cat)}
-                          className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 text-caption font-semibold transition-colors inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                          title="Hapus kategori"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Hapus</span>
-                        </button>
-                      </div>
-                    </DataTableCell>
-                  </DataTableRow>
-                ))
-              )}
-            </DataTableBody>
-          </DataTable>
-      </DataTableContainer>
-
-      {categories.length > 0 && (
-        <div className="shrink-0">
-          <Pagination
-            currentPage={currentPage}
-            totalItems={categories.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-          />
-        </div>
-      )}
-
-      {/* Slide Drawer Tambah / Ubah Kategori */}
-      {isModalOpen && (
+      <div
+        data-scroll
+        className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
-          onClick={() => setIsModalOpen(false)}
+          className={`hidden border-b border-slate-200 px-1 py-2.5 text-xs text-slate-400 sm:grid ${GK}`}
         >
-          <div
-            className="bg-white dark:bg-zinc-900 h-full w-full max-w-md shadow-2xl border-l border-slate-200 dark:border-zinc-800 flex flex-col drawer-panel"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
-              <div>
-                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
-                  {editingCategory ? "Ubah Kategori" : "Tambah Kategori Baru"}
-                </h3>
-                <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
-                  Contoh: Beras, Minyak Goreng, Bumbu Dapur, Makanan Ringan.
+          <span>Nama kategori</span>
+          <span className="text-center">Jumlah produk</span>
+          <span className="text-right">Aksi</span>
+        </div>
+
+        {loading ? (
+          <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-400">
+            Memuat kategori…
+          </p>
+        ) : categories.length === 0 ? (
+          <SmEmpty>Belum ada kategori. Tambahkan kategori baru.</SmEmpty>
+        ) : (
+          categories.map((cat) => (
+            <div key={cat.id} className={`${GK} border-b border-slate-100 px-1 py-3.5`}>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{cat.nama}</p>
+                <p className="text-xs text-slate-400 sm:hidden">
+                  {cat._count?.produk ?? 0} produk
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-                <div>
-                  <label className="field-label">
-                    Nama kategori <span className="text-rose-600">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    autoFocus
-                    value={namaInput}
-                    onChange={(e) => setNamaInput(e.target.value)}
-                    placeholder="Masukkan nama kategori"
-                    className="ctl"
-                  />
-                </div>
-              </div>
-
-              <div className="px-6 py-4 border-t border-slate-200 dark:border-zinc-800 flex gap-2.5 shrink-0 bg-slate-50/50 dark:bg-zinc-900">
+              <span className="hidden text-center text-sm text-slate-500 sm:block">
+                {cat._count?.produk ?? 0} produk
+              </span>
+              <div className="flex items-center justify-end gap-4">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption cursor-pointer"
+                  onClick={() => setEditing({ id: cat.id, nama: cat.nama })}
+                  className="text-sm text-slate-700 underline underline-offset-4 hover:text-slate-900"
                 >
-                  Batal
+                  Edit
                 </button>
                 <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-1/2 h-11 text-white font-bold rounded-[14px] text-caption shadow-sm hover:opacity-95 active:scale-95 disabled:opacity-50 transition-all cursor-pointer"
-                  style={{ background: "var(--primary)" }}
+                  type="button"
+                  onClick={() => setDeleting(cat)}
+                  className="text-xs text-rose-500 hover:underline"
                 >
-                  {submitting ? "Menyimpan..." : "Simpan"}
+                  Hapus
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {editing && (
+        <FormSheet
+          title={editing.id ? "Edit Kategori" : "Tambah Kategori"}
+          onClose={() => setEditing(null)}
+          onSave={save}
+          ok={editing.nama.trim().length > 0 && !duplicate && !submitting}
+          label={submitting ? "Menyimpan…" : "Simpan"}
+        >
+          <UF
+            label="Nama kategori *"
+            value={editing.nama}
+            onChange={(v) => setEditing({ ...editing, nama: v })}
+            ph="Contoh: Minuman"
+          />
+          {duplicate && <p className="-mt-3 text-xs text-rose-600">Nama kategori sudah ada.</p>}
+        </FormSheet>
       )}
 
-      <ConfirmModal
-        isOpen={Boolean(deleteTarget)}
-        title="Hapus Kategori?"
-        description={
-          deleteTarget
-            ? `Apakah Anda yakin ingin menghapus kategori "${deleteTarget.nama}"?`
-            : ""
-        }
-        confirmText="Ya, Hapus"
-        variant="danger"
-        loading={deleting}
-        onConfirm={confirmDelete}
-        onCancel={() => !deleting && setDeleteTarget(null)}
-      />
-    </div>
+      {deleting && (
+        <FormSheet
+          title={
+            (deleting._count?.produk ?? 0) > 0
+              ? "Kategori tidak bisa dihapus"
+              : "Hapus kategori?"
+          }
+          onClose={() => setDeleting(null)}
+          onSave={confirmDelete}
+          label={submitting ? "Menghapus…" : "Hapus"}
+          ok={(deleting._count?.produk ?? 0) === 0 && !submitting}
+        >
+          <p className="text-sm text-slate-500">
+            {(deleting._count?.produk ?? 0) > 0
+              ? `${deleting.nama} masih dipakai ${deleting._count?.produk} produk. Pindahkan produknya ke kategori lain dulu.`
+              : `${deleting.nama} akan dihapus dari daftar kategori.`}
+          </p>
+        </FormSheet>
+      )}
+    </section>
   );
 }

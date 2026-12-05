@@ -1,43 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Plus,
-  Search,
-  Pencil,
-  Trash2,
-  X,
-  Tag,
-  Gift,
-  Percent,
-  Banknote,
-  Package,
-  ScanBarcode,
-} from "lucide-react";
-import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
-import {
-  PromoRuleDTO,
-  TipePromo,
-  formatPromoShortLabel,
-  isPromoActiveNow,
-} from "@/lib/promo";
-import {
-  DataTable,
-  DataTableContainer,
-  DataTableHeader,
-  DataTableHead,
-  DataTableBody,
-  DataTableRow,
-  DataTableCell,
-  DataTableEmpty,
-} from "@/components/shared/DataTable";
-import { TableSkeletonRows } from "@/components/shared/Skeleton";
-import { Pagination } from "@/components/shared/Pagination";
-import { Dropdown } from "@/components/shared/Dropdown";
-import { NumberInput } from "@/components/shared/NumberInput";
-import { PopupAlert } from "@/components/shared/ToastProvider";
-import { ConfirmModal } from "@/components/shared/ConfirmModal";
-import { TableSearchRow, TableFilterPills } from "@/components/shared/TableToolbar";
+import { Plus, RefreshCw, Search, Tag } from "lucide-react";
+import { useToast } from "@/components/shared/ToastProvider";
+import { PageWrap, FormSheet, UF, Select } from "@/components/ui/proto";
+import { PromoRuleDTO, TipePromo } from "@/lib/promo";
+import { formatRupiah } from "@/lib/formatters";
 
 interface ProductOption {
   id: string;
@@ -51,38 +19,52 @@ interface CategoryOption {
   nama: string;
 }
 
-const PROMO_TYPE_META: Record<
-  TipePromo,
-  { label: string; desc: string; icon: any; badgeClass: string }
-> = {
-  BELI_X_GRATIS_Y: {
-    label: "Beli X Gratis Y",
-    desc: "Contoh: Beli 1 Gratis 1 atau Beli 2 Gratis 1 produk bonus",
-    icon: Gift,
-    badgeClass:
-      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60",
-  },
-  HARGA_PAKET: {
-    label: "Harga Paket / Bundling",
-    desc: "Contoh: Beli 3 pcs jadi Rp 10.000",
-    icon: Package,
-    badgeClass:
-      "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/60",
-  },
-  DISKON_PERSEN: {
-    label: "Diskon Persen (%)",
-    desc: "Potongan persentase untuk produk atau kategori tertentu",
-    icon: Percent,
-    badgeClass:
-      "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60",
-  },
-  DISKON_NOMINAL: {
-    label: "Diskon Nominal (Rp)",
-    desc: "Potongan harga tetap dalam Rupiah",
-    icon: Banknote,
-    badgeClass:
-      "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60",
-  },
+const JENIS: { value: TipePromo; label: string }[] = [
+  { value: "BELI_X_GRATIS_Y", label: "Beli 1 Gratis 1" },
+  { value: "HARGA_PAKET", label: "Harga Paket" },
+  { value: "DISKON_PERSEN", label: "Diskon Persen" },
+  { value: "DISKON_NOMINAL", label: "Potongan Nominal" },
+];
+
+const GP =
+  "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_6rem_8rem]";
+
+const LNK = "text-sm text-slate-700 underline underline-offset-4 hover:text-slate-900";
+
+const num = (v: string) => Number(v) > 0;
+
+interface FormState {
+  id: string | null;
+  nama: string;
+  tipe: TipePromo;
+  target: string;
+  minQty: string;
+  bonusQty: string;
+  bonusProdukId: string;
+  diskonPersen: string;
+  diskonNominal: string;
+  hargaPaket: string;
+  berlakuKelipatan: boolean;
+  mulaiPada: string;
+  berakhirPada: string;
+  aktif: boolean;
+}
+
+const EMPTY: FormState = {
+  id: null,
+  nama: "",
+  tipe: "BELI_X_GRATIS_Y",
+  target: "",
+  minQty: "1",
+  bonusQty: "1",
+  bonusProdukId: "",
+  diskonPersen: "",
+  diskonNominal: "",
+  hargaPaket: "",
+  berlakuKelipatan: true,
+  mulaiPada: "",
+  berakhirPada: "",
+  aktif: true,
 };
 
 function toDateInput(d: string | Date | null | undefined): string {
@@ -92,154 +74,47 @@ function toDateInput(d: string | Date | null | undefined): string {
   return dt.toISOString().slice(0, 10);
 }
 
-function ProductSearchBar({
-  products,
-  value,
-  onChange,
-  placeholder = "Cari nama atau scan/ketik barcode...",
-}: {
-  products: ProductOption[];
-  value: string;
-  onChange: (id: string) => void;
-  placeholder?: string;
-}) {
-  const selected = products.find((p) => p.id === value);
-  const [query, setQuery] = useState(selected ? selected.nama : "");
-  const [open, setOpen] = useState(false);
+function targetLabel(p: PromoRuleDTO): string {
+  if (p.produk) return p.produk.nama;
+  if (p.kategori) return `Kategori: ${p.kategori.nama}`;
+  return "Semua produk";
+}
 
-  useEffect(() => {
-    setQuery(selected ? selected.nama : "");
-  }, [value, selected]);
+function aturanLabel(p: PromoRuleDTO): string {
+  switch (p.tipe) {
+    case "BELI_X_GRATIS_Y":
+      return `Beli ${p.minQty} Gratis ${p.bonusQty}`;
+    case "HARGA_PAKET":
+      return `${p.minQty} item = ${formatRupiah(p.hargaPaket)}`;
+    case "DISKON_PERSEN":
+      return `Diskon ${p.diskonPersen}%`;
+    case "DISKON_NOMINAL":
+      return `Potongan ${formatRupiah(p.diskonNominal)}`;
+    default:
+      return p.nama;
+  }
+}
 
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = q
-      ? products.filter(
-          (p) =>
-            p.nama.toLowerCase().includes(q) ||
-            (p.barcode && p.barcode.toLowerCase().includes(q))
-        )
-      : products;
-    return list.slice(0, 10);
-  }, [products, query]);
-
+function FormField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="relative flex-1 min-w-0">
-      <div className="flex items-center h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus-within:border-blue-500">
-        <Search className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-2" />
-        <input
-          type="text"
-          value={query}
-          placeholder={placeholder}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
-          onChange={(e) => {
-            const val = e.target.value;
-            setQuery(val);
-            setOpen(true);
-            if (!val.trim()) onChange("");
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && query.trim()) {
-              e.preventDefault();
-              const clean = query.trim().toLowerCase();
-              const exact =
-                products.find((p) => p.barcode?.toLowerCase() === clean) || matches[0];
-              if (exact) {
-                onChange(exact.id);
-                setQuery(exact.nama);
-                setOpen(false);
-              }
-            }
-          }}
-          className="w-full bg-transparent text-caption text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none"
-        />
-        {(query || value) && (
-          <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              setQuery("");
-              onChange("");
-              setOpen(true);
-            }}
-            className="text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 ml-1 shrink-0 cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
-
-      {open && (
-        <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
-          {matches.length === 0 ? (
-            <div className="px-3 py-2.5 text-caption text-slate-400 text-center">
-              Produk tidak ditemukan di Data Master
-            </div>
-          ) : (
-            matches.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  onChange(p.id);
-                  setQuery(p.nama);
-                  setOpen(false);
-                }}
-                className={`w-full px-3 py-2 text-left text-caption flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer ${
-                  p.id === value ? "bg-blue-50/70 dark:bg-blue-950/30 font-semibold text-blue-700 dark:text-blue-300" : "text-slate-800 dark:text-zinc-200"
-                }`}
-              >
-                <span className="truncate">{p.nama}</span>
-                {p.barcode && (
-                  <span className="text-micro font-mono text-slate-400 shrink-0">
-                    {p.barcode}
-                  </span>
-                )}
-              </button>
-            ))
-          )}
-        </div>
-      )}
+    <div>
+      <span className="mb-0.5 block text-xs text-slate-400">{label}</span>
+      {children}
     </div>
   );
 }
 
 export default function PromoPage() {
+  const toast = useToast();
   const [promos, setPromos] = useState<PromoRuleDTO[]>([]);
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-
-  // Modal Form State
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [nama, setNama] = useState("");
-  const [tipe, setTipe] = useState<TipePromo>("BELI_X_GRATIS_Y");
-  const [targetMode, setTargetMode] = useState<"PRODUK" | "KATEGORI" | "SEMUA">("PRODUK");
-  const [produkId, setProdukId] = useState("");
-  const [kategoriId, setKategoriId] = useState("");
-  const [minQty, setMinQty] = useState(1);
-  const [bonusQty, setBonusQty] = useState(1);
-  const [bonusProdukId, setBonusProdukId] = useState("");
-  const [diskonPersen, setDiskonPersen] = useState(10);
-  const [diskonNominal, setDiskonNominal] = useState(1000);
-  const [hargaPaket, setHargaPaket] = useState(10000);
-  const [berlakuKelipatan, setBerlakuKelipatan] = useState(true);
-  const [mulaiPada, setMulaiPada] = useState("");
-  const [berakhirPada, setBerakhirPada] = useState("");
-  const [aktif, setAktif] = useState(true);
+  const [filter, setFilter] = useState<"semua" | "aktif" | "nonaktif">("semua");
+  const [form, setForm] = useState<FormState | null>(null);
+  const [deleting, setDeleting] = useState<PromoRuleDTO | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [scanTarget, setScanTarget] = useState<"TARGET" | "BONUS" | null>(null);
-
-  const [deleteTarget, setDeleteTarget] = useState<PromoRuleDTO | null>(null);
 
   const fetchData = async () => {
     try {
@@ -258,7 +133,7 @@ export default function PromoPage() {
       setProducts(prodData.products || []);
       setCategories(catData.categories || []);
     } catch {
-      setError("Gagal memuat data aturan promo");
+      toast.error("Gagal memuat data aturan promo.");
     } finally {
       setLoading(false);
     }
@@ -266,121 +141,111 @@ export default function PromoPage() {
 
   useEffect(() => {
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filteredPromos = useMemo(() => {
+  const targetOptions = useMemo(
+    () => [
+      { value: "", label: "Semua produk" },
+      ...categories.map((c) => ({ value: `cat:${c.id}`, label: `Kategori: ${c.nama}` })),
+      ...products.map((p) => ({ value: `prod:${p.id}`, label: p.nama })),
+    ],
+    [categories, products]
+  );
+
+  const bonusOptions = useMemo(
+    () => [
+      { value: "", label: "Sama dengan produk yang dibeli" },
+      ...products.map((p) => ({ value: p.id, label: p.nama })),
+    ],
+    [products]
+  );
+
+  const rows = useMemo(() => {
+    const k = search.trim().toLowerCase();
     return promos.filter((p) => {
-      if (filterStatus === "ACTIVE" && !isPromoActiveNow(p)) return false;
-      if (filterStatus === "INACTIVE" && isPromoActiveNow(p)) return false;
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const matchNama = p.nama.toLowerCase().includes(q);
-        const matchProduk = p.produk?.nama.toLowerCase().includes(q);
-        const matchKategori = p.kategori?.nama.toLowerCase().includes(q);
-        if (!matchNama && !matchProduk && !matchKategori) return false;
-      }
-      return true;
+      if (filter === "aktif" && !p.aktif) return false;
+      if (filter === "nonaktif" && p.aktif) return false;
+      if (!k) return true;
+      return `${p.nama} ${targetLabel(p)}`.toLowerCase().includes(k);
     });
-  }, [promos, filterStatus, search]);
+  }, [promos, filter, search]);
 
-  const openAddModal = () => {
-    setEditingId(null);
-    setNama("");
-    setTipe("BELI_X_GRATIS_Y");
-    setTargetMode("PRODUK");
-    setProdukId("");
-    setKategoriId("");
-    setMinQty(1);
-    setBonusQty(1);
-    setBonusProdukId("");
-    setDiskonPersen(10);
-    setDiskonNominal(1000);
-    setHargaPaket(10000);
-    setBerlakuKelipatan(true);
-    setMulaiPada("");
-    setBerakhirPada("");
-    setAktif(true);
-    setError(null);
-    setIsModalOpen(true);
-  };
+  const countAktif = promos.filter((p) => p.aktif).length;
+  const countNonaktif = promos.length - countAktif;
 
-  const openEditModal = (p: PromoRuleDTO) => {
-    setEditingId(p.id);
-    setNama(p.nama);
-    setTipe(p.tipe);
-    setTargetMode(p.produkId ? "PRODUK" : p.kategoriId ? "KATEGORI" : "SEMUA");
-    setProdukId(p.produkId || "");
-    setKategoriId(p.kategoriId || "");
-    setMinQty(p.minQty);
-    setBonusQty(p.bonusQty);
-    setBonusProdukId(p.bonusProdukId || "");
-    setDiskonPersen(p.diskonPersen);
-    setDiskonNominal(p.diskonNominal);
-    setHargaPaket(p.hargaPaket);
-    setBerlakuKelipatan(p.berlakuKelipatan);
-    setMulaiPada(toDateInput(p.mulaiPada));
-    setBerakhirPada(toDateInput(p.berakhirPada));
-    setAktif(p.aktif);
-    setError(null);
-    setIsModalOpen(true);
-  };
+  const openAdd = () => setForm({ ...EMPTY });
+  const openEdit = (p: PromoRuleDTO) =>
+    setForm({
+      id: p.id,
+      nama: p.nama,
+      tipe: p.tipe,
+      target: p.produkId ? `prod:${p.produkId}` : p.kategoriId ? `cat:${p.kategoriId}` : "",
+      minQty: String(p.minQty ?? 1),
+      bonusQty: String(p.bonusQty ?? 1),
+      bonusProdukId: p.bonusProdukId || "",
+      diskonPersen: p.diskonPersen ? String(p.diskonPersen) : "",
+      diskonNominal: p.diskonNominal ? String(p.diskonNominal) : "",
+      hargaPaket: p.hargaPaket ? String(p.hargaPaket) : "",
+      berlakuKelipatan: p.berlakuKelipatan,
+      mulaiPada: toDateInput(p.mulaiPada),
+      berakhirPada: toDateInput(p.berakhirPada),
+      aktif: p.aktif,
+    });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!nama.trim()) {
-      setError("Nama promo wajib diisi");
-      return;
-    }
-    if (targetMode === "PRODUK" && !produkId) {
-      setError("Pilih produk target terlebih dahulu");
-      return;
-    }
-    if (targetMode === "KATEGORI" && !kategoriId) {
-      setError("Pilih kategori target terlebih dahulu");
-      return;
-    }
+  const set = (key: keyof FormState, value: string | boolean) =>
+    setForm((f) => (f ? { ...f, [key]: value } : f));
 
+  const canSave = (() => {
+    if (!form || !form.nama.trim()) return false;
+    if (form.tipe === "BELI_X_GRATIS_Y") return num(form.minQty) && num(form.bonusQty);
+    if (form.tipe === "HARGA_PAKET") return num(form.minQty) && num(form.hargaPaket);
+    if (form.tipe === "DISKON_PERSEN")
+      return num(form.diskonPersen) && Number(form.diskonPersen) <= 100;
+    return num(form.diskonNominal);
+  })();
+
+  const save = async () => {
+    if (!form || !canSave || submitting) return;
     setSubmitting(true);
-    setError(null);
     try {
       const payload = {
-        nama: nama.trim(),
-        tipe,
-        produkId: targetMode === "PRODUK" ? produkId : null,
-        kategoriId: targetMode === "KATEGORI" ? kategoriId : null,
-        minQty,
-        bonusQty: tipe === "BELI_X_GRATIS_Y" ? bonusQty : 0,
-        bonusProdukId: tipe === "BELI_X_GRATIS_Y" && bonusProdukId ? bonusProdukId : null,
-        diskonPersen: tipe === "DISKON_PERSEN" ? diskonPersen : 0,
-        diskonNominal: tipe === "DISKON_NOMINAL" ? diskonNominal : 0,
-        hargaPaket: tipe === "HARGA_PAKET" ? hargaPaket : 0,
-        berlakuKelipatan,
-        mulaiPada: mulaiPada || null,
-        berakhirPada: berakhirPada || null,
-        aktif,
+        nama: form.nama.trim(),
+        tipe: form.tipe,
+        produkId: form.target.startsWith("prod:") ? form.target.slice(5) : null,
+        kategoriId: form.target.startsWith("cat:") ? form.target.slice(4) : null,
+        minQty: Number(form.minQty) || 1,
+        bonusQty: form.tipe === "BELI_X_GRATIS_Y" ? Number(form.bonusQty) || 0 : 0,
+        bonusProdukId:
+          form.tipe === "BELI_X_GRATIS_Y" && form.bonusProdukId ? form.bonusProdukId : null,
+        diskonPersen: form.tipe === "DISKON_PERSEN" ? Number(form.diskonPersen) || 0 : 0,
+        diskonNominal: form.tipe === "DISKON_NOMINAL" ? Number(form.diskonNominal) || 0 : 0,
+        hargaPaket: form.tipe === "HARGA_PAKET" ? Number(form.hargaPaket) || 0 : 0,
+        berlakuKelipatan: form.berlakuKelipatan,
+        mulaiPada: form.mulaiPada || null,
+        berakhirPada: form.berakhirPada || null,
+        aktif: form.aktif,
       };
-
-      const url = editingId ? `/api/promos/${editingId}` : "/api/promos";
-      const method = editingId ? "PATCH" : "POST";
-      const res = await fetch(url, {
-        method,
+      const res = await fetch(form.id ? `/api/promos/${form.id}` : "/api/promos", {
+        method: form.id ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal menyimpan aturan promo");
-
-      setSuccess(editingId ? "Aturan promo diperbarui" : "Aturan promo berhasil ditambahkan");
-      setIsModalOpen(false);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "Gagal menyimpan aturan promo");
+      toast.success(
+        form.id ? "Aturan diperbarui." : `Aturan ${form.nama.trim()} ditambahkan.`
+      );
+      setForm(null);
       fetchData();
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err?.message || "Gagal menyimpan aturan promo");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleToggleAktif = async (p: PromoRuleDTO) => {
+  const toggle = async (p: PromoRuleDTO) => {
     try {
       const res = await fetch(`/api/promos/${p.id}`, {
         method: "PATCH",
@@ -388,673 +253,402 @@ export default function PromoPage() {
         body: JSON.stringify({ aktif: !p.aktif }),
       });
       if (!res.ok) throw new Error("Gagal mengubah status promo");
-      setPromos((prev) =>
-        prev.map((item) => (item.id === p.id ? { ...item, aktif: !p.aktif } : item))
-      );
-      setSuccess(`Promo "${p.nama}" ${!p.aktif ? "diaktifkan" : "dinonaktifkan"}`);
+      setPromos((prev) => prev.map((x) => (x.id === p.id ? { ...x, aktif: !x.aktif } : x)));
+      toast.success(`${p.nama} ${p.aktif ? "dinonaktifkan." : "diaktifkan."}`);
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err?.message || "Gagal mengubah status promo");
     }
   };
 
-  const executeDelete = async () => {
-    if (!deleteTarget) return;
+  const confirmDelete = async () => {
+    if (!deleting || submitting) return;
+    setSubmitting(true);
     try {
-      const res = await fetch(`/api/promos/${deleteTarget.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/promos/${deleting.id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Gagal menghapus aturan promo");
-      setSuccess(`Promo "${deleteTarget.nama}" dihapus`);
-      setDeleteTarget(null);
+      toast.success(`${deleting.nama} dihapus.`);
+      setDeleting(null);
       fetchData();
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err?.message || "Gagal menghapus aturan promo");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const paginated = filteredPromos.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
+  const chip = (
+    id: typeof filter,
+    label: string,
+    n: number,
+    on: string,
+    off: string
+  ) => (
+    <button
+      key={id}
+      type="button"
+      onClick={() => setFilter(id)}
+      aria-pressed={filter === id}
+      className={`flex h-10 items-center gap-2 rounded-full border px-4 text-sm transition-colors ${
+        filter === id ? on : off
+      }`}
+    >
+      {label}
+      <span className="opacity-70">{n}</span>
+    </button>
+  );
+
+  const sw = (p: PromoRuleDTO) => (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={p.aktif}
+      aria-label={`Status ${p.nama}`}
+      onClick={() => toggle(p)}
+      className="flex items-center gap-2 text-xs"
+    >
+      <span
+        className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
+          p.aktif ? "bg-slate-900" : "bg-slate-300"
+        }`}
+      >
+        <span
+          className={`h-4 w-4 rounded-full bg-white transition-transform ${
+            p.aktif ? "translate-x-4" : ""
+          }`}
+        />
+      </span>
+      <span className={p.aktif ? "text-emerald-700" : "text-slate-400"}>
+        {p.aktif ? "Aktif" : "Nonaktif"}
+      </span>
+    </button>
+  );
+
+  const acts = (p: PromoRuleDTO) => (
+    <div className="flex items-center gap-3">
+      <button type="button" onClick={() => openEdit(p)} className={LNK}>
+        Edit
+      </button>
+      <button
+        type="button"
+        onClick={() => setDeleting(p)}
+        className="text-xs text-rose-500 hover:underline"
+      >
+        Hapus
+      </button>
+    </div>
   );
 
   return (
-    <div className="flex flex-col h-full min-h-0">
-      {/* Header */}
-      <div className="shrink-0 space-y-4 pb-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-heading font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-                Aturan Promo &amp; Diskon
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 tabular-nums">
-                {promos.length} aturan
-              </span>
-            </div>
-            <p className="text-caption text-slate-400 dark:text-zinc-500 mt-0.5">
-              Buat promo Beli 1 Gratis 1, Harga Paket, Diskon Persen, atau Potongan Nominal otomatis di kasir.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={openAddModal}
-            className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-caption font-semibold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah aturan</span>
-          </button>
-        </div>
-
-        {/* Search & Filter Row */}
-        <TableSearchRow
-          value={search}
-          onChange={(val) => {
-            setSearch(val);
-            setCurrentPage(1);
-          }}
-          placeholder="Cari nama promo atau produk..."
-          onRefresh={fetchData}
-          loading={loading}
-        />
-
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-2">
-          <TableFilterPills
-            value={filterStatus}
-            onChange={(val) => {
-              setFilterStatus(val);
-              setCurrentPage(1);
-            }}
-            items={[
-              { value: "ALL", label: "Semua", count: promos.length },
-              {
-                value: "ACTIVE",
-                label: "Aktif",
-                count: promos.filter((p) => isPromoActiveNow(p)).length,
-                accent: "blue",
-              },
-              {
-                value: "INACTIVE",
-                label: "Nonaktif",
-                count: promos.filter((p) => !isPromoActiveNow(p)).length,
-              },
-            ]}
-          />
-          {!loading && (
-            <span className="text-slate-400 dark:text-zinc-500 text-caption tabular-nums shrink-0 pt-2">
-              {Math.min(currentPage * pageSize, filteredPromos.length)} dari {filteredPromos.length} aturan
+    <PageWrap width="6xl">
+      <header className="flex shrink-0 items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              Aturan Promo &amp; Diskon
+            </h1>
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+              {promos.length} aturan
             </span>
-          )}
+          </div>
+          <p className="mt-0.5 text-sm text-slate-400">
+            Buat promo Beli 1 Gratis 1, Harga Paket, Diskon Persen, atau Potongan Nominal
+            otomatis di kasir.
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={openAdd}
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-700 sm:h-9"
+        >
+          <Plus className="h-4 w-4" />
+          <span className="hidden sm:inline">Tambah aturan</span>
+          <span className="sm:hidden">Tambah</span>
+        </button>
+      </header>
 
-        <PopupAlert type="error" message={error} onClear={() => setError(null)} />
-        <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
+      <div className="mt-5 flex shrink-0 items-center justify-between gap-3">
+        <label className="flex h-10 w-full max-w-xs items-center gap-2 border-b border-slate-200 focus-within:border-slate-900 sm:max-w-md">
+          <Search className="h-4 w-4 shrink-0 text-slate-400" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama promo atau produk..."
+            aria-label="Cari promo"
+            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+          />
+        </label>
+        <button
+          type="button"
+          aria-label="Muat ulang"
+          title="Muat ulang"
+          onClick={() => fetchData()}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+        </button>
       </div>
 
-      {/* Table & Mobile Cards */}
-      <DataTableContainer>
-        {/* Mobile Card List (< md) */}
-        <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800">
-          {loading ? (
-            <div className="py-8 text-center text-caption text-slate-400">Memuat aturan promo...</div>
-          ) : paginated.length === 0 ? (
-            <div className="py-10 text-center text-caption text-slate-400">
-              <Tag className="w-8 h-8 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
-              Belum ada aturan promo.
-            </div>
-          ) : (
-            paginated.map((p) => {
-              const meta = PROMO_TYPE_META[p.tipe];
-              const Icon = meta.icon;
-              return (
-                <div key={p.id} className="py-3.5 space-y-2.5">
+      <div className="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {chip("semua", "Semua", promos.length, "border-slate-900 bg-slate-900 text-white", "border-slate-200 text-slate-700")}
+          {chip("aktif", "Aktif", countAktif, "border-blue-600 bg-blue-600 text-white", "border-blue-200 bg-blue-50 text-blue-700")}
+          {chip("nonaktif", "Nonaktif", countNonaktif, "border-slate-900 bg-slate-900 text-white", "border-slate-200 text-slate-700")}
+        </div>
+        <p className="text-sm text-slate-400">
+          {rows.length} dari {promos.length} aturan
+        </p>
+      </div>
+
+      <div data-scroll className="mt-3 min-h-0 flex-1 overflow-y-auto">
+        <div
+          role="row"
+          className={`sticky top-0 z-10 hidden items-center gap-3 border-b border-slate-200 bg-white px-1 py-3 text-sm text-slate-500 lg:grid ${GP}`}
+        >
+          <span>Nama Promo</span>
+          <span>Jenis</span>
+          <span>Target</span>
+          <span>Aturan</span>
+          <span>Status</span>
+          <span>Aksi</span>
+        </div>
+
+        {loading ? (
+          <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-400">
+            Memuat aturan promo…
+          </p>
+        ) : (
+          <ul>
+            {rows.map((p) => (
+              <li key={p.id} className="border-t border-slate-100">
+                <div className={`hidden items-center gap-3 px-1 py-4 lg:grid ${GP}`}>
+                  <span className="truncate font-medium">{p.nama}</span>
+                  <span className="text-sm text-slate-600">
+                    {JENIS.find((j) => j.value === p.tipe)?.label || p.tipe}
+                  </span>
+                  <span className="truncate text-sm text-slate-600">{targetLabel(p)}</span>
+                  <span className="text-sm font-medium">{aturanLabel(p)}</span>
+                  {sw(p)}
+                  {acts(p)}
+                </div>
+
+                <div className="py-3.5 lg:hidden">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <p className="font-semibold text-body text-slate-900 dark:text-zinc-100 truncate">
-                        {p.nama}
-                      </p>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold border ${meta.badgeClass}`}
-                        >
-                          <Icon className="w-3 h-3" />
-                          {meta.label}
-                        </span>
-                        <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
-                          {formatPromoShortLabel(p)}
-                        </span>
-                      </div>
-                      <p className="text-caption text-slate-500 dark:text-zinc-400">
-                        {p.produk
-                          ? p.produk.nama
-                          : p.kategori
-                          ? `Kategori: ${p.kategori.nama}`
-                          : "Semua Produk"}
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">{p.nama}</p>
+                      <p className="mt-0.5 text-xs text-slate-400">
+                        {JENIS.find((j) => j.value === p.tipe)?.label || p.tipe} ·{" "}
+                        {targetLabel(p)}
                       </p>
                     </div>
-
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={p.aktif}
-                      onClick={() => handleToggleAktif(p)}
-                      className={`w-10 h-5 rounded-full transition-colors relative cursor-pointer inline-flex items-center shrink-0 mt-0.5 ${
-                        p.aktif ? "bg-blue-500" : "bg-slate-200 dark:bg-zinc-700"
-                      }`}
-                    >
-                      <span
-                        className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                          p.aktif ? "translate-x-5" : "translate-x-0.5"
-                        }`}
-                      />
-                    </button>
+                    {sw(p)}
                   </div>
-
-                  <div className="flex items-center gap-2 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(p)}
-                      className="flex-1 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(p)}
-                      className="h-9 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Hapus</span>
-                    </button>
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <span className="text-sm font-medium">{aturanLabel(p)}</span>
+                    {acts(p)}
                   </div>
                 </div>
-              );
-            })
-          )}
-        </div>
+              </li>
+            ))}
+          </ul>
+        )}
 
-        <DataTable className="hidden md:table">
-          <DataTableHeader>
-            <tr>
-              <DataTableHead>Nama Promo</DataTableHead>
-              <DataTableHead>Jenis</DataTableHead>
-              <DataTableHead>Target</DataTableHead>
-              <DataTableHead>Aturan</DataTableHead>
-              <DataTableHead align="center">Status</DataTableHead>
-              <DataTableHead align="center">Aksi</DataTableHead>
-            </tr>
-          </DataTableHeader>
-          <DataTableBody>
-            {loading ? (
-              <TableSkeletonRows rows={6} cols={6} />
-            ) : paginated.length === 0 ? (
-              <DataTableEmpty colSpan={6} className="py-12">
-                <Tag className="w-8 h-8 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
-                Belum ada aturan promo. Klik &ldquo;Tambah aturan&rdquo; untuk membuat promo baru.
-              </DataTableEmpty>
-            ) : (
-              paginated.map((p) => {
-                const meta = PROMO_TYPE_META[p.tipe];
-                const Icon = meta.icon;
-                const activeNow = isPromoActiveNow(p);
+        {!loading && !rows.length && (
+          <div className="flex flex-col items-center border-t border-slate-100 px-4 py-14 text-center">
+            <Tag className="h-8 w-8 text-slate-300" />
+            <p className="mt-4 text-sm text-slate-400">
+              {promos.length
+                ? "Tidak ada aturan yang cocok. Ubah kata kunci atau filter."
+                : "Belum ada aturan promo. Klik \u201cTambah aturan\u201d untuk membuat promo baru."}
+            </p>
+          </div>
+        )}
+      </div>
 
-                return (
-                  <DataTableRow key={p.id}>
-                    <DataTableCell>
-                      <span className="font-semibold text-slate-900 dark:text-zinc-100 block">
-                        {p.nama}
-                      </span>
-                      {(p.mulaiPada || p.berakhirPada) && (
-                        <span className="text-caption text-slate-400">
-                          {p.mulaiPada ? toDateInput(p.mulaiPada) : "Sekarang"} s/d{" "}
-                          {p.berakhirPada ? toDateInput(p.berakhirPada) : "Seterusnya"}
-                        </span>
-                      )}
-                    </DataTableCell>
-                    <DataTableCell>
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold border ${meta.badgeClass}`}
-                      >
-                        <Icon className="w-3 h-3" />
-                        {meta.label}
-                      </span>
-                    </DataTableCell>
-                    <DataTableCell>
-                      {p.produk ? (
-                        <span className="font-medium text-slate-800 dark:text-zinc-200">
-                          {p.produk.nama}
-                        </span>
-                      ) : p.kategori ? (
-                        <span className="font-medium text-blue-600 dark:text-blue-400">
-                          Kategori: {p.kategori.nama}
-                        </span>
-                      ) : (
-                        <span className="text-slate-500">Semua Produk</span>
-                      )}
-                    </DataTableCell>
-                    <DataTableCell>
-                      <span className="font-semibold text-slate-900 dark:text-zinc-100">
-                        {formatPromoShortLabel(p)}
-                      </span>
-                      {p.berlakuKelipatan && p.tipe !== "DISKON_PERSEN" && (
-                        <span className="block text-micro text-slate-400">
-                          Berlaku kelipatan
-                        </span>
-                      )}
-                    </DataTableCell>
-                    <DataTableCell align="center">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={p.aktif}
-                        onClick={() => handleToggleAktif(p)}
-                        className={`w-10 h-5 rounded-full transition-colors relative cursor-pointer inline-flex items-center ${
-                          p.aktif ? "bg-blue-500" : "bg-slate-200 dark:bg-zinc-700"
-                        }`}
-                        title={activeNow ? "Promo aktif" : "Promo nonaktif"}
-                      >
-                        <span
-                          className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                            p.aktif ? "translate-x-5" : "translate-x-0.5"
-                          }`}
-                        />
-                      </button>
-                    </DataTableCell>
-                    <DataTableCell align="center" className="whitespace-nowrap">
-                      <div className="inline-flex items-center justify-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(p)}
-                          className="h-7 px-2.5 rounded-lg text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-caption font-semibold inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(p)}
-                          className="h-7 px-2.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-caption font-semibold inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Hapus</span>
-                        </button>
-                      </div>
-                    </DataTableCell>
-                  </DataTableRow>
-                );
-              })
-            )}
-          </DataTableBody>
-        </DataTable>
-      </DataTableContainer>
-
-      {filteredPromos.length > 0 && (
-        <div className="shrink-0">
-          <Pagination
-            currentPage={currentPage}
-            totalItems={filteredPromos.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-          />
-        </div>
-      )}
-
-      {/* Slide Drawer Form Tambah / Edit Promo */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-[1px] drawer-backdrop"
-          onClick={() => setIsModalOpen(false)}
+      {form && (
+        <FormSheet
+          title={form.id ? "Edit Aturan Promo" : "Tambah Aturan Promo"}
+          onClose={() => !submitting && setForm(null)}
+          onSave={save}
+          ok={canSave && !submitting}
+          label={submitting ? "Menyimpan…" : "Simpan"}
         >
-          <div
-            className="w-full sm:max-w-lg bg-white dark:bg-zinc-900 h-full shadow-2xl border-l border-slate-200 dark:border-zinc-800 flex flex-col drawer-panel"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header Drawer */}
-            <div className="px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between shrink-0">
-              <div>
-                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
-                  {editingId ? "Edit Aturan Promo" : "Tambah Aturan Promo"}
-                </h3>
-                <p className="text-caption text-slate-400 mt-0.5">
-                  Atur promo otomatis untuk kasir dari Data Master produk.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+          <UF
+            label="Nama promo *"
+            value={form.nama}
+            onChange={(v) => set("nama", v)}
+            ph="Contoh: Promo Kopi Akhir Pekan"
+          />
 
-            <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 text-caption">
-              <div>
-                <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-                  Nama Promo
-                </label>
-                <input
-                  type="text"
-                  value={nama}
-                  onChange={(e) => setNama(e.target.value)}
-                  placeholder="Misal: Beli 1 Gratis 1 Aqua 600ml"
-                  className="w-full h-10 sm:h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-blue-500"
-                  required
+          <FormField label="Jenis promo">
+            <Select
+              value={form.tipe}
+              onChange={(v) => set("tipe", v as TipePromo)}
+              options={JENIS}
+              ariaLabel="Jenis promo"
+            />
+          </FormField>
+
+          <FormField label="Target produk">
+            <Select
+              value={form.target}
+              onChange={(v) => set("target", v)}
+              options={targetOptions}
+              ariaLabel="Target produk"
+            />
+          </FormField>
+
+          {form.tipe === "BELI_X_GRATIS_Y" && (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <UF
+                  label="Beli (qty) *"
+                  type="number"
+                  inputMode="numeric"
+                  value={form.minQty}
+                  onChange={(v) => set("minQty", v)}
+                />
+                <UF
+                  label="Gratis (qty) *"
+                  type="number"
+                  inputMode="numeric"
+                  value={form.bonusQty}
+                  onChange={(v) => set("bonusQty", v)}
                 />
               </div>
+              <FormField label="Produk gratis (opsional)">
+                <Select
+                  value={form.bonusProdukId}
+                  onChange={(v) => set("bonusProdukId", v)}
+                  options={bonusOptions}
+                  ariaLabel="Produk gratis"
+                />
+              </FormField>
+            </>
+          )}
 
-              <div>
-                <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">
-                  Jenis Aturan
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {(Object.keys(PROMO_TYPE_META) as TipePromo[]).map((key) => {
-                    const m = PROMO_TYPE_META[key];
-                    const Icon = m.icon;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setTipe(key)}
-                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                          tipe === key
-                            ? "border-blue-500 bg-blue-50/70 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300"
-                            : "border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/40"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 font-semibold">
-                          <Icon className="w-3.5 h-3.5" />
-                          <span>{m.label}</span>
-                        </div>
-                        <p className="text-micro text-slate-400 mt-0.5 line-clamp-2">
-                          {m.desc}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+          {form.tipe === "HARGA_PAKET" && (
+            <div className="grid grid-cols-2 gap-4">
+              <UF
+                label="Jumlah per paket *"
+                type="number"
+                inputMode="numeric"
+                value={form.minQty}
+                onChange={(v) => set("minQty", v)}
+              />
+              <UF
+                label="Harga paket (Rp) *"
+                type="number"
+                inputMode="numeric"
+                value={form.hargaPaket}
+                onChange={(v) => set("hargaPaket", v)}
+                ph="0"
+              />
+            </div>
+          )}
 
-              {/* Target */}
-              <div className="space-y-2">
-                <label className="block font-semibold text-slate-700 dark:text-zinc-300">
-                  Berlaku Untuk
-                </label>
-                <div className="flex gap-2">
-                  {(
-                    [
-                      { id: "PRODUK", label: "Produk Tertentu" },
-                      { id: "KATEGORI", label: "Kategori" },
-                      { id: "SEMUA", label: "Semua Produk" },
-                    ] as const
-                  ).map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setTargetMode(t.id)}
-                      className={`px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer ${
-                        targetMode === t.id
-                          ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-zinc-900"
-                          : "border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300"
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
+          {form.tipe === "DISKON_PERSEN" && (
+            <div className="grid grid-cols-2 gap-4">
+              <UF
+                label="Diskon (%) *"
+                type="number"
+                inputMode="numeric"
+                value={form.diskonPersen}
+                onChange={(v) => set("diskonPersen", v)}
+                ph="1–100"
+              />
+              <UF
+                label="Min. qty"
+                type="number"
+                inputMode="numeric"
+                value={form.minQty}
+                onChange={(v) => set("minQty", v)}
+              />
+            </div>
+          )}
 
-                {targetMode === "PRODUK" && (
-                  <div className="flex items-center gap-2">
-                    <ProductSearchBar
-                      products={products}
-                      value={produkId}
-                      onChange={setProdukId}
-                      placeholder="Ketik nama atau barcode dari Data Master..."
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setScanTarget("TARGET")}
-                      className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-                      title="Scan barcode produk"
-                    >
-                      <ScanBarcode className="w-4 h-4" />
-                      <span>Scan</span>
-                    </button>
-                  </div>
-                )}
+          {form.tipe === "DISKON_NOMINAL" && (
+            <div className="grid grid-cols-2 gap-4">
+              <UF
+                label="Potongan (Rp) *"
+                type="number"
+                inputMode="numeric"
+                value={form.diskonNominal}
+                onChange={(v) => set("diskonNominal", v)}
+                ph="0"
+              />
+              <UF
+                label="Min. qty"
+                type="number"
+                inputMode="numeric"
+                value={form.minQty}
+                onChange={(v) => set("minQty", v)}
+              />
+            </div>
+          )}
 
-                {targetMode === "KATEGORI" && (
-                  <Dropdown
-                    searchable
-                    searchPlaceholder="Cari kategori..."
-                    value={kategoriId}
-                    onChange={setKategoriId}
-                    placeholder="Pilih kategori..."
-                    options={categories.map((c) => ({
-                      value: c.id,
-                      label: c.nama,
-                    }))}
-                  />
-                )}
-              </div>
-
-              {/* Parameter Aturan */}
-              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200/70 dark:border-zinc-800">
-                <div>
-                  <label className="block font-semibold text-slate-600 dark:text-zinc-300 mb-1">
-                    {tipe === "BELI_X_GRATIS_Y"
-                      ? "Beli Minimal (Qty)"
-                      : tipe === "HARGA_PAKET"
-                      ? "Jumlah Paket (Qty)"
-                      : "Minimal Qty"}
-                  </label>
-                  <NumberInput
-                    min={1}
-                    emptyFallback={1}
-                    value={minQty}
-                    onChange={setMinQty}
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100"
-                  />
-                </div>
-
-                {tipe === "BELI_X_GRATIS_Y" && (
-                  <div>
-                    <label className="block font-semibold text-slate-600 dark:text-zinc-300 mb-1">
-                      Gratis (Qty Bonus)
-                    </label>
-                    <NumberInput
-                      min={1}
-                      emptyFallback={1}
-                      value={bonusQty}
-                      onChange={setBonusQty}
-                      className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100"
-                    />
-                  </div>
-                )}
-
-                {tipe === "HARGA_PAKET" && (
-                  <div>
-                    <label className="block font-semibold text-slate-600 dark:text-zinc-300 mb-1">
-                      Harga Paket (Rp)
-                    </label>
-                    <div className="flex items-center h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900">
-                      <span className="text-slate-400 font-semibold mr-1.5 select-none">Rp</span>
-                      <NumberInput
-                        rupiah
-                        min={0}
-                        emptyFallback={0}
-                        value={hargaPaket}
-                        onChange={setHargaPaket}
-                        className="w-full bg-transparent text-slate-900 dark:text-zinc-100 tabular-nums focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {tipe === "DISKON_PERSEN" && (
-                  <div>
-                    <label className="block font-semibold text-slate-600 dark:text-zinc-300 mb-1">
-                      Diskon (%)
-                    </label>
-                    <NumberInput
-                      min={1}
-                      max={100}
-                      emptyFallback={10}
-                      value={diskonPersen}
-                      onChange={setDiskonPersen}
-                      className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100"
-                    />
-                  </div>
-                )}
-
-                {tipe === "DISKON_NOMINAL" && (
-                  <div>
-                    <label className="block font-semibold text-slate-600 dark:text-zinc-300 mb-1">
-                      Potongan (Rp)
-                    </label>
-                    <div className="flex items-center h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900">
-                      <span className="text-slate-400 font-semibold mr-1.5 select-none">Rp</span>
-                      <NumberInput
-                        rupiah
-                        min={0}
-                        emptyFallback={0}
-                        value={diskonNominal}
-                        onChange={setDiskonNominal}
-                        className="w-full bg-transparent text-slate-900 dark:text-zinc-100 tabular-nums focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {tipe === "BELI_X_GRATIS_Y" && (
-                  <div className="col-span-2">
-                    <label className="block font-semibold text-slate-600 dark:text-zinc-300 mb-1">
-                      Produk Gratis (Opsional — kosongkan jika sama dengan produk yang dibeli)
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <ProductSearchBar
-                        products={products}
-                        value={bonusProdukId}
-                        onChange={setBonusProdukId}
-                        placeholder="Kosongkan jika sama, atau ketik produk bonus..."
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setScanTarget("BONUS")}
-                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-                        title="Scan barcode produk bonus"
-                      >
-                        <ScanBarcode className="w-4 h-4" />
-                        <span>Scan</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Kelipatan & Periode */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-                    Mulai Tanggal (Opsional)
-                  </label>
-                  <input
-                    type="date"
-                    value={mulaiPada}
-                    onChange={(e) => setMulaiPada(e.target.value)}
-                    className="w-full h-10 sm:h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-                    Berakhir Tanggal (Opsional)
-                  </label>
-                  <input
-                    type="date"
-                    value={berakhirPada}
-                    onChange={(e) => setBerakhirPada(e.target.value)}
-                    className="w-full h-10 sm:h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={berlakuKelipatan}
-                    onChange={(e) => setBerlakuKelipatan(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-blue-600"
-                  />
-                  <span className="font-medium text-slate-700 dark:text-zinc-300">
-                    Berlaku kelipatan (mis. beli 2 gratis 2)
-                  </span>
-                </label>
-
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={aktif}
-                    onChange={(e) => setAktif(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-blue-600"
-                  />
-                  <span className="font-semibold text-slate-700 dark:text-zinc-300">
-                    Aktif
-                  </span>
-                </label>
-              </div>
-              </div>
-
-              {/* Sticky Footer Drawer */}
-              <div className="px-4 sm:px-6 py-3.5 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-end gap-2 shrink-0 bg-white dark:bg-zinc-900">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="h-10 sm:h-9 px-4 rounded-xl border border-slate-200 dark:border-zinc-700 font-semibold text-slate-600 dark:text-zinc-300 cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="h-10 sm:h-9 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 text-white font-semibold disabled:opacity-50 cursor-pointer"
-                >
-                  {submitting ? "Menyimpan..." : editingId ? "Simpan Perubahan" : "Simpan Promo"}
-                </button>
-              </div>
-            </form>
+          <div className="border-t border-slate-100 pt-4">
+            <p className="text-xs font-medium text-slate-400">Opsi lanjutan</p>
+            <div className="mt-3 grid grid-cols-2 gap-4">
+              <label className="block">
+                <span className="mb-0.5 block text-xs text-slate-400">
+                  Mulai (opsional)
+                </span>
+                <input
+                  type="date"
+                  value={form.mulaiPada}
+                  onChange={(e) => set("mulaiPada", e.target.value)}
+                  className="h-10 w-full border-0 border-b border-slate-200 bg-transparent text-sm outline-none focus:border-slate-900"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-0.5 block text-xs text-slate-400">
+                  Berakhir (opsional)
+                </span>
+                <input
+                  type="date"
+                  value={form.berakhirPada}
+                  onChange={(e) => set("berakhirPada", e.target.value)}
+                  className="h-10 w-full border-0 border-b border-slate-200 bg-transparent text-sm outline-none focus:border-slate-900"
+                />
+              </label>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <label className="flex items-center gap-2 text-sm text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={form.berlakuKelipatan}
+                  onChange={(e) => set("berlakuKelipatan", e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300"
+                />
+                Berlaku kelipatan
+              </label>
+              <label className="flex items-center gap-2 text-sm text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={form.aktif}
+                  onChange={(e) => set("aktif", e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300"
+                />
+                Aktif
+              </label>
+            </div>
           </div>
-        </div>
+        </FormSheet>
       )}
 
-      <ConfirmModal
-        isOpen={!!deleteTarget}
-        onCancel={() => setDeleteTarget(null)}
-        onConfirm={executeDelete}
-        title="Hapus Aturan Promo"
-        description={`Yakin ingin menghapus promo "${deleteTarget?.nama}"?`}
-        confirmText="Hapus"
-        variant="danger"
-      />
-
-      <BarcodeScannerModal
-        isOpen={scanTarget !== null}
-        onClose={() => setScanTarget(null)}
-        onScanSuccess={(barcode) => {
-          const clean = barcode.trim();
-          const matched = products.find(
-            (pr) => pr.barcode && pr.barcode.trim().toLowerCase() === clean.toLowerCase()
-          );
-          if (!matched) {
-            setError(`Barcode "${clean}" tidak ditemukan di Data Master Produk.`);
-          } else if (scanTarget === "TARGET") {
-            setProdukId(matched.id);
-          } else if (scanTarget === "BONUS") {
-            setBonusProdukId(matched.id);
-          }
-          setScanTarget(null);
-        }}
-      />
-    </div>
+      {deleting && (
+        <FormSheet
+          title="Hapus aturan?"
+          onClose={() => !submitting && setDeleting(null)}
+          onSave={confirmDelete}
+          ok={!submitting}
+          label={submitting ? "Menghapus…" : "Hapus"}
+        >
+          <p className="text-sm text-slate-500">
+            {deleting.nama} akan dihapus dan tidak lagi berlaku di kasir.
+          </p>
+        </FormSheet>
+      )}
+    </PageWrap>
   );
 }

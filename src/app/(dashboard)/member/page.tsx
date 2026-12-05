@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useState, useMemo, useRef } from "react";
-import { TableSkeletonRows } from "@/components/shared/Skeleton";
+import { useEffect, useState, useMemo, useRef, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  Users,
-  Receipt,
   UserPlus,
   AlertCircle,
   CheckCircle,
@@ -13,23 +11,18 @@ import {
   Trash2,
   X,
   FileText,
-  Phone,
   Check,
-  Plus,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   MoreVertical,
   Eye,
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/formatters";
-import { Button, Card } from "@/components/ui";
 import { formatMemberCode } from "@/lib/codification";
 import { generateAllMembersPDF } from "@/lib/pdf-bon-member";
-import { Pagination } from "@/components/shared/Pagination";
 import { TambahKasbonDrawer } from "@/components/member/TambahKasbonDrawer";
-import { DataTable, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
-import { TableSearchRow, TableFilterPills } from "@/components/shared/TableToolbar";
+import { Popover, MenuItem, Sheet, SheetClose, UF } from "@/components/ui/proto";
 
 interface MemberItem {
   id: string;
@@ -47,6 +40,7 @@ interface MemberItem {
 type DebtFilter = "ALL" | "DEBT" | "CLEARED";
 
 export default function MemberListPage() {
+  const router = useRouter();
   const [members, setMembers] = useState<MemberItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -385,853 +379,704 @@ export default function MemberListPage() {
     }
   };
 
+  const totalPages = Math.max(1, Math.ceil(filteredMembers.length / pageSize));
+  const current = Math.min(currentPage, totalPages);
   const paginatedMembers = filteredMembers.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
+    (current - 1) * pageSize,
+    current * pageSize
+  );
+  const firstItem = filteredMembers.length ? (current - 1) * pageSize + 1 : 0;
+  const lastItem = Math.min(current * pageSize, filteredMembers.length);
+
+  const GRID =
+    "grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_8rem_3rem] items-center gap-3 px-3";
+
+  const tabs: [DebtFilter, ReactNode][] = [
+    ["ALL", <>Semua <span className="text-slate-400">{members.length}</span></>],
+    ["DEBT", <>Punya utang <span className="text-slate-400">{memberBerutang}</span></>],
+    ["CLEARED", <>Lunas <span className="text-slate-400">{memberLunas}</span></>],
+  ];
+
+  const rowMenu = (m: MemberItem) => (
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        aria-label={`Aksi untuk ${m.nama}`}
+        aria-expanded={openMenuId === m.id}
+        onClick={() => setOpenMenuId((prev) => (prev === m.id ? null : m.id))}
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+      >
+        <MoreVertical className="h-4 w-4" />
+      </button>
+      <Popover
+        open={openMenuId === m.id}
+        onClose={() => setOpenMenuId(null)}
+        width="w-52"
+      >
+        <MenuItem
+          icon={Eye}
+          onClick={() => {
+            setOpenMenuId(null);
+            router.push(`/member/${m.id}`);
+          }}
+        >
+          Detail Bon
+        </MenuItem>
+        <MenuItem
+          icon={Pencil}
+          onClick={() => {
+            setOpenMenuId(null);
+            handleOpenEdit(m);
+          }}
+        >
+          Edit
+        </MenuItem>
+        <div className="my-1.5 border-t border-slate-200" />
+        <MenuItem
+          icon={Trash2}
+          danger
+          onClick={() => {
+            setOpenMenuId(null);
+            handleOpenDelete(m);
+          }}
+        >
+          Hapus
+        </MenuItem>
+      </Popover>
+    </div>
+  );
+
+  const selectCheckbox = (m: MemberItem) => (
+    <input
+      type="checkbox"
+      checked={selectedMemberIds.includes(m.id)}
+      onChange={() => toggleSelectMember(m.id)}
+      aria-label={`Pilih ${m.nama} untuk PDF`}
+      className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-slate-900 focus:ring-slate-400"
+    />
   );
 
   return (
-    <div
-      onClick={() => setOpenMenuId(null)}
-      className="flex-1 min-h-0 w-full flex flex-col overflow-hidden select-none"
-    >
-      <div className="shrink-0 space-y-2">
-      {/* Header Utama Minimalis (Sesuai Prototipe Produk & Harga) */}
-      <div className="pb-2 flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-display font-bold text-[#0F172A] dark:text-zinc-100 tracking-tight">
-            Piutang &amp; Kasbon
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsAddOpen(true)}
-            className="h-9 px-2 text-[#64748B] dark:text-zinc-400 hover:text-[#0F172A] dark:hover:text-zinc-100 font-medium transition-colors inline-flex items-center gap-1.5 text-sm cursor-pointer"
-          >
-            <span>Pelanggan</span>
-          </button>
-
-          {!isPdfSelectMode ? (
-            <div ref={pdfMenuRef} className="relative">
-              <button
-                type="button"
-                disabled={downloadingAllPdf || filteredMembers.length === 0}
-                onClick={() => setIsPdfMenuOpen((prev) => !prev)}
-                className="h-9 px-2 text-[#64748B] dark:text-zinc-400 hover:text-[#0F172A] dark:hover:text-zinc-100 disabled:opacity-40 font-medium transition-colors inline-flex items-center gap-1 text-sm cursor-pointer"
-                title="Opsi unduh laporan PDF"
-              >
-                <span>{downloadingAllPdf ? "PDF..." : "PDF"}</span>
-                <ChevronDown className="w-3.5 h-3.5" />
-              </button>
-
-              {isPdfMenuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white dark:bg-zinc-900 border border-[#e3e6ea] dark:border-zinc-700 shadow-lg z-30 py-1 overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsPdfMenuOpen(false);
-                      handleDownloadAllPDF();
-                    }}
-                    className="w-full px-3 py-2 text-left text-xs font-medium text-[#1d2127] dark:text-zinc-200 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
-                  >
-                    <FileText className="w-3.5 h-3.5 text-blue-500" />
-                    <span>Unduh Semua</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsPdfMenuOpen(false);
-                      setSelectedMemberIds([]);
-                      setIsPdfSelectMode(true);
-                    }}
-                    className="w-full px-3 py-2 text-left text-xs font-medium text-[#1d2127] dark:text-zinc-200 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 flex items-center gap-2 cursor-pointer"
-                  >
-                    <Check className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Pilih Pelanggan</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <>
-              <button
-                type="button"
+    <section className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col overflow-hidden bg-white p-4 text-slate-900 sm:p-6">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          Piutang &amp; Kasbon
+        </h1>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Aksi piutang"
+              aria-expanded={isPdfMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setIsPdfMenuOpen((v) => !v)}
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 sm:h-9 sm:w-9"
+            >
+              <MoreVertical className="h-5 w-5" />
+            </button>
+            <Popover
+              open={isPdfMenuOpen}
+              onClose={() => setIsPdfMenuOpen(false)}
+              width="w-56"
+            >
+              <MenuItem
+                icon={UserPlus}
                 onClick={() => {
-                  setIsPdfSelectMode(false);
-                  setSelectedMemberIds([]);
+                  setIsPdfMenuOpen(false);
+                  setIsAddOpen(true);
                 }}
-                className="h-9 px-3 text-[#64748B] hover:text-[#0F172A] font-medium text-sm cursor-pointer"
               >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={downloadingAllPdf || selectedMemberIds.length === 0}
-                onClick={handleDownloadAllPDF}
-                className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 font-medium rounded-full text-sm inline-flex items-center gap-1.5 cursor-pointer"
+                Pelanggan
+              </MenuItem>
+              <div className="my-1.5 border-t border-slate-100" />
+              <MenuItem
+                icon={FileText}
+                disabled={downloadingAllPdf || filteredMembers.length === 0}
+                onClick={() => {
+                  setIsPdfMenuOpen(false);
+                  handleDownloadAllPDF();
+                }}
               >
-                <span>{downloadingAllPdf ? "Membuat..." : `Unduh (${selectedMemberIds.length})`}</span>
-              </button>
-            </>
-          )}
-
+                {downloadingAllPdf ? "Membuat PDF…" : "Unduh PDF"}
+              </MenuItem>
+              <MenuItem
+                icon={Check}
+                disabled={filteredMembers.length === 0}
+                onClick={() => {
+                  setIsPdfMenuOpen(false);
+                  setSelectedMemberIds([]);
+                  setIsPdfSelectMode(true);
+                }}
+              >
+                Pilih pelanggan
+              </MenuItem>
+            </Popover>
+          </div>
           <button
             type="button"
             onClick={() => setIsKasbonOpen(true)}
-            className="h-9 px-4 sm:px-5 bg-[#111827] hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-medium rounded-full transition-all inline-flex items-center gap-1.5 text-sm cursor-pointer"
+            className="h-10 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-700 sm:h-9"
           >
-            <span>Tambah kasbon</span>
+            Tambah kasbon
           </button>
         </div>
+      </header>
+
+      <div className="mt-4 grid shrink-0 grid-cols-3 border-y border-slate-200 py-4">
+        <div className="min-w-0 px-3 pl-0">
+          <p className="truncate text-xs text-slate-500 sm:text-sm">Total pelanggan</p>
+          <div className="mt-1">
+            <p>
+              <span className="text-lg font-semibold sm:text-2xl">{members.length}</span>{" "}
+              <span className="text-xs text-slate-500 sm:text-base">orang</span>
+            </p>
+          </div>
+        </div>
+        <div className="min-w-0 border-l border-slate-200 px-3">
+          <p className="truncate text-xs text-slate-500 sm:text-sm">Total saldo piutang</p>
+          <div className="mt-1">
+            <p className="text-lg font-semibold text-rose-700 sm:text-2xl">
+              {formatRupiah(totalPiutang)}
+            </p>
+          </div>
+        </div>
+        <div className="min-w-0 border-l border-slate-200 px-3">
+          <p className="truncate text-xs text-slate-500 sm:text-sm">Pelanggan berutang</p>
+          <div className="mt-1">
+            <p>
+              <span className="text-lg font-semibold text-amber-800 sm:text-2xl">
+                {memberBerutang}
+              </span>{" "}
+              <span className="text-xs text-slate-500 sm:text-base">
+                dari {members.length} orang
+              </span>
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Ringkasan 3 Kolom Flat Hairline */}
-      <div className="grid grid-cols-3 divide-x divide-[#eef0f3] dark:divide-zinc-800 border-y border-[#eef0f3] dark:border-zinc-800 py-2.5">
-        <div className="pr-4">
-          <span className="text-xs text-[#64748B] dark:text-zinc-400 block">Total pelanggan</span>
-          <p className="text-base sm:text-lg font-semibold text-[#0F172A] dark:text-zinc-100 tabular-nums mt-0.5">
-            {totalPelanggan} <span className="text-xs font-normal text-[#64748B]">orang</span>
-          </p>
-        </div>
-        <div className="px-4">
-          <span className="text-xs text-[#64748B] dark:text-zinc-400 block">Total saldo piutang</span>
-          <p className="text-base sm:text-lg font-semibold text-[#BE123C] dark:text-rose-400 font-mono tabular-nums mt-0.5">
-            {formatRupiah(totalPiutang)}
-          </p>
-        </div>
-        <div className="pl-4">
-          <span className="text-xs text-[#64748B] dark:text-zinc-400 block">Pelanggan berutang</span>
-          <p className="text-base sm:text-lg font-semibold text-[#955700] dark:text-amber-400 tabular-nums mt-0.5">
-            {memberBerutang} <span className="text-xs font-normal text-[#64748B]">dari {totalPelanggan} orang</span>
-          </p>
-        </div>
-      </div>
-
-      {/* Filter Tab Garis Bawah & Pencarian Minimalis */}
-      <TableSearchRow
-        value={search}
-        onChange={(val) => {
-          setSearch(val);
-          setCurrentPage(1);
-        }}
-        placeholder="Cari nama atau no. HP pelanggan"
-        onRefresh={fetchMembers}
-        loading={loading}
-      />
-
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-2">
-        <TableFilterPills
-          value={filterDebt}
-          onChange={(val) => {
-            setFilterDebt(val);
-            setCurrentPage(1);
-          }}
-          items={[
-            { value: "ALL", label: "Semua", count: members.length },
-            { value: "DEBT", label: "Punya utang", count: memberBerutang, accent: "amber" },
-            { value: "CLEARED", label: "Lunas", count: memberLunas },
-          ]}
-        />
-        {!loading && (
-          <span className="text-slate-400 dark:text-zinc-500 text-caption tabular-nums shrink-0 pt-2">
-            {Math.min(currentPage * pageSize, filteredMembers.length)} dari {filteredMembers.length} pelanggan
-          </span>
-        )}
-      </div>
-
-      {/* Toast Notification Popup di Pojok Kanan Atas */}
-      <div className="fixed top-5 right-5 z-[9999] max-w-sm w-full space-y-2.5 pointer-events-none">
-        {success && (
-          <div className="pointer-events-auto p-4 bg-white/95 backdrop-blur-md border border-emerald-200/90 rounded-2xl shadow-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-3 duration-200">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-100">
-              <CheckCircle className="w-4 h-4" />
-            </div>
-            <div className="flex-1 text-caption">
-              <p className="font-bold text-slate-900 mb-0.5">Berhasil!</p>
-              <p className="text-slate-600 leading-relaxed font-medium">{success}</p>
-            </div>
-            <button
-              onClick={() => setSuccess(null)}
-              className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors shrink-0"
-              title="Tutup"
+      <div className="shrink-0 pt-3">
+        <div className="flex items-center gap-2">
+          <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 pl-3 pr-2 transition-colors focus-within:border-slate-400 sm:h-9">
+            <svg
+              className="h-4 w-4 shrink-0 text-slate-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              <X className="w-3.5 h-3.5" />
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
+              aria-label="Cari nama atau no. HP pelanggan"
+              placeholder="Cari nama atau no. HP pelanggan"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+            />
+          </label>
+          <button
+            type="button"
+            aria-label="Muat ulang"
+            title="Muat ulang"
+            onClick={() => {
+              setSearch("");
+              setFilterDebt("ALL");
+              setCurrentPage(1);
+              fetchMembers();
+            }}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 sm:h-9 sm:w-9"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
+
+        <nav
+          role="tablist"
+          className="-mx-4 mt-3 flex gap-5 overflow-x-auto border-b border-slate-200 px-4 [scrollbar-width:none] sm:mx-0 sm:gap-6 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        >
+          {tabs.map(([id, label]) => {
+            const active = filterDebt === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setFilterDebt(id);
+                  setCurrentPage(1);
+                }}
+                className={`-mb-px shrink-0 whitespace-nowrap border-b-2 py-3 text-sm transition-colors duration-200 sm:py-2.5 ${
+                  active
+                    ? "border-slate-900 font-medium text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {isPdfSelectMode && (
+        <div className="mt-3 flex shrink-0 items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <label className="flex items-center gap-2 text-slate-600">
+            <input
+              type="checkbox"
+              checked={allFilteredSelected}
+              onChange={toggleSelectAllFiltered}
+              aria-label="Pilih semua pelanggan untuk PDF"
+              className="h-4 w-4 cursor-pointer rounded border-slate-300 text-slate-900 focus:ring-slate-400"
+            />
+            Pilih semua ({selectedMemberIds.length})
+          </label>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsPdfSelectMode(false);
+                setSelectedMemberIds([]);
+              }}
+              className="h-9 rounded-lg px-3 text-sm text-slate-500 hover:bg-white"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              disabled={downloadingAllPdf || selectedMemberIds.length === 0}
+              onClick={handleDownloadAllPDF}
+              className="h-9 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
+            >
+              {downloadingAllPdf ? "Membuat…" : `Unduh (${selectedMemberIds.length})`}
             </button>
           </div>
-        )}
+        </div>
+      )}
 
-        {error && (
-          <div className="pointer-events-auto p-4 bg-white/95 backdrop-blur-md border border-rose-200/90 rounded-2xl shadow-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-3 duration-200">
-            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5 border border-rose-100">
-              <AlertCircle className="w-4 h-4" />
-            </div>
-            <div className="flex-1 text-caption">
-              <p className="font-bold text-slate-900 mb-0.5">Terjadi Kendala</p>
-              <p className="text-slate-600 leading-relaxed font-medium">{error}</p>
-            </div>
-            <button
-              onClick={() => setError(null)}
-              className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors shrink-0"
-              title="Tutup"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-      </div>
-      </div>
+      <div
+        data-scroll
+        className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div
+          role="row"
+          className={`sticky top-0 z-10 hidden border-b border-slate-200 bg-white py-3 text-sm font-semibold text-slate-500 lg:grid ${GRID}`}
+        >
+          <span>Nama pelanggan</span>
+          <span>No. HP / WA</span>
+          <span>Alamat</span>
+          <span className="text-right">Total utang</span>
+          <span className="text-center">Aksi</span>
+        </div>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-1 py-2.5 text-sm font-semibold text-slate-500 lg:hidden">
+          <span className="min-w-0 truncate">Nama Pelanggan · {filteredMembers.length}</span>
+          <span className="shrink-0 pr-12">Total Utang</span>
+        </div>
 
-      {/* Tabel Daftar Member Minimalist (Header Tetap + Body Scrollable) */}
-      <div className="mt-3 flex-1 min-h-0 flex flex-col overflow-hidden">
-        {/* Mobile Card List (< md) */}
-        <div className="md:hidden flex-1 overflow-y-auto divide-y divide-[#eef0f3] dark:divide-zinc-800">
-          {loading ? (
-            <div className="py-8 text-center text-caption text-slate-400">Memuat data pelanggan...</div>
-          ) : filteredMembers.length === 0 ? (
-            <div className="py-10 text-center text-caption text-slate-400">
-              {search
-                ? "Tidak ada pelanggan yang cocok dengan pencarian."
-                : filterDebt === "DEBT"
-                ? "Tidak ada pelanggan yang memiliki utang aktif saat ini."
-                : "Belum ada data pelanggan piutang."}
-            </div>
-          ) : (
-            paginatedMembers.map((m) => {
+        {loading ? (
+          <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-400">
+            Memuat pelanggan…
+          </p>
+        ) : (
+          <ul>
+            {paginatedMembers.map((m) => {
               const hasDebt = (m.saldoUtangCache || 0) > 0;
               return (
-                <div key={m.id} className="py-3.5 space-y-2.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      {isPdfSelectMode && (
-                        <input
-                          type="checkbox"
-                          checked={selectedMemberIds.includes(m.id)}
-                          onChange={() => toggleSelectMember(m.id)}
-                          aria-label={`Pilih ${m.nama} untuk PDF`}
-                          className="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer"
-                        />
+                <li key={m.id} className="border-b border-slate-100">
+                  <div className={`hidden py-5 lg:grid ${GRID}`}>
+                    <span className="flex min-w-0 items-center gap-2 text-base font-semibold">
+                      {isPdfSelectMode && selectCheckbox(m)}
+                      <Link
+                        href={`/member/${m.id}`}
+                        className="min-w-0 truncate hover:underline"
+                      >
+                        {m.nama}
+                      </Link>
+                    </span>
+                    <span
+                      className={`min-w-0 truncate text-sm ${
+                        m.telepon ? "text-slate-500" : "text-slate-300"
+                      }`}
+                    >
+                      {m.telepon || "-"}
+                    </span>
+                    <span
+                      className={`min-w-0 truncate text-sm ${
+                        m.alamat ? "text-slate-500" : "text-slate-300"
+                      }`}
+                    >
+                      {m.alamat || "-"}
+                    </span>
+                    <span
+                      className={`text-right text-base ${
+                        hasDebt ? "font-semibold text-rose-700" : "text-slate-400"
+                      }`}
+                    >
+                      {formatRupiah(m.saldoUtangCache || 0)}
+                    </span>
+                    <div className="flex justify-center">{rowMenu(m)}</div>
+                  </div>
+
+                  <div className="flex items-center gap-3 px-1 py-3.5 lg:hidden">
+                    {isPdfSelectMode && selectCheckbox(m)}
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/member/${m.id}`}
+                        className="block truncate text-base font-semibold hover:underline"
+                      >
+                        {m.nama}
+                      </Link>
+                      {m.telepon && (
+                        <p className="mt-0.5 truncate text-xs text-slate-400">{m.telepon}</p>
                       )}
-                      <div className="min-w-0">
-                        <Link
-                          href={`/member/${m.id}`}
-                          className="font-semibold text-body text-slate-900 dark:text-zinc-100 flex items-center gap-2 truncate"
-                        >
-                          <span className="text-micro font-mono font-semibold text-slate-400 shrink-0">
-                            {memberCodeMap[m.id]}
-                          </span>
-                          <span className="truncate">{m.nama}</span>
-                        </Link>
-                        <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
-                          {m.telepon || "Tanpa No. HP"} {m.alamat ? `· ${m.alamat}` : ""}
-                        </p>
-                      </div>
                     </div>
-                    <div className="text-right shrink-0">
-                      <span className="text-micro text-slate-400 block">Total utang</span>
-                      <span
-                        className={`text-body font-bold tabular-nums ${
-                          hasDebt ? "text-rose-600" : "text-slate-400"
-                        }`}
-                      >
-                        {formatRupiah(m.saldoUtangCache || 0)}
-                      </span>
-                    </div>
+                    <span
+                      className={`shrink-0 text-base ${
+                        hasDebt ? "font-semibold text-rose-700" : "text-slate-400"
+                      }`}
+                    >
+                      {formatRupiah(m.saldoUtangCache || 0)}
+                    </span>
+                    {rowMenu(m)}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/member/${m.id}`}
-                      className="flex-1 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 text-caption font-semibold flex items-center justify-center gap-1.5"
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>Detail Bon</span>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(m)}
-                      className="h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-amber-600 text-caption font-semibold flex items-center gap-1"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenDelete(m)}
-                      className="h-10 px-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 text-caption font-semibold flex items-center gap-1"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
+                </li>
               );
-            })
-          )}
-        </div>
+            })}
+          </ul>
+        )}
 
-        {/* Desktop Fixed Header + Scrollable Body (Sesuai Prototipe Produk & Harga) */}
-        <div className="hidden md:flex flex-1 min-h-0 flex-col overflow-hidden">
-          <div
-            style={{ scrollbarGutter: "stable" }}
-            className="shrink-0 overflow-y-auto border-t border-b border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417]"
-          >
-            <table className="w-full table-fixed text-sm text-left">
-              <colgroup>
-                {isPdfSelectMode && <col className="w-10" />}
-                <col className="w-[110px]" />
-                <col />
-                <col className="w-[155px]" />
-                <col className="w-[180px]" />
-                <col className="w-[145px]" />
-                <col className="w-[52px]" />
-              </colgroup>
-              <thead className="bg-white dark:bg-[#141417] text-xs font-medium text-[#64748B] dark:text-zinc-400">
-                <tr>
-                  {isPdfSelectMode && (
-                    <th className="py-3 pl-2 pr-2">
-                      <input
-                        type="checkbox"
-                        checked={allFilteredSelected}
-                        onChange={toggleSelectAllFiltered}
-                        aria-label="Pilih semua pelanggan untuk PDF"
-                        title="Pilih semua pelanggan"
-                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                      />
-                    </th>
-                  )}
-                  <th className="py-3 px-4 !text-left">Kode</th>
-                  <th className="py-3 px-4 !text-left">Nama pelanggan</th>
-                  <th className="py-3 px-4 !text-left">No. HP / WA</th>
-                  <th className="py-3 px-4 !text-left">Alamat</th>
-                  <th className="py-3 px-4 !text-right">Total utang</th>
-                  <th className="py-3 px-3 !text-center">Aksi</th>
-                </tr>
-              </thead>
-            </table>
-          </div>
-
-          <div
-            style={{ scrollbarGutter: "stable" }}
-            className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-[#141417]"
-          >
-            <table className="w-full table-fixed text-sm text-left">
-              <colgroup>
-                {isPdfSelectMode && <col className="w-10" />}
-                <col className="w-[110px]" />
-                <col />
-                <col className="w-[155px]" />
-                <col className="w-[180px]" />
-                <col className="w-[145px]" />
-                <col className="w-[52px]" />
-              </colgroup>
-              <tbody className="divide-y divide-[#eef0f3] dark:divide-zinc-800/70">
-                {loading ? (
-                  <TableSkeletonRows rows={6} cols={isPdfSelectMode ? 7 : 6} />
-                ) : filteredMembers.length === 0 ? (
-                  <DataTableEmpty colSpan={isPdfSelectMode ? 7 : 6} className="py-12">
-                    <Users className="w-8 h-8 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
-                    {search
-                      ? "Tidak ada pelanggan yang cocok dengan pencarian."
-                      : filterDebt === "DEBT"
-                      ? "Tidak ada pelanggan yang memiliki utang aktif saat ini."
-                      : "Belum ada data pelanggan piutang."}
-                  </DataTableEmpty>
-                ) : (
-                  paginatedMembers.map((m) => {
-                    const hasDebt = (m.saldoUtangCache || 0) > 0;
-
-                    return (
-                      <tr
-                        key={m.id}
-                        className={`hover:bg-[#F8FAFC] dark:hover:bg-zinc-800/40 transition-colors duration-150 ${
-                          selectedMemberIds.includes(m.id) ? "bg-blue-50/50 dark:bg-blue-950/20" : ""
-                        }`}
-                      >
-                        {isPdfSelectMode && (
-                          <td className="py-3.5 pl-2 pr-2">
-                            <input
-                              type="checkbox"
-                              checked={selectedMemberIds.includes(m.id)}
-                              onChange={() => toggleSelectMember(m.id)}
-                              aria-label={`Pilih ${m.nama} untuk PDF`}
-                              className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                            />
-                          </td>
-                        )}
-
-                        {/* Kode */}
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="text-xs font-mono text-[#64748B] dark:text-zinc-400">
-                            {memberCodeMap[m.id]}
-                          </span>
-                        </td>
-
-                        {/* Nama Pelanggan */}
-                        <td className="py-3.5 px-4">
-                          <Link
-                            href={`/member/${m.id}`}
-                            className="font-semibold text-sm text-[#0F172A] dark:text-zinc-100 hover:underline block truncate"
-                            title={`Lihat detail ${m.nama}`}
-                          >
-                            {m.nama}
-                          </Link>
-                        </td>
-
-                        {/* No HP */}
-                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 font-mono truncate">
-                          {m.telepon || <span className="italic text-[#94A3B8]">-</span>}
-                        </td>
-
-                        {/* Alamat */}
-                        <td className="py-3.5 px-4 text-xs text-[#475569] dark:text-zinc-400 truncate" title={m.alamat || ""}>
-                          {m.alamat || <span className="italic text-[#94A3B8]">-</span>}
-                        </td>
-
-                        {/* Total Utang */}
-                        <td className="py-3.5 px-4 text-right tabular-nums whitespace-nowrap">
-                          {hasDebt ? (
-                            <span className="font-semibold text-sm text-[#BE123C] dark:text-rose-400">
-                              {formatRupiah(m.saldoUtangCache)}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-[#94A3B8]">Rp 0</span>
-                          )}
-                        </td>
-
-                        {/* Aksi (Menu ⋮ Minimalis) */}
-                        <td className="py-3.5 px-3 text-center whitespace-nowrap relative">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenMenuId((prev) => (prev === m.id ? null : m.id));
-                            }}
-                            aria-label={`Aksi ${m.nama}`}
-                            className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#64748B] hover:text-[#0F172A] hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
-
-                          {openMenuId === m.id && (
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-3 top-11 z-40 w-40 rounded-xl border border-[#e3e6ea] dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg p-1.5 text-left"
-                            >
-                              <Link
-                                href={`/member/${m.id}`}
-                                className="w-full px-3 py-2 rounded-lg text-sm font-medium text-[#1d2127] dark:text-zinc-200 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 flex items-center gap-2.5 transition-colors"
-                              >
-                                <Eye className="w-4 h-4 text-[#68707c]" />
-                                <span>Detail Bon</span>
-                              </Link>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  handleOpenEdit(m);
-                                }}
-                                className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-[#1d2127] dark:text-zinc-200 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 flex items-center gap-2.5 transition-colors cursor-pointer"
-                              >
-                                <Pencil className="w-4 h-4 text-[#68707c]" />
-                                <span>Edit</span>
-                              </button>
-                              <div className="my-1 border-t border-[#e3e6ea] dark:border-zinc-800" />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  handleOpenDelete(m);
-                                }}
-                                className="w-full px-3 py-2 rounded-lg text-left text-sm font-medium text-[#c4201a] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2.5 transition-colors cursor-pointer"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                                <span>Hapus</span>
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        {!loading && paginatedMembers.length === 0 && (
+          <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-500">
+            Tidak ada pelanggan yang cocok. Ubah kata kunci atau filter.
+          </p>
+        )}
       </div>
 
-      {filteredMembers.length > 0 && (() => {
-        const totalPages = Math.max(1, Math.ceil(filteredMembers.length / pageSize));
-        const startItem = (currentPage - 1) * pageSize + 1;
-        const endItem = Math.min(currentPage * pageSize, filteredMembers.length);
-        return (
-          <div className="shrink-0 py-2.5 px-1 flex items-center justify-between gap-3 border-t border-[#eef0f3] dark:border-zinc-800 bg-white dark:bg-[#141417] text-xs text-[#64748B] dark:text-zinc-400 tabular-nums">
-            <span>
-              Menampilkan {startItem}–{endItem} dari {filteredMembers.length.toLocaleString("id-ID")} pelanggan · {pageSize} / halaman
-            </span>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                disabled={currentPage <= 1}
-                onClick={() => setCurrentPage(currentPage - 1)}
-                aria-label="Halaman sebelumnya"
-                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#475569] hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="text-[#64748B] dark:text-zinc-400">Halaman</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                aria-label="Nomor halaman"
-                value={currentPage}
-                onChange={(e) => {
-                  const n = parseInt(e.target.value.replace(/\D/g, ""), 10);
-                  if (!Number.isNaN(n) && n >= 1 && n <= totalPages) {
-                    setCurrentPage(n);
-                  }
-                }}
-                className="w-10 h-7 text-center font-semibold text-[#0F172A] dark:text-zinc-100 bg-transparent !border-0 !border-b !border-[#e3e6ea] dark:!border-zinc-700 !rounded-none !shadow-none focus:!outline-none focus:!ring-0 focus:!border-[#0F172A]"
-              />
-              <span className="text-[#64748B] dark:text-zinc-400">/ {totalPages}</span>
-              <button
-                type="button"
-                disabled={currentPage >= totalPages}
-                onClick={() => setCurrentPage(currentPage + 1)}
-                aria-label="Halaman berikutnya"
-                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#475569] hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* SLIDE DRAWER TAMBAH DATA PIUTANG (CREATE) */}
-      {isAddOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
-          onClick={() => setIsAddOpen(false)}
-        >
-          <div
-            className="bg-white dark:bg-zinc-900 h-full w-full max-w-md shadow-2xl border-l border-slate-200 dark:border-zinc-800 flex flex-col font-sans drawer-panel"
-            onClick={(e) => e.stopPropagation()}
+      <footer
+        className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 pt-3 text-sm text-slate-500"
+        aria-live="polite"
+      >
+        <p className="min-w-0 truncate text-sm">
+          <span className="sm:hidden">
+            {firstItem}–{lastItem} dari {filteredMembers.length}
+          </span>
+          <span className="hidden sm:inline">
+            Menampilkan {firstItem}–{lastItem} dari {filteredMembers.length} pelanggan ·{" "}
+            {pageSize} / halaman
+          </span>
+        </p>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            aria-label="Halaman sebelumnya"
+            disabled={current <= 1}
+            onClick={() => setCurrentPage(Math.max(1, current - 1))}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400"
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
-              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100 flex items-center gap-2">
-                <UserPlus className="w-4 h-4 text-slate-700 dark:text-zinc-300" />
-                Tambah Pelanggan Baru
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsAddOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <label
+            htmlFor="piutang-halaman"
+            className="hidden text-slate-500 min-[400px]:inline"
+          >
+            Halaman
+          </label>
+          <input
+            id="piutang-halaman"
+            type="number"
+            aria-label="Halaman"
+            min={1}
+            max={totalPages}
+            value={current}
+            onChange={(e) => {
+              const v = parseInt(e.target.value, 10);
+              setCurrentPage(Math.min(totalPages, Math.max(1, v || 1)));
+            }}
+            className="h-8 w-10 rounded-none border-0 border-b border-slate-300 bg-transparent p-0 text-center text-sm text-slate-900 [appearance:textfield] hover:border-slate-500 focus:border-slate-900 focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          />
+          <span className="text-slate-500">/ {totalPages}</span>
+          <button
+            type="button"
+            aria-label="Halaman berikutnya"
+            disabled={current >= totalPages}
+            onClick={() => setCurrentPage(Math.min(totalPages, current + 1))}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </footer>
 
-            <form onSubmit={handleCreateMember} className="flex-1 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-                <div>
-                  <label className="field-label">
-                    Nama Pelanggan <span className="text-rose-500">*</span>
-                  </label>
+      {(success || error) && (
+        <div
+          role="status"
+          className="toast-in fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] z-[60] mx-auto w-fit max-w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg"
+        >
+          <span className="flex items-center gap-2">
+            {success ? (
+              <CheckCircle className="h-4 w-4 shrink-0 text-emerald-400" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+            )}
+            <span className="min-w-0">{success || error}</span>
+          </span>
+        </div>
+      )}
+
+      {isAddOpen && (
+        <Sheet
+          variant="drawer"
+          onClose={() => setIsAddOpen(false)}
+          label="Tambah Pelanggan Baru"
+        >
+          <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
+            <h2 className="text-base font-semibold">Tambah Pelanggan Baru</h2>
+            <SheetClose onClose={() => setIsAddOpen(false)} />
+          </div>
+          <form onSubmit={handleCreateMember} className="flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <UF
+                label="Nama pelanggan *"
+                value={newNama}
+                onChange={setNewNama}
+                ph="Contoh: Pak Slamet / Warung Berkah"
+              />
+              <UF
+                label="No. telepon / WhatsApp"
+                value={newTelepon}
+                onChange={setNewTelepon}
+                ph="Contoh: 081234567890"
+                inputMode="tel"
+              />
+              <UF
+                label="Alamat lengkap"
+                value={newAlamat}
+                onChange={setNewAlamat}
+                ph="Alamat domisili atau toko pelanggan"
+              />
+              <label className="block">
+                <span className="mb-0.5 block text-xs text-slate-400">
+                  Saldo awal catatan lama (Rp)
+                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={newSaldoAwal ? newSaldoAwal.toLocaleString("id-ID") : ""}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, "");
+                    setNewSaldoAwal(digits ? parseInt(digits, 10) : 0);
+                  }}
+                  placeholder="0"
+                  className="h-10 w-full rounded-none border-0 border-b border-slate-200 bg-transparent px-0 text-sm outline-none placeholder:text-slate-300 focus:border-slate-900"
+                />
+                <span className="mt-1 block text-xs text-slate-400">
+                  Kosongkan atau isi 0 jika tidak ada piutang buku fisik lama
+                </span>
+              </label>
+
+              <div>
+                <span className="mb-0.5 block text-xs text-slate-400">
+                  Anggota pengambil (opsional)
+                </span>
+                <div className="flex gap-2">
                   <input
                     type="text"
-                    required
-                    value={newNama}
-                    onChange={(e) => setNewNama(e.target.value)}
-                    placeholder="Contoh: Pak Slamet / Warung Berkah"
-                    className="ctl"
-                  />
-                </div>
-
-                <div>
-                  <label className="field-label">
-                    No. Telepon / WhatsApp
-                  </label>
-                  <input
-                    type="text"
-                    value={newTelepon}
-                    onChange={(e) => setNewTelepon(e.target.value)}
-                    placeholder="Contoh: 081234567890"
-                    className="ctl"
-                  />
-                </div>
-
-                <div>
-                  <label className="field-label">
-                    Alamat Lengkap
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={newAlamat}
-                    onChange={(e) => setNewAlamat(e.target.value)}
-                    placeholder="Alamat domisili atau toko pelanggan"
-                    className="ctl-ta"
-                  />
-                </div>
-
-                <div>
-                  <label className="field-label">
-                    Saldo Awal Catatan Lama (Rp)
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-caption font-bold text-slate-400 pointer-events-none select-none">
-                      Rp
-                    </span>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={newSaldoAwal ? newSaldoAwal.toLocaleString("id-ID") : ""}
-                      onChange={(e) => {
-                        const digits = e.target.value.replace(/\D/g, "");
-                        setNewSaldoAwal(digits ? parseInt(digits, 10) : 0);
-                      }}
-                      placeholder="0"
-                      className="ctl pl-10 font-semibold text-right"
-                    />
-                  </div>
-                  <span className="text-caption text-slate-400 mt-1 block">
-                    Kosongkan atau isi 0 jika tidak ada piutang buku fisik lama
-                  </span>
-                </div>
-
-                <div>
-                  <label className="field-label">
-                    Anggota Pengambil (Opsional)
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={newSubInput}
-                      onChange={(e) => setNewSubInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          const val = newSubInput.trim();
-                          if (val && !newSubMembers.includes(val)) {
-                            setNewSubMembers([...newSubMembers, val]);
-                          }
-                          setNewSubInput("");
-                        }
-                      }}
-                      placeholder="Contoh: Istri / Pak Joko"
-                      className="ctl flex-1"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
+                    value={newSubInput}
+                    onChange={(e) => setNewSubInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
                         const val = newSubInput.trim();
                         if (val && !newSubMembers.includes(val)) {
                           setNewSubMembers([...newSubMembers, val]);
                         }
                         setNewSubInput("");
-                      }}
-                      className="px-3.5 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-semibold transition-colors cursor-pointer shrink-0"
-                    >
-                      Tambah
-                    </button>
-                  </div>
-                  {newSubMembers.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {newSubMembers.map((sub, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-medium"
-                        >
-                          <span>{sub}</span>
-                          <button
-                            type="button"
-                            onClick={() => setNewSubMembers(newSubMembers.filter((_, i) => i !== idx))}
-                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                      }
+                    }}
+                    placeholder="Contoh: Istri / Pak Joko"
+                    className="h-10 min-w-0 flex-1 rounded-none border-0 border-b border-slate-200 bg-transparent px-0 text-sm outline-none placeholder:text-slate-300 focus:border-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const val = newSubInput.trim();
+                      if (val && !newSubMembers.includes(val)) {
+                        setNewSubMembers([...newSubMembers, val]);
+                      }
+                      setNewSubInput("");
+                    }}
+                    className="h-9 shrink-0 rounded-lg border border-slate-200 px-3 text-sm text-slate-600 hover:bg-slate-50"
+                  >
+                    Tambah
+                  </button>
                 </div>
+                {newSubMembers.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {newSubMembers.map((sub, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+                      >
+                        <span>{sub}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setNewSubMembers(newSubMembers.filter((_, i) => i !== idx))
+                          }
+                          className="text-slate-400 hover:text-rose-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              <div className="px-6 py-4 border-t border-slate-200 dark:border-zinc-800 flex gap-2.5 shrink-0 bg-slate-50/50 dark:bg-zinc-900">
-                <button
-                  type="button"
-                  onClick={() => setIsAddOpen(false)}
-                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption transition-colors cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingAdd}
-                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 active:scale-95 disabled:opacity-50 text-white font-semibold rounded-[14px] text-caption shadow-2xs transition-all duration-150 cursor-pointer"
-                >
-                  {submittingAdd ? "Menyimpan..." : "Simpan Pelanggan"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            </div>
+            <div className="flex shrink-0 gap-2 border-t border-slate-100 px-5 py-4">
+              <button
+                type="button"
+                onClick={() => setIsAddOpen(false)}
+                className="h-11 flex-1 rounded-xl text-sm text-slate-500 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={submittingAdd}
+                className="h-11 flex-[2] rounded-xl bg-slate-900 text-sm font-medium text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
+              >
+                {submittingAdd ? "Menyimpan…" : "Simpan Pelanggan"}
+              </button>
+            </div>
+          </form>
+        </Sheet>
       )}
 
-      {/* SLIDE DRAWER EDIT DATA PIUTANG (UPDATE) */}
       {isEditOpen && editingMember && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
-          onClick={() => {
+        <Sheet
+          variant="drawer"
+          onClose={() => {
             setIsEditOpen(false);
             setEditingMember(null);
           }}
+          label="Ubah Data Pelanggan"
         >
-          <div
-            className="bg-white dark:bg-zinc-900 h-full w-full max-w-md shadow-2xl border-l border-slate-200 dark:border-zinc-800 flex flex-col font-sans drawer-panel"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-zinc-800 shrink-0">
-              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100 flex items-center gap-2">
-                <Pencil className="w-4 h-4 text-slate-700 dark:text-zinc-300" />
-                Ubah Data Pelanggan
-              </h3>
+          <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
+            <h2 className="text-base font-semibold">Ubah Data Pelanggan</h2>
+            <SheetClose
+              onClose={() => {
+                setIsEditOpen(false);
+                setEditingMember(null);
+              }}
+            />
+          </div>
+          <form onSubmit={handleUpdateMember} className="flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <UF label="Nama pelanggan *" value={editNama} onChange={setEditNama} />
+              <UF
+                label="No. telepon / WhatsApp"
+                value={editTelepon}
+                onChange={setEditTelepon}
+                ph="Contoh: 081234567890"
+                inputMode="tel"
+              />
+              <UF
+                label="Alamat lengkap"
+                value={editAlamat}
+                onChange={setEditAlamat}
+                ph="Alamat domisili atau toko pelanggan"
+              />
+              <div>
+                <span className="mb-0.5 block text-xs text-slate-400">
+                  Anggota pengambil (opsional)
+                </span>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={editSubInput}
+                    onChange={(e) => setEditSubInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = editSubInput.trim();
+                        if (val && !editSubMembers.includes(val)) {
+                          setEditSubMembers([...editSubMembers, val]);
+                        }
+                        setEditSubInput("");
+                      }
+                    }}
+                    placeholder="Contoh: Istri / Pak Joko"
+                    className="h-10 min-w-0 flex-1 rounded-none border-0 border-b border-slate-200 bg-transparent px-0 text-sm outline-none placeholder:text-slate-300 focus:border-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const val = editSubInput.trim();
+                      if (val && !editSubMembers.includes(val)) {
+                        setEditSubMembers([...editSubMembers, val]);
+                      }
+                      setEditSubInput("");
+                    }}
+                    className="h-9 shrink-0 rounded-lg border border-slate-200 px-3 text-sm text-slate-600 hover:bg-slate-50"
+                  >
+                    Tambah
+                  </button>
+                </div>
+                {editSubMembers.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {editSubMembers.map((sub, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+                      >
+                        <span>{sub}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditSubMembers(editSubMembers.filter((_, i) => i !== idx))
+                          }
+                          className="text-slate-400 hover:text-rose-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="flex shrink-0 gap-2 border-t border-slate-100 px-5 py-4">
               <button
                 type="button"
                 onClick={() => {
                   setIsEditOpen(false);
                   setEditingMember(null);
                 }}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800"
+                className="h-11 flex-1 rounded-xl text-sm text-slate-500 hover:bg-slate-50"
               >
-                <X className="w-4 h-4" />
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={submittingEdit}
+                className="h-11 flex-[2] rounded-xl bg-slate-900 text-sm font-medium text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
+              >
+                {submittingEdit ? "Menyimpan…" : "Simpan Perubahan"}
               </button>
             </div>
-
-            <form onSubmit={handleUpdateMember} className="flex-1 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-                <div>
-                  <label className="field-label">
-                    Nama Pelanggan <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editNama}
-                    onChange={(e) => setEditNama(e.target.value)}
-                    className="ctl"
-                  />
-                </div>
-
-                <div>
-                  <label className="field-label">
-                    No. Telepon / WhatsApp
-                  </label>
-                  <input
-                    type="text"
-                    value={editTelepon}
-                    onChange={(e) => setEditTelepon(e.target.value)}
-                    placeholder="Contoh: 081234567890"
-                    className="ctl"
-                  />
-                </div>
-
-                <div>
-                  <label className="field-label">
-                    Alamat Lengkap
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={editAlamat}
-                    onChange={(e) => setEditAlamat(e.target.value)}
-                    placeholder="Alamat domisili atau toko pelanggan"
-                    className="ctl-ta"
-                  />
-                </div>
-
-                <div>
-                  <label className="field-label">
-                    Anggota Pengambil (Opsional)
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={editSubInput}
-                      onChange={(e) => setEditSubInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          const val = editSubInput.trim();
-                          if (val && !editSubMembers.includes(val)) {
-                            setEditSubMembers([...editSubMembers, val]);
-                          }
-                          setEditSubInput("");
-                        }
-                      }}
-                      placeholder="Contoh: Istri / Pak Joko"
-                      className="ctl flex-1"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const val = editSubInput.trim();
-                        if (val && !editSubMembers.includes(val)) {
-                          setEditSubMembers([...editSubMembers, val]);
-                        }
-                        setEditSubInput("");
-                      }}
-                      className="px-3.5 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-semibold transition-colors cursor-pointer shrink-0"
-                    >
-                      Tambah
-                    </button>
-                  </div>
-                  {editSubMembers.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {editSubMembers.map((sub, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-medium"
-                        >
-                          <span>{sub}</span>
-                          <button
-                            type="button"
-                            onClick={() => setEditSubMembers(editSubMembers.filter((_, i) => i !== idx))}
-                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="px-6 py-4 border-t border-slate-200 dark:border-zinc-800 flex gap-2.5 shrink-0 bg-slate-50/50 dark:bg-zinc-900">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsEditOpen(false);
-                    setEditingMember(null);
-                  }}
-                  className="w-1/2 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-200 font-semibold rounded-[14px] text-caption transition-colors cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingEdit}
-                  className="w-1/2 h-11 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-zinc-900 active:scale-95 disabled:opacity-50 text-white font-semibold rounded-[14px] text-caption shadow-2xs transition-all duration-150 cursor-pointer"
-                >
-                  {submittingEdit ? "Menyimpan..." : "Simpan Perubahan"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+          </form>
+        </Sheet>
       )}
 
-      {/* SLIDE DRAWER TAMBAH KASBON */}
       <TambahKasbonDrawer
         isOpen={isKasbonOpen}
         onClose={() => setIsKasbonOpen(false)}
@@ -1244,47 +1089,49 @@ export default function MemberListPage() {
         onError={(msg) => setError(msg)}
       />
 
-      {/* MODAL KONFIRMASI HAPUS (DELETE) */}
       {isDeleteOpen && deletingMember && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200/80 animate-in fade-in zoom-in-95 space-y-4 font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+          <div className="w-full max-w-sm space-y-4 rounded-3xl border border-slate-100 bg-white p-6 shadow-2xl">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                <Trash2 className="w-4 h-4" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                <Trash2 className="h-4 w-4" />
               </div>
-              <div>
-                <h3 className="font-bold text-body text-slate-900">Konfirmasi Hapus Data</h3>
-                <p className="text-caption text-slate-500">{deletingMember.nama}</p>
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-slate-900">
+                  Konfirmasi Hapus Data
+                </h3>
+                <p className="truncate text-sm text-slate-500">{deletingMember.nama}</p>
               </div>
             </div>
 
             {deletingMember.saldoUtangCache > 0 ? (
-              <div className="p-3 bg-rose-50 border border-rose-200/80 rounded-xl space-y-1">
-                <div className="flex items-center gap-1.5 text-caption font-semibold text-rose-700">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <div className="space-y-1 rounded-xl border border-rose-200 bg-rose-50 p-3">
+                <div className="flex items-center gap-1.5 text-sm font-semibold text-rose-700">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                   <span>Pelanggan Memiliki Utang Aktif</span>
                 </div>
-                <p className="text-caption text-rose-600 leading-relaxed">
+                <p className="text-sm leading-relaxed text-rose-600">
                   Member ini masih memiliki saldo utang sebesar{" "}
-                  <strong>{formatRupiah(deletingMember.saldoUtangCache)}</strong>. Pelanggan tidak dapat
-                  dihapus sebelum utang dilunasi atau disesuaikan ke Rp 0.
+                  <strong>{formatRupiah(deletingMember.saldoUtangCache)}</strong>. Pelanggan
+                  tidak dapat dihapus sebelum utang dilunasi atau disesuaikan ke Rp 0.
                 </p>
               </div>
             ) : (
-              <p className="text-caption text-slate-600 leading-relaxed">
-                Apakah Anda yakin ingin menghapus data pelanggan <strong>{deletingMember.nama}</strong>? Jika
-                memiliki riwayat mutasi lama, akun akan dinonaktifkan secara aman.
+              <p className="text-sm leading-relaxed text-slate-600">
+                Apakah Anda yakin ingin menghapus data pelanggan{" "}
+                <strong>{deletingMember.nama}</strong>? Jika memiliki riwayat mutasi lama,
+                akun akan dinonaktifkan secara aman.
               </p>
             )}
 
-            <div className="flex gap-2 pt-2">
+            <div className="flex gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => {
                   setIsDeleteOpen(false);
                   setDeletingMember(null);
                 }}
-                className="w-1/2 h-9 bg-slate-100 hover:bg-slate-200/90 text-slate-700 hover:text-slate-900 font-medium rounded-xl text-caption transition-colors cursor-pointer"
+                className="h-9 flex-1 rounded-xl bg-slate-100 text-sm font-medium text-slate-700 hover:bg-slate-200"
               >
                 Batal
               </button>
@@ -1292,14 +1139,14 @@ export default function MemberListPage() {
                 type="button"
                 disabled={submittingDelete || deletingMember.saldoUtangCache > 0}
                 onClick={handleDeleteMember}
-                className="w-1/2 h-9 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-40 text-white font-medium rounded-xl text-caption shadow-2xs hover:shadow-xs transition-all duration-150 cursor-pointer"
+                className="h-9 flex-1 rounded-xl bg-rose-600 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-40"
               >
-                {submittingDelete ? "Menyimpan..." : "Ya, Hapus Data"}
+                {submittingDelete ? "Menyimpan…" : "Ya, Hapus Data"}
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

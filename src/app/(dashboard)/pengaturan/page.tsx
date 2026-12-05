@@ -1,16 +1,7 @@
 "use client";
 
 import {
-  Volume2,
-  VolumeX,
-  ScanLine,
-  BadgeCheck,
-  CircleAlert,
-  MousePointerClick,
-  ShoppingBasket,
-  PackageX,
-  Ban,
-  Info,
+  Headphones,
   Sun,
   Moon,
   Monitor,
@@ -20,7 +11,6 @@ import {
 import {
   useSound,
   SOUND_EVENTS,
-  type SoundType,
 } from "@/components/shared/SoundProvider";
 import {
   useTheme,
@@ -28,74 +18,131 @@ import {
   type AccentPreset,
   type ThemeMode,
 } from "@/components/shared/ThemeProvider";
+import { useToast } from "@/components/shared/ToastProvider";
+import { PageHead } from "@/components/ui/proto";
 
-const EVENT_ICONS: Record<SoundType, LucideIcon> = {
-  click: MousePointerClick,
-  productAdded: ShoppingBasket,
-  scanSuccess: ScanLine,
-  scanNotFound: PackageX,
-  transactionSuccess: BadgeCheck,
-  paymentSuccess: BadgeCheck,
-  stockEmpty: PackageX,
-  transactionCancelled: Ban,
-  // Alias lama (tetap disediakan untuk komponen generik).
-  success: BadgeCheck,
-  error: CircleAlert,
-  info: Info,
-  cash: BadgeCheck,
-  scan: ScanLine,
-};
+const MODES: { id: ThemeMode; label: string; icon: LucideIcon }[] = [
+  { id: "light", label: "Terang", icon: Sun },
+  { id: "dark", label: "Gelap", icon: Moon },
+  { id: "system", label: "Ikuti Sistem", icon: Monitor },
+];
 
 export default function PengaturanPage() {
+  const toast = useToast();
   const { enabled, setEnabled, volume, setVolume, play } = useSound();
   const { themeMode, setThemeMode, accentColor, setAccentColor } = useTheme();
 
-  const preview = (next: boolean) => {
-    setEnabled(next);
-    if (next) play("productAdded");
+  const test = (type: (typeof SOUND_EVENTS)[number]["type"]) => {
+    if (!enabled) {
+      toast.error("Suara feedback nonaktif.");
+      return;
+    }
+    play(type);
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto space-y-5">
-      {/* Header */}
-      <div>
-        <h1 className="text-heading font-black text-slate-900 dark:text-zinc-100 tracking-tight">
-          Pengaturan
-        </h1>
-        <p className="text-body text-slate-500 dark:text-[#AAB7C8] mt-1">
-          Preferensi aplikasi yang tersimpan di perangkat ini. Berlaku untuk semua peran.
-        </p>
+    <section className="mx-auto flex h-full min-h-0 w-full max-w-2xl flex-col overflow-hidden bg-white p-4 text-slate-900 sm:p-6">
+      <div className="shrink-0">
+        <PageHead
+          title="Pengaturan Suara"
+          sub="Bunyi singkat saat transaksi, scan, dan keranjang."
+        />
       </div>
 
-      {/* Kartu Tema & Warna Aksen */}
-      <section className="rounded-2xl border border-slate-200 dark:border-[#344256] bg-white dark:bg-[#202B3A]/60 overflow-hidden">
-        <div className="flex items-start gap-3 p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800">
-          <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-slate-100 dark:bg-[#182333] text-slate-700 dark:text-zinc-200">
-            <Palette className="w-5 h-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
-              Tampilan &amp; Warna Aksen
-            </h2>
-            <p className="text-caption text-slate-500 dark:text-[#AAB7C8] mt-0.5">
-              Pilih mode terang, gelap, atau ikuti sistem beserta warna aksen utama.
-            </p>
+      <div
+        data-scroll
+        className="min-h-0 flex-1 overflow-y-auto pb-6 pt-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Suara feedback</p>
+            <p className="text-xs text-slate-400">Hanya berlaku di perangkat ini</p>
           </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={enabled}
+            aria-label="Suara feedback"
+            onClick={() => {
+              const next = !enabled;
+              setEnabled(next);
+              if (next) play("productAdded");
+            }}
+            className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-slate-900 ${
+              enabled ? "bg-slate-900" : "bg-slate-300"
+            }`}
+          >
+            <span
+              className={`h-5 w-5 rounded-full bg-white transition-transform ${
+                enabled ? "translate-x-5" : ""
+              }`}
+            />
+          </button>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-5">
-          <div className="space-y-2">
-            <p className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
-              Mode Tema
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { id: "light", label: "Terang", icon: Sun },
-                  { id: "dark", label: "Gelap", icon: Moon },
-                  { id: "system", label: "Ikuti Sistem", icon: Monitor },
-                ] as { id: ThemeMode; label: string; icon: typeof Sun }[]
-              ).map((m) => {
+        <div
+          className={`border-b border-slate-100 py-4 transition-opacity ${
+            enabled ? "" : "opacity-40"
+          }`}
+        >
+          <div className="flex items-baseline justify-between text-sm">
+            <label htmlFor="snd-vol" className="font-medium">
+              Volume
+            </label>
+            <span className="text-slate-400">{Math.round(volume * 100)}%</span>
+          </div>
+          <input
+            id="snd-vol"
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={Math.round(volume * 100)}
+            disabled={!enabled}
+            onChange={(e) => setVolume(Number(e.target.value) / 100)}
+            onPointerUp={() => enabled && volume > 0 && play("click")}
+            className="mt-3 h-1.5 w-full cursor-pointer accent-slate-900 disabled:cursor-not-allowed"
+          />
+        </div>
+
+        <p className="pb-1 pt-5 text-xs font-medium uppercase tracking-wide text-slate-400">
+          Tes suara
+        </p>
+        <ul className="sm:grid sm:grid-cols-2 sm:gap-x-8">
+          {SOUND_EVENTS.map(({ type, label, desc }) => (
+            <li key={type}>
+              <button
+                type="button"
+                onClick={() => test(type)}
+                className="flex w-full items-center justify-between gap-3 border-b border-slate-100 py-3 text-left outline-none hover:bg-slate-50 focus-visible:bg-slate-50"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm">{label}</span>
+                  <span className="block truncate text-xs text-slate-400">{desc}</span>
+                </span>
+                <Headphones className="h-4 w-4 shrink-0 text-slate-300" />
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-8 border-t border-slate-100 pt-5">
+          <div className="flex items-start gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+              <Palette className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-medium">Tampilan &amp; Warna Aksen</p>
+              <p className="text-xs text-slate-400">
+                Pilih mode terang, gelap, atau ikuti sistem beserta warna aksen utama.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <p className="text-xs font-medium text-slate-500">Mode Tema</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {MODES.map((m) => {
                 const Icon = m.icon;
                 const active = themeMode === m.id;
                 return (
@@ -103,25 +150,24 @@ export default function PengaturanPage() {
                     key={m.id}
                     type="button"
                     onClick={() => setThemeMode(m.id)}
-                    className={`min-h-[44px] px-3 rounded-xl border text-caption font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    aria-pressed={active}
+                    className={`flex h-10 items-center justify-center gap-2 rounded-lg border text-sm transition-colors ${
                       active
-                        ? "border-[var(--primary)] bg-[var(--primary-light)] text-slate-900 dark:bg-zinc-800 dark:text-zinc-100"
-                        : "border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
                     }`}
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{m.label}</span>
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{m.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="space-y-2">
-            <p className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
-              Warna Aksen
-            </p>
-            <div className="flex flex-wrap gap-2">
+          <div className="mt-4">
+            <p className="text-xs font-medium text-slate-500">Warna Aksen</p>
+            <div className="mt-2 flex flex-wrap gap-2">
               {(Object.keys(ACCENT_PRESETS) as AccentPreset[]).map((key) => {
                 const preset = ACCENT_PRESETS[key];
                 const active = accentColor === key;
@@ -130,14 +176,15 @@ export default function PengaturanPage() {
                     key={key}
                     type="button"
                     onClick={() => setAccentColor(key)}
-                    className={`min-h-[44px] px-3.5 rounded-xl border text-caption font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                    aria-pressed={active}
+                    className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${
                       active
-                        ? "border-slate-900 dark:border-zinc-100 bg-slate-50 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
-                        : "border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                        ? "border-slate-900 bg-slate-50 text-slate-900"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
                     }`}
                   >
                     <span
-                      className="w-3.5 h-3.5 rounded-full shrink-0"
+                      className="h-3.5 w-3.5 shrink-0 rounded-full"
                       style={{ backgroundColor: preset.p }}
                     />
                     <span>{preset.label}</span>
@@ -147,126 +194,7 @@ export default function PengaturanPage() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Kartu suara feedback */}
-      <section className="rounded-2xl border border-slate-200 dark:border-[#344256] bg-white dark:bg-[#202B3A]/60 overflow-hidden">
-        <div className="flex items-start gap-3 p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800">
-          <span
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              enabled
-                ? "bg-[#1675D1] text-white"
-                : "bg-slate-100 dark:bg-[#182333] text-slate-500 dark:text-[#AAB7C8]"
-            }`}
-          >
-            {enabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-bold text-slate-900 dark:text-zinc-100 text-body">
-                Suara feedback
-              </h2>
-              <span
-                className={`text-micro font-bold px-2 py-0.5 rounded-full ${
-                  enabled
-                    ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
-                    : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
-                }`}
-              >
-                {enabled ? "Aktif" : "Nonaktif"}
-              </span>
-            </div>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
-              Bunyi singkat saat transaksi berhasil, gagal, scan barcode, dan saat barang masuk
-              keranjang. Sumber suara dibuat langsung oleh browser, tanpa file audio.
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={enabled}
-            aria-label={enabled ? "Matikan suara feedback" : "Aktifkan suara feedback"}
-            onClick={() => preview(!enabled)}
-            className={`relative w-12 h-7 rounded-full transition-colors shrink-0 cursor-pointer ${
-              enabled ? "bg-[#0F9D78]" : "bg-slate-300 dark:bg-zinc-700"
-            }`}
-          >
-            <span
-              className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow-sm transition-all ${
-                enabled ? "left-6" : "left-1"
-              }`}
-            />
-          </button>
-        </div>
-
-        {/* Volume */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800">
-          <div className="flex items-center justify-between gap-3 mb-2">
-            <label
-              htmlFor="sound-volume"
-              className="text-caption font-bold text-slate-700 dark:text-zinc-200"
-            >
-              Volume
-            </label>
-            <span className="text-caption font-bold tabular-nums text-slate-500 dark:text-zinc-400">
-              {Math.round(volume * 100)}%
-            </span>
-          </div>
-          <input
-            id="sound-volume"
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={Math.round(volume * 100)}
-            onChange={(e) => setVolume(Number(e.target.value) / 100)}
-            className="w-full accent-[#0F9D78] cursor-pointer"
-          />
-          <p className="text-caption text-slate-400 dark:text-zinc-500 mt-1.5">
-            Geser ke 0 untuk membungkamkan tanpa mematikan suara feedback.
-          </p>
-        </div>
-
-        {/* Test Sound untuk delapan jenis feedback */}
-        <div className="px-4 sm:px-5 pt-4 pb-1 flex items-center justify-between gap-3">
-          <h3 className="text-caption font-bold text-slate-700 dark:text-zinc-200">
-            Test Sound
-          </h3>
-          <span className="text-caption text-slate-400 dark:text-zinc-500">
-            Ketuk salah satu untuk mendengarnya
-          </span>
-        </div>
-        <div className="px-4 sm:px-5 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {SOUND_EVENTS.map(({ type, label, desc }) => {
-            const Icon = EVENT_ICONS[type];
-            return (
-              <button
-                key={type}
-                type="button"
-                disabled={!enabled}
-                onClick={() => play(type)}
-                className="flex items-center gap-3 text-left p-3 rounded-xl border border-slate-200 dark:border-[#344256] bg-white dark:bg-[#182333] hover:bg-slate-50 dark:hover:bg-[#202B3A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              >
-                <Icon className="w-4 h-4 text-[#0F9D78] dark:text-[#34C99A] shrink-0" />
-                <span className="min-w-0">
-                  <span className="block text-caption font-bold text-slate-800 dark:text-zinc-100">
-                    {label}
-                  </span>
-                  <span className="block text-caption text-slate-500 dark:text-zinc-400 mt-0.5">
-                    {desc}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <p className="flex items-start gap-2 text-caption text-slate-400 dark:text-zinc-500 leading-relaxed">
-        <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-        Pengaturan ini khusus perangkat/browser yang sedang dipakai. Tombol suara juga tersedia di
-        header dan sidebar.
-      </p>
-    </div>
+      </div>
+    </section>
   );
 }

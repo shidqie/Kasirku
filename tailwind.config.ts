@@ -54,9 +54,9 @@ const config: Config = {
         neutral: "#FFFFFF",
       },
       fontFamily: {
-        sans: ["var(--font-jakarta)", "'Plus Jakarta Sans'", "system-ui", "-apple-system", "sans-serif"],
-        display: ["var(--font-jakarta)", "'Plus Jakarta Sans'", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["var(--font-jakarta)", "'Plus Jakarta Sans'", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["system-ui", "-apple-system", "'Segoe UI'", "sans-serif"],
+        display: ["system-ui", "-apple-system", "'Segoe UI'", "sans-serif"],
+        mono: ["system-ui", "-apple-system", "'Segoe UI'", "sans-serif"],
       },
       // Design System v2.0 — peran ukuran tetap di semua breakpoint.
       fontSize: {

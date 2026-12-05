@@ -1,19 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, Search, Users, Eye, Pencil, Power, Trash2 } from "lucide-react";
-import {
-  PageHeader,
-  Button,
-  Input,
-  Badge,
-  ResponsiveTable,
-  Modal,
-  EmptyState,
-  Skeleton,
-  useToast,
-} from "@/components/ui";
+import { useToast } from "@/components/shared/ToastProvider";
+import { PageHead, SearchField, Select, FormSheet, UF } from "@/components/ui/proto";
 import { formatRupiah, formatDayDate } from "@/lib/formatters";
 
 interface CustomerRow {
@@ -30,6 +20,11 @@ interface CustomerRow {
   transaksiTerakhir: string | null;
 }
 
+const GP =
+  "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_4.5rem_6.5rem_9rem_4.5rem_11rem]";
+
+const LNK = "text-sm text-slate-700 underline underline-offset-4 hover:text-slate-900";
+
 export default function PelangganPage() {
   const toast = useToast();
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
@@ -38,17 +33,15 @@ export default function PelangganPage() {
   const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
   const [sortBy, setSortBy] = useState<"nama" | "transaksi" | "belanja">("nama");
   const [page, setPage] = useState(1);
-  const pageSize = 20;
+  const pageSize = 10;
 
-  // Modal Tambah / Edit
-  const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CustomerRow | null>(null);
   const [nama, setNama] = useState("");
   const [telepon, setTelepon] = useState("");
   const [alamat, setAlamat] = useState("");
   const [saving, setSaving] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
 
-  // Modal Hapus
   const [deleteTarget, setDeleteTarget] = useState<CustomerRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -87,15 +80,16 @@ export default function PelangganPage() {
       });
   }, [customers, search, statusFilter, sortBy]);
 
-  const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const current = Math.min(page, totalPages);
+  const paginated = filtered.slice((current - 1) * pageSize, current * pageSize);
 
   const openCreate = () => {
     setEditing(null);
     setNama("");
     setTelepon("");
     setAlamat("");
-    setModalOpen(true);
+    setFormOpen(true);
   };
 
   const openEdit = (c: CustomerRow) => {
@@ -103,7 +97,7 @@ export default function PelangganPage() {
     setNama(c.nama);
     setTelepon(c.telepon || "");
     setAlamat(c.alamat || "");
-    setModalOpen(true);
+    setFormOpen(true);
   };
 
   const handleSave = async () => {
@@ -123,8 +117,8 @@ export default function PelangganPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Gagal menyimpan pelanggan");
-      toast.success(editing ? "Data pelanggan diperbarui." : "Pelanggan berhasil ditambahkan.");
-      setModalOpen(false);
+      toast.success(editing ? "Pelanggan diperbarui." : `Pelanggan ${nama.trim()} ditambahkan.`);
+      setFormOpen(false);
       fetchCustomers();
     } catch (err: any) {
       toast.error(err?.message || "Gagal menyimpan pelanggan");
@@ -141,7 +135,7 @@ export default function PelangganPage() {
         body: JSON.stringify({ aktif: !c.aktif }),
       });
       if (!res.ok) throw new Error("Gagal mengubah status pelanggan");
-      toast.success(`Pelanggan ${!c.aktif ? "diaktifkan" : "dinonaktifkan"}.`);
+      toast.success(c.nama + (c.aktif ? " dinonaktifkan." : " diaktifkan."));
       fetchCustomers();
     } catch (err: any) {
       toast.error(err?.message || "Gagal mengubah status");
@@ -169,269 +163,223 @@ export default function PelangganPage() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Daftar Pelanggan"
-        description="Kelola data pelanggan terdaftar dan pantau aktivitas pembelian."
-        actions={
-          <div className="flex items-center gap-2">
-            <Link href="/pelanggan/teratas">
-              <Button variant="secondary">Pelanggan Teratas</Button>
-            </Link>
-            <Button onClick={openCreate} leftIcon={<Plus className="w-4 h-4" />}>
-              Tambah Pelanggan
-            </Button>
-          </div>
-        }
-      />
+  const pill = (c: CustomerRow) => (
+    <span className={`text-xs ${c.aktif ? "text-emerald-700" : "text-slate-400"}`}>
+      {c.aktif ? "Aktif" : "Nonaktif"}
+    </span>
+  );
 
-      {/* Filter & Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="w-full sm:max-w-xs">
-          <Input
-            placeholder="Cari kode, nama, atau WhatsApp..."
-            leftIcon={<Search className="w-4 h-4" />}
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
+  const acts = (c: CustomerRow, stacked?: boolean) => (
+    <div className={stacked ? "flex shrink-0 flex-col items-end gap-3" : "flex items-center gap-3"}>
+      <button type="button" onClick={() => openEdit(c)} className={LNK}>
+        Edit
+      </button>
+      <button type="button" onClick={() => toggleActive(c)} className={LNK}>
+        {c.aktif ? "Nonaktifkan" : "Aktifkan"}
+      </button>
+      <button
+        type="button"
+        onClick={() => setDeleteTarget(c)}
+        className="text-xs text-rose-500 hover:underline"
+      >
+        Hapus
+      </button>
+    </div>
+  );
+
+  return (
+    <section className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col overflow-hidden bg-white p-4 text-slate-900 sm:p-6">
+      <PageHead
+        title="Daftar Pelanggan"
+        sub="Kelola data pelanggan terdaftar dan pantau aktivitas pembelian."
+      >
+        <Link
+          href="/pelanggan/teratas"
+          className="hidden h-10 items-center justify-center rounded-lg border border-slate-200 px-3 text-sm text-slate-600 transition-colors hover:bg-slate-50 sm:inline-flex sm:h-9"
+        >
+          Pelanggan Teratas
+        </Link>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="h-10 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-700 sm:h-9"
+        >
+          + Tambah
+        </button>
+      </PageHead>
+
+      <div className="mt-4 grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <SearchField
+          value={search}
+          onChange={(v) => {
+            setSearch(v);
+            setPage(1);
+          }}
+          placeholder="Cari nama atau WhatsApp..."
+          className="col-span-2 sm:basis-48"
+        />
+        <Select
+          value={statusFilter}
+          onChange={(v) => {
+            setStatusFilter(v as typeof statusFilter);
+            setPage(1);
+          }}
+          ariaLabel="Status"
+          className="min-w-0 sm:w-44"
+          options={[
+            { value: "ALL", label: "Semua Status" },
+            { value: "ACTIVE", label: "Aktif" },
+            { value: "INACTIVE", label: "Nonaktif" },
+          ]}
+        />
+        <Select
+          value={sortBy}
+          onChange={(v) => setSortBy(v as typeof sortBy)}
+          ariaLabel="Urutkan"
+          className="min-w-0 sm:w-48"
+          options={[
+            { value: "nama", label: "Nama (A-Z)" },
+            { value: "transaksi", label: "Transaksi terbanyak" },
+            { value: "belanja", label: "Total belanja" },
+          ]}
+        />
+      </div>
+
+      <div
+        data-scroll
+        className="mt-3 min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div
+          className={`hidden border-b border-slate-200 py-2.5 text-xs text-slate-400 lg:grid lg:items-center lg:gap-3 lg:px-2 ${GP}`}
+        >
+          <span>Nama</span>
+          <span>WhatsApp</span>
+          <span className="text-right">Transaksi</span>
+          <span className="text-right">Total belanja</span>
+          <span>Terakhir</span>
+          <span>Status</span>
+          <span />
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <select
-            aria-label="Filter status"
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value as any);
-              setPage(1);
-            }}
-            className="min-h-[44px] h-11 px-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm"
+
+        {loading ? (
+          <p className="py-16 text-center text-sm text-slate-400">Memuat pelanggan…</p>
+        ) : paginated.length ? (
+          paginated.map((c) => (
+            <div key={c.id} className="border-b border-slate-100">
+              <div className={`hidden items-center gap-3 px-2 py-3.5 text-sm lg:grid ${GP}`}>
+                <span className="min-w-0 truncate font-medium">
+                  <Link href={`/pelanggan/${c.id}`} className="hover:underline">
+                    {c.nama}
+                  </Link>
+                </span>
+                <span className={c.telepon ? "text-slate-500" : "text-slate-300"}>
+                  {c.telepon || "-"}
+                </span>
+                <span className="text-right text-slate-500">{c.jumlahTransaksi}</span>
+                <span className="text-right font-medium">{formatRupiah(c.totalBelanja)}</span>
+                <span className={c.transaksiTerakhir ? "text-slate-500" : "text-slate-300"}>
+                  {c.transaksiTerakhir ? formatDayDate(c.transaksiTerakhir) : "-"}
+                </span>
+                {pill(c)}
+                {acts(c)}
+              </div>
+
+              <div className="flex items-start justify-between gap-3 py-3.5 lg:hidden">
+                <div className="min-w-0">
+                  <Link href={`/pelanggan/${c.id}`} className="truncate text-sm font-medium hover:underline">
+                    {c.nama}
+                  </Link>
+                  {c.telepon && <p className="text-xs text-slate-400">{c.telepon}</p>}
+                  <p className="mt-2 text-sm font-medium">{formatRupiah(c.totalBelanja)}</p>
+                  <p className="text-xs text-slate-400">
+                    {c.jumlahTransaksi} transaksi · {pill(c)}
+                  </p>
+                </div>
+                {acts(c, true)}
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="py-16 text-center text-sm text-slate-400">Pelanggan tidak ditemukan</p>
+        )}
+      </div>
+
+      <div className="flex shrink-0 items-center justify-between gap-3 pt-3 text-xs text-slate-400">
+        <span className="min-w-0">
+          {filtered.length
+            ? `Menampilkan ${(current - 1) * pageSize + 1}–${Math.min(
+                current * pageSize,
+                filtered.length
+              )} dari ${filtered.length} pelanggan`
+            : "0 pelanggan"}
+        </span>
+        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+          <button
+            type="button"
+            disabled={current <= 1}
+            onClick={() => setPage(current - 1)}
+            className="h-8 rounded-lg px-3 hover:bg-slate-50 disabled:text-slate-300"
           >
-            <option value="ALL">Semua Status</option>
-            <option value="ACTIVE">Aktif</option>
-            <option value="INACTIVE">Nonaktif</option>
-          </select>
-          <select
-            aria-label="Urutkan"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
-            className="min-h-[44px] h-11 px-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm"
+            Sebelumnya
+          </button>
+          <span>
+            {current} / {totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={current >= totalPages}
+            onClick={() => setPage(current + 1)}
+            className="h-8 rounded-lg px-3 hover:bg-slate-50 disabled:text-slate-300"
           >
-            <option value="nama">Urut: Nama (A-Z)</option>
-            <option value="transaksi">Urut: Transaksi Terbanyak</option>
-            <option value="belanja">Urut: Total Belanja Terbesar</option>
-          </select>
+            Berikutnya
+          </button>
         </div>
       </div>
 
-      {loading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-        </div>
-      ) : (
-        <ResponsiveTable
-          data={paginated}
-          keyExtractor={(r) => r.id}
-          emptyState={
-            <EmptyState
-              icon={<Users className="w-5 h-5" />}
-              title="Belum ada pelanggan"
-              description="Tambahkan pelanggan pertama untuk melacak riwayat pembelian."
-              action={<Button onClick={openCreate}>Tambah Pelanggan</Button>}
-            />
-          }
-          columns={[
-            {
-              key: "kode",
-              header: "Kode Pelanggan",
-              render: (r) => <span className="font-mono text-xs text-slate-500">{r.kode}</span>,
-            },
-            {
-              key: "nama",
-              header: "Nama Pelanggan",
-              render: (r) => (
-                <Link
-                  href={`/pelanggan/${r.id}`}
-                  className="font-semibold text-slate-900 dark:text-zinc-100 hover:underline"
-                >
-                  {r.nama}
-                </Link>
-              ),
-            },
-            {
-              key: "telepon",
-              header: "No. WhatsApp",
-              render: (r) => <span className="font-mono text-xs">{r.telepon || "-"}</span>,
-            },
-            {
-              key: "jumlah",
-              header: "Jumlah Transaksi",
-              align: "right",
-              render: (r) => <span className="font-mono tabular-nums">{r.jumlahTransaksi}</span>,
-            },
-            {
-              key: "belanja",
-              header: "Total Belanja",
-              align: "right",
-              render: (r) => (
-                <span className="font-mono font-semibold tabular-nums">
-                  {formatRupiah(r.totalBelanja)}
-                </span>
-              ),
-            },
-            {
-              key: "terakhir",
-              header: "Transaksi Terakhir",
-              render: (r) => (
-                <span className="text-xs text-slate-500">
-                  {r.transaksiTerakhir ? formatDayDate(r.transaksiTerakhir) : "-"}
-                </span>
-              ),
-            },
-            {
-              key: "status",
-              header: "Status",
-              render: (r) => (
-                <Badge variant={r.aktif ? "success" : "neutral"}>
-                  {r.aktif ? "Aktif" : "Nonaktif"}
-                </Badge>
-              ),
-            },
-            {
-              key: "aksi",
-              header: "Aksi",
-              align: "center",
-              render: (r) => (
-                <div className="inline-flex items-center gap-1">
-                  <Link
-                    href={`/pelanggan/${r.id}`}
-                    className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-zinc-800"
-                    title="Detail & Riwayat Pembelian"
-                  >
-                    <Eye className="w-4 h-4" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => openEdit(r)}
-                    className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
-                    title="Edit"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleActive(r)}
-                    className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
-                    title={r.aktif ? "Nonaktifkan" : "Aktifkan"}
-                  >
-                    <Power className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(r)}
-                    className="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
-                    title="Hapus Pelanggan"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ),
-            },
-          ]}
-        />
-      )}
-
-      {filtered.length > 0 && (
-        <div className="flex items-center justify-between text-xs text-slate-500">
-          <span>
-            Menampilkan {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, filtered.length)} dari{" "}
-            {filtered.length} pelanggan
-          </span>
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              Sebelumnya
-            </Button>
-            <span>
-              {page} / {totalPages}
-            </span>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={page >= totalPages}
-              onClick={() => setPage(page + 1)}
-            >
-              Berikutnya
-            </Button>
-          </div>
-        </div>
-      )}
-
-      <Modal
-        open={modalOpen}
-        onClose={() => !saving && setModalOpen(false)}
-        title={editing ? "Edit Pelanggan" : "Tambah Pelanggan"}
-        footer={
-          <>
-            <Button variant="secondary" disabled={saving} onClick={() => setModalOpen(false)}>
-              Batal
-            </Button>
-            <Button loading={saving} disabled={!nama.trim() || saving} onClick={handleSave}>
-              Simpan
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <Input
-            label="Nama Pelanggan *"
+      {formOpen && (
+        <FormSheet
+          title={editing ? "Edit Pelanggan" : "Tambah Pelanggan"}
+          onClose={() => !saving && setFormOpen(false)}
+          onSave={handleSave}
+          ok={nama.trim().length > 0 && !saving}
+          label={saving ? "Menyimpan…" : "Simpan"}
+        >
+          <UF
+            label="Nama pelanggan *"
             value={nama}
-            onChange={(e) => setNama(e.target.value)}
-            placeholder="Contoh: Budi Santoso"
+            onChange={setNama}
+            ph="Contoh: Pak Joko"
           />
-          <Input
-            label="Nomor WhatsApp"
+          <UF
+            label="No. WhatsApp (opsional)"
             value={telepon}
-            onChange={(e) => setTelepon(e.target.value)}
-            placeholder="0812xxxxxxxx"
+            onChange={(v) => setTelepon(v.replace(/[^0-9+]/g, ""))}
+            ph="08xxxxxxxxxx"
             inputMode="tel"
           />
-          <Input
-            label="Alamat"
+          <UF
+            label="Alamat (opsional)"
             value={alamat}
-            onChange={(e) => setAlamat(e.target.value)}
-            placeholder="Alamat lengkap (opsional)"
+            onChange={setAlamat}
+            ph="Alamat domisili atau toko"
           />
-        </div>
-      </Modal>
+        </FormSheet>
+      )}
 
-      <Modal
-        open={Boolean(deleteTarget)}
-        onClose={() => !deleting && setDeleteTarget(null)}
-        title="Hapus Pelanggan"
-        description={
-          deleteTarget
-            ? `Yakin ingin menghapus pelanggan "${deleteTarget.nama}"?`
-            : undefined
-        }
-        footer={
-          <>
-            <Button variant="secondary" disabled={deleting} onClick={() => setDeleteTarget(null)}>
-              Batal
-            </Button>
-            <Button variant="danger" loading={deleting} disabled={deleting} onClick={handleDelete}>
-              Hapus
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-slate-600 dark:text-zinc-300">
-          Data pelanggan akan dihapus permanen. Pastikan tidak ada transaksi/piutang aktif yang masih bergantung pada pelanggan ini.
-        </p>
-      </Modal>
-    </div>
+      {deleteTarget && (
+        <FormSheet
+          title="Hapus pelanggan?"
+          onClose={() => !deleting && setDeleteTarget(null)}
+          onSave={handleDelete}
+          label={deleting ? "Menghapus…" : "Hapus"}
+          ok={!deleting}
+        >
+          <p className="text-sm text-slate-500">
+            {deleteTarget.nama} ({deleteTarget.kode}) akan dihapus dari daftar pelanggan. Jika
+            memiliki riwayat transaksi, akun akan dinonaktifkan secara aman.
+          </p>
+        </FormSheet>
+      )}
+    </section>
   );
 }

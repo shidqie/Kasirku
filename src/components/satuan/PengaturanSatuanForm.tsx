@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Info } from "lucide-react";
-import { Dropdown } from "@/components/shared/Dropdown";
-import { NumberInput } from "@/components/shared/NumberInput";
+import { Select } from "@/components/ui/proto";
 import { useToast } from "@/components/shared/ToastProvider";
-import { Heading, Label, Text, cx } from "@/components/shared/Type";
 import {
   PATTERN_ATUR_SENDIRI,
   SATUAN_OPTIONS,
@@ -37,19 +34,6 @@ const DEFAULT_STATE: PengaturanState = {
 
 const semuaSatuanOptions = toDropdownOptions(SATUAN_OPTIONS.map((item) => item.value));
 const satuanTunggalOptions = toDropdownOptions(SATUAN_STOK_TUNGGAL);
-
-function StaticField({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <Label>{label}</Label>
-      <div className="flex h-11 items-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 dark:border-zinc-700 dark:bg-zinc-900">
-        <Text size="body" weight="medium" className="text-slate-900 dark:text-zinc-100">
-          {value}
-        </Text>
-      </div>
-    </div>
-  );
-}
 
 export function PengaturanSatuanForm() {
   const toast = useToast();
@@ -151,161 +135,150 @@ export function PengaturanSatuanForm() {
   };
 
   return (
-    <div className="flex w-full flex-col font-sans lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-      <div className="shrink-0 border-b border-slate-200 pb-6 dark:border-zinc-800">
-        <Heading level={2} size="display">
-          Pengaturan Satuan
-        </Heading>
-        <Text as="p" size="caption" tone="muted" className="mt-1">
+    <section className="mx-auto flex h-full min-h-0 w-full max-w-2xl flex-col overflow-hidden bg-white p-4 text-slate-900 sm:p-6">
+      <header className="shrink-0">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Satuan &amp; Konversi</h1>
+        <p className="mt-0.5 text-sm text-slate-400">
           Tentukan satuan stok, satuan beli, dan satuan jual.
-        </Text>
-      </div>
+        </p>
+      </header>
 
-      <div className="min-h-0 flex-1 overflow-auto pb-10">
-        <div className="mx-auto w-full max-w-3xl space-y-4 pt-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
-            <Label>1. Produk ini biasanya dibeli dan dijual bagaimana?</Label>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {SATUAN_PATTERNS.map((pattern) => {
-                const aktif = pattern.id === state.patternId;
-                return (
-                  <button
-                    key={pattern.id}
-                    type="button"
-                    aria-pressed={aktif}
-                    onClick={() => pilihPola(pattern.id)}
-                    className={cx(
-                      "h-10 rounded-full border px-4 text-caption font-medium transition-colors",
-                      aktif
-                        ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-zinc-900"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-500"
-                    )}
-                  >
-                    {pattern.label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
-            <Label>2. Atur detailnya</Label>
-
-            {isCustom ? (
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <Label>Satuan stok</Label>
-                  <Dropdown
-                    options={semuaSatuanOptions}
-                    value={state.satuanStok}
-                    onChange={(value) => ubahSatuanCustom("satuanStok", value)}
-                    variant="box"
-                    ariaLabel="Satuan stok"
-                  />
-                </div>
-                <div>
-                  <Label>Satuan beli</Label>
-                  <Dropdown
-                    options={semuaSatuanOptions}
-                    value={state.satuanBeli}
-                    onChange={(value) => ubahSatuanCustom("satuanBeli", value)}
-                    variant="box"
-                    ariaLabel="Satuan beli"
-                  />
-                </div>
-                <Text as="p" size="caption" tone="muted" className="sm:col-span-2">
-                  Satuan stok selalu satuan terkecil agar stok tetap akurat.
-                </Text>
-              </div>
-            ) : isTunggal ? (
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <Label>Stok dihitung per</Label>
-                  <Dropdown
-                    options={satuanTunggalOptions}
-                    value={state.satuanStok}
-                    onChange={ubahStokTunggal}
-                    variant="box"
-                    ariaLabel="Stok dihitung per"
-                  />
-                </div>
-                <div>
-                  <Label>Saya beli per</Label>
-                  <Dropdown
-                    options={beliOptions}
-                    value={state.satuanBeli}
-                    onChange={ubahBeliTunggal}
-                    variant="box"
-                    ariaLabel="Saya beli per"
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <StaticField label="Stok dihitung per" value={state.satuanStok} />
-                <StaticField label="Saya beli per" value={state.satuanBeli} />
-              </div>
-            )}
-
-            {butuhKonversi && (
-              <div className="mt-5">
-                <Label>Isi satu kemasan</Label>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Text size="body-lg" weight="medium" numeric>
-                    1 {state.satuanBeli} =
-                  </Text>
-                  <div className="w-28 sm:w-32">
-                    <NumberInput
-                      value={state.isi}
-                      onChange={(value) => setState((prev) => ({ ...prev, isi: value }))}
-                      emptyFallback={1}
-                      aria-label="Jumlah isi kemasan"
-                      className="ctl"
-                    />
-                  </div>
-                  <Text size="body-lg" weight="medium">
-                    {state.satuanStok}
-                  </Text>
-                </div>
-                {isCustom && (
-                  <Text as="p" size="caption" tone="muted" className="mt-2">
-                    Contoh: 1 Dus = 40 Pcs.
-                  </Text>
-                )}
-                {!konversiValid && (
-                  <Text as="p" size="caption" tone="danger" className="mt-2">
-                    Jumlah isi kemasan harus lebih dari 0.
-                  </Text>
-                )}
-              </div>
-            )}
-
-            <div className="mt-6 flex items-start gap-2.5 rounded-[14px] border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-zinc-400" />
-              <div>
-                <Text size="body" weight="medium" className="text-slate-900 dark:text-zinc-100">
-                  {keterangan}
-                </Text>
-                {satuanSama && (
-                  <Text as="p" size="caption" tone="muted" className="mt-1">
-                    Stok dihitung dengan satuan terkecil agar akurat.
-                  </Text>
-                )}
-              </div>
-            </div>
-          </section>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Text size="caption" tone="muted" className="inline-flex items-center gap-1.5">
-              {tersimpan && <Check className="h-3.5 w-3.5 text-emerald-600" />}
-              {tersimpan ? "Tersimpan" : "Belum disimpan"}
-            </Text>
-            <button type="button" onClick={simpan} className="btn btn-primary">
-              Simpan pengaturan
-            </button>
+      <div
+        data-scroll
+        className="mt-5 min-h-0 flex-1 space-y-7 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div>
+          <p className="text-sm font-medium">1. Produk ini biasanya dibeli dan dijual bagaimana?</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {SATUAN_PATTERNS.map((pattern) => {
+              const aktif = pattern.id === state.patternId;
+              return (
+                <button
+                  key={pattern.id}
+                  type="button"
+                  aria-pressed={aktif}
+                  onClick={() => pilihPola(pattern.id)}
+                  className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+                    aktif
+                      ? "border-slate-900 bg-slate-900 text-white"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {pattern.label}
+                </button>
+              );
+            })}
           </div>
         </div>
+
+        <div>
+          <p className="text-sm font-medium">2. Atur detailnya</p>
+
+          {isCustom ? (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <label className="block min-w-0">
+                <span className="mb-0.5 block text-xs text-slate-400">Satuan stok</span>
+                <Select
+                  value={state.satuanStok}
+                  onChange={(value) => ubahSatuanCustom("satuanStok", value)}
+                  options={semuaSatuanOptions}
+                  ariaLabel="Satuan stok"
+                />
+              </label>
+              <label className="block min-w-0">
+                <span className="mb-0.5 block text-xs text-slate-400">Satuan beli</span>
+                <Select
+                  value={state.satuanBeli}
+                  onChange={(value) => ubahSatuanCustom("satuanBeli", value)}
+                  options={semuaSatuanOptions}
+                  ariaLabel="Satuan beli"
+                />
+              </label>
+              <p className="col-span-2 text-xs text-slate-400">
+                Satuan stok selalu satuan terkecil agar stok tetap akurat.
+              </p>
+            </div>
+          ) : isTunggal ? (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <label className="block min-w-0">
+                <span className="mb-0.5 block text-xs text-slate-400">Stok dihitung per</span>
+                <Select
+                  value={state.satuanStok}
+                  onChange={ubahStokTunggal}
+                  options={satuanTunggalOptions}
+                  ariaLabel="Stok dihitung per"
+                />
+              </label>
+              <label className="block min-w-0">
+                <span className="mb-0.5 block text-xs text-slate-400">Saya beli per</span>
+                <Select
+                  value={state.satuanBeli}
+                  onChange={ubahBeliTunggal}
+                  options={beliOptions}
+                  ariaLabel="Saya beli per"
+                />
+              </label>
+            </div>
+          ) : (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400">Stok dihitung per</p>
+                <p className="mt-1.5 truncate text-base">{state.satuanStok}</p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400">Saya beli per</p>
+                <p className="mt-1.5 truncate text-base">{state.satuanBeli}</p>
+              </div>
+            </div>
+          )}
+
+          {butuhKonversi && (
+            <label className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+              1 {state.satuanBeli} =
+              <input
+                type="number"
+                min={1}
+                value={state.isi}
+                onChange={(e) =>
+                  setState((prev) => ({ ...prev, isi: e.target.value }))
+                }
+                aria-label="Isi per satuan beli"
+                className="h-9 w-20 border-0 border-b border-slate-200 bg-transparent text-center text-sm outline-none focus:border-slate-900"
+              />
+              {state.satuanStok}
+            </label>
+          )}
+
+          <div className="mt-4 border-l-2 border-slate-200 pl-3">
+            <p className="text-sm">{keterangan}</p>
+            <p className="mt-0.5 text-xs text-slate-400">
+              {satuanSama
+                ? "Stok dihitung dengan satuan terkecil agar akurat."
+                : `Stok dihitung per ${state.satuanStok}; pembelian per ${state.satuanBeli} otomatis dikonversi.`}
+            </p>
+          </div>
+
+          {!konversiValid && (
+            <p className="mt-2 text-xs text-rose-600">
+              Jumlah isi kemasan harus lebih dari 0.
+            </p>
+          )}
+        </div>
       </div>
-    </div>
+
+      <div className="flex shrink-0 items-center justify-between gap-3 pt-3">
+        <span className={`text-xs ${tersimpan ? "text-emerald-700" : "text-slate-400"}`}>
+          {tersimpan ? "Tersimpan" : "Belum disimpan"}
+        </span>
+        <button
+          type="button"
+          disabled={!konversiValid || tersimpan}
+          onClick={simpan}
+          className="h-10 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400 sm:h-9"
+        >
+          Simpan pengaturan
+        </button>
+      </div>
+    </section>
   );
 }

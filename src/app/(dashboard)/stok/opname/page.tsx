@@ -1,21 +1,11 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import { CardListSkeleton, DetailPageSkeleton, TableSkeletonRows } from "@/components/shared/Skeleton";
-import { PopupAlert } from "@/components/shared/ToastProvider";
-import { Pagination } from "@/components/shared/Pagination";
-import { NumberInput } from "@/components/shared/NumberInput";
-import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ScanBarcode } from "lucide-react";
+import { useToast } from "@/components/shared/ToastProvider";
 import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
-import { DataTable, DataTableContainer, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
-import { useSearchParams, useRouter } from "next/navigation";
-import {
-  Check,
-  X,
-  RefreshCw,
-  ScanBarcode,
-} from "lucide-react";
-import { formatRupiah, formatDecimal, formatDateTime } from "@/lib/formatters";
+import { PageWrap, PageHead, SmTabs, SmEmpty, FormSheet, BtnPrimary, BtnSecondary } from "@/components/ui/proto";
+import { formatDecimal, formatDateTime } from "@/lib/formatters";
 
 interface ProductItem {
   id: string;
@@ -25,895 +15,406 @@ interface ProductItem {
   barcode: string | null;
 }
 
-function TabHitungFisik() {
+interface OpnameItem {
+  id: string;
+  stokSistem: number | string;
+  stokFisik: number | string;
+  selisih: number | string;
+  nilaiSelisih: number;
+  produk?: { nama: string; satuanDasar: string } | null;
+}
+
+interface OpnameRow {
+  id: string;
+  nomor: string;
+  status: "MENUNGGU" | "DISETUJUI" | "DITOLAK";
+  catatan?: string | null;
+  createdAt: string;
+  dibuatOleh?: { nama: string } | null;
+  disetujuiOleh?: { nama: string } | null;
+  items: OpnameItem[];
+}
+
+const GO =
+  "grid grid-cols-[minmax(0,1fr)_5rem_6rem] items-center gap-3 sm:grid-cols-[2.5rem_minmax(0,1.6fr)_6rem_5rem_7rem_8rem]";
+
+function selisihLabel(d: number) {
+  if (d === 0) return <span className="text-sm text-slate-400">Cocok (0)</span>;
+  if (d > 0)
+    return (
+      <span className="text-sm font-medium text-emerald-700">Lebih (+{formatDecimal(d)})</span>
+    );
+  return <span className="text-sm font-medium text-red-600">Kurang ({formatDecimal(d)})</span>;
+}
+
+export default function StokOpnamePage() {
+  const toast = useToast();
+  const [role, setRole] = useState<string | null>(null);
+  const [tab, setTab] = useState<"hitung" | "riwayat" | "setuju">("hitung");
+
   const [products, setProducts] = useState<ProductItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-
-  const [draftItems, setDraftItems] = useState<{ [produkId: string]: number }>({});
-  const [catatan, setCatatan] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [draft, setDraft] = useState<Record<string, number>>({});
   const [search, setSearch] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [scan, setScan] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  // Barcode scanner state
-  const [isScannerOpen, setIsScannerOpen] = useState(false);
-  const [scanResult, setScanResult] = useState<{ product: ProductItem; suggested: number } | null>(null);
-  const [scanInputValue, setScanInputValue] = useState<number>(0);
-  const [scanError, setScanError] = useState<string | null>(null);
+  const [opnames, setOpnames] = useState<OpnameRow[]>([]);
+  const [loadingOps, setLoadingOps] = useState(true);
+  const [processing, setProcessing] = useState(false);
+  const [rejecting, setRejecting] = useState<OpnameRow | null>(null);
+  const [alasan, setAlasan] = useState("");
 
-  const fetchData = async () => {
+  const canApprove = role === "OWNER" || role === "KEPALA_TOKO";
+
+  const fetchProducts = async () => {
     try {
-      setLoading(true);
-      const pRes = await fetch("/api/products");
-      const pData = await pRes.json();
-
-      if (pRes.ok) {
-        setProducts(pData.products || []);
-        const initialDraft: { [key: string]: number } = {};
-        (pData.products || []).forEach((p: any) => {
-          initialDraft[p.id] = Number(p.stokCache);
-        });
-        setDraftItems(initialDraft);
-      }
-    } catch (err: any) {
-      setError(err.message);
+      setLoadingProducts(true);
+      const res = await fetch("/api/products");
+      const data = await res.json();
+      if (res.ok) setProducts(data.products || []);
+    } catch {
+      toast.error("Gagal memuat produk.");
     } finally {
-      setLoading(false);
+      setLoadingProducts(false);
+    }
+  };
+
+  const fetchOpnames = async () => {
+    try {
+      setLoadingOps(true);
+      const res = await fetch("/api/opname");
+      const data = await res.json();
+      if (res.ok) setOpnames(data.list || []);
+    } catch {
+      toast.error("Gagal memuat riwayat opname.");
+    } finally {
+      setLoadingOps(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => setRole(d.user?.role || null))
+      .catch(() => {});
+    fetchProducts();
+    fetchOpnames();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleStokFisikChange = (produkId: string, val: number) => {
-    setDraftItems((prev) => ({
-      ...prev,
-      [produkId]: val,
-    }));
-  };
+  const cur = (p: ProductItem) =>
+    draft[p.id] === undefined ? Number(p.stokCache) : draft[p.id];
 
-  const handleScanResult = (code: string) => {
-    setIsScannerOpen(false);
-    const found = products.find((p) => p.barcode === code);
-    if (!found) {
-      setScanError(`Barcode "${code}" tidak ditemukan dalam daftar produk.`);
-      return;
-    }
-    const currentDraft = draftItems[found.id] ?? Number(found.stokCache);
-    setScanResult({ product: found, suggested: currentDraft });
-    setScanInputValue(currentDraft);
-  };
+  const diffs = useMemo(
+    () => products.filter((p) => draft[p.id] !== undefined && draft[p.id] !== Number(p.stokCache)),
+    [products, draft]
+  );
 
-  const handleScanConfirm = () => {
-    if (!scanResult) return;
-    handleStokFisikChange(scanResult.product.id, scanInputValue);
-    setScanResult(null);
-  };
+  const filtered = useMemo(() => {
+    const k = search.trim().toLowerCase();
+    if (!k) return products;
+    return products.filter((p) => `${p.nama} ${p.barcode || ""}`.toLowerCase().includes(k));
+  }, [products, search]);
 
-  const handleSubmitOpname = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setError(null);
-    setSuccess(null);
+  const pend = opnames.filter((o) => o.status === "MENUNGGU");
+  const done = opnames.filter((o) => o.status !== "MENUNGGU");
 
-    const items = products.map((p) => ({
-      produkId: p.id,
-      stokFisik: draftItems[p.id] ?? Number(p.stokCache),
-    }));
-
+  const kirim = async () => {
+    if (!diffs.length || sending) return;
+    setSending(true);
     try {
       const res = await fetch("/api/opname", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          catatan: catatan.trim() || null,
-          items,
+          catatan: null,
+          items: diffs.map((p) => ({ produkId: p.id, stokFisik: draft[p.id] })),
         }),
       });
-
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal mengajukan stok opname");
-
-      setSuccess(
-        `Pengajuan stok opname no. ${data.result.opname.nomor} berhasil dikirim! Menunggu persetujuan Pemilik Toko.`
-      );
-      setCatatan("");
-      fetchData();
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-      <div className="shrink-0">
-        <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-              Input Hitungan Fisik Stok Opname
-            </h2>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-              Hitung fisik barang di rak/gudang toko, masukkan angka riil. Sistem akan menghitung selisih dan mengirimkannya ke Pemilik Toko untuk ditinjau. Stok belum berubah sampai disetujui.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={fetchData}
-            title="Muat ulang"
-            aria-label="Muat ulang"
-            className="h-8 w-8 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-600" : ""}`} />
-          </button>
-        </div>
-
-        <PopupAlert type="error" message={error} onClear={() => setError(null)} />
-        <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
-        <PopupAlert type="error" message={scanError} onClear={() => setScanError(null)} />
-
-        <div className="py-3 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-caption font-medium text-slate-500 dark:text-zinc-400">
-            Formulir penghitungan fisik ({products.length} produk)
-          </span>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsScannerOpen(true)}
-              className="h-8 px-3 bg-slate-900 dark:bg-white hover:bg-slate-700 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 rounded-lg flex items-center gap-1.5 text-caption font-semibold transition-colors shrink-0 cursor-pointer"
-            >
-              <ScanBarcode className="w-3.5 h-3.5" />
-              <span>Scan Barcode</span>
-            </button>
-
-            <div className="relative w-full sm:w-56">
-              <input
-                type="text"
-                placeholder="Cari nama produk..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full pr-6 h-8 bg-transparent border-b border-slate-300 dark:border-zinc-700 text-caption text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch("");
-                    setCurrentPage(1);
-                  }}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmitOpname} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {(() => {
-          const q = search.trim().toLowerCase();
-          const filtered = q
-            ? products.filter((p) => p.nama.toLowerCase().includes(q))
-            : products;
-          const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-          return (
-            <>
-              <DataTableContainer>
-                <DataTable>
-                  <DataTableHeader>
-                    <tr>
-                      <DataTableHead className="w-12">No</DataTableHead>
-                      <DataTableHead>Nama produk</DataTableHead>
-                      <DataTableHead>Satuan</DataTableHead>
-                      <DataTableHead align="right">Stok sistem</DataTableHead>
-                      <DataTableHead align="center" className="w-44">Stok fisik nyata</DataTableHead>
-                      <DataTableHead align="center">Selisih Stok</DataTableHead>
-                    </tr>
-                  </DataTableHeader>
-                    <DataTableBody>
-                      {loading ? (
-                        <TableSkeletonRows rows={8} cols={6} />
-                      ) : paginated.length === 0 ? (
-                        <DataTableEmpty colSpan={6}>
-                          Tidak ada produk yang cocok dengan pencarian.
-                        </DataTableEmpty>
-                      ) : (
-                        paginated.map((p, idx) => {
-                          const sistem = Number(p.stokCache);
-                          const fisik = draftItems[p.id] ?? sistem;
-                          const selisih = fisik - sistem;
-                          const rowNum = (currentPage - 1) * pageSize + idx + 1;
-
-                          return (
-                            <tr key={p.id} className="hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150">
-                              <td className="py-3 pr-3 text-slate-400 tabular-nums">{rowNum}</td>
-                              <td className="py-3 px-3 font-semibold text-slate-900 dark:text-zinc-100">
-                                {p.nama}
-                              </td>
-                              <td className="py-3 px-3 text-slate-500 dark:text-zinc-400">
-                                {p.satuanDasar}
-                              </td>
-                              <td className="py-3 px-3 text-right font-semibold text-slate-700 dark:text-zinc-300 tabular-nums">
-                                {formatDecimal(sistem)}
-                              </td>
-                              <td className="py-3 px-3">
-                                <div className="flex items-center justify-center gap-1.5">
-                                  <NumberInput
-                                    min={0}
-                                    emptyFallback={0}
-                                    required
-                                    value={fisik}
-                                    onChange={(val) => handleStokFisikChange(p.id, val)}
-                                    className="w-24 px-3 h-9 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-center font-sans font-bold text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:border-transparent"
-                                    style={{ "--tw-ring-color": "var(--primary)" } as any}
-                                  />
-                                </div>
-                              </td>
-                              <td className="py-3 pl-3 text-center font-sans font-bold">
-                                {selisih === 0 ? (
-                                  <span className="text-slate-400">Cocok (0)</span>
-                                ) : selisih > 0 ? (
-                                  <span className="text-emerald-600">+{formatDecimal(selisih)}</span>
-                                ) : (
-                                  <span className="text-rose-600">{formatDecimal(selisih)}</span>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })
-                      )}
-                    </DataTableBody>
-                  </DataTable>
-                </DataTableContainer>
-
-              {filtered.length > 0 && (
-                <div className="shrink-0">
-                  <Pagination
-                    currentPage={currentPage}
-                    totalItems={filtered.length}
-                    pageSize={pageSize}
-                    onPageChange={setCurrentPage}
-                    onPageSizeChange={setPageSize}
-                  />
-                </div>
-              )}
-            </>
-          );
-        })()}
-
-        <div className="shrink-0 pt-3 border-t border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center gap-3">
-          <input
-            type="text"
-            value={catatan}
-            onChange={(e) => setCatatan(e.target.value)}
-            placeholder="Catatan / Periode Opname (opsional), mis: Akhir pekan rak depan"
-            className="flex-1 px-3.5 h-10 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-900 dark:text-zinc-100 focus:outline-none focus:border-slate-900 dark:focus:border-white"
-          />
-
-          <button
-            type="submit"
-            disabled={submitting || products.length === 0}
-            className="h-10 px-6 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
-          >
-            {submitting ? "Mengirim..." : "Ajukan hasil hitung fisik ke Pemilik Toko"}
-          </button>
-        </div>
-      </form>
-
-      {/* Barcode Scanner Modal */}
-      <BarcodeScannerModal
-        isOpen={isScannerOpen}
-        onClose={() => setIsScannerOpen(false)}
-        onScanSuccess={handleScanResult}
-      />
-
-      {/* Scan Result Mini-Modal */}
-      {scanResult && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-zinc-800 animate-in fade-in slide-in-from-bottom-4">
-            {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-zinc-800">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 bg-blue-50 dark:bg-blue-950/40 rounded-lg">
-                  <ScanBarcode className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                </div>
-                <span className="text-body font-bold text-slate-900 dark:text-zinc-100">Produk Ditemukan</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setScanResult(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Product info */}
-            <div className="p-4 space-y-4">
-              <div className="p-3 bg-slate-50 dark:bg-zinc-800 rounded-xl space-y-1.5">
-                <p className="text-body font-bold text-slate-900 dark:text-zinc-100">{scanResult.product.nama}</p>
-                <div className="flex items-center gap-4 text-caption text-slate-500 dark:text-zinc-400">
-                  <span>Satuan: <strong className="text-slate-700 dark:text-zinc-300">{scanResult.product.satuanDasar}</strong></span>
-                  <span>Stok sistem: <strong className="text-slate-700 dark:text-zinc-300">{formatDecimal(scanResult.product.stokCache)}</strong></span>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-caption font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
-                  Stok Fisik Nyata
-                </label>
-                <NumberInput
-                  min={0}
-                  emptyFallback={0}
-                  value={scanInputValue}
-                  onChange={setScanInputValue}
-                  className="w-full px-4 h-11 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-center font-bold text-title text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScanResult(null);
-                    setIsScannerOpen(true);
-                  }}
-                  className="flex-1 h-10 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
-                >
-                  Scan Lagi
-                </button>
-                <button
-                  type="button"
-                  onClick={handleScanConfirm}
-                  className="flex-1 h-10 bg-slate-900 hover:bg-slate-700 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
-                >
-                  Simpan
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function TabRiwayat() {
-  const [opnameList, setOpnameList] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [opnamePage, setOpnamePage] = useState(1);
-  const [opnamePageSize, setOpnamePageSize] = useState(10);
-
-  const fetchHistory = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await fetch("/api/opname");
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal memuat riwayat opname");
-      setOpnameList(data.list || []);
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchHistory();
-  }, []);
-
-  return (
-    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-      <div className="shrink-0">
-        <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-              Riwayat Pengajuan Stok Opname
-            </h2>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-              Daftar seluruh pengajuan stok opname beserta status persetujuan dan pemeriksanya.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={fetchHistory}
-            title="Muat ulang"
-            aria-label="Muat ulang"
-            className="h-8 w-8 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-600" : ""}`} />
-          </button>
-        </div>
-
-        <PopupAlert type="error" message={error} onClear={() => setError(null)} />
-
-        <div className="py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between text-caption text-slate-500 dark:text-zinc-400 font-medium">
-          <span>Riwayat pengajuan ({opnameList.length} entri)</span>
-        </div>
-      </div>
-
-      <DataTableContainer>
-        <DataTable>
-            <DataTableHeader>
-              <tr>
-                <DataTableHead>No. Opname</DataTableHead>
-                <DataTableHead>Waktu</DataTableHead>
-                <DataTableHead>Diajukan oleh</DataTableHead>
-                <DataTableHead>Status</DataTableHead>
-                <DataTableHead>Disetujui / Ditolak oleh</DataTableHead>
-              </tr>
-            </DataTableHeader>
-            <DataTableBody className="text-caption">
-              {loading ? (
-                <TableSkeletonRows rows={6} cols={5} />
-              ) : opnameList.length === 0 ? (
-                <DataTableEmpty colSpan={5} className="py-8">
-                  Belum ada pengajuan stok opname.
-                </DataTableEmpty>
-              ) : (
-                opnameList
-                  .slice((opnamePage - 1) * opnamePageSize, opnamePage * opnamePageSize)
-                  .map((op) => (
-                    <tr key={op.id} className="hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150">
-                      <td className="py-3 pr-4 font-sans font-bold text-[#F0090F]">{op.nomor}</td>
-                      <td className="py-3 px-4 text-slate-500">{formatDateTime(op.createdAt)}</td>
-                      <td className="py-3 px-4 font-semibold text-slate-800 dark:text-zinc-200">
-                        {op.dibuatOleh?.nama || "Staff"}
-                      </td>
-                      <td className="py-3 px-4">
-                        {op.status === "MENUNGGU" && (
-                          <span className="px-2.5 py-0.5 rounded-full text-caption font-bold bg-amber-100 text-amber-700">
-                            Menunggu Persetujuan
-                          </span>
-                        )}
-                        {op.status === "DISETUJUI" && (
-                          <span className="px-2.5 py-0.5 rounded-full text-caption font-bold bg-emerald-100 text-emerald-700">
-                            Disetujui Owner
-                          </span>
-                        )}
-                        {op.status === "DITOLAK" && (
-                          <span className="px-2.5 py-0.5 rounded-full text-caption font-bold bg-rose-100 text-rose-700">
-                            Ditolak
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3 pl-4 text-slate-600 dark:text-zinc-300">
-                        {op.disetujuiOleh?.nama ? (
-                          <span>
-                            {op.disetujuiOleh.nama} ({formatDateTime(op.tanggalPersetujuan)})
-                          </span>
-                        ) : (
-                          "-"
-                        )}
-                      </td>
-                    </tr>
-                  ))
-              )}
-            </DataTableBody>
-          </DataTable>
-      </DataTableContainer>
-
-      {opnameList.length > 0 && (
-        <div className="shrink-0">
-          <Pagination
-            currentPage={opnamePage}
-            totalItems={opnameList.length}
-            pageSize={opnamePageSize}
-            onPageChange={setOpnamePage}
-            onPageSizeChange={setOpnamePageSize}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function TabPersetujuan() {
-  const [opnameList, setOpnameList] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-
-  const [rejectingId, setRejectingId] = useState<string | null>(null);
-  const [alasanTolak, setAlasanTolak] = useState("");
-  const [processing, setProcessing] = useState(false);
-  const [itemPages, setItemPages] = useState<{ [opnameId: string]: number }>({});
-  const ITEMS_PER_PAGE = 20;
-
-  const fetchOpnames = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/opname?status=MENUNGGU");
-      const data = await res.json();
-      if (res.ok) setOpnameList(data.list || []);
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchOpnames();
-  }, []);
-
-  const [approveTargetId, setApproveTargetId] = useState<string | null>(null);
-
-  const handleApprove = (opnameId: string) => {
-    setApproveTargetId(opnameId);
-  };
-
-  const confirmApprove = async () => {
-    if (!approveTargetId) return;
-    setProcessing(true);
-    setError(null);
-    setSuccess(null);
-
-    try {
-      const res = await fetch(`/api/opname/${approveTargetId}/approve`, {
-        method: "POST",
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal menyetujui opname");
-
-      setSuccess("Stok opname berhasil disetujui! Seluruh saldo stok telah diperbarui.");
-      setApproveTargetId(null);
+      if (!res.ok) throw new Error(data.error || "Gagal mengirim stok opname");
+      toast.success(`${diffs.length} selisih dikirim ke Pemilik Toko.`);
+      setDraft({});
+      setTab("setuju");
       fetchOpnames();
     } catch (err: any) {
-      setError(err.message);
-      setApproveTargetId(null);
+      toast.error(err?.message || "Gagal mengirim stok opname");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const setujui = async (o: OpnameRow) => {
+    if (processing) return;
+    setProcessing(true);
+    try {
+      const res = await fetch(`/api/opname/${o.id}/approve`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menyetujui opname");
+      toast.success("Disetujui. Stok diperbarui.");
+      fetchOpnames();
+      fetchProducts();
+    } catch (err: any) {
+      toast.error(err?.message || "Gagal menyetujui opname");
     } finally {
       setProcessing(false);
     }
   };
 
-  const handleReject = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!rejectingId || !alasanTolak.trim()) return;
-
+  const tolak = async () => {
+    if (!rejecting || processing) return;
+    if (alasan.trim().length < 3) {
+      toast.error("Alasan penolakan minimal 3 karakter.");
+      return;
+    }
     setProcessing(true);
-    setError(null);
-    setSuccess(null);
-
     try {
-      const res = await fetch(`/api/opname/${rejectingId}/reject`, {
+      const res = await fetch(`/api/opname/${rejecting.id}/reject`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ alasan: alasanTolak }),
+        body: JSON.stringify({ alasan: alasan.trim() }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menolak opname");
-
-      setSuccess("Pengajuan stok opname berhasil ditolak.");
-      setRejectingId(null);
-      setAlasanTolak("");
+      toast.success("Ditolak. Stok tidak berubah.");
+      setRejecting(null);
+      setAlasan("");
       fetchOpnames();
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err?.message || "Gagal menolak opname");
     } finally {
       setProcessing(false);
     }
   };
 
-  return (
-    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-      <div className="shrink-0">
-        <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-              Persetujuan Stok Opname
-            </h2>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-              Tinjau selisih hitungan fisik staff beserta nilai rupiahnya. Stok hanya berubah setelah Anda menekan tombol Setujui.
-            </p>
-          </div>
+  const statusBadge = (status: OpnameRow["status"]) => {
+    if (status === "DISETUJUI")
+      return <span className="text-xs font-medium text-emerald-700">Disetujui</span>;
+    if (status === "DITOLAK")
+      return <span className="text-xs font-medium text-red-600">Ditolak</span>;
+    return <span className="text-xs font-medium text-amber-700">Menunggu persetujuan</span>;
+  };
 
-          <button
-            type="button"
-            onClick={fetchOpnames}
-            title="Muat ulang"
-            aria-label="Muat ulang"
-            className="h-8 w-8 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-600" : ""}`} />
-          </button>
+  const card = (o: OpnameRow, act: boolean) => (
+    <li key={o.id} className="border-t border-slate-100 py-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium">{formatDateTime(o.createdAt)}</p>
+          <p className="mt-0.5 text-xs text-slate-400">
+            {o.items.length} produk berselisih
+            {o.dibuatOleh?.nama ? ` · ${o.dibuatOleh.nama}` : ""}
+          </p>
+          {o.catatan && (
+            <p className="mt-1 truncate text-xs italic text-slate-500">&ldquo;{o.catatan}&rdquo;</p>
+          )}
         </div>
-
-        <PopupAlert type="error" message={error} onClear={() => setError(null)} />
-        <PopupAlert type="success" message={success} onClear={() => setSuccess(null)} />
+        {statusBadge(o.status)}
       </div>
 
-      <div className="flex-1 min-h-0 overflow-auto pt-4">
-      {loading ? (
-        <CardListSkeleton count={4} />
-      ) : opnameList.length === 0 ? (
-        <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
-          <p className="text-body-lg font-bold text-slate-700">Tidak ada pengajuan opname yang menunggu</p>
-          <p className="text-caption text-slate-400 mt-1">Semua hitungan fisik telah diproses.</p>
+      <ul className="mt-3 space-y-1.5">
+        {o.items.map((x) => {
+          const sistem = Number(x.stokSistem);
+          const fisik = Number(x.stokFisik);
+          return (
+            <li key={x.id} className="flex items-center justify-between gap-3 text-sm">
+              <span className="min-w-0 truncate">{x.produk?.nama || "-"}</span>
+              <span className="shrink-0 text-slate-500">
+                {formatDecimal(sistem)} &rarr; {formatDecimal(fisik)} {x.produk?.satuanDasar}{" "}
+                {selisihLabel(fisik - sistem)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      {act && (
+        <div className="mt-4 flex justify-end gap-2">
+          <BtnSecondary onClick={() => { setRejecting(o); setAlasan(""); }} disabled={processing}>
+            Tolak
+          </BtnSecondary>
+          <BtnPrimary onClick={() => setujui(o)} disabled={processing}>
+            Setujui
+          </BtnPrimary>
         </div>
+      )}
+    </li>
+  );
+
+  const tabs: [string, ReactNode][] = [
+    ["hitung", "Hitung fisik"],
+    ["riwayat", "Riwayat"],
+  ];
+  if (canApprove) tabs.push(["setuju", pend.length ? `Persetujuan (${pend.length})` : "Persetujuan"]);
+
+  return (
+    <PageWrap width="6xl">
+      <SmTabs tabs={tabs} value={tab} onChange={(v) => setTab(v as typeof tab)} />
+
+      {tab === "hitung" ? (
+        <>
+          <div className="mt-5 shrink-0">
+            <PageHead
+              title="Input Hitungan Fisik Stok Opname"
+              sub="Hitung fisik barang di rak/gudang toko, masukkan angka riil. Sistem akan menghitung selisih dan mengirimkannya ke Pemilik Toko untuk ditinjau. Stok belum berubah sampai disetujui."
+            />
+          </div>
+
+          <div className="mt-4 flex shrink-0 flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
+            <p className="min-w-0 flex-1 text-sm text-slate-500">
+              Formulir penghitungan fisik ({products.length} produk)
+            </p>
+            <button
+              type="button"
+              onClick={() => setScan(true)}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-700 sm:h-9"
+            >
+              <ScanBarcode className="h-4 w-4" />
+              Scan Barcode
+            </button>
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama produk..."
+              aria-label="Cari nama produk"
+              className="h-9 w-full border-0 border-b border-slate-200 bg-transparent px-0 text-sm outline-none placeholder:text-slate-400 focus:border-slate-900 sm:w-64"
+            />
+          </div>
+
+          <div data-scroll className="mt-2 min-h-0 flex-1 overflow-y-auto">
+            <div
+              className={`sticky top-0 z-10 border-b border-slate-200 bg-white py-3 text-sm text-slate-500 ${GO}`}
+            >
+              <span className="hidden sm:block">No</span>
+              <span>Nama produk</span>
+              <span className="hidden sm:block">Satuan</span>
+              <span className="text-right">Stok sistem</span>
+              <span className="text-center">Stok fisik nyata</span>
+              <span className="hidden text-right sm:block">Selisih Stok</span>
+            </div>
+
+            {loadingProducts ? (
+              <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-400">
+                Memuat produk…
+              </p>
+            ) : (
+              <ul>
+                {filtered.map((p, idx) => {
+                  const sistem = Number(p.stokCache);
+                  const fisik = cur(p);
+                  const d = fisik - sistem;
+                  return (
+                    <li key={p.id} className={`border-t border-slate-100 py-2.5 ${GO}`}>
+                      <span className="hidden text-sm text-slate-400 sm:block">{idx + 1}</span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{p.nama}</p>
+                        <p className="text-xs text-slate-400 sm:hidden">
+                          {p.satuanDasar} · 
+                        </p>
+                        <p className="sm:hidden">{selisihLabel(d)}</p>
+                      </div>
+                      <span className="hidden text-sm text-slate-500 sm:block">
+                        {p.satuanDasar}
+                      </span>
+                      <span className="text-right text-sm">{formatDecimal(sistem)}</span>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        value={fisik}
+                        onFocus={(e) => e.target.select()}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setDraft((c) => ({
+                            ...c,
+                            [p.id]: v === "" ? 0 : Math.max(0, parseInt(v, 10) || 0),
+                          }));
+                        }}
+                        aria-label={`Stok fisik ${p.nama}`}
+                        className="h-10 w-full rounded-xl border border-slate-200 text-center text-sm font-medium outline-none focus:border-slate-900"
+                      />
+                      <span className="hidden text-right sm:block">{selisihLabel(d)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {!loadingProducts && !filtered.length && (
+              <SmEmpty>Produk tidak ditemukan.</SmEmpty>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 pt-3">
+            <p className="text-sm text-slate-500">
+              {diffs.length ? `${diffs.length} produk berselisih` : "Belum ada selisih"}
+            </p>
+            <button
+              type="button"
+              disabled={!diffs.length || sending}
+              onClick={kirim}
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400 sm:h-9"
+            >
+              {sending ? "Mengirim…" : "Kirim ke Pemilik Toko"}
+            </button>
+          </div>
+        </>
       ) : (
-        <div className="space-y-8">
-          {opnameList.map((op) => {
-            const totalNilaiSelisih = op.items.reduce(
-              (sum: number, it: any) => sum + (it.nilaiSelisih || 0),
-              0
-            );
-            const currentItemPage = itemPages[op.id] || 1;
-            const paginatedItems = op.items.slice(
-              (currentItemPage - 1) * ITEMS_PER_PAGE,
-              currentItemPage * ITEMS_PER_PAGE
-            );
-
-            return (
-              <div key={op.id} className="space-y-2">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-4">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-title font-bold font-sans text-slate-900 dark:text-zinc-100">
-                        {op.nomor}
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">
-                        Menunggu Persetujuan
-                      </span>
-                    </div>
-                    <p className="text-caption text-slate-400 mt-1">
-                      Diajukan oleh: <strong className="text-slate-600 dark:text-zinc-300">{op.dibuatOleh?.nama}</strong> · Waktu:{" "}
-                      {formatDateTime(op.createdAt)}
-                    </p>
-                    {op.catatan && (
-                      <p className="text-caption text-slate-600 dark:text-zinc-400 mt-1 italic">&ldquo;{op.catatan}&rdquo;</p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      disabled={processing}
-                      onClick={() => setRejectingId(op.id)}
-                      className="h-9 px-3.5 bg-white dark:bg-zinc-900 hover:bg-rose-50 text-rose-600 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-caption flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      <span>Tolak</span>
-                    </button>
-                    <button
-                      disabled={processing}
-                      onClick={() => handleApprove(op.id)}
-                      className="h-9 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-caption shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Setujui Opname</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <DataTable>
-                    <DataTableHeader sticky={false}>
-                      <tr>
-                        <DataTableHead>Nama produk</DataTableHead>
-                        <DataTableHead align="center">Stok sistem</DataTableHead>
-                        <DataTableHead align="center">Hitung fisik staff</DataTableHead>
-                        <DataTableHead align="center">Selisih kuantitas</DataTableHead>
-                        <DataTableHead align="right">Nilai rupiah selisih</DataTableHead>
-                      </tr>
-                    </DataTableHeader>
-                    <DataTableBody>
-                      {paginatedItems.map((it: any) => {
-                        const selisih = Number(it.selisih);
-                        return (
-                          <tr key={it.id} className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/50 transition-colors">
-                            <td className="py-3.5 pr-3 font-semibold text-slate-900 dark:text-zinc-100">
-                              {it.produk?.nama}
-                            </td>
-                            <td className="py-3.5 px-3 text-center text-slate-500 dark:text-zinc-400 tabular-nums">
-                              {formatDecimal(it.stokSistem)} {it.produk?.satuanDasar}
-                            </td>
-                            <td className="py-3.5 px-3 text-center font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
-                              {formatDecimal(it.stokFisik)} {it.produk?.satuanDasar}
-                            </td>
-                            <td className="py-3.5 px-3 text-center font-bold tabular-nums">
-                              {selisih === 0 ? (
-                                <span className="text-slate-400">0</span>
-                              ) : selisih > 0 ? (
-                                <span className="text-emerald-600">+{formatDecimal(selisih)}</span>
-                              ) : (
-                                <span className="text-rose-600">{formatDecimal(selisih)}</span>
-                              )}
-                            </td>
-                            <td className="py-3.5 pl-3 text-right font-semibold tabular-nums">
-                              <span
-                                className={
-                                  it.nilaiSelisih < 0
-                                    ? "text-rose-600"
-                                    : it.nilaiSelisih > 0
-                                    ? "text-emerald-600"
-                                    : "text-slate-400"
-                                }
-                              >
-                                {it.nilaiSelisih !== 0 ? formatRupiah(it.nilaiSelisih) : "Rp 0"}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </DataTableBody>
-                    <tfoot className="border-t border-slate-200 dark:border-zinc-800 font-sans text-caption">
-                      <tr>
-                        <td colSpan={4} className="py-3.5 pr-3 font-semibold text-right text-slate-600 dark:text-zinc-400">
-                          Total Estimasi Selisih Nilai Barang:
-                        </td>
-                        <td className="py-3.5 pl-3 text-right font-bold text-body tabular-nums">
-                          <span className={totalNilaiSelisih < 0 ? "text-rose-600" : "text-emerald-600"}>
-                            {formatRupiah(totalNilaiSelisih)}
-                          </span>
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </DataTable>
-                </div>
-
-                {op.items.length > 0 && (
-                  <div className="flex items-center justify-between gap-3">
-                    <Pagination
-                      currentPage={currentItemPage}
-                      totalItems={op.items.length}
-                      pageSize={ITEMS_PER_PAGE}
-                      onPageChange={(page) =>
-                        setItemPages((prev) => ({ ...prev, [op.id]: page }))
-                      }
-                    />
-                    <span className="text-caption text-slate-500 dark:text-zinc-400 tabular-nums">
-                      Total <strong className="text-slate-800 dark:text-zinc-200">{op.items.length}</strong> produk · {ITEMS_PER_PAGE}/hal
-                    </span>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-      </div>
-
-      {rejectingId && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 space-y-4">
-            <h3 className="font-bold text-title text-rose-600">Tolak Pengajuan Stok Opname</h3>
-            <p className="text-caption text-slate-500">
-              Pengajuan ini akan ditolak dan stok barang di sistem tidak akan diubah.
+        <div data-scroll className="mt-2 min-h-0 flex-1 overflow-y-auto">
+          {loadingOps ? (
+            <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-400">
+              Memuat riwayat…
             </p>
-
-            <form onSubmit={handleReject} className="space-y-4">
-              <div>
-                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
-                  Alasan Penolakan (Wajib):
-                </label>
-                <textarea
-                  rows={2}
-                  required
-                  value={alasanTolak}
-                  onChange={(e) => setAlasanTolak(e.target.value)}
-                  placeholder="Contoh: Salah rak hitung, lakukan hitung ulang"
-                  className="w-full mt-1.5 p-3 bg-slate-50 border border-slate-200 rounded-xl text-body"
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setRejectingId(null)}
-                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-body"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={processing || !alasanTolak.trim()}
-                  className="w-1/2 h-11 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-body shadow-md"
-                >
-                  {processing ? "Menolak..." : "Tolak Pengajuan"}
-                </button>
-              </div>
-            </form>
-          </div>
+          ) : tab === "riwayat" ? (
+            <>
+              <ul>{done.map((o) => card(o, false))}</ul>
+              {!done.length && <SmEmpty>Belum ada riwayat stok opname.</SmEmpty>}
+            </>
+          ) : (
+            <>
+              <ul>{pend.map((o) => card(o, true))}</ul>
+              {!pend.length && <SmEmpty>Tidak ada hitungan yang menunggu persetujuan.</SmEmpty>}
+            </>
+          )}
         </div>
       )}
 
-      <ConfirmModal
-        isOpen={Boolean(approveTargetId)}
-        title="Setujui Stok Opname?"
-        description="Stok produk akan otomatis disesuaikan dengan mutasi OPNAME."
-        confirmText="Ya, Setujui"
-        variant="default"
-        loading={processing}
-        onConfirm={confirmApprove}
-        onCancel={() => !processing && setApproveTargetId(null)}
-      />
-    </div>
-  );
-}
+      {scan && (
+        <BarcodeScannerModal
+          isOpen={scan}
+          onClose={() => setScan(false)}
+          onScanSuccess={(code) => {
+            setScan(false);
+            const found = products.find((p) => p.barcode === code);
+            if (found) setSearch(found.nama);
+            else toast.error(`Kode ${code} tidak ditemukan.`);
+          }}
+        />
+      )}
 
-function StokOpnameContent() {
-  const [userRole, setUserRole] = useState<string | null>(null);
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const activeTab = searchParams.get("tab") || "hitung";
-
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => r.json())
-      .then((d) => setUserRole(d.user?.role || null))
-      .catch(() => {});
-  }, []);
-
-  return (
-    <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
-      <div className="shrink-0 flex items-center gap-6 border-b border-slate-200 dark:border-zinc-800 text-caption">
-        <button
-          onClick={() => router.push("/stok/opname")}
-          className={`pb-3 border-b-2 transition-colors cursor-pointer ${
-            activeTab !== "persetujuan" && activeTab !== "riwayat"
-              ? "border-slate-900 text-slate-900 dark:border-white dark:text-white font-semibold"
-              : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
-          }`}
+      {rejecting && (
+        <FormSheet
+          title="Tolak pengajuan opname?"
+          onClose={() => !processing && setRejecting(null)}
+          onSave={tolak}
+          ok={alasan.trim().length >= 3 && !processing}
+          label={processing ? "Menolak…" : "Tolak"}
         >
-          Hitung fisik
-        </button>
-        <button
-          onClick={() => router.push("/stok/opname?tab=riwayat")}
-          className={`pb-3 border-b-2 transition-colors cursor-pointer ${
-            activeTab === "riwayat"
-              ? "border-slate-900 text-slate-900 dark:border-white dark:text-white font-semibold"
-              : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
-          }`}
-        >
-          Riwayat
-        </button>
-        {(userRole === "OWNER" || userRole === "KEPALA_TOKO") && (
-          <button
-            onClick={() => router.push("/stok/opname?tab=persetujuan")}
-            className={`pb-3 border-b-2 transition-colors cursor-pointer ${
-              activeTab === "persetujuan"
-                ? "border-slate-900 text-slate-900 dark:border-white dark:text-white font-semibold"
-                : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
-            }`}
-          >
-            Persetujuan
-          </button>
-        )}
-      </div>
-
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden pt-4">
-        {activeTab === "persetujuan" && (userRole === "OWNER" || userRole === "KEPALA_TOKO") ? (
-          <TabPersetujuan />
-        ) : activeTab === "riwayat" ? (
-          <TabRiwayat />
-        ) : (
-          <TabHitungFisik />
-        )}
-      </div>
-    </div>
-  );
-}
-
-export default function StokOpnamePage() {
-  return (
-    <Suspense fallback={<DetailPageSkeleton />}>
-      <StokOpnameContent />
-    </Suspense>
+          <p className="text-sm text-slate-500">
+            Pengajuan ini akan ditolak dan stok barang di sistem tidak akan diubah.
+          </p>
+          <label className="block">
+            <span className="mb-0.5 block text-xs text-slate-400">Alasan penolakan *</span>
+            <textarea
+              rows={3}
+              value={alasan}
+              onChange={(e) => setAlasan(e.target.value)}
+              placeholder="Contoh: Salah rak hitung, lakukan hitung ulang"
+              className="w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-slate-900"
+            />
+          </label>
+        </FormSheet>
+      )}
+    </PageWrap>
   );
 }

@@ -50,6 +50,7 @@ import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { NumberInput } from "@/components/shared/NumberInput";
 import { useToast } from "@/components/shared/ToastProvider";
 import { useSound } from "@/components/shared/SoundProvider";
+import { Sheet } from "@/components/ui/proto";
 
 interface SatuanItem {
   id: string;
@@ -1205,732 +1206,550 @@ export default function KasirPOSPage() {
   }, []);
 
   return (
-    <div className="absolute inset-0 flex overflow-hidden select-none bg-white dark:bg-zinc-950">
-
-      {/* ═══ PANEL TENGAH: Produk grid ════════════════════════════ */}
-      <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden">
-        {/* Top bar: search + scan + category pills bar */}
-        <div className="shrink-0 px-4 pt-4 pb-2 space-y-3">
-          <div className="flex items-center gap-3">
-            {/* Search */}
-            <div className="flex-1 relative flex items-center bg-slate-100/80 dark:bg-zinc-800/80 rounded-2xl px-3.5 h-11 focus-within:ring-2 focus-within:ring-slate-900/10 dark:focus-within:ring-white/15 transition-all">
-              <Search className="w-4 h-4 text-slate-400 dark:text-[#AAB7C8] shrink-0 mr-2.5 pointer-events-none" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari barang atau scan barcode"
-                className="w-full bg-transparent border-0 text-sm font-medium text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder-[#AAB7C8] focus:outline-none focus-visible:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-1 mr-1 cursor-pointer shrink-0"
-                  title="Hapus pencarian"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+    <section className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-white text-slate-900 lg:flex-row">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col p-4">
+        <div className="flex shrink-0 items-center gap-2">
+          <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl bg-slate-50 pl-3 pr-1.5 focus-within:ring-1 focus-within:ring-slate-300">
+            <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <input
+              ref={searchInputRef}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  const code = searchQuery.trim();
+                  const found = products.find(
+                    (x) =>
+                      (x.barcode && x.barcode.trim() === code) ||
+                      x.barcodes?.some((b) => b.code.trim() === code)
+                  );
+                  if (found) {
+                    handleBarcodeScanned(code);
+                    setSearchQuery("");
+                  }
+                }
+              }}
+              placeholder="Cari barang atau scan barcode"
+              aria-label="Cari barang"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+            />
+            {searchQuery && (
               <button
                 type="button"
-                onClick={() => {
-                  setIsScannerOpen(true);
-                  playSound("click");
-                }}
-                className="text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100 p-1 -mr-1 cursor-pointer shrink-0"
-                title="Scan barcode barang"
-                aria-label="Scan barcode barang"
+                aria-label="Hapus pencarian"
+                onClick={() => setSearchQuery("")}
+                className="rounded-md p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
-                <ScanLine className="w-4 h-4" />
+                <X className="h-3.5 w-3.5" />
               </button>
-            </div>
-            {/* Button Quick QRIS Dinamis (Desktop) */}
+            )}
             <button
               type="button"
+              aria-label="Scan barcode"
               onClick={() => {
-                resetQuickQrisState();
-                setIsQuickQrisOpen(true);
+                setIsScannerOpen(true);
                 playSound("click");
               }}
-              className="hidden md:flex h-11 px-3.5 rounded-[14px] text-caption font-semibold bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 shrink-0 transition-all hover:bg-slate-50 dark:hover:bg-zinc-700 active:scale-95 items-center gap-2 shadow-2xs cursor-pointer"
-              title="Buat QRIS Dinamis Cepat"
+              className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
             >
-              <QrCode className="w-4 h-4 text-[#F0090F]" />
-              <span>Quick QRIS</span>
+              <ScanLine className="h-[18px] w-[18px]" />
             </button>
-          </div>
-
-          {/* Horizontal Minimalist Category Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar">
-            {[
-              "Semua",
-              "Favorit",
-              ...(hargaNaikCount > 0 ? ["Harga Naik"] : []),
-              ...categories.map((c) => c.nama),
-            ].map((cat) => {
-              const isSelected = selectedCategory === cat;
-              const isFav = cat === "Favorit";
-              const isHargaNaik = cat === "Harga Naik";
-              return (
-                <button
-                  key={cat}
-                  onClick={() => {
-                    setSelectedCategory(cat);
-                    playSound("click");
-                  }}
-                  className={`h-8 px-3.5 rounded-full text-caption font-medium shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${
-                    isSelected
-                      ? "bg-slate-900 text-white dark:bg-white dark:text-zinc-900 font-semibold"
-                      : isHargaNaik
-                      ? "bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50"
-                      : "bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
-                  }`}
-                >
-                  {isFav && (
-                    <Star
-                      className={`w-3.5 h-3.5 ${
-                        isSelected ? "fill-amber-400 text-amber-400" : "fill-amber-400 text-amber-500"
-                      }`}
-                    />
-                  )}
-                  {isHargaNaik && <TrendingUp className="w-3.5 h-3.5" />}
-                  <span>{cat}</span>
-                  {isFav && favoriteIds.length > 0 && (
-                    <span
-                      className={`text-micro font-bold px-1.5 rounded-full ${
-                        isSelected
-                          ? "bg-white/20 text-white dark:bg-zinc-900/15 dark:text-zinc-900"
-                          : "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
-                      }`}
-                    >
-                      {favoriteIds.length}
-                    </span>
-                  )}
-                  {isHargaNaik && (
-                    <span
-                      className={`text-micro font-bold px-1.5 rounded-full ${
-                        isSelected
-                          ? "bg-white/20 text-white dark:bg-zinc-900/15 dark:text-zinc-900"
-                          : "bg-amber-200/80 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"
-                      }`}
-                    >
-                      {hargaNaikCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          </label>
         </div>
 
-        {/* Product grid — scrollable */}
-        <div className="flex-1 overflow-y-auto px-4 pb-4">
+        <div className="-mx-4 mt-3 flex shrink-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {(
+            [
+              ["Semua", null],
+              ["Favorit", favoriteIds.length || null],
+              ...(hargaNaikCount > 0
+                ? ([["Harga Naik", hargaNaikCount]] as [string, number | null][])
+                : []),
+              ...categories.map((c) => [c.nama, null] as [string, number | null]),
+            ] as [string, number | null][]
+          ).map(([cat, n2]) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => {
+                setSelectedCategory(cat);
+                playSound("click");
+              }}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition-colors ${
+                selectedCategory === cat
+                  ? "border-slate-900 bg-slate-900 text-white"
+                  : "border-slate-200 text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              {cat === "Favorit" ? "★ Favorit" : cat}
+              {n2 != null && (
+                <span
+                  className={`ml-1.5 rounded-full px-1.5 text-xs ${
+                    selectedCategory === cat ? "bg-white/20" : "bg-amber-100 text-amber-800"
+                  }`}
+                >
+                  {n2}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        <div
+          data-scroll
+          className="mt-3 min-h-0 flex-1 overflow-y-auto pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {loadingProducts ? (
             <KasirGridSkeleton count={12} />
           ) : filteredProducts.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-slate-400 dark:text-zinc-600 gap-3 py-16">
-              {selectedCategory === "Favorit" ? (
-                <>
-                  <div className="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center">
-                    <Star className="w-6 h-6 fill-amber-400" />
-                  </div>
-                  <p className="text-body font-semibold text-slate-700 dark:text-zinc-300">Belum ada produk favorit</p>
-                  <p className="text-caption text-slate-400 max-w-xs text-center">
-                    Klik ikon bintang (⭐) pada kartu produk untuk menambahkannya ke kategori Favorit.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="w-12 h-12 opacity-30" />
-                  <p className="text-body font-medium">Tidak ada produk ditemukan</p>
-                </>
-              )}
-            </div>
+            <p className="py-16 text-center text-sm text-slate-400">Barang tidak ditemukan</p>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 pb-24 md:pb-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
               {filteredProducts.map((p) => {
                 const Icon = CATEGORY_ICONS[p.kategori?.nama ?? ""] ?? Package;
-                const defaultSatuan = p.satuanProduk.find((s) => s.isDefault) || p.satuanProduk[0];
+                const defaultSatuan =
+                  p.satuanProduk.find((s) => s.isDefault) || p.satuanProduk[0];
+                const harga = Number(defaultSatuan?.hargaJual) || 0;
+                const unitName = defaultSatuan?.namaSatuan || p.satuanDasar || "pcs";
                 const stok = Number(p.stokCache);
-                const isHabis = stok <= 0;
-                const inCart = cart.find((c) => c.produkId === p.id);
+                const out = stok <= 0;
+                const multi = (p.satuanProduk?.length || 0) > 1;
                 const usedBase = getProductCartQtyInBaseUnit(cart, p.id);
+                const sel = usedBase > 0;
                 const isStokPas = usedBase >= stok;
+                const lineIdx = cart.findIndex(
+                  (c) =>
+                    c.produkId === p.id &&
+                    c.satuanProdukId === (defaultSatuan?.id || c.satuanProdukId)
+                );
+                const line = lineIdx >= 0 ? cart[lineIdx] : null;
+                const fav = favoriteIds.includes(p.id);
+                const sub =
+                  p.variantName && p.nama && p.variantName !== p.nama
+                    ? p.variantName
+                    : p.group?.nama && p.group.nama !== p.nama
+                    ? p.group.nama
+                    : "";
 
                 return (
                   <div
                     key={p.id}
                     role="button"
-                    tabIndex={isHabis ? -1 : 0}
+                    tabIndex={out ? -1 : 0}
                     onClick={() => {
-                      if (isHabis) return;
-                      if (p.satuanProduk && p.satuanProduk.length > 1) {
-                        openProductConfig(p);
-                      } else {
-                        if (isStokPas) return;
-                        handleQuickAdd({ stopPropagation: () => {} } as any, p);
-                      }
+                      if (out) return;
+                      if (multi) openProductConfig(p);
+                      else if (!isStokPas) handleQuickAdd({ stopPropagation: () => {} } as any, p);
                     }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        if (isHabis) return;
-                        if (p.satuanProduk && p.satuanProduk.length > 1) {
-                          openProductConfig(p);
-                        } else if (!isStokPas) {
+                        if (out) return;
+                        if (multi) openProductConfig(p);
+                        else if (!isStokPas)
                           handleQuickAdd({ stopPropagation: () => {} } as any, p);
-                        }
                       }
                     }}
-                    className={`group relative text-left rounded-2xl p-3.5 transition-all duration-150 flex flex-col justify-between min-h-[132px] bg-white dark:bg-zinc-900 focus:outline-none ${
-                      isHabis
-                        ? "opacity-55 cursor-not-allowed border border-slate-200/70 dark:border-zinc-800"
-                        : inCart
-                        ? "border-2 bg-rose-50/20 dark:bg-rose-950/10 hover:shadow-sm hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer"
-                        : "border border-slate-200/80 dark:border-zinc-800 hover:bg-slate-50/80 dark:hover:bg-zinc-800/60 hover:border-slate-300 dark:hover:border-zinc-600 hover:shadow-sm hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer"
-                    }`}
-                    style={
-                      inCart && !isHabis
-                        ? { borderColor: isStokPas ? "#d97706" : "var(--primary)" }
-                        : undefined
-                    }
+                    className={`relative flex min-w-0 cursor-pointer flex-col rounded-2xl border p-3 transition-colors active:bg-slate-50 ${
+                      sel ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-100 hover:border-slate-300"
+                    } ${out ? "opacity-60" : ""}`}
                   >
-                    {/* Top row: Minimalist icon + Harga Naik badge + Favorite star + In-cart badge */}
-                    <div className="flex items-center justify-between gap-1.5 mb-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Icon
-                          className="w-5 h-5 shrink-0 text-slate-400 dark:text-zinc-500"
-                          strokeWidth={1.6}
-                        />
-                        {p.hargaNaik && (
-                          <span
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 text-micro font-bold whitespace-nowrap"
-                            title="Harga produk baru saja naik"
-                          >
-                            <TrendingUp className="w-2.5 h-2.5" />
-                            <span>Harga Naik</span>
+                    <div className="flex items-start justify-between">
+                      <span className="text-slate-400" title={p.kategori?.nama || "Lainnya"}>
+                        <Icon className="h-5 w-5" strokeWidth={1.6} />
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {sel && (
+                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1 text-[11px] font-medium leading-none text-white">
+                            {formatDecimal(usedBase)}
                           </span>
                         )}
-                      </div>
-
-                      <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
+                          aria-label="Favorit"
+                          aria-pressed={fav}
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleFavorite(p.id);
                           }}
-                          className={`w-6 h-6 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                            favoriteIds.includes(p.id)
-                              ? "text-amber-500"
-                              : "opacity-0 group-hover:opacity-100 text-slate-300 hover:text-amber-500"
+                          className={`text-lg leading-none ${
+                            fav ? "text-amber-400" : "text-slate-200 hover:text-amber-300"
                           }`}
-                          title={favoriteIds.includes(p.id) ? "Hapus dari Favorit" : "Tandai sebagai Favorit"}
                         >
-                          <Star
-                            className={`w-3.5 h-3.5 ${
-                              favoriteIds.includes(p.id) ? "fill-amber-400 text-amber-500" : ""
-                            }`}
-                          />
+                          ★
                         </button>
-
-                        {inCart && (
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-micro font-bold text-white whitespace-nowrap ${
-                              isStokPas ? "bg-amber-600" : ""
-                            }`}
-                            style={!isStokPas ? { background: "var(--primary)" } : {}}
-                          >
-                            {formatDecimal(inCart.qty)}
-                            {isStokPas ? " Maks" : ""}
-                          </span>
-                        )}
                       </div>
                     </div>
 
-                    {/* Info Container */}
-                    <div className="space-y-1">
-                      {/* Name */}
-                      <p className="text-caption font-semibold text-slate-900 dark:text-zinc-100 leading-snug line-clamp-2">
-                        {p.nama}
+                    <p className="mt-2 break-words text-sm leading-snug">{p.nama}</p>
+                    {sub && (
+                      <span className="mt-1.5 w-fit max-w-full truncate rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-500">
+                        {sub}
+                      </span>
+                    )}
+                    <p
+                      className={`mt-1.5 text-base font-semibold ${
+                        harga ? "" : "text-slate-300"
+                      }`}
+                    >
+                      {harga ? formatRupiah(harga) : "Harga belum diatur"}
+                    </p>
+                    <div className="mt-2 flex min-h-8 flex-wrap items-center justify-between gap-1">
+                      <p className={`text-xs ${stok > 0 ? "text-slate-400" : "text-rose-400"}`}>
+                        {stok > 0 ? `Stok ${formatDecimal(stok)}` : "Stok habis"}
                       </p>
-
-                      {p.variantName && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300 text-micro font-semibold">
-                          {p.variantName}
-                        </span>
-                      )}
-
-                      {(() => {
-                        const activePromo = promos.find(
-                          (pr) =>
-                            isPromoActiveNow(pr) &&
-                            (pr.produkId === p.id ||
-                              (!pr.produkId && p.kategori?.id && pr.kategoriId === p.kategori.id))
-                        );
-                        if (!activePromo) return null;
-                        return (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-micro font-bold">
-                            <Gift className="w-2.5 h-2.5 shrink-0" />
-                            {formatPromoShortLabel(activePromo)}
-                          </span>
-                        );
-                      })()}
-
-                      {/* Price */}
-                      {(defaultSatuan?.hargaJual || 0) > 0 ? (
-                        <p className="text-body font-bold text-slate-900 dark:text-zinc-100 tracking-tight tabular-nums">
-                          {formatRupiah(defaultSatuan?.hargaJual || 0)}
-                        </p>
-                      ) : (
-                        <p className="text-caption font-medium text-slate-400">
-                          Harga belum diatur
-                        </p>
-                      )}
-
-                      {/* Bottom row: Stock + Add/Stepper */}
-                      <div className="flex items-center justify-between gap-1.5 pt-1.5">
-                        {!inCart ? (
-                          <>
-                            <span
-                              className={`text-caption font-medium ${
-                                isHabis
-                                  ? "text-rose-600 font-semibold"
-                                  : "text-slate-400 dark:text-zinc-500"
-                              }`}
+                      {!out &&
+                        harga > 0 &&
+                        (line && !multi ? (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex items-center rounded-full bg-slate-50"
+                          >
+                            <button
+                              type="button"
+                              aria-label="Kurangi"
+                              onClick={() => {
+                                const step = line.qty % 1 !== 0 ? 0.25 : 1;
+                                updateCartQty(lineIdx, line.qty - step);
+                              }}
+                              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
                             >
-                              {(p.isRefill ?? isRefillProduct(p.nama))
-                                ? isHabis
-                                  ? `Habis · Kosong ${formatDecimal(Number(p.stokKosong ?? 0))} · Total ${formatDecimal(Number(p.stokKosong ?? 0))}`
-                                  : `Terisi ${formatDecimal(stok)} · Kosong ${formatDecimal(Number(p.stokKosong ?? 0))} · Total ${formatDecimal(stok + Number(p.stokKosong ?? 0))}`
-                                : isHabis
-                                ? "Stok habis"
-                                : `Stok ${formatDecimal(stok)}`}
+                              −
+                            </button>
+                            <span className="min-w-5 text-center text-sm font-medium">
+                              {formatDecimal(line.qty)}
                             </span>
-
-                            {!isHabis && !isStokPas && (defaultSatuan?.hargaJual || 0) > 0 && (
-                              <button
-                                type="button"
-                                onClick={(e) => handleQuickAdd(e, p)}
-                                className="w-7 h-7 rounded-full bg-white dark:bg-zinc-800 hover:!bg-slate-900 dark:hover:!bg-white text-slate-600 dark:text-zinc-300 hover:!text-white dark:hover:!text-zinc-900 flex items-center justify-center border border-slate-200/90 dark:border-zinc-700 hover:!border-slate-900 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-2xs"
-                                title="Tambah ke keranjang"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </>
+                            <button
+                              type="button"
+                              aria-label="Tambah"
+                              disabled={isStokPas}
+                              onClick={() => {
+                                const step = line.qty % 1 !== 0 ? 0.25 : 1;
+                                updateCartQty(lineIdx, line.qty + step);
+                              }}
+                              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:text-slate-300"
+                            >
+                              +
+                            </button>
+                          </div>
                         ) : (
-                          <>
-                            <span className="text-caption font-medium text-slate-400 dark:text-zinc-500">
-                              Stok {formatDecimal(stok)}
-                            </span>
-                            <div
-                              className="flex items-center gap-1 bg-slate-50 dark:bg-zinc-800 rounded-full px-1 py-0.5 border border-slate-200/80 dark:border-zinc-700"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const cartIdx = cart.findIndex((c) => c.produkId === p.id);
-                                  if (cartIdx >= 0) updateCartQty(cartIdx, cart[cartIdx].qty - 1);
-                                }}
-                                className="w-5 h-5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-700 flex items-center justify-center transition-colors"
-                              >
-                                <Minus className="w-3 h-3 text-slate-700 dark:text-zinc-200" />
-                              </button>
-                              <QtyStepperInput
-                                value={inCart.qty}
-                                widthClass="w-8"
-                                onCommit={(nextQty) => {
-                                  const cartIdx = cart.findIndex((c) => c.produkId === p.id);
-                                  if (cartIdx >= 0) updateCartQty(cartIdx, nextQty);
-                                }}
-                              />
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const cartIdx = cart.findIndex((c) => c.produkId === p.id);
-                                  if (cartIdx >= 0) updateCartQty(cartIdx, cart[cartIdx].qty + 1);
-                                }}
-                                disabled={isStokPas}
-                                className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                                  isStokPas
-                                    ? "text-slate-300 dark:text-zinc-600 cursor-not-allowed opacity-40"
-                                    : "hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200"
-                                }`}
-                                title={isStokPas ? "Stok sudah pas/maksimal" : "Tambah"}
-                              >
-                                <Plus className="w-3 h-3" />
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
+                          <button
+                            type="button"
+                            aria-label={multi ? "Pilih satuan" : "Tambah"}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (multi) openProductConfig(p);
+                              else if (!isStokPas)
+                                handleQuickAdd({ stopPropagation: () => {} } as any, p);
+                            }}
+                            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
+                          >
+                            +
+                          </button>
+                        ))}
                     </div>
+                    {!out && harga <= 0 && (
+                      <span className="pointer-events-none absolute bottom-2 right-2 text-[11px] text-amber-700">
+                        {unitName}
+                      </span>
+                    )}
                   </div>
                 );
               })}
             </div>
           )}
+
+          {cart.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsMobileCartOpen(true)}
+              className="mb-6 mt-3 flex h-12 shrink-0 items-center justify-between rounded-xl bg-slate-900 px-4 text-sm font-medium text-white lg:hidden"
+            >
+              <span>Keranjang · {cart.length} item</span>
+              <span>{formatRupiah(grandTotal)}</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* ═══ MOBILE FLOATING CART BAR ════════════════════════════ */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 p-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 shadow-lg">
-        <div className="min-w-0">
-          <p className="text-caption text-slate-500 dark:text-zinc-400">
-            {cart.reduce((s, i) => s + Number(i.qty || 0), 0)} item di keranjang
-          </p>
-          <p className="text-body font-bold text-slate-900 dark:text-zinc-100 tabular-nums truncate">
-            {formatRupiah(grandTotal)}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsMobileCartOpen(true)}
-          className="h-11 px-5 rounded-[14px] text-white font-bold text-caption flex items-center gap-2 shrink-0 active:scale-95 shadow-sm"
-          style={{ background: "var(--primary)" }}
-        >
-          <ShoppingBag className="w-4 h-4" />
-          <span>Keranjang &amp; Bayar</span>
-        </button>
-      </div>
-
-      {/* ═══ PANEL KANAN: Cart + Pembayaran (Drawer di Mobile, Sidebar di Tablet/Desktop) ═══ */}
-      <div
+      <aside
         className={`${
-          isMobileCartOpen
-            ? "fixed inset-0 z-40 flex"
-            : "hidden"
-        } md:static md:flex md:w-[300px] lg:w-[320px] xl:w-[340px] shrink-0 flex-col h-full bg-white dark:bg-zinc-900 md:border-l md:border-slate-200/80 dark:md:border-zinc-800`}
+          isMobileCartOpen ? "fixed inset-0 z-50 flex" : "hidden lg:flex"
+        } min-h-0 flex-col bg-white lg:static lg:w-[22rem] lg:shrink-0 lg:border-l lg:border-slate-100`}
       >
-        {/* Mobile Cart Header Close Bar */}
-        <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-zinc-800 shrink-0">
-          <span className="text-body font-bold text-slate-900 dark:text-zinc-100">
-            Keranjang Belanja ({cart.length})
-          </span>
+        <div className="flex shrink-0 items-center justify-between px-4 pt-4 lg:hidden">
+          <p className="text-base font-semibold">Keranjang</p>
           <button
             type="button"
+            aria-label="Tutup"
             onClick={() => setIsMobileCartOpen(false)}
-            className="h-9 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 text-caption font-semibold text-slate-700 dark:text-zinc-200 flex items-center gap-1"
+            className="text-2xl leading-none text-slate-400"
           >
-            <X className="w-3.5 h-3.5" />
-            <span>Tutup</span>
+            ×
           </button>
         </div>
-        {/* Cart header with Member Dropdown & Barcode Scanner Button */}
-        <div className="px-4 pt-3.5 pb-3 shrink-0 border-b border-slate-100 dark:border-zinc-800 relative space-y-2.5">
-          <div className="space-y-1.5">
-            <p className="text-caption font-medium text-slate-500 dark:text-zinc-400">
-              Pelanggan
-            </p>
+
+        <div className="shrink-0 space-y-2 p-4">
+          <div className="relative">
             <button
-              onClick={() => setIsCustomerModalOpen(!isCustomerModalOpen)}
-              className="w-full h-11 px-3.5 rounded-[14px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-caption font-semibold text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-750 transition-colors flex items-center justify-between gap-2"
+              type="button"
+              aria-expanded={isCustomerModalOpen}
+              aria-haspopup="listbox"
+              onClick={() => {
+                setIsCustomerModalOpen((v) => !v);
+                setCustomerSearchQuery("");
+              }}
+              className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-left text-sm outline-none focus:border-slate-900"
             >
-              <span className="flex items-center gap-2 min-w-0">
-                <UserCheck className="w-4 h-4 text-slate-500 dark:text-zinc-400 shrink-0" />
-                <span className="truncate">
+              <span className="flex items-center justify-between gap-2">
+                <span className={`truncate ${selectedMember ? "" : "text-slate-400"}`}>
                   {selectedMember ? selectedMember.nama : "Pelanggan Umum"}
                 </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                    isCustomerModalOpen ? "rotate-180" : ""
+                  }`}
+                />
               </span>
-              <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isCustomerModalOpen ? "rotate-180" : ""}`} />
             </button>
+
+            {isCustomerModalOpen &&
+              (() => {
+                const query = customerSearchQuery.trim().toLowerCase();
+                const filteredMembers = members.filter((m) => {
+                  if (!query) return true;
+                  const matchNama = m.nama.toLowerCase().includes(query);
+                  const matchTelp = m.telepon ? m.telepon.toLowerCase().includes(query) : false;
+                  return matchNama || matchTelp;
+                });
+                const showUmum =
+                  !query || "pembeli umum".includes(query) || "umum".includes(query);
+
+                return (
+                  <div className="absolute left-0 right-0 top-[calc(100%+0.375rem)] z-50 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-sm font-medium">Pilih pelanggan</span>
+                      <Link
+                        href="/pelanggan"
+                        className="text-xs text-slate-500 underline hover:text-slate-900"
+                      >
+                        Kelola
+                      </Link>
+                    </div>
+                    <label className="flex h-9 items-center gap-2 rounded-lg bg-slate-50 px-2.5">
+                      <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                      <input
+                        value={customerSearchQuery}
+                        onChange={(e) => setCustomerSearchQuery(e.target.value)}
+                        placeholder="Cari nama atau no HP"
+                        aria-label="Cari pelanggan"
+                        autoFocus
+                        className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+                      />
+                    </label>
+                    <div className="mt-2 max-h-56 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                      {showUmum && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedMember(null);
+                            setIsCustomerModalOpen(false);
+                            setCustomerSearchQuery("");
+                          }}
+                          className={`flex w-full items-center justify-between gap-3 border-b border-slate-100 py-2.5 text-left hover:bg-slate-50 ${
+                            !selectedMember ? "font-medium" : ""
+                          }`}
+                        >
+                          <span className="text-sm">Pembeli Umum</span>
+                          {!selectedMember && (
+                            <span className="text-xs text-slate-500">Dipilih</span>
+                          )}
+                        </button>
+                      )}
+                      {filteredMembers.map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedMember(m);
+                            setIsCustomerModalOpen(false);
+                            setCustomerSearchQuery("");
+                          }}
+                          className={`flex w-full items-center justify-between gap-3 border-b border-slate-100 py-2.5 text-left hover:bg-slate-50 ${
+                            selectedMember?.id === m.id ? "font-medium" : ""
+                          }`}
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm">{m.nama}</span>
+                            <span className="block text-xs text-slate-400">
+                              {m.telepon ? `${m.telepon} · ` : ""}Utang{" "}
+                              {formatRupiah(m.saldoUtangCache)}
+                            </span>
+                          </span>
+                          {selectedMember?.id === m.id && (
+                            <span className="shrink-0 text-xs text-slate-500">Dipilih</span>
+                          )}
+                        </button>
+                      ))}
+                      {!showUmum && filteredMembers.length === 0 && (
+                        <p className="py-6 text-center text-sm text-slate-400">
+                          Pelanggan tidak ditemukan
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
           </div>
 
-          {/* Tombol Scan Barcode di Header Keranjang */}
           <button
+            type="button"
             onClick={() => {
               setIsScannerOpen(true);
               playSound("click");
             }}
-            className="w-full h-11 px-3 rounded-[14px] bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-750 text-slate-800 dark:text-zinc-200 font-semibold text-caption transition-colors flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-700"
-            title={isCustomerModalOpen ? undefined : "Scan kemasan barang langsung dengan kamera"}
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm text-slate-600 hover:bg-slate-50"
           >
-            <Barcode className="w-4 h-4 text-slate-600 dark:text-zinc-400" />
-            <span>Scan barcode barang</span>
+            <Barcode className="h-4 w-4" />
+            Scan barcode barang
           </button>
-
-          {/* Member Selection DROPDOWN (Replacing Popup Modal) */}
-          {isCustomerModalOpen && (() => {
-            const query = customerSearchQuery.trim().toLowerCase();
-            const filteredMembers = members.filter((m) => {
-              if (!query) return true;
-              const matchNama = m.nama.toLowerCase().includes(query);
-              const matchTelp = m.telepon ? m.telepon.toLowerCase().includes(query) : false;
-              return matchNama || matchTelp;
-            });
-            const showUmum = !query || "pembeli umum".includes(query) || "umum".includes(query);
-
-            return (
-              <div className="absolute left-3 right-3 top-[102%] z-50 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-slate-200/90 dark:border-zinc-700 p-3 animate-in fade-in slide-in-from-top-2 duration-150">
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-zinc-800">
-                  <span className="text-caption font-bold text-slate-900 dark:text-zinc-100">Pilih Pelanggan</span>
-                  <div className="flex items-center gap-1.5">
-                    <Link
-                      href="/pelanggan"
-                      className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline px-1.5 py-0.5 rounded-md hover:bg-blue-50 dark:hover:bg-blue-950/40"
-                    >
-                      Kelola Pelanggan
-                    </Link>
-                    <button
-                      onClick={() => {
-                        setIsCustomerModalOpen(false);
-                        setCustomerSearchQuery("");
-                      }}
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Input Pencarian Pelanggan */}
-                <div className="relative mb-2.5">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={customerSearchQuery}
-                    onChange={(e) => setCustomerSearchQuery(e.target.value)}
-                    placeholder="Cari nama member atau no HP..."
-                    autoFocus
-                    className="w-full h-8 pl-8 pr-7 text-caption rounded-xl bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-1.5 focus:ring-[#F0090F]/20 focus:border-[#F0090F]"
-                  />
-                  {customerSearchQuery && (
-                    <button
-                      onClick={() => setCustomerSearchQuery("")}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-
-                <div className="space-y-2 max-h-[280px] overflow-y-auto pr-1">
-                  {/* Opsi Pembeli Umum */}
-                  {showUmum && (
-                    <button
-                      onClick={() => {
-                        setSelectedMember(null);
-                        setIsCustomerModalOpen(false);
-                        setCustomerSearchQuery("");
-                      }}
-                      className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition-colors ${
-                        !selectedMember
-                          ? "border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200"
-                          : "border-slate-200/80 dark:border-zinc-700/80 hover:bg-slate-50 dark:hover:bg-zinc-800"
-                      }`}
-                    >
-                      <div>
-                        <p className="font-bold text-caption text-slate-900 dark:text-zinc-100">Pembeli Umum</p>
-                        <p className="text-caption text-slate-400 dark:text-zinc-500 mt-0.5">Tanpa fasilitas utang kasbon</p>
-                      </div>
-                      {!selectedMember && (
-                        <span className="text-caption font-bold text-emerald-600 dark:text-emerald-400">Dipilih</span>
-                      )}
-                    </button>
-                  )}
-
-                  {/* List Member */}
-                  {filteredMembers.map((m) => {
-                    const isSelected = selectedMember?.id === m.id;
-                    return (
-                      <button
-                        key={m.id}
-                        onClick={() => {
-                          setSelectedMember(m);
-                          setIsCustomerModalOpen(false);
-                          setCustomerSearchQuery("");
-                        }}
-                        className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition-colors ${
-                          isSelected
-                            ? "border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200"
-                            : "border-slate-200/80 dark:border-zinc-700/80 hover:bg-slate-50 dark:hover:bg-zinc-800"
-                        }`}
-                      >
-                        <div>
-                          <p className="font-bold text-caption text-slate-900 dark:text-zinc-100">{m.nama}</p>
-                          <p className="text-caption text-slate-400 dark:text-zinc-500 mt-0.5">
-                            {m.telepon ? `${m.telepon} · ` : ""}Utang: {formatRupiah(m.saldoUtangCache)} · Limit: {formatRupiah(m.batasKasbon)}
-                          </p>
-                        </div>
-                        {isSelected && (
-                          <span className="text-caption font-bold text-emerald-600 dark:text-emerald-400">Dipilih</span>
-                        )}
-                      </button>
-                    );
-                  })}
-
-                  {/* Empty state bila tidak ada hasil */}
-                  {!showUmum && filteredMembers.length === 0 && (
-                    <div className="py-6 text-center">
-                      <p className="text-caption text-slate-400 dark:text-zinc-500">Tidak ada pelanggan yang cocok</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })()}
         </div>
 
-        {/* Cart items — scrollable */}
-        <div className="flex-1 overflow-y-auto px-4 py-2">
-          {cart.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full gap-3 text-slate-300 dark:text-zinc-700">
-              <ShoppingBag className="w-10 h-10" />
-              <p className="text-caption font-medium">Keranjang kosong</p>
-              <p className="text-micro text-center leading-relaxed">
-                Pilih barang dari katalog untuk memulai transaksi
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100 dark:divide-zinc-800/70">
-              {cart.map((item, idx) => {
-                const sat = item.availableSatuan?.find((s) => s.id === item.satuanProdukId);
-                const faktor = sat?.faktorKeDasar ? Number(sat.faktorKeDasar) : 1;
-                const otherBase = getProductCartQtyInBaseUnit(cart, item.produkId, idx);
-                const isMaxForThis = (item.qty + 1) * faktor + otherBase > item.stokCache;
+        <div
+          data-scroll
+          className="min-h-0 flex-1 overflow-y-auto border-t border-slate-100 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {cart.length ? (
+            cart.map((item, idx) => {
+              const sat = item.availableSatuan?.find((s) => s.id === item.satuanProdukId);
+              const faktor = sat?.faktorKeDasar ? Number(sat.faktorKeDasar) : 1;
+              const otherBase = getProductCartQtyInBaseUnit(cart, item.produkId, idx);
+              const isMaxForThis = (item.qty + 1) * faktor + otherBase > item.stokCache;
+              const step = item.qty % 1 !== 0 ? 0.25 : 1;
+              const promo = promoEval.itemPromos[`${item.produkId}:${item.satuanProdukId}`];
 
-                return (
-                  <div key={idx} className="py-3 space-y-2">
-                    {/* Top row: Name + Line Total */}
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-caption font-bold text-slate-900 dark:text-zinc-100 leading-snug line-clamp-2">
-                        {item.nama}
+              return (
+                <div key={idx} className="border-b border-slate-100 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm leading-snug">{item.nama}</p>
+                    <p className="shrink-0 text-sm font-medium">
+                      {formatRupiah(Math.round(item.qty * item.hargaJual))}
+                    </p>
+                  </div>
+                  {item.note && (
+                    <p className="mt-0.5 text-xs italic text-slate-400">{item.note}</p>
+                  )}
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs text-slate-400">
+                        {formatRupiah(item.hargaJual)} / {item.namaSatuan}
                       </p>
-                      <p className="text-caption font-bold text-slate-900 dark:text-zinc-100 shrink-0 tabular-nums">
-                        {formatRupiah(Math.round(item.qty * item.hargaJual))}
-                      </p>
-                    </div>
-
-                    {/* Bottom row: Unit Price + Stepper + Trash */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                        <p className="text-caption text-slate-400 dark:text-zinc-500">
-                          {formatRupiah(item.hargaJual)} / {item.namaSatuan}
-                        </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1">
                         {item.hargaNaik && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 text-micro font-bold">
-                            <TrendingUp className="w-2.5 h-2.5" />
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">
+                            <TrendingUp className="h-2.5 w-2.5" />
                             Harga Naik
                           </span>
                         )}
-                        {promoEval.itemPromos[`${item.produkId}:${item.satuanProdukId}`] && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-micro font-bold">
-                            <Gift className="w-2.5 h-2.5" />
-                            {promoEval.itemPromos[`${item.produkId}:${item.satuanProdukId}`].badgeText}
+                        {promo && (
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                            <Gift className="h-2.5 w-2.5" />
+                            {promo.badgeText}
                           </span>
                         )}
                       </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <div className="flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-1.5 py-0.5">
-                          <button
-                            onClick={() => updateCartQty(idx, item.qty - (item.qty <= 1 ? 0.25 : 1))}
-                            className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-zinc-700 transition-colors"
-                          >
-                            <Minus className="w-3 h-3 text-slate-600 dark:text-zinc-400" />
-                          </button>
-                          <QtyStepperInput
-                            value={item.qty}
-                            widthClass="w-10"
-                            onCommit={(nextQty) => updateCartQty(idx, nextQty)}
-                          />
-                          <button
-                            onClick={() => updateCartQty(idx, item.qty + 1)}
-                            disabled={isMaxForThis}
-                            className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                              isMaxForThis
-                                ? "text-slate-300 dark:text-zinc-600 cursor-not-allowed opacity-40"
-                                : "hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-400"
-                            }`}
-                            title={isMaxForThis ? "Stok produk sudah pas/maksimal" : "Tambah"}
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
-                        </div>
-
-                        <button
-                          onClick={() => removeFromCart(idx)}
-                          className="p-1 text-slate-400 dark:text-zinc-500 hover:text-rose-500 transition-colors"
-                          title="Hapus item"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label="Kurangi"
+                        onClick={() => updateCartQty(idx, item.qty - step)}
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                      >
+                        −
+                      </button>
+                      <QtyStepperInput
+                        value={item.qty}
+                        widthClass="w-8"
+                        onCommit={(nextQty) => updateCartQty(idx, nextQty)}
+                      />
+                      <button
+                        type="button"
+                        aria-label="Tambah"
+                        disabled={isMaxForThis}
+                        onClick={() => updateCartQty(idx, item.qty + step)}
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30"
+                      >
+                        +
+                      </button>
                     </div>
                   </div>
-                );
-              })}
+                </div>
+              );
+            })
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center py-10 text-center text-slate-300">
+              <ShoppingBag className="h-12 w-12" />
+              <p className="mt-3 text-sm">Keranjang kosong</p>
+              <p className="mt-1 text-xs">Pilih barang dari katalog untuk memulai transaksi</p>
             </div>
           )}
         </div>
 
-        {/* Summary + actions */}
-        <div className="shrink-0 px-5 pb-5 pt-3 space-y-3 border-t border-slate-100 dark:border-zinc-800">
-          {/* Breakdown */}
-          <div className="space-y-1.5 text-caption text-slate-500 dark:text-zinc-400">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span className="font-semibold text-slate-700 dark:text-zinc-300">{formatRupiah(subtotal)}</span>
+        <div className="shrink-0 border-t border-slate-100 px-4 pb-10 pt-4">
+          <div className="flex items-baseline justify-between text-sm text-slate-500">
+            <span>Subtotal</span>
+            <span>{formatRupiah(subtotal)}</span>
+          </div>
+          {promoEval.totalPromoDiscount > 0 && (
+            <div className="mt-1 flex items-baseline justify-between text-sm text-emerald-600">
+              <span>Diskon Promo</span>
+              <span>-{formatRupiah(promoEval.totalPromoDiscount)}</span>
             </div>
-            {promoEval.totalPromoDiscount > 0 && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                <span>Diskon Promo</span>
-                <span className="font-semibold">-{formatRupiah(promoEval.totalPromoDiscount)}</span>
-              </div>
-            )}
-            {promoEval.bonusItems.length > 0 && (
-              <div className="flex items-start justify-between gap-2 text-emerald-600 dark:text-emerald-400">
-                <span>Bonus Gratis</span>
-                <span className="font-semibold text-right">
-                  {promoEval.bonusItems.map((b) => `+${formatDecimal(b.qty)} ${b.nama}`).join(", ")}
-                </span>
-              </div>
-            )}
-            {pembulatan !== 0 && (
-              <div className="flex justify-between">
-                <span>Pembulatan</span>
-                <span>{pembulatan > 0 ? "+" : ""}{formatRupiah(pembulatan)}</span>
-              </div>
-            )}
+          )}
+          {promoEval.bonusItems.length > 0 && (
+            <div className="mt-1 flex items-start justify-between gap-2 text-sm text-emerald-600">
+              <span>Bonus Gratis</span>
+              <span className="text-right">
+                {promoEval.bonusItems
+                  .map((b) => `+${formatDecimal(b.qty)} ${b.nama}`)
+                  .join(", ")}
+              </span>
+            </div>
+          )}
+          {pembulatan !== 0 && (
+            <div className="mt-1 flex items-baseline justify-between text-sm text-slate-500">
+              <span>Pembulatan</span>
+              <span>
+                {pembulatan > 0 ? "+" : ""}
+                {formatRupiah(pembulatan)}
+              </span>
+            </div>
+          )}
+          <div className="mt-2 flex items-baseline justify-between">
+            <span className="text-sm font-medium">Total</span>
+            <span className="text-2xl font-bold">{formatRupiah(grandTotal)}</span>
           </div>
-
-          {/* Total */}
-          <div className="flex items-baseline justify-between pt-1 border-t border-slate-100 dark:border-zinc-800">
-            <span className="text-body font-semibold text-slate-500 dark:text-zinc-400">Total</span>
-            <span className="text-heading font-extrabold text-slate-900 dark:text-zinc-100 tracking-tight">
-              {formatRupiah(grandTotal)}
-            </span>
-          </div>
-
-          {/* Action Buttons: Kosongkan & Bayar */}
-          <div className="flex items-center gap-2 pt-1">
+          <div className="mt-3 flex gap-2">
             <button
+              type="button"
+              disabled={!cart.length}
               onClick={clearCart}
-              disabled={cart.length === 0}
-              className="h-11 px-4 rounded-[14px] font-semibold text-caption border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-750 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center gap-1.5 shrink-0"
-              title="Kosongkan Keranjang"
+              className="h-11 rounded-xl px-4 text-sm text-slate-500 hover:bg-slate-50 disabled:text-slate-300"
             >
-              <Trash2 className="w-4 h-4 text-slate-500 dark:text-zinc-400" />
-              <span>Kosongkan</span>
+              Kosongkan
             </button>
-
             <button
+              type="button"
+              disabled={!cart.length}
               onClick={openPaymentModal}
-              disabled={cart.length === 0}
-              className="flex-1 h-11 rounded-[14px] font-bold text-body text-white shadow-sm hover:opacity-95 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center"
-              style={{ background: "var(--primary)" }}
+              className="h-11 flex-1 rounded-xl bg-slate-900 text-sm font-semibold text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
             >
-              Bayar {cart.length > 0 ? formatRupiah(grandTotal) : ""}
+              Bayar
             </button>
           </div>
         </div>
-      </div>
+      </aside>
 
       {/* ═══ MODAL: Config Produk ═══════════════════════════════ */}
       {configProduct && (() => {
@@ -1945,122 +1764,154 @@ export default function KasirPOSPage() {
         const isConfigAtMax = configQty >= maxConfigAllowedQty;
 
         return (
-          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-zinc-800 animate-in fade-in zoom-in-95 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                    <CategoryIcon kategori={configProduct.kategori?.nama} className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">{configProduct.nama}</h3>
-                    <p className="text-caption text-slate-400">
-                      Sisa Stok Tersedia: {formatDecimal(remainingConfigBase)} {configProduct.satuanDasar}
-                    </p>
-                  </div>
+          <Sheet variant="sheet" onClose={() => setConfigProduct(null)} label="Pilih satuan">
+            <div className="flex min-h-0 flex-col overflow-y-auto p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
+                  <CategoryIcon
+                    kategori={configProduct.kategori?.nama}
+                    className="h-5 w-5"
+                  />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-base font-semibold leading-snug">
+                    {configProduct.nama}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    Sisa stok: {formatDecimal(remainingConfigBase)} {configProduct.satuanDasar}
+                  </p>
                 </div>
-                <button onClick={() => setConfigProduct(null)} className="w-8 h-8 rounded-full border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-400 hover:bg-slate-50 dark:hover:bg-zinc-800">
-                  <X className="w-4 h-4" />
+                <button
+                  type="button"
+                  aria-label="Tutup"
+                  onClick={() => setConfigProduct(null)}
+                  className="-mr-1 -mt-1 p-1 text-2xl leading-none text-slate-400 hover:text-slate-600"
+                >
+                  ×
                 </button>
               </div>
 
-              <div>
-                <label className="text-caption font-bold uppercase tracking-wider text-slate-400 block mb-2">Pilih Satuan</label>
-                <div className="flex flex-wrap gap-2">
-                  {configProduct.satuanProduk.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setConfigSatuanId(s.id)}
-                      className={`px-3.5 py-2 rounded-xl text-caption font-semibold border transition-all ${
-                        configSatuanId === s.id
-                          ? "text-white border-transparent"
-                          : "border-slate-200 dark:border-zinc-700 hover:bg-slate-50 text-slate-700 dark:text-zinc-300"
-                      }`}
-                      style={configSatuanId === s.id ? { background: "var(--primary)" } : {}}
-                    >
-                      {s.namaSatuan} · {formatRupiah(s.hargaJual)}
-                    </button>
-                  ))}
+              <p className="mt-5 text-xs font-medium uppercase tracking-wide text-slate-400">
+                Satuan
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {configProduct.satuanProduk.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setConfigSatuanId(s.id)}
+                    className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+                      configSatuanId === s.id
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {s.namaSatuan} · {formatRupiah(s.hargaJual)}
+                  </button>
+                ))}
+              </div>
+              {currentConfigFaktor !== 1 && (
+                <p className="mt-2 text-xs text-slate-400">
+                  {currentConfigFaktor > 1
+                    ? `1 ${currentConfigSat?.namaSatuan} = ${formatDecimal(currentConfigFaktor)} ${configProduct.satuanDasar}`
+                    : `1 ${configProduct.satuanDasar} = ${formatDecimal(1 / currentConfigFaktor)} ${currentConfigSat?.namaSatuan}`}
+                </p>
+              )}
+
+              <div className="mt-5 flex items-center justify-between gap-2">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                  Jumlah
+                </p>
+                <span className="text-xs text-slate-400">
+                  Maks {formatDecimal(maxConfigAllowedQty)} {currentConfigSat?.namaSatuan}
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <div className="flex items-center rounded-full bg-slate-50 p-0.5">
+                  <button
+                    type="button"
+                    aria-label="Kurangi"
+                    onClick={() =>
+                      setConfigQty(Math.max(0.25, configQty - (configQty <= 1 ? 0.25 : 1)))
+                    }
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-lg text-slate-600 hover:bg-white"
+                  >
+                    −
+                  </button>
+                  <NumberInput
+                    min={0.25}
+                    max={maxConfigAllowedQty}
+                    emptyFallback={1}
+                    value={configQty}
+                    onChange={(val) => {
+                      setConfigQty(Math.max(0.25, Math.min(val, maxConfigAllowedQty)));
+                    }}
+                    className="w-12 bg-transparent text-center text-base font-medium outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Tambah"
+                    onClick={() => {
+                      if (!isConfigAtMax) {
+                        setConfigQty(
+                          Math.min(maxConfigAllowedQty, configQty + (configQty < 1 ? 0.25 : 1))
+                        );
+                      }
+                    }}
+                    disabled={isConfigAtMax}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-lg text-slate-600 hover:bg-white disabled:text-slate-300 disabled:hover:bg-transparent"
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="flex gap-1.5">
+                  {[0.25, 0.5, 1, 2, 5]
+                    .filter((amt) => amt <= maxConfigAllowedQty)
+                    .map((amt) => (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => setConfigQty(amt)}
+                        className={`rounded-lg border px-2.5 py-1 text-sm ${
+                          configQty === amt
+                            ? "border-slate-900 text-slate-900"
+                            : "border-slate-200 text-slate-500 hover:bg-slate-50"
+                        }`}
+                      >
+                        {formatDecimal(amt)}
+                      </button>
+                    ))}
                 </div>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-caption font-bold uppercase tracking-wider text-slate-400">Jumlah Beli</label>
-                  {isConfigAtMax && (
-                    <span className="text-caption font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full">
-                      Maksimal ({formatDecimal(maxConfigAllowedQty)} {currentConfigSat?.namaSatuan})
-                    </span>
+              <p className="mt-5 text-xs font-medium uppercase tracking-wide text-slate-400">
+                Catatan (opsional)
+              </p>
+              <input
+                value={configNote}
+                onChange={(e) => setConfigNote(e.target.value)}
+                placeholder="Contoh: bungkus terpisah"
+                aria-label="Catatan"
+                className="mt-2 h-11 w-full rounded-xl bg-slate-50 px-3 text-sm outline-none placeholder:text-slate-400 focus:ring-1 focus:ring-slate-300"
+              />
+
+              <div className="mt-5 flex items-baseline justify-between text-sm">
+                <span className="text-slate-500">Subtotal</span>
+                <span className="font-semibold">
+                  {formatRupiah(
+                    Math.round(
+                      (Number(currentConfigSat?.hargaJual) || 0) *
+                        (configQty > maxConfigAllowedQty ? 0 : configQty)
+                    )
                   )}
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="bg-slate-100 dark:bg-zinc-800 p-1.5 rounded-full flex items-center gap-2">
-                    <button
-                      onClick={() => setConfigQty(Math.max(0.25, configQty - (configQty <= 1 ? 0.25 : 1)))}
-                      className="w-9 h-9 rounded-full bg-white dark:bg-zinc-700 flex items-center justify-center font-bold text-slate-700 dark:text-zinc-200 shadow-sm"
-                    >
-                      -
-                    </button>
-                    <NumberInput
-                      min={0.25}
-                      max={maxConfigAllowedQty}
-                      emptyFallback={1}
-                      value={configQty}
-                      onChange={(val) => {
-                        setConfigQty(Math.max(0.25, Math.min(val, maxConfigAllowedQty)));
-                      }}
-                      className="w-16 text-center bg-transparent border-none outline-none font-bold text-body text-slate-900 dark:text-zinc-100"
-                    />
-                    <button
-                      onClick={() => {
-                        if (!isConfigAtMax) {
-                          setConfigQty(Math.min(maxConfigAllowedQty, configQty + (configQty < 1 ? 0.25 : 1)));
-                        }
-                      }}
-                      disabled={isConfigAtMax}
-                      className={`w-9 h-9 rounded-full flex items-center justify-center font-bold shadow-sm transition-colors ${
-                        isConfigAtMax
-                          ? "bg-slate-100 text-slate-300 dark:text-zinc-600 cursor-not-allowed opacity-40"
-                          : "bg-white dark:bg-zinc-700 text-slate-700 dark:text-zinc-200"
-                      }`}
-                    >
-                      +
-                    </button>
-                  </div>
-                  <div className="flex gap-1.5 overflow-x-auto">
-                    {[0.25, 0.5, 1, 2, 5]
-                      .filter((amt) => amt <= maxConfigAllowedQty)
-                      .map((amt) => (
-                        <button
-                          key={amt}
-                          type="button"
-                          onClick={() => setConfigQty(amt)}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-caption font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800 shrink-0"
-                        >
-                          {amt}
-                        </button>
-                      ))}
-                  </div>
-                </div>
+                </span>
               </div>
 
-              <div>
-                <label className="text-caption font-bold uppercase tracking-wider text-slate-400 block mb-2">Catatan (Opsional)</label>
-                <input
-                  type="text"
-                  value={configNote}
-                  onChange={(e) => setConfigNote(e.target.value)}
-                  placeholder="Contoh: bungkus terpisah"
-                  className="w-full h-11 px-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-caption font-medium text-slate-900 dark:text-zinc-100"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-2">
+              <div className="mt-4 flex gap-2">
                 <button
                   type="button"
                   onClick={() => setConfigProduct(null)}
-                  className="h-12 px-5 rounded-2xl border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-caption hover:bg-slate-50"
+                  className="h-11 rounded-xl border border-slate-200 px-5 text-sm text-slate-600 hover:bg-slate-50"
                 >
                   Batal
                 </button>
@@ -2068,448 +1919,487 @@ export default function KasirPOSPage() {
                   type="button"
                   onClick={handleAddConfiguredProduct}
                   disabled={maxConfigAllowedQty <= 0 || configQty > maxConfigAllowedQty}
-                  className="flex-1 h-12 rounded-2xl text-white font-bold text-caption shadow-md transition-colors hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none"
-                  style={{ background: "var(--primary)" }}
+                  className="h-11 flex-1 rounded-xl bg-slate-900 text-sm font-semibold text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   Tambah ke Keranjang
                 </button>
               </div>
             </div>
-          </div>
+          </Sheet>
         );
       })()}
 
 
 
       {/* ═══ MODAL: Pembayaran ══════════════════════════════════ */}
-      {isPayModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-zinc-800 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
-              <div>
-                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">Pembayaran</h3>
-                <p className="text-caption text-slate-400">{selectedMember ? selectedMember.nama : "Pelanggan Umum"}</p>
-              </div>
-              <button onClick={() => setIsPayModalOpen(false)} className="w-8 h-8 rounded-full border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-400 hover:bg-slate-50 dark:hover:bg-zinc-800">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      {isPayModalOpen && (() => {
+        const hasValidPayload = isValidQrisPayload(storeInfo?.qrisPayload);
+        const hasStaticImg = Boolean(storeInfo?.qrisStaticImage);
+        const activeQrisImg =
+          qrisMode === "DINAMIS"
+            ? hasValidPayload
+              ? qrisDataUrl
+              : null
+            : hasValidPayload
+            ? qrisDataUrl
+            : hasStaticImg
+            ? storeInfo.qrisStaticImage
+            : null;
+        const quickCash = Array.from(
+          new Set([
+            grandTotal,
+            Math.ceil(grandTotal / 5000) * 5000,
+            Math.ceil(grandTotal / 10000) * 10000,
+            Math.ceil(grandTotal / 50000) * 50000,
+          ])
+        )
+          .filter((x) => x >= grandTotal)
+          .slice(0, 4);
+        const metodeLabel: Record<"TUNAI" | "TRANSFER" | "KASBON", string> = {
+          TUNAI: "Tunai",
+          TRANSFER: "QRIS",
+          KASBON: "Kasbon",
+        };
+        const closePay = () => {
+          setIsPayModalOpen(false);
+          setKasbonMemberSearch("");
+        };
+        const qrisTimer = `${String(Math.floor(qrisSecondsLeft / 60)).padStart(2, "0")}:${String(
+          qrisSecondsLeft % 60
+        ).padStart(2, "0")}`;
 
-            <div className="text-center py-2">
-              <p className="text-caption text-slate-400 mb-1">Total Tagihan</p>
-              <span className="text-hero font-extrabold text-slate-900 dark:text-zinc-100 tracking-tight">
-                {formatRupiah(grandTotal)}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-zinc-800 p-1 rounded-2xl">
-              {(["TUNAI", "TRANSFER", "KASBON"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setMetodeBayar(m)}
-                  className={`py-2 rounded-xl text-caption font-bold transition-all ${
-                    metodeBayar === m
-                      ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-sm"
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200"
-                  }`}
-                >
-                  {m === "TUNAI" ? "Tunai" : m === "TRANSFER" ? "QRIS" : "Kasbon"}
-                </button>
-              ))}
-            </div>
-
-            {metodeBayar === "TUNAI" && (
-              <div className="space-y-3 pt-1">
-                <div>
-                  <label className="text-caption font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Uang Diterima:</label>
-                  <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body-lg font-bold text-slate-400 dark:text-zinc-500 pointer-events-none select-none">
-                      Rp
-                    </span>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={uangDiterima ? uangDiterima.toLocaleString("id-ID") : ""}
-                      onChange={(e) => {
-                        const digits = e.target.value.replace(/\D/g, "");
-                        setUangDiterima(digits ? parseInt(digits, 10) : 0);
-                      }}
-                      placeholder="0"
-                      className="w-full h-12 pl-12 pr-4 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-title font-bold text-slate-900 dark:text-zinc-100 text-right focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#F0090F]"
+        return (
+          <div
+            className="fixed inset-0 z-[55] flex items-center justify-center bg-black/30 p-3 sm:p-4"
+            onClick={closePay}
+            role="dialog"
+            aria-label="Pembayaran"
+          >
+            {isQrisZoomed && (
+              <div
+                className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-white p-6"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsQrisZoomed(false);
+                }}
+                role="dialog"
+                aria-label="QRIS untuk konsumen"
+              >
+                <p className="text-xs text-slate-400">Total Tagihan</p>
+                <p className="mt-1 text-3xl font-semibold tabular-nums">
+                  {formatRupiah(qrisIntent?.amount ?? grandTotal)}
+                </p>
+                <div className="mt-5 w-full max-w-[min(20rem,70dvh)] rounded-3xl border border-slate-100 p-4">
+                  {activeQrisImg ? (
+                    <img
+                      src={activeQrisImg}
+                      alt="Kode QRIS"
+                      className="block w-full"
                     />
-                  </div>
+                  ) : (
+                    <QrCode className="block h-full w-full text-slate-900" />
+                  )}
                 </div>
-                {/* Quick Cash Chips: Uang Pas, 1.000, 5.000, 10.000, 20.000, 50.000, 100.000 */}
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setUangDiterima(grandTotal)}
-                    className="flex-1 min-w-[70px] py-1.5 px-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-caption font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800 text-center"
-                  >
-                    Uang Pas
-                  </button>
-                  {[1000, 5000, 10000, 20000, 50000, 100000].map((nom) => (
-                    <button
-                      key={nom}
-                      type="button"
-                      onClick={() => setUangDiterima(nom)}
-                      className="py-1.5 px-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 text-caption font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800"
-                    >
-                      {formatRupiah(nom)}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex justify-between items-center py-2.5 px-4 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700">
-                  <span className="text-caption font-bold text-slate-500">Kembalian:</span>
-                  <span className={`text-title font-extrabold ${isUangKurang ? "text-rose-500" : "text-emerald-600"}`}>
-                    {isUangKurang ? "Kurang!" : formatRupiah(kembalian)}
-                  </span>
-                </div>
+                <p className="mt-5 text-xs text-slate-400">Ketuk di mana saja untuk menutup</p>
               </div>
             )}
 
-            {metodeBayar === "TRANSFER" && (
-              <div className="py-2 px-1 text-center space-y-3">
-                {/* Toggle Mode Dinamis vs Statis */}
-                <div className="inline-grid grid-cols-2 gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl">
-                  {(["DINAMIS", "STATIS"] as const).map((mode) => (
+            <div
+              className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-white shadow-xl sm:max-w-md"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <p className="text-sm text-slate-500">Total bayar</p>
+                  <p className="text-xl font-bold sm:text-2xl">{formatRupiah(grandTotal)}</p>
+                </div>
+
+                <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+                  {(["TUNAI", "TRANSFER", "KASBON"] as const).map((m) => (
                     <button
-                      key={mode}
+                      key={m}
                       type="button"
-                      onClick={() => setQrisMode(mode)}
-                      className={`px-3.5 py-1.5 rounded-lg text-caption font-bold transition-all ${
-                        qrisMode === mode
-                          ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs"
-                          : "text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200"
+                      onClick={() => {
+                        setMetodeBayar(m);
+                        playSound("click");
+                      }}
+                      className={`h-9 rounded-lg text-sm ${
+                        metodeBayar === m
+                          ? "bg-white font-medium shadow-sm"
+                          : "text-slate-500"
                       }`}
                     >
-                      {mode === "DINAMIS" ? "QRIS Dinamis" : "QRIS Statis"}
+                      {metodeLabel[m]}
                     </button>
                   ))}
                 </div>
 
-                {/* Status QRIS otomatis */}
-                {qrisMode === "DINAMIS" && (
-                  <div className="space-y-2">
-                    {qrisIntentLoading && (
-                      <p className="text-caption text-slate-500 dark:text-zinc-400">
-                        Menyiapkan nominal QRIS...
-                      </p>
-                    )}
-                    {qrisIntent && qrisIntentStatus !== "EXPIRED" && qrisIntentStatus !== "CANCELLED" && (
-                      <div className="rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-3 py-2 text-caption">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-800 dark:text-zinc-100">
-                            Nominal QR {formatRupiah(qrisIntent.amount)}
-                          </span>
-                          <span className="tabular-nums text-slate-500 dark:text-zinc-400">
-                            {qrisIntentStatus === "PAID"
-                              ? "Pembayaran diterima"
-                              : `${Math.floor(qrisSecondsLeft / 60)}:${String(qrisSecondsLeft % 60).padStart(2, "0")}`}
-                          </span>
-                        </div>
-                        {qrisIntent.offset > 0 && (
-                          <p className="text-amber-600 dark:text-amber-400 mt-0.5">
-                            Termasuk +{formatRupiah(qrisIntent.offset)} agar nominal unik.
+                {metodeBayar === "TUNAI" && (
+                  <div className="mt-4">
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      value={uangDiterima || ""}
+                      onChange={(e) =>
+                        setUangDiterima(e.target.value ? parseInt(e.target.value, 10) || 0 : 0)
+                      }
+                      placeholder="Uang diterima"
+                      aria-label="Uang diterima"
+                      className="h-11 w-full min-w-0 border-0 border-b border-slate-200 text-base outline-none focus:border-slate-900 sm:h-10 sm:text-sm"
+                    />
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {quickCash.map((x) => (
+                        <button
+                          key={x}
+                          type="button"
+                          onClick={() => setUangDiterima(x)}
+                          className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600 hover:bg-slate-50"
+                        >
+                          {x === grandTotal ? "Uang pas" : formatRupiah(x)}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-3 flex justify-between text-sm">
+                      <span className="text-slate-500">
+                        {uangDiterima > 0 && uangDiterima < grandTotal ? "Kurang" : "Kembalian"}
+                      </span>
+                      <span
+                        className={`font-medium ${
+                          uangDiterima > 0 && uangDiterima < grandTotal ? "text-rose-600" : ""
+                        }`}
+                      >
+                        {formatRupiah(
+                          uangDiterima > 0 && uangDiterima < grandTotal
+                            ? grandTotal - uangDiterima
+                            : Math.max(0, uangDiterima - grandTotal)
+                        )}
+                      </span>
+                    </p>
+                  </div>
+                )}
+
+                {metodeBayar === "TRANSFER" && (
+                  <div className="mt-4">
+                    <div className="mx-auto grid w-fit grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+                      {(["DINAMIS", "STATIS"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setQrisMode(mode)}
+                          className={`h-8 rounded-lg px-3 text-xs sm:text-sm ${
+                            qrisMode === mode
+                              ? "bg-white font-medium shadow-sm"
+                              : "text-slate-500"
+                          }`}
+                        >
+                          {mode === "DINAMIS" ? "QRIS Dinamis" : "QRIS Statis"}
+                        </button>
+                      ))}
+                    </div>
+
+                    {qrisMode === "DINAMIS" && (
+                      <div className="mt-3 space-y-2">
+                        {qrisIntentLoading && (
+                          <p className="text-xs text-slate-400">Menyiapkan nominal QRIS...</p>
+                        )}
+                        {qrisIntentStatus === "PAID" ? (
+                          <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-700">
+                            Pembayaran diterima. Menyelesaikan transaksi otomatis...
+                          </p>
+                        ) : qrisIntent &&
+                          qrisIntentStatus !== "EXPIRED" &&
+                          qrisIntentStatus !== "CANCELLED" ? (
+                          <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5">
+                            <div className="min-w-0">
+                              <p className="text-sm">
+                                Nominal QR {formatRupiah(qrisIntent.amount)}
+                              </p>
+                              {qrisIntent.offset > 0 && (
+                                <p className="text-xs text-slate-400">
+                                  Termasuk +{formatRupiah(qrisIntent.offset)} agar nominal unik.
+                                </p>
+                              )}
+                            </div>
+                            <span
+                              className={`shrink-0 text-sm tabular-nums ${
+                                qrisSecondsLeft ? "text-slate-500" : "text-rose-600"
+                              }`}
+                            >
+                              {qrisSecondsLeft ? qrisTimer : "Kedaluwarsa"}
+                            </span>
+                          </div>
+                        ) : !qrisIntentLoading &&
+                          (qrisIntentStatus === "EXPIRED" ||
+                            qrisIntentStatus === "CANCELLED" ||
+                            (qrisIntent && qrisSecondsLeft <= 0)) ? (
+                          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-medium text-amber-700">
+                            QR kedaluwarsa. Tutup dialog lalu buka lagi untuk membuat QR baru.
+                          </p>
+                        ) : null}
+                        {qrisIntentError && (
+                          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-700">
+                            Deteksi otomatis tidak aktif. Gunakan konfirmasi manual dengan bukti.
+                          </p>
+                        )}
+                        {qrisDeviceOnline === false && (
+                          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-700">
+                            Perangkat notifikasi offline. Pembayaran tidak terdeteksi otomatis;
+                            gunakan konfirmasi manual dengan bukti.
                           </p>
                         )}
                       </div>
                     )}
-                    {qrisIntentStatus === "PAID" && (
-                      <p className="text-caption font-semibold text-emerald-600 dark:text-emerald-400">
-                        Pembayaran diterima. Menyelesaikan transaksi otomatis...
+
+                    <button
+                      type="button"
+                      aria-label="Perbesar QRIS"
+                      onClick={() => setIsQrisZoomed(true)}
+                      className={`mx-auto mt-3 block w-40 rounded-2xl border border-slate-100 p-3 sm:w-44 ${
+                        qrisMode === "DINAMIS" && !qrisSecondsLeft && qrisIntent
+                          ? "opacity-30"
+                          : ""
+                      }`}
+                    >
+                      {activeQrisImg ? (
+                        <img
+                          src={activeQrisImg}
+                          alt={qrisMode === "DINAMIS" ? "QRIS Dinamis" : "QRIS Statis"}
+                          className="block h-auto w-full"
+                        />
+                      ) : (
+                        <QrCode className="block h-full w-full text-slate-900" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsQrisZoomed(true)}
+                      className="mx-auto mt-2 flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm text-slate-600 hover:bg-slate-50"
+                    >
+                      <Maximize2 className="h-4 w-4" />
+                      Perbesar QRIS untuk Konsumen
+                    </button>
+
+                    {qrisMode === "DINAMIS" && !hasValidPayload ? (
+                      <p className="mt-3 text-center text-xs leading-relaxed text-amber-600">
+                        Kode QRIS toko belum diatur untuk nominal otomatis.{" "}
+                        <Link
+                          href="/owner/pengaturan?tab=pembayaran"
+                          className="font-semibold underline"
+                        >
+                          Atur di Pengaturan
+                        </Link>{" "}
+                        atau gunakan mode QRIS Statis.
+                      </p>
+                    ) : qrisMode === "STATIS" && !hasStaticImg && !hasValidPayload ? (
+                      <p className="mt-3 text-center text-xs leading-relaxed text-amber-600">
+                        Foto/kode QRIS Statis belum diupload.{" "}
+                        <Link
+                          href="/owner/pengaturan?tab=pembayaran"
+                          className="font-semibold underline"
+                        >
+                          Upload di Pengaturan Toko
+                        </Link>
+                        .
+                      </p>
+                    ) : (
+                      <p className="mt-3 text-center text-xs leading-relaxed text-slate-400">
+                        {qrisMode === "DINAMIS"
+                          ? "Nominal terisi otomatis saat konsumen scan via e-wallet atau mobile banking. Pembayaran tidak terdeteksi otomatis, jadi konfirmasi manual dengan bukti."
+                          : "Konsumen scan kartu QRIS toko lalu memasukkan nominal tagihan secara manual."}
                       </p>
                     )}
-                    {(qrisIntentStatus === "EXPIRED" ||
-                      qrisIntentStatus === "CANCELLED" ||
-                      (qrisIntent && qrisSecondsLeft === 0 && qrisIntentStatus === "PENDING")) && (
-                      <p className="text-caption font-semibold text-amber-600 dark:text-amber-400">
-                        QR kedaluwarsa. Tutup dialog lalu buka lagi untuk membuat QR baru.
+
+                    <div className="mt-4 border-t border-slate-100 pt-3">
+                      <p className="mb-2 text-xs text-slate-500">
+                        Bukti Transfer / QRIS <span className="text-rose-500">*Wajib</span>
                       </p>
-                    )}
-                    {qrisIntentError && (
-                      <p className="text-caption text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl px-3 py-2">
-                        Deteksi otomatis tidak aktif. Gunakan konfirmasi manual dengan bukti.
-                      </p>
-                    )}
-                    {qrisDeviceOnline === false && (
-                      <p className="text-caption text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl px-3 py-2">
-                        Perangkat notifikasi offline. Pembayaran tidak terdeteksi otomatis; gunakan konfirmasi manual dengan bukti.
-                      </p>
+                      <BuktiTransaksiUploader
+                        source="kasir"
+                        initialKey={transferBuktiKey}
+                        onUploaded={({ key }) => setTransferBuktiKey(key)}
+                        compact
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {metodeBayar === "KASBON" && (
+                  <div className="mt-4">
+                    {selectedMember ? (
+                      <div className="rounded-xl border border-slate-200 p-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">{selectedMember.nama}</p>
+                            <p className="text-xs text-slate-400">
+                              Utang saat ini: {formatRupiah(selectedMember.saldoUtangCache || 0)}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedMember(null)}
+                            className="shrink-0 rounded-lg px-2 py-1 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                          >
+                            Ganti
+                          </button>
+                        </div>
+                        <p className="mt-2 flex justify-between gap-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+                          <span>Utang setelah transaksi</span>
+                          <span className="font-medium text-slate-900">
+                            {formatRupiah((selectedMember.saldoUtangCache || 0) + grandTotal)}
+                          </span>
+                        </p>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-xs text-slate-400">
+                          Kasbon hanya untuk pelanggan terdaftar.
+                        </p>
+                        <label className="mt-2 flex h-11 items-center gap-2 rounded-xl bg-slate-50 px-3 focus-within:ring-1 focus-within:ring-slate-300 sm:h-10">
+                          <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                          <input
+                            value={kasbonMemberSearch}
+                            onChange={(e) => setKasbonMemberSearch(e.target.value)}
+                            placeholder="Cari nama atau no HP"
+                            aria-label="Cari pelanggan"
+                            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-400 sm:text-sm"
+                          />
+                        </label>
+                        <div className="mt-2 max-h-[38dvh] overflow-y-auto sm:max-h-60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                          {(() => {
+                            const q = kasbonMemberSearch.trim().toLowerCase();
+                            const filtered = members
+                              .filter(
+                                (m) =>
+                                  !q ||
+                                  `${m.nama} ${m.telepon ?? ""}`.toLowerCase().includes(q)
+                              )
+                              .sort((a, b) => a.nama.localeCompare(b.nama));
+                            return filtered.length ? (
+                              filtered.map((c) => (
+                                <button
+                                  key={c.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedMember(c);
+                                    setKasbonMemberSearch("");
+                                  }}
+                                  className="flex w-full items-center justify-between gap-3 border-b border-slate-100 py-2.5 text-left hover:bg-slate-50"
+                                >
+                                  <span className="min-w-0">
+                                    <span className="block truncate text-sm">{c.nama}</span>
+                                    <span className="block text-xs text-slate-400">
+                                      Utang: {formatRupiah(c.saldoUtangCache || 0)}
+                                    </span>
+                                  </span>
+                                  <span className="shrink-0 text-sm font-medium">Pilih</span>
+                                </button>
+                              ))
+                            ) : (
+                              <p className="py-6 text-center text-sm text-slate-400">
+                                Pelanggan tidak ditemukan
+                              </p>
+                            );
+                          })()}
+                        </div>
+                      </div>
                     )}
                   </div>
                 )}
 
-                {/* Kotak QRIS (Klik untuk Perbesar) */}
-                {(() => {
-                  const hasStaticImg = Boolean(storeInfo?.qrisStaticImage);
-                  const hasValidPayload = isValidQrisPayload(storeInfo?.qrisPayload);
-                  const activeImg =
-                    qrisMode === "DINAMIS"
-                      ? hasValidPayload
-                        ? qrisDataUrl
-                        : null
-                      : hasValidPayload
-                      ? qrisDataUrl
-                      : hasStaticImg
-                      ? storeInfo.qrisStaticImage
-                      : null;
-
-                  return (
-                    <>
+                {refillItems.length > 0 && (
+                  <div className="mt-4 space-y-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                    <div>
+                      <p className="text-xs font-medium text-amber-900">
+                        Konfirmasi Tabung Gas / Galon Kosong *Wajib
+                      </p>
+                      <p className="mt-0.5 text-xs text-amber-700">
+                        Apakah tabung gas / galon kosong untuk{" "}
+                        <span className="font-semibold">
+                          {refillItems
+                            .map(
+                              (it) =>
+                                `${it.nama} (${formatDecimal(it.qty)} ${it.namaSatuan})`
+                            )
+                            .join(", ")}
+                        </span>{" "}
+                        sudah dikembalikan?
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        onClick={() => setIsQrisZoomed(true)}
-                        className="group relative w-52 h-52 max-w-[70vw] mx-auto bg-white p-4 rounded-3xl border border-slate-200 dark:border-zinc-700 shadow-md flex flex-col items-center justify-center overflow-hidden hover:border-slate-300 transition-all cursor-pointer"
-                        title="Klik untuk memperbesar QRIS bagi konsumen"
+                        onClick={() => setRefillStatus("SUDAH")}
+                        className={`h-9 rounded-lg border px-2 text-xs font-medium ${
+                          refillStatus === "SUDAH"
+                            ? "border-emerald-600 bg-emerald-600 text-white"
+                            : "border-slate-200 bg-white text-slate-700 hover:border-emerald-400"
+                        }`}
                       >
-                        {activeImg ? (
-                          <img
-                            src={activeImg}
-                            alt={qrisMode === "DINAMIS" ? "QRIS Dinamis" : "QRIS Statis"}
-                            className="w-full h-full object-contain rounded-xl"
-                          />
-                        ) : (
-                          <QrCode className="w-full h-full text-slate-800" />
-                        )}
+                        Sudah Dikembalikan
                       </button>
-
-                      <div className="flex items-center justify-center">
-                        <button
-                          type="button"
-                          onClick={() => setIsQrisZoomed(true)}
-                          className="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-750 text-caption font-semibold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition-colors"
-                        >
-                          <Maximize2 className="w-3.5 h-3.5" />
-                          <span>Perbesar QRIS untuk Konsumen</span>
-                        </button>
-                      </div>
-
-                      <div className="space-y-1">
-                        <p className="text-caption font-bold text-slate-800 dark:text-zinc-200">
-                          {qrisMode === "DINAMIS"
-                            ? "QRIS Pembayaran Dinamis"
-                            : "QRIS Pembayaran Statis"}
-                        </p>
-                        {qrisMode === "DINAMIS" && !hasValidPayload ? (
-                          <p className="text-caption text-amber-600 dark:text-amber-400 max-w-xs mx-auto leading-relaxed">
-                            Kode QRIS toko belum diatur untuk nominal otomatis.{" "}
-                            <Link href="/owner/pengaturan?tab=pembayaran" className="underline font-semibold">
-                              Atur di Pengaturan
-                            </Link>{" "}
-                            atau gunakan mode <strong>QRIS Statis</strong>.
-                          </p>
-                        ) : qrisMode === "STATIS" && !hasStaticImg && !hasValidPayload ? (
-                          <p className="text-caption text-amber-600 dark:text-amber-400 max-w-xs mx-auto leading-relaxed">
-                            Foto/kode QRIS Statis belum diupload.{" "}
-                            <Link href="/owner/pengaturan?tab=pembayaran" className="underline font-semibold">
-                              Upload di Pengaturan Toko
-                            </Link>
-                            .
-                          </p>
-                        ) : (
-                          <p className="text-caption text-slate-500 dark:text-zinc-400 max-w-xs mx-auto leading-relaxed">
-                            {qrisMode === "DINAMIS"
-                              ? `Nominal ${formatRupiah(qrisIntent?.amount ?? grandTotal)} otomatis terisi saat konsumen scan via GoPay, OVO, Dana, ShopeePay, atau mobile banking.`
-                              : "Konsumen scan kartu QRIS toko lalu memasukkan nominal tagihan secara manual."}
-                          </p>
-                        )}
-                      </div>
-                    </>
-                  );
-                })()}
-
-                <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">
-                  <p className="text-caption font-semibold text-slate-600 dark:text-zinc-300">
-                    Bukti Transfer / QRIS <span className="text-rose-500">*Wajib</span>
-                  </p>
-                  <BuktiTransaksiUploader
-                    source="kasir"
-                    initialKey={transferBuktiKey}
-                    onUploaded={({ key }) => setTransferBuktiKey(key)}
-                    compact
-                  />
-                </div>
-              </div>
-            )}
-
-            {metodeBayar === "KASBON" && (
-              <div className="space-y-3 pt-1">
-                {!selectedMember ? (
-                  <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 text-center space-y-3">
-                    <p className="text-caption font-bold text-rose-700 dark:text-rose-400">
-                      Kasbon hanya untuk pelanggan terdaftar!
-                    </p>
-                    {/* Search bar member Kasbon */}
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 pointer-events-none" />
-                      <input
-                        type="text"
-                        value={kasbonMemberSearch}
-                        onChange={(e) => setKasbonMemberSearch(e.target.value)}
-                        placeholder="Cari nama member atau no HP..."
-                        className="w-full h-9 pl-8 pr-8 text-caption rounded-xl bg-white dark:bg-zinc-800 border border-rose-200 dark:border-zinc-700 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400"
-                      />
-                      {kasbonMemberSearch && (
-                        <button
-                          type="button"
-                          onClick={() => setKasbonMemberSearch("")}
-                          aria-label="Hapus pencarian member"
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setRefillStatus("BELUM")}
+                        className={`h-9 rounded-lg border px-2 text-xs font-medium ${
+                          refillStatus === "BELUM"
+                            ? "border-amber-600 bg-amber-600 text-white"
+                            : "border-slate-200 bg-white text-slate-700 hover:border-amber-400"
+                        }`}
+                      >
+                        Belum Dikembalikan
+                      </button>
                     </div>
-                    {/* Inline Member Selector inside Payment Modal */}
-                    {(() => {
-                      const q = kasbonMemberSearch.trim().toLowerCase();
-                      const filteredKasbonMembers = members.filter((m) => {
-                        if (!q) return true;
-                        const matchNama = m.nama.toLowerCase().includes(q);
-                        const matchTelp = m.telepon ? m.telepon.toLowerCase().includes(q) : false;
-                        return matchNama || matchTelp;
-                      });
-                      return (
-                        <div className="text-left space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                          <p className="text-caption font-semibold text-slate-500 dark:text-zinc-400">Pilih salah satu member di bawah:</p>
-                          {filteredKasbonMembers.length === 0 ? (
-                            <p className="text-caption text-slate-500 dark:text-zinc-400 text-center py-4 bg-white/70 dark:bg-zinc-800/60 rounded-xl border border-dashed border-rose-200 dark:border-zinc-700">
-                              Member &ldquo;{kasbonMemberSearch}&rdquo; tidak ditemukan
-                            </p>
-                          ) : (
-                            filteredKasbonMembers.map((m) => (
-                              <button
-                                key={m.id}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedMember(m);
-                                  setKasbonMemberSearch("");
-                                }}
-                                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:border-primary-500 text-left flex items-center justify-between text-caption transition-colors"
-                              >
-                                <div>
-                                  <span className="font-bold text-slate-900 dark:text-zinc-100">{m.nama}</span>
-                                  <span className="text-micro text-slate-400 block">Utang: {formatRupiah(m.saldoUtangCache)}</span>
-                                </div>
-                                <span className="text-caption font-bold text-primary-600">Pilih</span>
-                              </button>
-                            ))
-                          )}
-                        </div>
-                      );
-                    })()}
+                    {refillStatus === "BELUM" && (
+                      <p className="text-xs font-medium text-amber-800">
+                        Pastikan dicatat / pelanggan mengembalikan tabung atau galon kosong.
+                      </p>
+                    )}
                   </div>
-                ) : (
-                  <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800 space-y-2 text-caption">
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-500">Member:</span>
-                      <div className="flex items-center gap-2">
-                        <strong className="text-slate-900 dark:text-zinc-100">{selectedMember.nama}</strong>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedMember(null)}
-                          className="text-micro text-rose-500 hover:underline"
-                        >
-                          Ganti
-                        </button>
-                      </div>
-                    </div>
-                    <div className="flex justify-between"><span className="text-slate-500">Kasbon Sebelumnya:</span><span className="text-rose-600 font-bold">{formatRupiah(selectedMember.saldoUtangCache)}</span></div>
-                    <div className="flex justify-between border-t border-slate-200 dark:border-zinc-700 pt-2 font-bold">
-                      <span>Total Setelah Ini:</span>
-                      <span className="text-slate-900 dark:text-zinc-100">{formatRupiah(selectedMember.saldoUtangCache + grandTotal)}</span>
-                    </div>
+                )}
+
+                {error && (
+                  <div className="mt-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{error}</span>
                   </div>
                 )}
               </div>
-            )}
 
-            {refillItems.length > 0 && (
-              <div className="p-3.5 rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-caption font-bold text-amber-900 dark:text-amber-200">
-                      Konfirmasi Tabung Gas / Galon Kosong *Wajib
-                    </p>
-                    <p className="text-caption text-amber-700 dark:text-amber-300 mt-0.5">
-                      Apakah tabung gas / galon kosong untuk{" "}
-                      <span className="font-semibold">
-                        {refillItems.map((it) => `${it.nama} (${formatDecimal(it.qty)} ${it.namaSatuan})`).join(", ")}
-                      </span>{" "}
-                      sudah dikembalikan?
-                    </p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setRefillStatus("SUDAH")}
-                    className={`h-9 px-3 rounded-xl text-caption font-semibold border transition-all cursor-pointer ${
-                      refillStatus === "SUDAH"
-                        ? "bg-emerald-600 border-emerald-600 text-white shadow-sm"
-                        : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:border-emerald-400"
-                    }`}
-                  >
-                    ✓ Sudah Dikembalikan
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRefillStatus("BELUM")}
-                    className={`h-9 px-3 rounded-xl text-caption font-semibold border transition-all cursor-pointer ${
-                      refillStatus === "BELUM"
-                        ? "bg-amber-600 border-amber-600 text-white shadow-sm"
-                        : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:border-amber-400"
-                    }`}
-                  >
-                    Belum Dikembalikan
-                  </button>
-                </div>
-                {refillStatus === "BELUM" && (
-                  <p className="text-caption text-amber-800 dark:text-amber-300 font-medium">
-                    Pastikan dicatat / pelanggan mengembalikan tabung atau galon kosong.
-                  </p>
-                )}
+              <div className="flex shrink-0 gap-2 border-t border-slate-100 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5">
+                <button
+                  type="button"
+                  onClick={closePay}
+                  className="h-11 flex-1 rounded-xl text-sm text-slate-500 hover:bg-slate-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    submitting ||
+                    isUangKurang ||
+                    (metodeBayar === "KASBON" && !selectedMember) ||
+                    (metodeBayar === "TRANSFER" &&
+                      !transferBuktiKey &&
+                      qrisIntentStatus !== "PAID") ||
+                    (refillItems.length > 0 && refillStatus === "PENDING")
+                  }
+                  onClick={() =>
+                    handleCheckout(
+                      undefined,
+                      qrisIntentStatus === "PAID" ? qrisIntent?.id : undefined
+                    )
+                  }
+                  className="h-11 flex-[2] rounded-xl bg-slate-900 text-sm font-medium text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
+                >
+                  {submitting ? "Memproses..." : "Konfirmasi"}
+                </button>
               </div>
-            )}
-
-            {error && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-caption flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <div className="flex gap-3 pt-2">
-              <button type="button" onClick={() => { setIsPayModalOpen(false); setKasbonMemberSearch(""); }} className="h-12 px-5 rounded-2xl border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-caption hover:bg-slate-50 dark:hover:bg-zinc-800">
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={
-                  submitting ||
-                  isUangKurang ||
-                  (metodeBayar === "KASBON" && !selectedMember) ||
-                  (metodeBayar === "TRANSFER" && !transferBuktiKey && qrisIntentStatus !== "PAID") ||
-                  (refillItems.length > 0 && refillStatus === "PENDING")
-                }
-                onClick={() =>
-                  handleCheckout(
-                    undefined,
-                    qrisIntentStatus === "PAID" ? qrisIntent?.id : undefined
-                  )
-                }
-                className="flex-1 h-12 rounded-2xl text-white font-bold text-caption shadow-md hover:opacity-90 disabled:opacity-40 transition-all"
-                style={{ background: "var(--primary)" }}
-              >
-                {submitting ? "Memproses..." : "Konfirmasi Pembayaran"}
-              </button>
             </div>
           </div>
-        </div>
-      )}
-      {/* Modal Quick QRIS Dinamis (Input Nominal -> Tampil Nominal di Atas QR, Input di Bawah) */}
+        );
+      })()}
+      {/* Modal Quick QRIS Dinamis (Nominal -> QRIS -> Simpan dengan Bukti) */}
       {isQuickQrisOpen && (() => {
         const quickQrisExpired =
           quickQrisIntentStatus === "EXPIRED" ||
@@ -2537,307 +2427,266 @@ export default function KasirPOSPage() {
             return next > MAX_QUICK_QRIS ? prev : next;
           });
         };
+        const merchantName =
+          extractQrisMerchantName(storeInfo?.qrisPayload) ||
+          storeInfo?.namaToko ||
+          "Pembayaran QRIS";
+        const displayAmount = quickQrisIntent?.amount ?? quickQrisAmount;
+        const quickQrisTimer = `${String(Math.floor(quickQrisSecondsLeft / 60)).padStart(2, "0")}:${String(
+          quickQrisSecondsLeft % 60
+        ).padStart(2, "0")}`;
+        const quickQrisProgress = Math.max(
+          0,
+          Math.min(100, (quickQrisSecondsLeft / Math.max(1, quickQrisSecondsTotal)) * 100)
+        );
+
+        const backToNominal = () => {
+          if (quickQrisIntent && quickQrisIntentStatus === "PENDING") {
+            fetch(`/api/qris/intents/${quickQrisIntent.id}`, {
+              method: "DELETE",
+              keepalive: true,
+            }).catch(() => {});
+          }
+          setQuickQrisConfirmed(false);
+          setQuickQrisIntent(null);
+          setQuickQrisIntentStatus(null);
+          setQuickQrisIntentError(null);
+          setQuickQrisBuktiKey(null);
+          setQuickQrisSecondsLeft(0);
+          setQuickQrisSecondsTotal(0);
+        };
+
+        const republish = () => {
+          setQuickQrisIntent(null);
+          setQuickQrisIntentStatus(null);
+          setQuickQrisConfirmed(false);
+          quickQrisAutoDone.current = false;
+          handleCreateQuickQrisIntent();
+        };
 
         return (
-        <div
-          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
-          onClick={closeQuickQris}
-        >
-          <div
-            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#141417] text-[#0F172A] dark:text-zinc-100 shadow-2xl border-t sm:border border-[#e3e6ea] dark:border-zinc-800 p-5 sm:p-6 space-y-4 max-h-[92dvh] overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-            onClick={(e) => e.stopPropagation()}
+          <Sheet
+            variant="sheet"
+            onClose={() => {
+              if (canCloseQuickQris) closeQuickQris();
+            }}
+            label="Quick QRIS"
           >
-            {/* Mobile drag handle */}
-            <div className="sm:hidden flex justify-center -mt-2 pb-1">
-              <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-zinc-700" />
-            </div>
-
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium text-[#64748B] dark:text-zinc-400">
-                  Quick QRIS Dinamis
-                </p>
-                <h3 className="text-lg font-semibold text-[#0F172A] dark:text-zinc-100 mt-0.5 leading-snug">
-                  {extractQrisMerchantName(storeInfo?.qrisPayload) || storeInfo?.namaToko || "Pembayaran QRIS"}
-                </h3>
+            <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5">
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400">Quick QRIS</p>
+                <h2 className="truncate text-base font-semibold">{merchantName}</h2>
               </div>
               <button
                 type="button"
                 disabled={!canCloseQuickQris}
+                aria-label="Tutup"
                 onClick={closeQuickQris}
-                className={`w-9 h-9 -mr-1.5 rounded-lg flex items-center justify-center text-[#64748B] dark:text-zinc-400 shrink-0 transition-colors ${
-                  canCloseQuickQris
-                    ? "hover:bg-[#f6f7f8] hover:text-[#0F172A] dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
-                    : "opacity-35 cursor-not-allowed"
-                }`}
-                title={
-                  canCloseQuickQris
-                    ? "Tutup"
-                    : "Upload bukti pembayaran atau tunggu timer selesai untuk menutup"
-                }
+                className="-mr-1 flex h-8 w-8 items-center justify-center text-2xl leading-none text-slate-400 hover:text-slate-700 disabled:opacity-40"
               >
-                <X className="w-4 h-4" />
+                ×
               </button>
             </div>
 
             {quickQrisDeviceOnline === false && (
-              <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
-                Perangkat notifikasi offline. Pembayaran tidak terdeteksi otomatis; gunakan konfirmasi manual dengan bukti.
-              </div>
-            )}
-            {quickQrisIntentError && !quickQrisIntent && (
-              <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
-                Gagal menyiapkan QRIS otomatis: {quickQrisIntentError}. Coba lagi atau gunakan konfirmasi manual.
-              </div>
+              <p className="mx-5 mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                Perangkat notifikasi offline. Pembayaran tidak terdeteksi otomatis; gunakan
+                konfirmasi manual dengan bukti.
+              </p>
             )}
 
-            {!isValidQrisPayload(storeInfo?.qrisPayload) ? (
-              <div className="p-4 rounded-xl bg-[#f8fafc] dark:bg-zinc-900 border border-[#e3e6ea] dark:border-zinc-800 text-center">
-                <p className="text-xs text-[#955700] dark:text-amber-400 py-2 leading-relaxed">
-                  Kode QRIS Dinamis toko belum diatur.{" "}
-                  <Link href="/owner/pengaturan?tab=pembayaran" className="underline font-semibold">
-                    Atur di Pengaturan Pembayaran
-                  </Link>
-                  .
-                </p>
-              </div>
-            ) : quickQrisExpired && quickQrisIntent ? (
-              <div className="pt-1 pb-1 text-center space-y-4">
-                <div className="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-4 py-3">
-                  <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                    QR kedaluwarsa
-                  </p>
-                  <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
-                    Nominal {formatRupiah(quickQrisIntent.amount)} tidak lagi dipantau otomatis.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuickQrisIntent(null);
-                    setQuickQrisIntentStatus(null);
-                    setQuickQrisConfirmed(false);
-                    quickQrisAutoDone.current = false;
-                    handleCreateQuickQrisIntent();
-                  }}
-                  className="w-full min-h-[44px] h-11 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 transition-colors cursor-pointer"
-                >
-                  Buat ulang QR
-                </button>
-                <div className="pt-3 border-t border-[#eef0f3] dark:border-zinc-800 text-left space-y-3">
-                  <p className="text-xs font-medium text-[#475569] dark:text-zinc-300">
-                    Atau konfirmasi manual dengan bukti
-                  </p>
-                  <BuktiTransaksiUploader
-                    source="quick-qris"
-                    initialKey={quickQrisBuktiKey}
-                    onUploaded={({ key }) => setQuickQrisBuktiKey(key)}
-                    compact
-                  />
-                  <button
-                    type="button"
-                    disabled={!quickQrisBuktiKey || quickQrisSaving}
-                    onClick={() => handleSaveQuickQris()}
-                    className="w-full min-h-[44px] h-11 rounded-xl border border-slate-300 dark:border-zinc-700 text-slate-800 dark:text-zinc-100 font-medium text-sm hover:bg-slate-50 dark:hover:bg-zinc-800 disabled:opacity-40 transition-colors cursor-pointer"
-                  >
-                    {quickQrisSaving ? "Menyimpan ke Riwayat..." : "Simpan dengan Bukti"}
-                  </button>
-                </div>
-              </div>
-            ) : quickQrisConfirmed && (quickQrisIntent || quickQrisIntentError) ? (
-              <div className="pt-1 pb-1 text-center space-y-4">
-                <div>
-                  <p className="text-xs font-medium text-[#64748B] dark:text-zinc-400">
-                    Total Tagihan
-                  </p>
-                  <p className="text-3xl font-bold text-[#0F172A] dark:text-zinc-100 font-mono tabular-nums mt-0.5">
-                    {formatRupiah(quickQrisIntent?.amount ?? quickQrisAmount)}
-                  </p>
-                  {quickQrisIntent && quickQrisIntent.offset > 0 && (
-                    <p className="text-xs text-[#955700] dark:text-amber-400 mt-1">
-                      Nominal QR Rp{quickQrisIntent.amount.toLocaleString("id-ID")} (termasuk +
-                      Rp{quickQrisIntent.offset.toLocaleString("id-ID")})
+            {!quickQrisConfirmed ? (
+              <>
+                <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="py-5 text-center">
+                    <p className="text-[11px] uppercase tracking-widest text-slate-400">
+                      Nominal
+                    </p>
+                    <p
+                      className={`mt-1 text-4xl font-semibold tabular-nums ${
+                        quickQrisAmount ? "text-slate-900" : "text-slate-300"
+                      }`}
+                    >
+                      <span className="mr-1.5 text-lg font-normal text-slate-400">Rp</span>
+                      {new Intl.NumberFormat("id-ID").format(quickQrisAmount)}
+                    </p>
+                  </div>
+
+                  <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {[5000, 10000, 20000, 50000, 100000].map((addVal) => (
+                      <button
+                        key={addVal}
+                        type="button"
+                        onClick={() =>
+                          setQuickQrisAmount((prev) => Math.min(MAX_QUICK_QRIS, prev + addVal))
+                        }
+                        className="shrink-0 rounded-full border border-slate-200 px-3.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
+                      >
+                        +{addVal / 1000}rb
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="mt-2 grid grid-cols-3 gap-1">
+                    {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "000", "del"].map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        aria-label={k === "del" ? "Hapus" : k}
+                        onClick={() => pressQuickQrisKey(k)}
+                        className="h-12 rounded-xl text-xl font-medium hover:bg-slate-50 active:bg-slate-100 sm:h-11"
+                      >
+                        {k === "del" ? "⌫" : k}
+                      </button>
+                    ))}
+                  </div>
+
+                  {!isValidQrisPayload(storeInfo?.qrisPayload) && (
+                    <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs leading-relaxed text-amber-700">
+                      Kode QRIS Dinamis toko belum diatur.{" "}
+                      <Link
+                        href="/owner/pengaturan?tab=pembayaran"
+                        className="font-semibold underline"
+                      >
+                        Atur di Pengaturan Pembayaran
+                      </Link>
+                      .
+                    </p>
+                  )}
+                  {quickQrisIntentError && !quickQrisIntent && (
+                    <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs leading-relaxed text-amber-700">
+                      Gagal menyiapkan QRIS otomatis: {quickQrisIntentError}. Coba lagi atau
+                      gunakan konfirmasi manual.
                     </p>
                   )}
                 </div>
 
-                {/* QR Code */}
-                <div className="w-56 h-56 mx-auto bg-white p-2.5 rounded-xl border border-[#e3e6ea] dark:border-zinc-800 flex items-center justify-center">
-                  {quickQrisDataUrl ? (
-                    <img
-                      src={quickQrisDataUrl}
-                      alt="Quick QRIS Dinamis"
-                      className="w-full h-full object-contain rounded-lg"
-                    />
-                  ) : (
-                    <QrCode className="w-28 h-28 text-slate-800 animate-pulse" />
-                  )}
+                <div className="shrink-0 px-5 pb-5 pt-2">
+                  <button
+                    type="button"
+                    disabled={
+                      !quickQrisAmount ||
+                      quickQrisCreating ||
+                      !isValidQrisPayload(storeInfo?.qrisPayload)
+                    }
+                    onClick={() => handleCreateQuickQrisIntent()}
+                    className="h-11 w-full rounded-xl bg-slate-900 text-sm font-medium text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
+                  >
+                    {quickQrisCreating ? "Menyiapkan QRIS..." : "Tampilkan QRIS"}
+                  </button>
                 </div>
+              </>
+            ) : (
+              <>
+                <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="pt-4 text-center">
+                    <p className="text-xs text-slate-400">Total Tagihan</p>
+                    <p className="text-3xl font-semibold tabular-nums">
+                      {formatRupiah(displayAmount)}
+                    </p>
+                    {quickQrisIntent && quickQrisIntent.offset > 0 && (
+                      <p className="mt-1 text-xs text-slate-400">
+                        Termasuk +{formatRupiah(quickQrisIntent.offset)} agar nominal unik.
+                      </p>
+                    )}
+                  </div>
 
-                {/* Timer masa berlaku intent */}
-                {quickQrisIntent && (
-                <div className="max-w-xs mx-auto space-y-2">
-                  <div className="flex items-center justify-center">
-                    <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium tabular-nums ${
+                  <div className="mx-auto mt-3 w-40 rounded-2xl border border-slate-100 p-3 sm:w-44">
+                    {quickQrisDataUrl ? (
+                      <img
+                        src={quickQrisDataUrl}
+                        alt="Kode QRIS"
+                        className={`block h-auto w-full ${
+                          quickQrisExpired ? "opacity-30" : ""
+                        }`}
+                      />
+                    ) : (
+                      <QrCode className="block h-full w-full animate-pulse text-slate-900" />
+                    )}
+                  </div>
+
+                  <div className="mt-3 text-center">
+                    <p
+                      className={`text-xs ${
                         quickQrisIntentStatus === "PAID"
-                          ? "bg-emerald-50 text-[#047857] dark:bg-emerald-950/50 dark:text-emerald-300"
-                          : quickQrisSecondsLeft <= 10
-                          ? "bg-rose-50 text-[#BE123C] dark:bg-rose-950/50 dark:text-rose-300"
-                          : "bg-amber-50 text-[#955700] dark:bg-amber-950/50 dark:text-amber-300"
+                          ? "font-medium text-emerald-600"
+                          : quickQrisSecondsLeft
+                          ? "text-slate-500"
+                          : "text-rose-600"
                       }`}
                     >
                       {quickQrisIntentStatus === "PAID"
-                        ? "Pembayaran diterima · menyelesaikan transaksi"
-                        : `Berlaku ${Math.floor(quickQrisSecondsLeft / 60)}:${String(
-                            quickQrisSecondsLeft % 60
-                          ).padStart(2, "0")}`}
-                    </span>
+                        ? "Pembayaran diterima"
+                        : quickQrisSecondsLeft
+                        ? `Berlaku ${quickQrisTimer}`
+                        : "Kedaluwarsa"}
+                    </p>
+                    <div className="mx-auto mt-1.5 h-0.5 max-w-[11rem] overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className={`h-full transition-[width] duration-1000 ease-linear ${
+                          quickQrisIntentStatus === "PAID"
+                            ? "bg-emerald-500"
+                            : quickQrisExpired
+                            ? "bg-rose-500"
+                            : "bg-amber-500"
+                        }`}
+                        style={{ width: `${quickQrisProgress}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-xs text-slate-400">
+                      Tunjukkan ke konsumen untuk langsung scan.
+                    </p>
+                    {quickQrisExpired && (
+                      <button
+                        type="button"
+                        onClick={republish}
+                        className="mt-2 h-9 rounded-lg border border-slate-200 px-4 text-sm text-slate-600 hover:bg-slate-50"
+                      >
+                        Buat ulang QR
+                      </button>
+                    )}
                   </div>
-                  <div className="w-full h-1 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
-                    <div
-                      className={`h-full transition-all duration-1000 ease-linear ${
-                        quickQrisIntentStatus === "PAID"
-                          ? "bg-emerald-500"
-                          : quickQrisSecondsLeft <= 10
-                          ? "bg-rose-500"
-                          : "bg-amber-500"
-                      }`}
-                      style={{
-                        width: `${Math.max(
-                          0,
-                          Math.min(100, (quickQrisSecondsLeft / Math.max(1, quickQrisSecondsTotal)) * 100)
-                        )}%`,
-                      }}
+
+                  <div className="mt-4 border-t border-slate-100 pt-3">
+                    <p className="mb-2 text-xs text-slate-400">
+                      Cadangan: konfirmasi manual dengan bukti
+                    </p>
+                    <BuktiTransaksiUploader
+                      source="quick-qris"
+                      initialKey={quickQrisBuktiKey}
+                      onUploaded={({ key }) => setQuickQrisBuktiKey(key)}
+                      compact
                     />
                   </div>
                 </div>
-                )}
 
-                <p className="text-xs text-[#64748B] dark:text-zinc-400">
-                  Tunjukkan ke konsumen untuk langsung scan (nominal otomatis terisi).
-                </p>
-
-                <div className="pt-3 border-t border-[#eef0f3] dark:border-zinc-800 text-left space-y-3">
-                  <p className="text-xs font-medium text-[#475569] dark:text-zinc-300">
-                    Cadangan: konfirmasi manual dengan bukti
-                  </p>
-                  <BuktiTransaksiUploader
-                    source="quick-qris"
-                    initialKey={quickQrisBuktiKey}
-                    onUploaded={({ key }) => setQuickQrisBuktiKey(key)}
-                    compact
-                  />
+                <div className="flex shrink-0 gap-2 px-5 pb-5 pt-2">
                   <button
                     type="button"
-                    disabled={!quickQrisBuktiKey || quickQrisSaving}
+                    disabled={quickQrisSaving}
+                    onClick={backToNominal}
+                    className="h-11 rounded-xl px-4 text-sm text-slate-500 hover:bg-slate-50 disabled:opacity-40"
+                  >
+                    Ubah
+                  </button>
+                  <button
+                    type="button"
+                    disabled={(!quickQrisBuktiKey && quickQrisIntentStatus !== "PAID") || quickQrisSaving}
                     onClick={() =>
                       handleSaveQuickQris(
                         quickQrisIntentStatus === "PAID" ? quickQrisIntent?.id : undefined
                       )
                     }
-                    className="w-full min-h-[44px] h-11 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 transition-colors cursor-pointer"
+                    className="h-11 flex-1 rounded-xl bg-slate-900 text-sm font-medium text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
                   >
-                    {quickQrisSaving
-                      ? "Menyimpan ke Riwayat..."
-                      : "Selesai & Simpan dengan Bukti"}
+                    {quickQrisSaving ? "Menyimpan ke Riwayat..." : "Selesai & Simpan dengan Bukti"}
                   </button>
                 </div>
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (quickQrisAmount > 0) {
-                    handleCreateQuickQrisIntent();
-                  }
-                }}
-                className="space-y-3"
-              >
-                {/* Tampilan nominal minimalist (bukan input, supaya keyboard HP tidak muncul) */}
-                <div className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/60 px-4 py-4 text-center">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1">
-                    Tambah Nominal
-                  </p>
-                  <div
-                    aria-live="polite"
-                    className="flex items-baseline justify-center gap-1.5"
-                  >
-                    <span className="text-sm font-semibold text-slate-400 dark:text-zinc-500 select-none">
-                      Rp
-                    </span>
-                    <span
-                      className={`font-mono tabular-nums tracking-tight ${
-                        quickQrisAmount
-                          ? "text-3xl font-bold text-[#0F172A] dark:text-zinc-100"
-                          : "text-3xl font-semibold text-slate-300 dark:text-zinc-600"
-                      }`}
-                    >
-                      {quickQrisAmount ? quickQrisAmount.toLocaleString("id-ID") : "0"}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Shortcut tetap di atas keypad */}
-                <div className="flex gap-1.5 overflow-x-auto">
-                  {[5000, 10000, 20000, 50000, 100000].map((addVal) => (
-                    <button
-                      key={addVal}
-                      type="button"
-                      onClick={() =>
-                        setQuickQrisAmount((prev) => Math.min(MAX_QUICK_QRIS, prev + addVal))
-                      }
-                      className="shrink-0 min-h-[40px] px-3.5 rounded-lg border border-[#e3e6ea] dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#f6f7f8] dark:hover:bg-zinc-800 active:bg-[#e2e8f0] text-sm font-medium text-[#475569] dark:text-zinc-300 transition-colors cursor-pointer"
-                    >
-                      +{addVal / 1000}rb
-                    </button>
-                  ))}
-                  {quickQrisAmount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setQuickQrisAmount(0)}
-                      className="shrink-0 min-h-[40px] px-3.5 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 text-[#BE123C] dark:text-rose-400 text-sm font-medium hover:bg-rose-100 transition-colors cursor-pointer"
-                    >
-                      Reset
-                    </button>
-                  )}
-                </div>
-
-                {/* Keypad ala telepon — minimalist */}
-                <div className="grid grid-cols-3 gap-1 pt-1">
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "000", "del"].map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      aria-label={k === "del" ? "Hapus" : k}
-                      onClick={() => pressQuickQrisKey(k)}
-                      className="h-12 rounded-xl bg-transparent hover:bg-slate-100 dark:hover:bg-zinc-800/70 active:bg-slate-200/80 dark:active:bg-zinc-700 text-[#0F172A] dark:text-zinc-100 flex items-center justify-center select-none transition-colors cursor-pointer"
-                    >
-                      {k === "del" ? (
-                        <Delete className="w-5 h-5 text-slate-600 dark:text-zinc-300" />
-                      ) : (
-                        <span className={k === "000" ? "text-base font-semibold" : "text-xl font-semibold"}>
-                          {k}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={quickQrisAmount <= 0 || quickQrisCreating}
-                  className="w-full min-h-[44px] h-12 rounded-xl bg-[var(--primary,#0F172A)] text-white font-medium text-sm hover:opacity-95 disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 transition-colors cursor-pointer"
-                >
-                  {quickQrisCreating ? "Menyiapkan QRIS..." : "Tampilkan QRIS"}
-                </button>
-              </form>
+              </>
             )}
-          </div>
-        </div>
+          </Sheet>
         );
       })()}
-
       {/* Live Barcode Scanner Modal untuk Produk Sembako Indonesia */}
       <BarcodeScannerModal
         isOpen={isScannerOpen}
@@ -3003,6 +2852,6 @@ export default function KasirPOSPage() {
         onConfirm={confirmClearCart}
         onCancel={() => setIsClearCartConfirmOpen(false)}
       />
-    </div>
+    </section>
   );
 }

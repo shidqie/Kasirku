@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { AlertTriangle, Printer, RefreshCw, XCircle } from "lucide-react";
-import { formatDecimal, formatRupiah, formatDateTime } from "@/lib/formatters";
-import { CardListSkeleton } from "@/components/shared/Skeleton";
-import { PopupAlert } from "@/components/shared/ToastProvider";
-import { DataTable, DataTableHeader, DataTableHead, DataTableBody } from "@/components/shared/DataTable";
+import { useToast } from "@/components/shared/ToastProvider";
+import { PageWrap, PageHead, SmEmpty } from "@/components/ui/proto";
+import { formatDecimal, formatRupiah } from "@/lib/formatters";
 
 interface LowStockItem {
   id: string;
@@ -18,14 +17,15 @@ interface LowStockItem {
   saranBeli: number;
   status: "HABIS" | "MENIPIS";
   warna: "red" | "yellow";
-  hargaBeliDefault: number;
+  hargaBeliDefault?: number;
   namaSatuanDefault: string;
 }
 
 export default function PerluBelanjaPage() {
+  const toast = useToast();
   const [items, setItems] = useState<LowStockItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [showCost, setShowCost] = useState(false);
 
   const fetchLowStock = async () => {
     try {
@@ -34,8 +34,9 @@ export default function PerluBelanjaPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal memuat daftar belanja");
       setItems(data.items || []);
+      if (typeof data.meta?.showCost === "boolean") setShowCost(data.meta.showCost);
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -43,136 +44,174 @@ export default function PerluBelanjaPage() {
 
   useEffect(() => {
     fetchLowStock();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handlePrint = () => {
-    window.print();
+  const est = (i: LowStockItem) => (i.hargaBeliDefault || 0) * i.saranBeli;
+  const totalEstimasi = items.reduce((sum, i) => sum + est(i), 0);
+
+  const status = (i: LowStockItem) =>
+    i.status === "HABIS" ? (
+      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-red-600">
+        <XCircle className="h-4 w-4" />
+        Habis
+      </span>
+    ) : (
+      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-700">
+        <AlertTriangle className="h-4 w-4" />
+        Menipis
+      </span>
+    );
+
+  const cetak = () => {
+    const w = window.open("", "_blank");
+    if (!w) {
+      toast.error("Pop-up diblokir. Izinkan pop-up untuk mencetak.");
+      return;
+    }
+    const costHead = showCost ? "<th>Est. harga beli</th>" : "";
+    const rows = items
+      .map(
+        (i) => `<tr><td>${i.nama}</td><td>${formatDecimal(i.stokSaatIni)} ${i.satuanDasar}</td>
+        <td>${formatDecimal(i.stokMinimum)} ${i.satuanDasar}</td>
+        <td>+${formatDecimal(i.saranBeli)} ${i.namaSatuanDefault}</td>
+        ${showCost ? `<td>${formatRupiah(est(i))}</td>` : ""}</tr>`
+      )
+      .join("");
+    const totalRow = showCost
+      ? `<tr><td colspan="4" style="text-align:right;font-weight:600">Total estimasi belanja</td><td style="font-weight:700">${formatRupiah(
+          totalEstimasi
+        )}</td></tr>`
+      : "";
+    w.document.write(
+      `<title>Daftar belanja</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left;font-size:14px}</style><h2>Daftar Perlu Belanja</h2><table><tr><th>Produk</th><th>Stok</th><th>Min</th><th>Saran belanja</th>${costHead}</tr>${rows}${totalRow}</table>`
+    );
+    w.document.close();
+    w.print();
   };
 
-  const totalEstimasi = items.reduce(
-    (sum, item) => sum + item.saranBeli * item.hargaBeliDefault,
-    0
-  );
+  const gs = showCost
+    ? "lg:grid-cols-[7rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem_7rem_8rem_8rem]"
+    : "lg:grid-cols-[7rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem_7rem_8rem]";
 
   return (
-    <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
-      {/* Header (Disembunyikan saat mencetak) */}
-      <div className="shrink-0 print:hidden">
-        <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-              Daftar Perlu Belanja
-            </h2>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-              Produk yang stok fisiknya sudah habis atau kurang dari batas stok minimum yang telah ditentukan.
-            </p>
-          </div>
+    <PageWrap width="6xl">
+      <PageHead
+        title="Daftar Perlu Belanja"
+        sub="Produk yang stok fisiknya sudah habis atau kurang dari batas stok minimum yang telah ditentukan."
+      >
+        <button
+          type="button"
+          aria-label="Muat ulang"
+          title="Muat ulang"
+          onClick={() => {
+            fetchLowStock();
+            toast.success("Daftar diperbarui.");
+          }}
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+        </button>
+        <button
+          type="button"
+          onClick={cetak}
+          disabled={!items.length}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white transition-colors hover:bg-slate-700 disabled:bg-slate-300 sm:h-9"
+        >
+          <Printer className="h-4 w-4" />
+          <span className="hidden sm:inline">Cetak daftar belanja</span>
+          <span className="sm:hidden">Cetak</span>
+        </button>
+      </PageHead>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={fetchLowStock}
-              className="h-8 w-8 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
-              title="Muat ulang"
-              aria-label="Muat ulang"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-600" : ""}`} />
-            </button>
-            <button
-              onClick={handlePrint}
-              className="h-10 px-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 font-semibold rounded-xl transition-all flex items-center gap-2 text-caption cursor-pointer"
-            >
-              <Printer className="w-4 h-4" />
-              <span>Cetak daftar belanja</span>
-            </button>
-          </div>
-        </div>
-
-        <PopupAlert type="error" message={error} onClear={() => setError(null)} />
-      </div>
-
-      {/* Dokumen Format Cetak & Tampilan Layar */}
-      <div className="flex-1 min-h-0 overflow-y-auto print:overflow-visible">
-        {/* Header Khusus Print */}
-        <div className="hidden print:block border-b-2 border-slate-800 pb-4 mb-6">
-          <h1 className="text-heading font-black uppercase tracking-tight text-slate-900">
-            Daftar Belanja Restock Sembako
-          </h1>
-          <p className="text-caption text-slate-500 mt-1 font-sans">
-            Waktu Cetak: {formatDateTime(new Date())} · Total Barang Perlu Belanja: {items.length} item
-          </p>
+      <div data-scroll className="mt-4 min-h-0 flex-1 overflow-y-auto">
+        <div
+          role="row"
+          className={`sticky top-0 z-10 hidden items-center gap-3 border-b border-slate-200 bg-white px-3 py-3 text-sm text-slate-500 lg:grid ${gs}`}
+        >
+          <span>Status</span>
+          <span>Nama produk</span>
+          <span>Kategori</span>
+          <span className="text-right">Stok saat ini</span>
+          <span className="text-right">Stok min</span>
+          <span className="text-right">Saran belanja</span>
+          {showCost && <span className="text-right">Est. harga beli</span>}
         </div>
 
         {loading ? (
-          <CardListSkeleton count={5} />
-        ) : items.length === 0 ? (
-          <div className="text-center py-12 text-slate-500">
-            <p className="text-body font-bold text-emerald-600">Alhamdulillah, Semua Stok Aman!</p>
-            <p className="text-caption text-slate-400 mt-1">
-              Tidak ada produk yang habis atau berada di bawah batas stok minimum.
-            </p>
-          </div>
+          <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-400">
+            Memuat daftar belanja…
+          </p>
         ) : (
-          <div className="overflow-x-auto">
-            <DataTable>
-              <DataTableHeader className="print:bg-transparent">
-                <tr>
-                  <DataTableHead>Status</DataTableHead>
-                  <DataTableHead>Nama produk</DataTableHead>
-                  <DataTableHead>Kategori</DataTableHead>
-                  <DataTableHead align="center">Stok saat ini</DataTableHead>
-                  <DataTableHead align="center">Stok min</DataTableHead>
-                  <DataTableHead align="center">Saran belanja</DataTableHead>
-                  <DataTableHead align="right">Est. harga beli</DataTableHead>
-                </tr>
-              </DataTableHeader>
-              <DataTableBody>
-                {items.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150">
-                    <td className="py-3.5 pr-3">
-                      {item.status === "HABIS" ? (
-                        <span className="inline-flex items-center gap-1 text-caption font-semibold text-rose-600">
-                          <XCircle className="w-3.5 h-3.5 shrink-0" />
-                          Habis
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-caption font-semibold text-amber-600">
-                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                          Menipis
-                        </span>
+          <ul>
+            {items.map((i) => {
+              const c = i.status === "HABIS" ? "text-red-600" : "text-amber-700";
+              return (
+                <li key={i.id} className="border-t border-slate-100">
+                  <div className={`hidden items-center gap-3 px-3 py-4 lg:grid ${gs}`}>
+                    {status(i)}
+                    <span className="truncate font-medium">{i.nama}</span>
+                    <span className="truncate text-sm text-slate-500">{i.kategori}</span>
+                    <span className={`text-right text-sm font-medium ${c}`}>
+                      {formatDecimal(i.stokSaatIni)} {i.satuanDasar}
+                    </span>
+                    <span className="text-right text-sm text-slate-400">
+                      {formatDecimal(i.stokMinimum)} {i.satuanDasar}
+                    </span>
+                    <span className="text-right text-sm font-semibold text-red-600">
+                      +{formatDecimal(i.saranBeli)} {i.namaSatuanDefault}
+                    </span>
+                    {showCost && (
+                      <span className="text-right text-sm">{formatRupiah(est(i))}</span>
+                    )}
+                  </div>
+
+                  <div className="flex items-start justify-between gap-3 py-3.5 lg:hidden">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">{i.nama}</p>
+                      <p className="mt-0.5 text-xs text-slate-400">
+                        {i.kategori} · min {formatDecimal(i.stokMinimum)} {i.satuanDasar}
+                      </p>
+                      <div className="mt-1">{status(i)}</div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className={`text-sm font-medium ${c}`}>
+                        Stok {formatDecimal(i.stokSaatIni)} {i.satuanDasar}
+                      </p>
+                      <p className="text-sm font-semibold text-red-600">
+                        Beli +{formatDecimal(i.saranBeli)}
+                      </p>
+                      {showCost && (
+                        <p className="text-xs text-slate-400">{formatRupiah(est(i))}</p>
                       )}
-                    </td>
-                    <td className="py-3.5 px-3 font-semibold text-slate-900 dark:text-zinc-100">{item.nama}</td>
-                    <td className="py-3.5 px-3 text-caption text-slate-500 dark:text-zinc-400">{item.kategori}</td>
-                    <td className="py-3.5 px-3 text-center font-semibold text-rose-600 tabular-nums">
-                      {formatDecimal(item.stokSaatIni)} {item.satuanDasar}
-                    </td>
-                    <td className="py-3.5 px-3 text-center text-slate-400 tabular-nums">
-                      {formatDecimal(item.stokMinimum)} {item.satuanDasar}
-                    </td>
-                    <td className="py-3.5 px-3 text-center font-bold text-rose-600 tabular-nums">
-                      +{formatDecimal(item.saranBeli)} {item.namaSatuanDefault}
-                    </td>
-                    <td className="py-3.5 pl-3 text-right font-semibold text-slate-800 dark:text-zinc-200 tabular-nums">
-                      {formatRupiah(item.hargaBeliDefault)}
-                    </td>
-                  </tr>
-                ))}
-              </DataTableBody>
-              <tfoot className="border-t border-slate-200 dark:border-zinc-800 font-sans text-caption">
-                <tr>
-                  <td colSpan={5} className="py-4 px-3 font-semibold text-slate-700 dark:text-zinc-300 text-right">
-                    Total estimasi belanja:
-                  </td>
-                  <td colSpan={2} className="py-4 pl-3 font-bold text-right text-body-lg text-rose-600 tabular-nums">
-                    {formatRupiah(totalEstimasi)}
-                  </td>
-                </tr>
-              </tfoot>
-            </DataTable>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {!loading && !items.length && (
+          <SmEmpty>Semua stok aman. Tidak ada produk yang perlu dibeli.</SmEmpty>
+        )}
+
+        {!loading && !!items.length && (
+          <div
+            className={`flex items-center border-t border-slate-200 py-4 text-sm text-slate-500 ${
+              showCost ? "justify-between" : "justify-center"
+            }`}
+          >
+            <span>{items.length} produk perlu dibeli</span>
+            {showCost && (
+              <span>
+                Total estimasi:{" "}
+                <span className="font-semibold text-slate-900">{formatRupiah(totalEstimasi)}</span>
+              </span>
+            )}
           </div>
         )}
       </div>
-    </div>
+    </PageWrap>
   );
 }

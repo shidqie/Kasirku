@@ -1,24 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { TableSkeletonRows } from "@/components/shared/Skeleton";
-import { PopupAlert } from "@/components/shared/ToastProvider";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Printer,
   Ban,
-  X,
-  Lock,
   FileText,
+  Lock,
+  MoreVertical,
+  Printer,
+  RefreshCw,
+  Search,
+  X,
 } from "lucide-react";
-import { formatRupiah, formatDateTime } from "@/lib/formatters";
+import { formatRupiah } from "@/lib/formatters";
 import { StrukModal } from "@/components/kasir/StrukModal";
 import {
   TransactionDetailDrawer,
   formatHariTanggal,
 } from "@/components/kasir/TransactionDetailDrawer";
-import { Pagination } from "@/components/shared/Pagination";
-import { DataTable, DataTableHeader, DataTableHead, DataTableBody, DataTableEmpty } from "@/components/shared/DataTable";
-import { TableSearchRow } from "@/components/shared/TableToolbar";
+import { useToast } from "@/components/shared/ToastProvider";
+import { Popover, MenuItem, MenuDivider, PageWrap } from "@/components/ui/proto";
 
 interface TransactionRow {
   id: string;
@@ -39,48 +39,94 @@ interface TransactionRow {
   buktiKey?: string | null;
 }
 
+const GRID =
+  "grid-cols-[9.5rem_10.5rem_minmax(0,1.4fr)_6.5rem_minmax(0,1fr)_7rem_2.5rem] items-center gap-3 px-3";
+
+const METODE_LABEL: Record<string, string> = {
+  TUNAI: "Tunai",
+  QRIS: "QRIS",
+  TRANSFER: "QRIS",
+  KASBON: "Kasbon",
+};
+
+function jenisKonsumen(t: TransactionRow) {
+  if (!t.member) return "Umum";
+  if (t.pembayaran?.some((p) => p.metode === "KASBON")) return "Piutang";
+  return "Pelanggan";
+}
+
+function RowMenu({
+  trx,
+  onDetail,
+  onPrint,
+  onVoid,
+}: {
+  trx: TransactionRow;
+  onDetail: () => void;
+  onPrint: () => void;
+  onVoid: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        aria-label={`Aksi untuk ${trx.nomorStruk}`}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+      >
+        <MoreVertical className="h-4 w-4" />
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} width="w-52">
+        <MenuItem icon={FileText} onClick={() => { setOpen(false); onDetail(); }}>
+          Detail
+        </MenuItem>
+        <MenuItem icon={Printer} onClick={() => { setOpen(false); onPrint(); }}>
+          Cetak Struk
+        </MenuItem>
+        {trx.status !== "BATAL" && (
+          <MenuItem icon={Ban} danger onClick={() => { setOpen(false); onVoid(); }}>
+            Batalkan (Void)
+          </MenuItem>
+        )}
+        <MenuDivider />
+      </Popover>
+    </div>
+  );
+}
+
 export default function RiwayatTransaksiPage() {
+  const toast = useToast();
   const [transactions, setTransactions] = useState<TransactionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"" | "SELESAI" | "BATAL">("");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
-  // Struk Modal & Detail Drawer
   const [selectedTrx, setSelectedTrx] = useState<TransactionRow | null>(null);
   const [isStrukOpen, setIsStrukOpen] = useState(false);
   const [detailTrx, setDetailTrx] = useState<TransactionRow | null>(null);
-  const [storeInfo, setStoreInfo] = useState<any>({ namaToko: "Toko Sembako Berkah" });
+  const [storeInfo, setStoreInfo] = useState<any>({ namaToko: "Toko Gagan" });
 
-  // Void Modal
   const [voidTrx, setVoidTrx] = useState<TransactionRow | null>(null);
   const [voidAlasan, setVoidAlasan] = useState("");
   const [voidPin, setVoidPin] = useState("");
   const [submittingVoid, setSubmittingVoid] = useState(false);
-  const [canVoidWithoutPin, setCanVoidWithoutPin] = useState<boolean>(false);
+  const [canVoidWithoutPin, setCanVoidWithoutPin] = useState(false);
 
-  // Pagination
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const params = new URLSearchParams();
-      if (search) params.set("search", search);
-      if (statusFilter) params.set("status", statusFilter);
-
       const [tRes, sRes, uRes] = await Promise.all([
-        fetch(`/api/transactions?${params.toString()}`),
-        fetch("/api/settings"),
-        fetch("/api/auth/me"),
+        fetch("/api/transactions", { cache: "no-store" }),
+        fetch("/api/settings", { cache: "no-store" }),
+        fetch("/api/auth/me", { cache: "no-store" }),
       ]);
-
       const tData = await tRes.json();
       const sData = await sRes.json();
       const uData = await uRes.json();
-
       if (tRes.ok) setTransactions(tData.transactions || []);
       if (sRes.ok) setStoreInfo(sData.settings || {});
       if (uRes.ok) {
@@ -89,35 +135,65 @@ export default function RiwayatTransaksiPage() {
         setCanVoidWithoutPin(u?.role === "OWNER" || perms.includes("kasir:void"));
       }
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err?.message || "Gagal memuat transaksi");
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    setPage(1);
   }, [search, statusFilter]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return transactions.filter((t) => {
+      if (statusFilter && t.status !== statusFilter) return false;
+      if (!q) return true;
+      const jenis = jenisKonsumen(t);
+      const nama = t.member?.nama || "konsumen umum";
+      const metode = METODE_LABEL[t.pembayaran?.[0]?.metode || "TUNAI"] || "Tunai";
+      return `${t.nomorStruk} ${nama} ${jenis} ${t.kasir?.nama || ""} ${metode}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [transactions, search, statusFilter]);
+
+  const counts = useMemo(
+    () => ({
+      semua: transactions.length,
+      selesai: transactions.filter((t) => t.status === "SELESAI").length,
+      batal: transactions.filter((t) => t.status === "BATAL").length,
+    }),
+    [transactions]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const current = Math.min(page, totalPages);
+  const rows = filtered.slice((current - 1) * pageSize, current * pageSize);
+  const first = filtered.length ? (current - 1) * pageSize + 1 : 0;
+  const last = Math.min(current * pageSize, filtered.length);
 
   const handleOpenStruk = (trx: TransactionRow) => {
     setSelectedTrx(trx);
     setIsStrukOpen(true);
   };
 
-  const handleOpenVoidModal = (trx: TransactionRow) => {
+  const openVoid = (trx: TransactionRow) => {
     setVoidTrx(trx);
     setVoidAlasan("");
     setVoidPin("");
-    setError(null);
   };
 
-  const handleConfirmVoid = async (e: React.FormEvent) => {
+  const confirmVoid = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!voidTrx) return;
-
     setSubmittingVoid(true);
-    setError(null);
-
     try {
       const res = await fetch(`/api/transactions/${voidTrx.id}/void`, {
         method: "POST",
@@ -127,337 +203,312 @@ export default function RiwayatTransaksiPage() {
           pinOwner: !canVoidWithoutPin ? voidPin : undefined,
         }),
       });
-
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal membatalkan transaksi");
-
-      setSuccess(`Transaksi ${voidTrx.nomorStruk} berhasil dibatalkan (void).`);
+      toast.success(`Transaksi ${voidTrx.nomorStruk} dibatalkan.`, "transactionCancelled");
       setVoidTrx(null);
       fetchData();
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err?.message || "Gagal membatalkan transaksi");
     } finally {
       setSubmittingVoid(false);
     }
   };
 
+  const tabs: [string, string, number][] = [
+    ["semua", "Semua Status", counts.semua],
+    ["SELESAI", "Selesai", counts.selesai],
+    ["BATAL", "Batal (Void)", counts.batal],
+  ];
+
   return (
-    <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
-      {/* Header & Filter Fixed at Top */}
-      <div className="shrink-0">
-        <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-                Riwayat Penjualan
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 tabular-nums">
-                {transactions.length} Transaksi
-              </span>
-            </div>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-              Daftar transaksi kasir, cetak ulang struk, dan pembatalan (void).
-            </p>
-          </div>
+    <PageWrap width="6xl">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Riwayat Penjualan</h1>
+      </header>
+
+      <div className="shrink-0 pt-2">
+        <div className="flex items-center gap-2">
+          <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 pl-3 pr-2 focus-within:border-slate-400 sm:h-9">
+            <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Cari no. transaksi atau pelanggan"
+              placeholder="Cari no. transaksi atau pelanggan"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+            />
+          </label>
+          <button
+            type="button"
+            aria-label="Muat ulang"
+            title="Muat ulang"
+            onClick={() => {
+              setSearch("");
+              setStatusFilter("");
+              setPage(1);
+              fetchData();
+            }}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 sm:h-9 sm:w-9"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
         </div>
 
-        {/* Search Bar + Filter Bar Minimalis Garis Bawah (seragam dengan Daftar Produk & Harga) */}
-        <TableSearchRow
-          value={search}
-          onChange={(val) => {
-            setSearch(val);
-            setCurrentPage(1);
-          }}
-          placeholder="Cari no. transaksi atau pelanggan..."
-          onRefresh={fetchData}
-          loading={loading}
-        />
-
-        <div className="mt-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar text-caption">
-            {[
-              { id: "", label: "Semua Status" },
-              { id: "SELESAI", label: "Selesai" },
-              { id: "BATAL", label: "Batal (Void)" },
-            ].map((tab) => (
+        <nav
+          className="-mx-4 mt-3 flex gap-5 overflow-x-auto border-b border-slate-200 px-4 [scrollbar-width:none] sm:mx-0 sm:gap-6 sm:px-0 [&::-webkit-scrollbar]:hidden"
+          role="tablist"
+        >
+          {tabs.map(([id, label, n]) => {
+            const active = statusFilter === id || (id === "semua" && statusFilter === "");
+            return (
               <button
-                key={tab.id || "ALL"}
+                key={id}
                 type="button"
-                onClick={() => {
-                  setStatusFilter(tab.id);
-                  setCurrentPage(1);
-                }}
-                className={`pb-2.5 border-b-2 whitespace-nowrap transition-colors cursor-pointer focus:outline-none ${
-                  statusFilter === tab.id
-                    ? "border-slate-900 text-slate-900 dark:border-white dark:text-white font-semibold"
-                    : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setStatusFilter(id === "semua" ? "" : (id as "SELESAI" | "BATAL"))}
+                className={`-mb-px shrink-0 whitespace-nowrap border-b-2 py-3 text-sm transition-colors duration-200 sm:py-2.5 ${
+                  active
+                    ? "border-slate-900 font-medium text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-900"
                 }`}
               >
-                {tab.label}
+                {label} <span className="text-slate-400">{n}</span>
               </button>
-            ))}
-          </div>
-
-          <span className="hidden sm:inline text-caption text-slate-400 dark:text-zinc-500 pb-2.5 whitespace-nowrap tabular-nums">
-            {transactions.length} transaksi
-          </span>
-        </div>
-
-        <PopupAlert type="error" message={error} onClear={() => setError(null)} />
-        <PopupAlert
-          type="success"
-          message={success}
-          soundType="transactionCancelled"
-          onClear={() => setSuccess(null)}
-        />
+            );
+          })}
+        </nav>
       </div>
 
-      {/* Tabel Transaksi Minimalist */}
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 overflow-auto">
-          {/* Mobile Card List (< md) */}
-          <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800">
-            {loading ? (
-              <div className="py-8 text-center text-caption text-slate-400">Memuat transaksi...</div>
-            ) : transactions.length === 0 ? (
-              <div className="py-10 text-center text-caption text-slate-400">
-                Tidak ada transaksi ditemukan.
-              </div>
-            ) : (
-              transactions
-                .slice((currentPage - 1) * pageSize, currentPage * pageSize)
-                .map((t) => {
-                  const bayar = t.pembayaran?.[0];
-                  const isBatal = t.status === "BATAL";
-                  return (
-                    <div
-                      key={t.id}
-                      className={`p-3.5 space-y-2.5 ${
-                        isBatal ? "bg-rose-50/30 dark:bg-rose-950/20" : ""
+      <div data-scroll className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          role="row"
+          className={`sticky top-0 z-10 hidden border-b border-slate-200 bg-white py-3 text-xs font-medium text-slate-400 lg:grid ${GRID}`}
+        >
+          <span>No Transaksi</span>
+          <span>Hari, Tanggal</span>
+          <span>Konsumen</span>
+          <span>Metode</span>
+          <span>Kasir</span>
+          <span className="text-right">Nominal</span>
+          <span className="sr-only">Aksi</span>
+        </div>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-1 py-2.5 text-xs font-medium text-slate-400 lg:hidden">
+          <span className="min-w-0 truncate">Transaksi · {filtered.length}</span>
+          <span className="shrink-0 pr-12">Nominal</span>
+        </div>
+
+        {loading ? (
+          <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-400">
+            Memuat transaksi…
+          </p>
+        ) : (
+          <ul>
+            {rows.map((t) => {
+              const isBatal = t.status === "BATAL";
+              const jenis = jenisKonsumen(t);
+              const nama = t.member?.nama || "Konsumen Umum";
+              const metode = METODE_LABEL[t.pembayaran?.[0]?.metode || "TUNAI"] || "Tunai";
+              return (
+                <li
+                  key={t.id}
+                  className={`border-b border-slate-100 ${isBatal ? "bg-rose-50/40" : ""}`}
+                >
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setDetailTrx(t)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setDetailTrx(t);
+                      }
+                    }}
+                    className={`hidden cursor-pointer py-3.5 hover:bg-slate-50 lg:grid ${GRID}`}
+                  >
+                    <span className="truncate text-sm font-semibold">{t.nomorStruk}</span>
+                    <span className="truncate text-sm text-slate-500">
+                      {formatHariTanggal(t.dibuatPada)}
+                    </span>
+                    <span className="flex min-w-0 items-center text-sm">
+                      <span className="truncate">{nama}</span>
+                      {jenis !== "Umum" && (
+                        <span
+                          className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                            jenis === "Piutang"
+                              ? "bg-amber-50 text-amber-700"
+                              : "bg-slate-100 text-slate-500"
+                          }`}
+                        >
+                          {jenis}
+                        </span>
+                      )}
+                      {t.buktiKey && (
+                        <span className="ml-2 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+                          Bukti ✓
+                        </span>
+                      )}
+                    </span>
+                    <span className="truncate text-sm text-slate-500">{metode}</span>
+                    <span className="truncate text-sm text-slate-500">{t.kasir?.nama || "Kasir"}</span>
+                    <span
+                      className={`text-right text-sm font-semibold ${
+                        isBatal ? "text-slate-400 line-through" : "text-slate-900"
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-caption text-slate-900 dark:text-zinc-100">
-                              {t.nomorStruk}
-                            </span>
-                            {isBatal ? (
-                              <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-rose-50 text-rose-600 border border-rose-200">
-                                Batal
-                              </span>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                                Selesai
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                            <span>{formatDateTime(t.dibuatPada)} · {bayar?.metode || "TUNAI"}</span>
-                            {t.buktiKey && (
-                              <span className="px-1.5 py-0.2 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-micro font-semibold">
-                                Bukti ✓
-                              </span>
-                            )}
-                          </p>
-                          <p className="text-caption text-slate-600 dark:text-zinc-300 mt-0.5">
-                            Kasir: <strong>{t.kasir?.nama || "Kasir"}</strong> ·{" "}
-                            {t.member ? t.member.nama : "Umum"}
-                          </p>
-                        </div>
-                        <span className="font-black text-body text-slate-900 dark:text-zinc-100 tabular-nums shrink-0">
-                          {formatRupiah(t.total)}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => setDetailTrx(t)}
-                          className="h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>Detail</span>
-                        </button>
-                        <button
-                          onClick={() => handleOpenStruk(t)}
-                          className="flex-1 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <Printer className="w-3.5 h-3.5" />
-                          <span>Cetak Struk</span>
-                        </button>
-                        {!isBatal && (
-                          <button
-                            onClick={() => handleOpenVoidModal(t)}
-                            className="h-10 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-caption font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                          >
-                            <Ban className="w-3.5 h-3.5" />
-                            <span>Void</span>
-                          </button>
-                        )}
-                      </div>
+                      {formatRupiah(t.total)}
+                    </span>
+                    <div className="flex justify-center">
+                      <RowMenu
+                        trx={t}
+                        onDetail={() => setDetailTrx(t)}
+                        onPrint={() => handleOpenStruk(t)}
+                        onVoid={() => openVoid(t)}
+                      />
                     </div>
-                  );
-                })
-            )}
-          </div>
+                  </div>
 
-          <DataTable className="hidden md:table">
-            <DataTableHeader>
-              <tr>
-                <DataTableHead>No Transaksi</DataTableHead>
-                <DataTableHead>Hari/Tanggal</DataTableHead>
-                <DataTableHead>Pelanggan</DataTableHead>
-                <DataTableHead>Kasir</DataTableHead>
-                <DataTableHead align="right">Total</DataTableHead>
-                <DataTableHead>Metode Pembayaran</DataTableHead>
-                <DataTableHead align="center">Status Pembayaran</DataTableHead>
-                <DataTableHead align="center">Aksi</DataTableHead>
-              </tr>
-            </DataTableHeader>
-            <DataTableBody>
-              {loading ? (
-                <TableSkeletonRows rows={6} cols={8} />
-              ) : transactions.length === 0 ? (
-                <DataTableEmpty colSpan={8} className="py-12">
-                  Tidak ada transaksi ditemukan.
-                </DataTableEmpty>
-              ) : (
-                transactions
-                  .slice((currentPage - 1) * pageSize, currentPage * pageSize)
-                  .map((t) => {
-                    const bayar = t.pembayaran?.[0];
-                    const isBatal = t.status === "BATAL";
-
-                    return (
-                      <tr
-                        key={t.id}
-                        className={`hover:bg-slate-50/60 dark:hover:bg-zinc-800/40 transition-colors ${
-                          isBatal ? "bg-rose-50/30 dark:bg-rose-950/20" : ""
-                        }`}
-                      >
-                        <td className="py-3.5 pr-3 whitespace-nowrap">
-                          <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
-                            {t.nomorStruk}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setDetailTrx(t)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setDetailTrx(t);
+                      }
+                    }}
+                    className="flex cursor-pointer items-center gap-3 px-1 py-3 lg:hidden"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold">
+                        {t.nomorStruk}
+                        {isBatal && (
+                          <span className="ml-2 text-xs font-medium text-rose-500">Batal</span>
+                        )}
+                      </p>
+                      <p className="mt-0.5 flex min-w-0 items-center text-sm text-slate-600">
+                        <span className="truncate">{nama}</span>
+                        {jenis !== "Umum" && (
+                          <span
+                            className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                              jenis === "Piutang"
+                                ? "bg-amber-50 text-amber-700"
+                                : "bg-slate-100 text-slate-500"
+                            }`}
+                          >
+                            {jenis}
                           </span>
-                        </td>
-                        <td className="py-3.5 px-3 text-slate-500 dark:text-zinc-400 whitespace-nowrap">
-                          {formatHariTanggal(t.dibuatPada)}
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          {t.member ? (
-                            <span className="font-medium text-blue-600 dark:text-blue-400">
-                              {t.member.nama}
-                            </span>
-                          ) : (
-                            <span className="text-slate-500 dark:text-zinc-400">Umum</span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap font-medium text-slate-800 dark:text-zinc-200">
-                          {t.kasir?.nama || "Kasir"}
-                        </td>
-                        <td className="py-3.5 px-3 text-right font-bold text-slate-900 dark:text-zinc-100 whitespace-nowrap tabular-nums">
-                          {formatRupiah(t.total)}
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5">
-                            <span className="text-caption font-medium text-slate-700 dark:text-zinc-300 uppercase">
-                              {bayar?.metode || "TUNAI"}
-                            </span>
-                            {t.buktiKey && (
-                              <span className="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-micro font-semibold">
-                                Bukti ✓
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                          {isBatal ? (
-                            <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-rose-50 text-rose-600 border border-rose-200">
-                              Batal
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                              Selesai
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3.5 pl-3 text-center whitespace-nowrap">
-                          <div className="inline-flex items-center justify-center gap-1">
-                            <button
-                              onClick={() => setDetailTrx(t)}
-                              className="h-7 px-2 rounded-lg text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
-                              title="Lihat Detail & Bukti Pembayaran"
-                            >
-                              <FileText className="w-3.5 h-3.5" />
-                              <span>Detail</span>
-                            </button>
-                            <button
-                              onClick={() => handleOpenStruk(t)}
-                              className="h-7 px-2 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
-                              title="Cetak Ulang Struk"
-                            >
-                              <Printer className="w-3.5 h-3.5" />
-                              <span>Cetak Struk</span>
-                            </button>
-                            {!isBatal && (
-                              <button
-                                onClick={() => handleOpenVoidModal(t)}
-                                className="h-7 px-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
-                                title="Batalkan Transaksi (Void)"
-                              >
-                                <Ban className="w-3.5 h-3.5" />
-                                <span>Void</span>
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-              )}
-            </DataTableBody>
-          </DataTable>
-        </div>
+                        )}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-slate-400">
+                        {formatHariTanggal(t.dibuatPada)} · {metode} · {t.kasir?.nama || "Kasir"}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 text-sm font-semibold ${
+                        isBatal ? "text-slate-400 line-through" : "text-slate-900"
+                      }`}
+                    >
+                      {formatRupiah(t.total)}
+                    </span>
+                    <RowMenu
+                      trx={t}
+                      onDetail={() => setDetailTrx(t)}
+                      onPrint={() => handleOpenStruk(t)}
+                      onVoid={() => openVoid(t)}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {!loading && rows.length === 0 && (
+          <p className="border-t border-slate-100 py-10 text-center text-sm text-slate-500">
+            Tidak ada transaksi yang cocok. Ubah kata kunci atau filter.
+          </p>
+        )}
       </div>
 
-      {transactions.length > 0 && (
-        <div className="shrink-0 flex items-center justify-between gap-4">
-          <Pagination
-            currentPage={currentPage}
-            totalItems={transactions.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-          />
-          <span className="hidden sm:inline text-caption text-slate-400 dark:text-zinc-500 whitespace-nowrap tabular-nums">
-            Total <strong className="text-slate-700 dark:text-zinc-200">{transactions.length}</strong> transaksi · {pageSize}/hal
+      <footer
+        className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 pt-3 text-sm text-slate-500"
+        aria-live="polite"
+      >
+        <p className="min-w-0 truncate text-sm">
+          <span className="sm:hidden">
+            {first}–{last} dari {filtered.length}
           </span>
+          <span className="hidden sm:inline">
+            Menampilkan {first}–{last} dari {filtered.length} transaksi · {pageSize} / halaman
+          </span>
+        </p>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            aria-label="Halaman sebelumnya"
+            disabled={current <= 1}
+            onClick={() => setPage(Math.max(1, current - 1))}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+          <label htmlFor="riwayat-halaman" className="hidden text-slate-500 min-[400px]:inline">
+            Halaman
+          </label>
+          <input
+            id="riwayat-halaman"
+            type="number"
+            aria-label="Halaman"
+            min={1}
+            max={totalPages}
+            value={current}
+            onChange={(e) => {
+              const v = parseInt(e.target.value, 10);
+              setPage(Math.min(totalPages, Math.max(1, v || 1)));
+            }}
+            className="h-8 w-10 rounded-none border-0 border-b border-slate-300 bg-transparent p-0 text-center text-sm text-slate-900 [appearance:textfield] hover:border-slate-500 focus:border-slate-900 focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          />
+          <span className="text-slate-500">/ {totalPages}</span>
+          <button
+            type="button"
+            aria-label="Halaman berikutnya"
+            disabled={current >= totalPages}
+            onClick={() => setPage(Math.min(totalPages, current + 1))}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
         </div>
-      )}
+      </footer>
 
-      {/* MODAL VOID / PEMBATALAN TRANSAKSI (User Story C6) */}
       {voidTrx && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-title text-rose-600 flex items-center gap-2">
-                <Ban className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+          <div className="w-full max-w-md space-y-4 rounded-3xl border border-slate-100 bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="flex items-center gap-2 text-base font-semibold text-rose-600">
+                <Ban className="h-5 w-5" />
                 Batalkan Transaksi (Void)
               </h3>
-              <button onClick={() => setVoidTrx(null)} className="p-1 text-slate-400">
-                <X className="w-5 h-5" />
+              <button
+                type="button"
+                onClick={() => setVoidTrx(null)}
+                aria-label="Tutup"
+                className="p-1 text-slate-400 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
               </button>
             </div>
-
-            <p className="text-caption text-slate-500 leading-relaxed">
-              Anda akan membatalkan transaksi <strong>{voidTrx.nomorStruk}</strong> ({formatRupiah(voidTrx.total)}).
-              Stok barang akan otomatis dikembalikan ke gudang melalui mutasi lawan.
+            <p className="text-sm leading-relaxed text-slate-500">
+              Anda akan membatalkan transaksi <strong>{voidTrx.nomorStruk}</strong> (
+              {formatRupiah(voidTrx.total)}). Stok barang akan otomatis dikembalikan ke gudang.
             </p>
-
-            <form onSubmit={handleConfirmVoid} className="space-y-4">
+            <form onSubmit={confirmVoid} className="space-y-4">
               <div>
-                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
-                  Alasan Pembatalan (Wajib):
+                <label className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  Alasan Pembatalan (Wajib)
                 </label>
                 <textarea
                   rows={2}
@@ -465,15 +516,14 @@ export default function RiwayatTransaksiPage() {
                   value={voidAlasan}
                   onChange={(e) => setVoidAlasan(e.target.value)}
                   placeholder="Contoh: Pembeli keliru memilih varian barang / salah hitung"
-                  className="w-full mt-1.5 p-3 bg-slate-50 border border-slate-200 rounded-xl text-body"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none focus:border-slate-400"
                 />
               </div>
-
               {!canVoidWithoutPin && (
                 <div>
-                  <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-primary-600" />
-                    PIN Pemilik Toko (Diperlukan):
+                  <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-700">
+                    <Lock className="h-3.5 w-3.5" />
+                    PIN Pemilik Toko (Diperlukan)
                   </label>
                   <input
                     type="password"
@@ -482,23 +532,26 @@ export default function RiwayatTransaksiPage() {
                     value={voidPin}
                     onChange={(e) => setVoidPin(e.target.value)}
                     placeholder="Masukkan 6 angka PIN Owner"
-                    className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-body font-sans tracking-widest"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm tracking-widest outline-none focus:border-slate-400"
                   />
                 </div>
               )}
-
               <div className="flex gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setVoidTrx(null)}
-                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-body"
+                  className="h-11 w-1/2 rounded-xl bg-slate-100 font-medium text-slate-700 hover:bg-slate-200"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingVoid || !voidAlasan.trim() || (!canVoidWithoutPin && voidPin.length !== 6)}
-                  className="w-1/2 h-11 bg-rose-600 hover:bg-rose-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-body shadow-md"
+                  disabled={
+                    submittingVoid ||
+                    !voidAlasan.trim() ||
+                    (!canVoidWithoutPin && voidPin.length !== 6)
+                  }
+                  className="h-11 w-1/2 rounded-xl bg-rose-600 font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
                 >
                   {submittingVoid ? "Memproses..." : "Konfirmasi Void"}
                 </button>
@@ -508,7 +561,6 @@ export default function RiwayatTransaksiPage() {
         </div>
       )}
 
-      {/* DETAIL SLIDER DRAWER */}
       <TransactionDetailDrawer
         trx={detailTrx}
         onClose={() => setDetailTrx(null)}
@@ -518,7 +570,7 @@ export default function RiwayatTransaksiPage() {
         }}
         onVoid={(trx) => {
           setDetailTrx(null);
-          handleOpenVoidModal(trx);
+          openVoid(trx);
         }}
         onBuktiUploaded={(trxId, key) => {
           setTransactions((prev) =>
@@ -528,13 +580,12 @@ export default function RiwayatTransaksiPage() {
         }}
       />
 
-      {/* STRUK MODAL */}
       <StrukModal
         isOpen={isStrukOpen}
         onClose={() => setIsStrukOpen(false)}
         transaksi={selectedTrx}
         storeInfo={storeInfo}
       />
-    </div>
+    </PageWrap>
   );
 }

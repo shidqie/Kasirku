@@ -68,6 +68,7 @@ export default function RootLayout({
                 try {
                   var saved = localStorage.getItem('kasirku_accent_color');
                   var presets = {
+                    slate: { p: '#0F172A', h: '#334155', a: '#020617', l: '#F1F5F9', b: '#CBD5E1' },
                     red: { p: '#F0090F', h: '#D6080E', a: '#B5070C', l: '#FEE2E2', b: '#FCA5A5' },
                     rose: { p: '#E11D48', h: '#BE123C', a: '#9F1239', l: '#FFE4E6', b: '#FDA4AF' },
                     orange: { p: '#EA580C', h: '#C2410C', a: '#9A3412', l: '#FFEDD5', b: '#FDBA74' },
@@ -91,21 +92,21 @@ export default function RootLayout({
                       c = { p: ch, h: mix(ch,'#000000',0.14), a: mix(ch,'#000000',0.25), l: mix(ch,'#ffffff',0.88), b: mix(ch,'#ffffff',0.62) };
                     }
                   }
-                  if (!c) c = presets.red;
+                  if (!c) c = presets.slate;
                   var r = document.documentElement;
                   r.style.setProperty('--primary', c.p);
                   r.style.setProperty('--primary-hover', c.h);
                   r.style.setProperty('--primary-active', c.a);
                   r.style.setProperty('--primary-light', c.l);
                   r.style.setProperty('--primary-border', c.b);
-                  r.setAttribute('data-accent', saved || 'red');
+                  r.setAttribute('data-accent', saved || 'slate');
                 } catch(e) {}
               })();
             `,
           }}
         />
       </head>
-      <body className="min-h-[100dvh] bg-[#F5F7FA] text-[#263445] dark:bg-[#151C27] dark:text-[#F1F5F9] antialiased font-sans selection:bg-red-100 selection:text-red-900">
+      <body className="min-h-[100dvh] bg-white text-slate-900 dark:bg-[#151C27] dark:text-[#F1F5F9] antialiased font-sans selection:bg-slate-200 selection:text-slate-900">
         <MobileViewportGuard />
         <ThemeProvider>
           <SoundProvider>

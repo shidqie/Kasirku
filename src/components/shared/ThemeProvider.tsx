@@ -4,12 +4,13 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 
 export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
-export type AccentPreset = "blue" | "emerald" | "purple" | "orange" | "red";
+export type AccentPreset = "slate" | "blue" | "emerald" | "purple" | "orange" | "red";
 
 export const ACCENT_PRESETS: Record<
   AccentPreset,
   { label: string; p: string; h: string; a: string; l: string; b: string }
 > = {
+  slate: { label: "Hitam", p: "#0F172A", h: "#334155", a: "#020617", l: "#F1F5F9", b: "#CBD5E1" },
   blue: { label: "Biru", p: "#2563EB", h: "#1D4ED8", a: "#1E40AF", l: "#DBEAFE", b: "#93C5FD" },
   emerald: { label: "Hijau", p: "#059669", h: "#047857", a: "#065F46", l: "#D1FAE5", b: "#6EE7B7" },
   purple: { label: "Ungu", p: "#7C3AED", h: "#6D28D9", a: "#5B21B6", l: "#EDE9FE", b: "#C4B5FD" },
@@ -84,14 +85,14 @@ const ThemeContext = createContext<ThemeContextValue>({
   setThemeMode: () => {},
   toggleTheme: () => {},
   bindUserId: () => {},
-  accentColor: "red",
+  accentColor: "slate",
   setAccentColor: () => {},
 });
 
 const ACCENT_STORAGE_KEY = "kasirku_accent_color";
 
 function applyAccentToDocument(accent: AccentPreset) {
-  const c = ACCENT_PRESETS[accent] || ACCENT_PRESETS.red;
+  const c = ACCENT_PRESETS[accent] || ACCENT_PRESETS.slate;
   if (typeof document !== "undefined") {
     const r = document.documentElement;
     r.style.setProperty("--primary", c.p);
@@ -106,7 +107,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [themeMode, setThemeModeState] = useState<ThemeMode>("system");
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
-  const [accentColor, setAccentColorState] = useState<AccentPreset>("red");
+  const [accentColor, setAccentColorState] = useState<AccentPreset>("slate");
 
   // Initial read from storage
   useEffect(() => {
