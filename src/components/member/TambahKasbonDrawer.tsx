@@ -246,6 +246,7 @@ export function TambahKasbonDrawer({
 
   // Dropdown baris barang (saran produk & satuan)
   const [openField, setOpenField] = useState<{ idx: number; field: "nama" | "satuan" } | null>(null);
+  const [deleteConfirmIdx, setDeleteConfirmIdx] = useState<number | null>(null);
   const itemsRef = useRef<HTMLDivElement>(null);
   const DEFAULT_UNITS = ["pcs", "kg", "bks", "dus", "btl", "ltr", "pak", "renteng", "sak", "tabung", "ikat", "kaleng"];
 
@@ -1155,13 +1156,13 @@ export function TambahKasbonDrawer({
                             </span>
 
                             {/* Hapus */}
-                            <div className="hidden h-10 items-center justify-center sm:flex">
+                            <div className="flex h-10 items-center justify-center">
                               {manualItems.length > 1 && (
                                 <button
                                   type="button"
                                   aria-label="Hapus baris"
-                                  onClick={() => handleRemoveManualItem(idx)}
-                                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-500"
+                                  onClick={() => setDeleteConfirmIdx(idx)}
+                                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
                                 >
                                   <X className="h-4 w-4" />
                                 </button>
@@ -1234,6 +1235,47 @@ export function TambahKasbonDrawer({
           setIsManualScannerOpen(false);
         }}
       />
+      {deleteConfirmIdx !== null && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]"
+          onClick={() => setDeleteConfirmIdx(null)}
+        >
+          <div
+            className="w-full max-w-xs rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+              Hapus Barang?
+            </h3>
+            <p className="mt-1.5 text-sm text-slate-500 dark:text-zinc-400">
+              Hapus{" "}
+              <span className="font-medium text-slate-800 dark:text-zinc-200">
+                {manualItems[deleteConfirmIdx]?.nama || "baris ini"}
+              </span>{" "}
+              dari daftar?
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmIdx(null)}
+                className="h-9 rounded-xl border border-slate-200 px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  handleRemoveManualItem(deleteConfirmIdx);
+                  setDeleteConfirmIdx(null);
+                }}
+                className="h-9 rounded-xl bg-rose-600 px-3.5 text-sm font-medium text-white hover:bg-rose-700 cursor-pointer"
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>,
     document.body
   );
