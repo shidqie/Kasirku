@@ -97,8 +97,7 @@ export function BottomNav() {
               aria-hidden="true"
               viewBox="0 0 124 68"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-              fill="#ffffff"
+              className="pointer-events-none absolute inset-0 h-full w-full overflow-visible fill-white dark:fill-[#151C27]"
             >
               <path d="M-1 0H0C26 0 30 44 62 44C94 44 98 0 124 0H125V68H-1Z" />
               <path
@@ -151,8 +150,7 @@ export function BottomNav() {
                 aria-haspopup="menu"
                 aria-expanded={open}
                 onClick={() => setOpen((v) => !v)}
-                className="absolute left-0 top-0 -ml-7 -mt-6 flex h-14 w-14 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 outline-none transition-[background-color,transform] duration-200 hover:bg-slate-50 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-slate-900"
-                style={{ boxShadow: "0 0 0 6px #ffffff" }}
+                className="absolute left-0 top-0 -ml-7 -mt-6 flex h-14 w-14 items-center justify-center rounded-full border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#1e2634] text-slate-900 dark:text-zinc-100 ring-[6px] ring-white dark:ring-[#151C27] outline-none transition-[background-color,transform] duration-200 hover:bg-slate-50 dark:hover:bg-zinc-800 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-slate-900"
               >
                 <span
                   className={`absolute inset-0 flex items-center justify-center transition-[transform,opacity] duration-300 ease-[cubic-bezier(.4,0,.2,1)] ${
@@ -169,16 +167,16 @@ export function BottomNav() {
                   <X className="h-7 w-7" />
                 </span>
               </button>
-
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-center text-[11px] font-medium leading-none text-slate-400 transition-opacity ${
-                  open ? "opacity-0" : "opacity-100"
-                }`}
-              >
-                Quick Action
-              </span>
             </div>
+
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 bottom-2 whitespace-nowrap text-center text-[11px] font-medium leading-none text-slate-400 transition-opacity ${
+                open ? "opacity-0" : "opacity-100"
+              }`}
+            >
+              Quick Action
+            </span>
           </li>
 
           {right.map((item) => {
