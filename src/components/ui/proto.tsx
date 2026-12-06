@@ -7,6 +7,7 @@ import React, {
   useState,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -257,7 +258,11 @@ export function Sheet({
     };
   }, [onClose]);
 
-  return (
+  // Dirender ke <body> agar lepas dari stacking context halaman
+  // dan selalu berada di atas bottom nav.
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={label}>
       <div
         onClick={onClose}
@@ -284,7 +289,8 @@ export function Sheet({
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -319,7 +325,7 @@ export function FormSheet({
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {children}
       </div>
-      <div className="flex shrink-0 gap-2 px-5 pb-5 pt-2">
+      <div className="flex shrink-0 gap-2 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
         <button
           type="button"
           onClick={onClose}

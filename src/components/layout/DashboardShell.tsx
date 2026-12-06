@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { MotionConfig } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { Navbar } from "@/components/layout/Navbar";
+import { BottomNavbar } from "@/components/layout/BottomNavbar";
 import { PageContainer } from "@/components/ui/PageLayout";
 import { useTheme } from "@/components/shared/ThemeProvider";
-import { AppHeader } from "@/components/shell/AppHeader";
-import { BottomNav } from "@/components/shell/BottomNav";
-import { FULL_BLEED_PATHS } from "@/components/shell/nav";
+import { useOffline } from "@/components/offline/OfflineProvider";
+import { WifiOff } from "lucide-react";
 import { SessionPayload } from "@/lib/auth/session";
 
 interface DashboardShellProps {
@@ -17,8 +19,10 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ user, storeName, children }: DashboardShellProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const { bindUserId } = useTheme();
+  const { isOnline, pendingCount } = useOffline();
 
   useEffect(() => {
     bindUserId(user.userId);
@@ -44,7 +48,10 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
     if (checkExpiry()) return;
 
     const msRemaining = user.exp * 1000 - Date.now();
-    const timer = window.setTimeout(handleSessionExpired, Math.min(msRemaining, 2147483647));
+    const timer = window.setTimeout(
+      handleSessionExpired,
+      Math.min(msRemaining, 2147483647)
+    );
 
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === "visible") {
@@ -62,29 +69,69 @@ export function DashboardShell({ user, storeName, children }: DashboardShellProp
     };
   }, [user.exp]);
 
-  const fullBleed = FULL_BLEED_PATHS.has(pathname);
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-white text-slate-900">
-        <AppHeader storeName={storeName} />
+      <div className="min-h-[100dvh] w-full bg-white dark:bg-[#151C27] flex flex-col transition-colors overflow-x-hidden pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+        {/* Full Page Shell Container */}
+        <div className="w-full h-[100dvh] flex overflow-hidden">
+          {/* Sidebar Component */}
+          <Sidebar
+            user={user}
+            storeName={storeName}
+            isOpen={mobileMenuOpen}
+            onClose={() => setMobileMenuOpen(false)}
+          />
 
-        <main
-          key={pathname}
-          className={
-            fullBleed
-              ? "page-in flex min-h-0 flex-1 flex-col overflow-hidden [&>section]:min-h-0 [&>section]:flex-1"
-              : "page-in min-h-0 flex-1 overflow-y-auto"
-          }
-        >
-          {fullBleed ? (
-            children
-          ) : (
-            <PageContainer>{children}</PageContainer>
-          )}
-        </main>
-
-        <BottomNav />
+          {/* Main Content Area */}
+          <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-white dark:bg-[#151C27]">
+            <Navbar storeName={storeName} />
+            {!isOnline && (
+              <div
+                role="status"
+                className="shrink-0 px-4 py-2 bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-center gap-2"
+              >
+                <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  Sedang offline — data disimpan di perangkat
+                  {pendingCount > 0 ? ` (${pendingCount} menunggu sinkronisasi)` : ""}.
+                </span>
+              </div>
+            )}
+            <main
+              className={`flex-1 min-h-0 flex flex-col overflow-x-hidden relative ${
+                pathname === "/kasir"
+                  ? "overflow-y-auto px-4 sm:px-6 pt-4 pb-6"
+                  : pathname === "/owner/produk"
+                  ? "overflow-hidden pb-16 lg:pb-0"
+                  : "overflow-y-auto pb-24 lg:pb-6"
+              }`}
+            >
+              <motion.div
+                key={pathname}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="flex-1 min-h-0 flex flex-col"
+              >
+                {pathname === "/kasir" ? (
+                  children
+                ) : pathname === "/owner/produk" ? (
+                  <PageContainer className="flex-1 min-h-0 flex flex-col !py-4 !space-y-0">
+                    {children}
+                  </PageContainer>
+                ) : (
+                  <PageContainer>{children}</PageContainer>
+                )}
+              </motion.div>
+            </main>
+            <Suspense fallback={null}>
+              <BottomNavbar
+                user={user}
+                onMenuToggle={() => setMobileMenuOpen((prev) => !prev)}
+              />
+            </Suspense>
+          </div>
+        </div>
       </div>
     </MotionConfig>
   );

@@ -572,7 +572,7 @@ export default function MemberListPage() {
 
       <div className="shrink-0 pt-3">
         <div className="flex items-center gap-2">
-          <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 pl-3 pr-2 transition-colors focus-within:border-slate-400 sm:h-9">
+          <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 pl-3 pr-2 transition-colors focus-within:border-slate-900 sm:h-9">
             <svg
               className="h-4 w-4 shrink-0 text-slate-400"
               viewBox="0 0 24 24"
@@ -594,7 +594,7 @@ export default function MemberListPage() {
               }}
               aria-label="Cari nama atau no. HP pelanggan"
               placeholder="Cari nama atau no. HP pelanggan"
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+              className="bare-input min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
             />
           </label>
           <button

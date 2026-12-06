@@ -23,6 +23,10 @@ const ACTIONS: NavAction[] = [
   { id: "pos-kasir", label: ["POS", "Kasir"], x: 118, y: -49, d: 70, icon: ShoppingCart },
 ];
 
+// Warna nav (light / dark) dibuat satu sumber supaya sisi kiri-kanan dan lekukan tengah selalu sama.
+const NAV_BG = "bg-white dark:bg-[#202B3A]";
+const NAV_BORDER = "border-slate-200 dark:border-[#344256]";
+
 export function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
@@ -75,7 +79,7 @@ export function BottomNav() {
             const Icon = item.icon;
             const on = active === item.id;
             return (
-              <li key={item.id} className="min-w-0 flex-1 border-t border-slate-200 bg-white">
+              <li key={item.id} className={`min-w-0 flex-1 border-t ${NAV_BORDER} ${NAV_BG}`}>
                 <button
                   type="button"
                   aria-label={item.label}
@@ -97,15 +101,15 @@ export function BottomNav() {
               aria-hidden="true"
               viewBox="0 0 124 68"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 h-full w-full overflow-visible fill-white dark:fill-[#151C27]"
+              className="pointer-events-none absolute inset-0 h-full w-full overflow-visible fill-white dark:fill-[#202B3A]"
             >
               <path d="M-1 0H0C26 0 30 44 62 44C94 44 98 0 124 0H125V68H-1Z" />
               <path
                 d="M-1 0H0C26 0 30 44 62 44C94 44 98 0 124 0H125"
                 fill="none"
-                stroke="#e2e8f0"
                 strokeWidth={1}
                 vectorEffect="non-scaling-stroke"
+                className="stroke-slate-200 dark:stroke-[#344256]"
               />
             </svg>
 
@@ -121,7 +125,7 @@ export function BottomNav() {
                       tabIndex={open ? 0 : -1}
                       aria-hidden={open ? undefined : "true"}
                       onClick={() => runAction(action.id)}
-                      className={`absolute left-0 top-0 -ml-[34px] -mt-[34px] flex h-[68px] w-[68px] flex-col items-center justify-center gap-1 rounded-full border border-slate-200 bg-white px-1 text-xs font-medium leading-[1.15] text-slate-900 shadow-[0_6px_20px_rgba(15,23,42,0.18)] outline-none will-change-transform hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-white ${
+                      className={`absolute left-0 top-0 -ml-[34px] -mt-[34px] flex h-[68px] w-[68px] flex-col items-center justify-center gap-1 rounded-full border border-slate-200 bg-white px-1 text-xs font-medium leading-[1.15] text-slate-900 shadow-[0_6px_20px_rgba(15,23,42,0.18)] outline-none will-change-transform hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-white dark:border-[#344256] dark:bg-[#283548] dark:text-zinc-100 dark:hover:border-[#475870] ${
                         open ? "opacity-100" : "pointer-events-none opacity-0"
                       }`}
                       style={{
@@ -150,7 +154,7 @@ export function BottomNav() {
                 aria-haspopup="menu"
                 aria-expanded={open}
                 onClick={() => setOpen((v) => !v)}
-                className="absolute left-0 top-0 -ml-7 -mt-6 flex h-14 w-14 items-center justify-center rounded-full border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#1e2634] text-slate-900 dark:text-zinc-100 ring-[6px] ring-white dark:ring-[#151C27] outline-none transition-[background-color,transform] duration-200 hover:bg-slate-50 dark:hover:bg-zinc-800 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-slate-900"
+                className="absolute left-0 top-0 -ml-7 -mt-6 flex h-14 w-14 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 ring-[6px] ring-white outline-none transition-[background-color,transform] duration-200 hover:bg-slate-50 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-slate-900 dark:border-[#344256] dark:bg-[#283548] dark:text-zinc-100 dark:ring-[#202B3A] dark:hover:bg-[#344256] dark:focus-visible:outline-zinc-200"
               >
                 <span
                   className={`absolute inset-0 flex items-center justify-center transition-[transform,opacity] duration-300 ease-[cubic-bezier(.4,0,.2,1)] ${
@@ -183,7 +187,7 @@ export function BottomNav() {
             const Icon = item.icon;
             const on = active === item.id;
             return (
-              <li key={item.id} className="min-w-0 flex-1 border-t border-slate-200 bg-white">
+              <li key={item.id} className={`min-w-0 flex-1 border-t ${NAV_BORDER} ${NAV_BG}`}>
                 <button
                   type="button"
                   aria-label={item.label}
