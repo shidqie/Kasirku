@@ -64,13 +64,18 @@ export function AppHeader({ storeName }: { storeName: string }) {
 
   return (
     <header className="relative z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-slate-100 bg-white px-4">
-      <p className="flex min-w-0 items-center gap-1.5 text-sm">
+      <div className="flex min-w-0 items-center gap-1.5 text-sm">
+        <img
+          src="/logo.png"
+          alt={storeName || "Toko Gagan"}
+          className="h-5 w-5 shrink-0 rounded-md object-contain"
+        />
         <span className="truncate text-slate-400">{storeName || "Toko Gagan"}</span>
         <span aria-hidden="true" className="text-slate-300">
           /
         </span>
         <span className="truncate font-semibold text-slate-900">{title}</span>
-      </p>
+      </div>
 
       <div className="flex shrink-0 items-center gap-1">
         <div ref={popRef} className="relative">
