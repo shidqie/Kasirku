@@ -122,6 +122,15 @@ export default function MemberListPage() {
     fetchMembers();
   }, [search]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tambah") === "1") {
+        setIsKasbonOpen(true);
+      }
+    }
+  }, []);
+
   // Auto-dismiss Toast Notifications
   useEffect(() => {
     if (success) {
