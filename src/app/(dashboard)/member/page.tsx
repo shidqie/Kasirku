@@ -397,19 +397,24 @@ export default function MemberListPage() {
     ["CLEARED", <>Lunas <span className="text-slate-400">{memberLunas}</span></>],
   ];
 
-  const rowMenu = (m: MemberItem) => (
+  const rowMenu = (m: MemberItem, scope: "desktop" | "mobile" = "desktop") => {
+    const menuKey = `${scope}:${m.id}`;
+    return (
     <div className="relative shrink-0">
       <button
         type="button"
         aria-label={`Aksi untuk ${m.nama}`}
-        aria-expanded={openMenuId === m.id}
-        onClick={() => setOpenMenuId((prev) => (prev === m.id ? null : m.id))}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+        aria-expanded={openMenuId === menuKey}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpenMenuId((prev) => (prev === menuKey ? null : menuKey));
+        }}
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
       >
         <MoreVertical className="h-4 w-4" />
       </button>
       <Popover
-        open={openMenuId === m.id}
+        open={openMenuId === menuKey}
         onClose={() => setOpenMenuId(null)}
         width="w-52"
       >
@@ -444,7 +449,8 @@ export default function MemberListPage() {
         </MenuItem>
       </Popover>
     </div>
-  );
+    );
+  };
 
   const selectCheckbox = (m: MemberItem) => (
     <input
@@ -722,7 +728,7 @@ export default function MemberListPage() {
                     >
                       {formatRupiah(m.saldoUtangCache || 0)}
                     </span>
-                    <div className="flex justify-center">{rowMenu(m)}</div>
+                    <div className="flex justify-center">{rowMenu(m, "desktop")}</div>
                   </div>
 
                   <div className="flex items-center gap-3 px-1 py-3.5 lg:hidden">
@@ -745,7 +751,7 @@ export default function MemberListPage() {
                     >
                       {formatRupiah(m.saldoUtangCache || 0)}
                     </span>
-                    {rowMenu(m)}
+                    {rowMenu(m, "mobile")}
                   </div>
                 </li>
               );
