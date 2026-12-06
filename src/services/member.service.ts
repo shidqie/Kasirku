@@ -28,6 +28,10 @@ export interface PayDebtInput {
   uangDiterima?: number;
   catatan?: string | null;
   buktiUrl?: string | null;
+  mode?: "semua" | "nota" | "item";
+  transaksiId?: string;
+  mutasiId?: string;
+  itemIds?: string[];
 }
 
 async function generatePaymentNumber(tx: Prisma.TransactionClient): Promise<string> {
@@ -117,22 +121,47 @@ export async function getMemberById(id: string) {
           pembayaran: true,
           kasir: { select: { nama: true } },
         },
-        take: 30,
+        take: 100,
       },
       kasbonPembayaran: {
         orderBy: { dibuatPada: "desc" },
         include: { kasir: { select: { nama: true } } },
-        take: 20,
+        take: 200,
       },
       kasbonMutasi: {
         orderBy: { dibuatPada: "desc" },
         include: { user: { select: { nama: true } } },
-        take: 50,
+        take: 200,
       },
     },
   });
 
   if (!member) return null;
+
+  // Ambil metadata alokasi pembayaran (mode/transaksiId/mutasiId/itemIds) dari ActivityLog
+  const payIds = member.kasbonPembayaran.map((p) => p.id);
+  const allocationMap = new Map<string, any>();
+  if (payIds.length > 0) {
+    const logs = await prisma.activityLog.findMany({
+      where: {
+        aksi: "BAYAR_KASBON",
+        entitas: "KasbonPembayaran",
+        entitasId: { in: payIds },
+      },
+      select: { entitasId: true, sesudahJson: true },
+    });
+    for (const log of logs) {
+      if (log.entitasId && log.sesudahJson && typeof log.sesudahJson === "object") {
+        const j = log.sesudahJson as Record<string, any>;
+        allocationMap.set(log.entitasId, {
+          mode: j.mode || "semua",
+          transaksiId: j.transaksiId || null,
+          mutasiId: j.mutasiId || null,
+          itemIds: Array.isArray(j.itemIds) ? j.itemIds : [],
+        });
+      }
+    }
+  }
 
   const settings = await getSettings();
   const now = Date.now();
@@ -155,6 +184,10 @@ export async function getMemberById(id: string) {
   const limit = member.batasKasbon > 0 ? member.batasKasbon : 1000000;
   return {
     ...member,
+    kasbonPembayaran: member.kasbonPembayaran.map((p) => ({
+      ...p,
+      alokasi: allocationMap.get(p.id) || null,
+    })),
     batasKasbon: limit,
     hasOldDebt,
     daysOld,
@@ -330,6 +363,22 @@ export async function bayarKasbon(
     );
   }
 
+  if (input.transaksiId) {
+    const trx = await prisma.transaksi.findFirst({
+      where: { id: input.transaksiId, memberId },
+      select: { id: true },
+    });
+    if (!trx) throw new Error("Nota transaksi tidak ditemukan untuk member ini.");
+  }
+
+  if (input.mutasiId) {
+    const mut = await prisma.kasbonMutasi.findFirst({
+      where: { id: input.mutasiId, memberId },
+      select: { id: true },
+    });
+    if (!mut) throw new Error("Nota kasbon tidak ditemukan untuk member ini.");
+  }
+
   let kembalian = 0;
   if (input.metode === "TUNAI") {
     const uang = input.uangDiterima || input.jumlah;
@@ -363,6 +412,7 @@ export async function bayarKasbon(
         memberId,
         tipe: "PEMBAYARAN",
         jumlah: -input.jumlah, // (-) mengurangi utang
+        transaksiId: input.transaksiId || null,
         userId: kasirId,
         catatan: `Pembayaran No: ${nomorBukti} (${input.metode})`,
       },
@@ -389,6 +439,10 @@ export async function bayarKasbon(
       nomorBukti: result.bukti.nomorBukti,
       jumlah: input.jumlah,
       sisaUtang: result.member.saldoUtangCache,
+      mode: input.mode || "semua",
+      transaksiId: input.transaksiId || null,
+      mutasiId: input.mutasiId || null,
+      itemIds: input.itemIds || [],
     },
     ip,
   });

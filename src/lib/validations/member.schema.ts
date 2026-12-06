@@ -26,11 +26,32 @@ export const payDebtSchema = z
     uangDiterima: z.number().int().optional(),
     catatan: z.string().nullable().optional(),
     buktiUrl: safeImageSchema,
+    mode: z.enum(["semua", "nota", "item"]).optional(),
+    transaksiId: z.string().min(1).optional(),
+    mutasiId: z.string().min(1).optional(),
+    itemIds: z.array(z.string().min(1)).optional(),
   })
   .refine((data) => data.metode !== "TRANSFER" || Boolean(data.buktiUrl?.trim()), {
     message: "Bukti pembayaran wajib diupload untuk metode Transfer / QRIS",
     path: ["buktiUrl"],
-  });
+  })
+  .refine(
+    (data) =>
+      data.mode !== "nota" && data.mode !== "item"
+        ? true
+        : Boolean(data.transaksiId || data.mutasiId),
+    {
+      message: "Pilih nota terlebih dahulu",
+      path: ["transaksiId"],
+    }
+  )
+  .refine(
+    (data) => data.mode !== "item" || (Array.isArray(data.itemIds) && data.itemIds.length > 0),
+    {
+      message: "Pilih minimal 1 item untuk dibayar",
+      path: ["itemIds"],
+    }
+  );
 
 export const adjustDebtSchema = z.object({
   jumlah: z.number().int(), // positif menambah utang, negatif mengurangi

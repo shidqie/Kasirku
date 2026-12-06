@@ -160,13 +160,16 @@ export default function MemberDetailPage() {
 
   // Drawer Bayar Utang
   const [isPayOpen, setIsPayOpen] = useState(false);
+  const [payMode, setPayMode] = useState<"semua" | "nota" | "item">("semua");
   const [payAmount, setPayAmount] = useState<number>(0);
   const [payMethod, setPayMethod] = useState<"TUNAI" | "TRANSFER">("TUNAI");
   const [payUangDiterima, setPayUangDiterima] = useState<number>(0);
   const [payCatatan, setPayCatatan] = useState<string>("");
+  const [payCatatanEdited, setPayCatatanEdited] = useState<boolean>(false);
   const [payBuktiUrl, setPayBuktiUrl] = useState<string | null>(null);
   const [previewBuktiUrl, setPreviewBuktiUrl] = useState<string | null>(null);
   const [selectedBonToPay, setSelectedBonToPay] = useState<any>(null);
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
   const [submittingPay, setSubmittingPay] = useState(false);
   const [qrisMode, setQrisMode] = useState<"DINAMIS" | "STATIS">("DINAMIS");
   const [qrisDataUrl, setQrisDataUrl] = useState<string | null>(null);
@@ -175,8 +178,11 @@ export default function MemberDetailPage() {
   const closePayDrawer = () => {
     setIsPayOpen(false);
     setIsQrisZoomed(false);
+    setPayMode("semua");
     setSelectedBonToPay(null);
+    setSelectedItemIds([]);
     setPayCatatan("");
+    setPayCatatanEdited(false);
     setPayBuktiUrl(null);
     setPayMethod("TUNAI");
   };
@@ -552,10 +558,14 @@ export default function MemberDetailPage() {
     return groupedList;
   }, [member, sortOrder]);
 
-  // Status & rincian pembayaran per NOTA (FIFO: pembayaran tertua melunasi nota tertua).
-  const notaInfoMap = useMemo(() => {
+  // Status & rincian pembayaran per NOTA + per ITEM:
+  // Prioritaskan pembayaran bertarget (alokasi nota/item dari data), lalu sisanya FIFO ke nota tertua.
+  const { notaInfoMap, paidItemIds } = useMemo(() => {
     const map: Record<string, PaymentInfo> = {};
-    if (!member || allKasbonEntries.length === 0) return map;
+    const paidItems = new Set<string>();
+    if (!member || allKasbonEntries.length === 0) {
+      return { notaInfoMap: map, paidItemIds: paidItems };
+    }
 
     const owed = (n: any) => (n.sisa > 0 ? n.sisa : n.total);
     const notas: any[] = allKasbonEntries
@@ -566,6 +576,19 @@ export default function MemberDetailPage() {
     const totalAll = notas.reduce((s: number, n: any) => s + owed(n), 0);
     let pool = saldo <= 0 ? totalAll : Math.max(0, totalAll - saldo);
 
+    const needMap = new Map<string, number>();
+    const paidMap = new Map<string, number>();
+    const rowsMap = new Map<string, NotaPaymentRow[]>();
+    const notaById = new Map<string, any>();
+
+    for (const n of notas) {
+      const t = owed(n);
+      needMap.set(n.id, t);
+      paidMap.set(n.id, 0);
+      rowsMap.set(n.id, []);
+      notaById.set(n.id, n);
+    }
+
     const pays = [...(member.kasbonPembayaran || [])]
       .sort(
         (a: any, b: any) =>
@@ -575,14 +598,39 @@ export default function MemberDetailPage() {
         tanggal: new Date(p.dibuatPada),
         metode: String(p.metode || "TUNAI"),
         sisa: Number(p.jumlah) || 0,
+        alokasi: p.alokasi || null,
       }));
-    let pi = 0;
 
+    // Pass 1: Alokasi bertarget (mode "nota" atau "item") sesuai target transaksiId / mutasiId
+    for (const p of pays) {
+      const targetId = p.alokasi?.transaksiId || p.alokasi?.mutasiId;
+      if (p.alokasi?.mode === "item" && Array.isArray(p.alokasi.itemIds)) {
+        for (const itemId of p.alokasi.itemIds) {
+          paidItems.add(String(itemId));
+        }
+      }
+      if (!targetId || (p.alokasi?.mode !== "nota" && p.alokasi?.mode !== "item")) continue;
+      if (!notaById.has(targetId) || p.sisa <= 0 || pool <= 0) continue;
+
+      const curNeed = needMap.get(targetId) ?? 0;
+      if (curNeed <= 0) continue;
+
+      const take = Math.min(curNeed, pool, p.sisa);
+      if (take > 0) {
+        rowsMap.get(targetId)!.push({ tanggal: p.tanggal, metode: p.metode, jumlah: take });
+        needMap.set(targetId, curNeed - take);
+        paidMap.set(targetId, (paidMap.get(targetId) ?? 0) + take);
+        p.sisa -= take;
+        pool -= take;
+      }
+    }
+
+    // Pass 2: Sisa pool & pembayaran mode "semua" dibagi FIFO ke nota tertua dulu
+    let pi = 0;
     for (const n of notas) {
-      const total = owed(n);
-      let need = total;
-      let paid = 0;
-      const rows: NotaPaymentRow[] = [];
+      let need = needMap.get(n.id) ?? 0;
+      let paid = paidMap.get(n.id) ?? 0;
+      const rows = rowsMap.get(n.id)!;
 
       while (need > 0 && pool > 0) {
         while (pi < pays.length && pays[pi].sisa <= 0) pi++;
@@ -602,12 +650,20 @@ export default function MemberDetailPage() {
         }
       }
 
+      const total = owed(n);
       const sisaBon = Math.max(0, total - paid);
       const status: PayStatus =
         total <= 0 || sisaBon <= 0 ? "LUNAS" : paid > 0 ? "CICIL" : "BELUM_LUNAS";
       map[n.id] = { status, totalBon: total, terbayar: paid, sisaBon, payments: rows };
+
+      if (status === "LUNAS") {
+        for (const it of n.items || []) {
+          paidItems.add(String(it.id));
+        }
+      }
     }
-    return map;
+
+    return { notaInfoMap: map, paidItemIds: paidItems };
   }, [member, allKasbonEntries]);
 
   // Status per baris (per tanggal) + per nota, dalam satu peta.
@@ -630,6 +686,35 @@ export default function MemberDetailPage() {
     }
     return map;
   }, [notaInfoMap, allKasbonEntries]);
+
+  // Daftar nota yang belum lunas (sisaBon > 0), urut tanggal terlama -> terbaru
+  const unpaidNotas = useMemo(() => {
+    const groupsAsc = [...allKasbonEntries].sort(
+      (a: any, b: any) => a.dibuatPada.getTime() - b.dibuatPada.getTime()
+    );
+    const list: any[] = [];
+    for (const g of groupsAsc) {
+      const subs: any[] = g.subEntries || [g];
+      subs.forEach((sub: any, sIdx: number) => {
+        const info = notaInfoMap[sub.id];
+        const sisaBon = info ? info.sisaBon : sub.sisa > 0 ? sub.sisa : sub.total;
+        if (sisaBon > 0) {
+          list.push({
+            ...sub,
+            sisaBon,
+            status: info?.status || "BELUM_LUNAS",
+            dateStr: formatDayDate(g.dibuatPada),
+            notaTitle: subs.length > 1 ? `Nota ${sIdx + 1}` : sub.label,
+            displayLabel:
+              subs.length > 1
+                ? `${formatDayDate(g.dibuatPada)} · Nota ${sIdx + 1}`
+                : `${formatDayDate(g.dibuatPada)} · ${sub.label}`,
+          });
+        }
+      });
+    }
+    return list;
+  }, [allKasbonEntries, notaInfoMap]);
 
   // Data member untuk drawer Tambah Kasbon (dimemo agar form tidak ter-reset saat render ulang)
   const fixedMember = useMemo(() => {
@@ -661,9 +746,109 @@ export default function MemberDetailPage() {
     return () => io.disconnect();
   }, [activeTab, loading, allKasbonEntries.length, visibleBons]);
 
+  const buildAutoCatatan = (
+    mode: "semua" | "nota" | "item",
+    nota: any,
+    itemIds: string[]
+  ): string => {
+    if (mode === "semua") return "Pembayaran semua nota";
+    const label = nota?.displayLabel || nota?.label || "";
+    if (mode === "nota") return label ? `Pembayaran ${label}` : "";
+    if (!nota || itemIds.length === 0) return "";
+    const names = (nota.items || [])
+      .filter((it: any) => itemIds.includes(String(it.id)))
+      .map((it: any) => it.nama);
+    if (names.length === 0) return "";
+    return `Pembayaran item (${names.join(", ")}) pada ${label}`;
+  };
+
+  const switchPayMode = (nextMode: "semua" | "nota" | "item") => {
+    const utang = Number(member?.saldoUtangCache || 0);
+    setPayMode(nextMode);
+    setSelectedItemIds([]);
+    setPayCatatanEdited(false);
+
+    if (nextMode === "semua") {
+      setSelectedBonToPay(null);
+      setPayAmount(utang);
+      setPayUangDiterima(utang);
+      setPayCatatan("Pembayaran semua nota");
+      return;
+    }
+
+    const target =
+      selectedBonToPay && unpaidNotas.some((u) => u.id === selectedBonToPay.id)
+        ? unpaidNotas.find((u) => u.id === selectedBonToPay.id)
+        : unpaidNotas[0] || null;
+    setSelectedBonToPay(target);
+
+    if (nextMode === "nota") {
+      const targetSisa = target ? Math.min(utang, Number(target.sisaBon || 0)) : 0;
+      setPayAmount(targetSisa);
+      setPayUangDiterima(targetSisa);
+      setPayCatatan(buildAutoCatatan("nota", target, []));
+    } else {
+      setPayAmount(0);
+      setPayUangDiterima(0);
+      setPayCatatan("");
+    }
+  };
+
+  const selectNotaInDrawer = (nota: any) => {
+    const utang = Number(member?.saldoUtangCache || 0);
+    setSelectedBonToPay(nota);
+    setSelectedItemIds([]);
+    setPayCatatanEdited(false);
+    if (payMode === "nota") {
+      const targetSisa = Math.min(utang, Number(nota.sisaBon || 0));
+      setPayAmount(targetSisa);
+      setPayUangDiterima(targetSisa);
+      setPayCatatan(buildAutoCatatan("nota", nota, []));
+    } else {
+      setPayAmount(0);
+      setPayUangDiterima(0);
+      setPayCatatan("");
+    }
+  };
+
+  const toggleItemInDrawer = (nota: any, itemId: string) => {
+    const idStr = String(itemId);
+    if (paidItemIds.has(idStr)) return;
+    const nextIds = selectedItemIds.includes(idStr)
+      ? selectedItemIds.filter((x) => x !== idStr)
+      : [...selectedItemIds, idStr];
+    setSelectedItemIds(nextIds);
+    const sum = (nota?.items || [])
+      .filter((it: any) => nextIds.includes(String(it.id)) && !paidItemIds.has(String(it.id)))
+      .reduce((s: number, it: any) => s + Number(it.subtotal || 0), 0);
+    setPayAmount(sum);
+    setPayUangDiterima(sum);
+    if (!payCatatanEdited) {
+      setPayCatatan(buildAutoCatatan("item", nota, nextIds));
+    }
+  };
+
+  const toggleAllItemsInDrawer = (nota: any) => {
+    const selectable = (nota?.items || []).filter((it: any) => !paidItemIds.has(String(it.id)));
+    const allSelected =
+      selectable.length > 0 && selectable.every((it: any) => selectedItemIds.includes(String(it.id)));
+    const nextIds = allSelected ? [] : selectable.map((it: any) => String(it.id));
+    setSelectedItemIds(nextIds);
+    const sum = allSelected
+      ? 0
+      : selectable.reduce((s: number, it: any) => s + Number(it.subtotal || 0), 0);
+    setPayAmount(sum);
+    setPayUangDiterima(sum);
+    if (!payCatatanEdited) {
+      setPayCatatan(buildAutoCatatan("item", nota, nextIds));
+    }
+  };
+
   const handlePayDebtSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (payAmount <= 0) return;
+    if (payAmount <= 0 || payAmount > payMax) return;
+    if (payMode !== "semua" && !selectedBonToPay) return;
+    if (payMode === "item" && selectedItemIds.length === 0) return;
     if (payMethod === "TRANSFER" && !payBuktiUrl) {
       setError("Bukti pembayaran wajib diupload untuk metode Transfer / QRIS.");
       return;
@@ -674,16 +859,26 @@ export default function MemberDetailPage() {
     setSuccess(null);
 
     try {
+      const payload: Record<string, any> = {
+        jumlah: payAmount,
+        metode: payMethod,
+        uangDiterima: payMethod === "TUNAI" ? payUangDiterima : payAmount,
+        catatan: payCatatan.trim() || undefined,
+        buktiUrl: payBuktiUrl || undefined,
+        mode: payMode,
+      };
+      if (payMode !== "semua" && selectedBonToPay) {
+        if (selectedBonToPay.tipe === "POS") payload.transaksiId = selectedBonToPay.id;
+        else payload.mutasiId = selectedBonToPay.id;
+      }
+      if (payMode === "item") {
+        payload.itemIds = selectedItemIds;
+      }
+
       const res = await fetch(`/api/members/${memberId}/payments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jumlah: payAmount,
-          metode: payMethod,
-          uangDiterima: payMethod === "TUNAI" ? payUangDiterima : payAmount,
-          catatan: payCatatan.trim() || undefined,
-          buktiUrl: payBuktiUrl || undefined,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -714,16 +909,21 @@ export default function MemberDetailPage() {
     }
   };
 
-  // Aksi Pembayaran Bon Spesifik (per nota)
+  // Aksi Pembayaran Bon Spesifik (per nota) -> otomatis mode "nota"
   const handleOpenPayForBon = (bon: any) => {
-    const bonInfo = bonPaymentInfoMap[bon.id];
-    const sisaBon = bonInfo ? bonInfo.sisaBon : bon.sisa > 0 ? bon.sisa : bon.total;
+    const matched = unpaidNotas.find((u) => u.id === bon.id) || bon;
+    const bonInfo = notaInfoMap[matched.id];
+    const sisaBon = bonInfo ? bonInfo.sisaBon : matched.sisa > 0 ? matched.sisa : matched.total;
     const maxPay = Number(member?.saldoUtangCache || 0);
     const amountToPay = maxPay > 0 ? Math.min(maxPay, sisaBon > 0 ? sisaBon : maxPay) : sisaBon;
+    const displayLabel = matched.displayLabel || matched.label || bon.label;
+    setPayMode("nota");
+    setSelectedBonToPay({ ...matched, displayLabel });
+    setSelectedItemIds([]);
+    setPayCatatanEdited(false);
     setPayAmount(amountToPay);
     setPayUangDiterima(amountToPay);
-    setPayCatatan(`Pembayaran ${bon.label}`);
-    setSelectedBonToPay(bon);
+    setPayCatatan(`Pembayaran ${displayLabel}`);
     setIsPayOpen(true);
   };
 
@@ -878,11 +1078,12 @@ export default function MemberDetailPage() {
   const payKembalian =
     payMethod === "TUNAI" && payUangDiterima >= payAmount ? payUangDiterima - payAmount : 0;
 
-  // Batas bayar: total utang member, atau sisa tagihan nota bila membayar nota tertentu.
-  const selectedBonSisa = selectedBonToPay
-    ? bonPaymentInfoMap[selectedBonToPay.id]?.sisaBon ??
-      (selectedBonToPay.sisa > 0 ? selectedBonToPay.sisa : selectedBonToPay.total)
-    : null;
+  // Batas bayar: total utang member ("semua"), atau sisa tagihan nota ("nota" / "item").
+  const selectedBonSisa =
+    payMode !== "semua" && selectedBonToPay
+      ? notaInfoMap[selectedBonToPay.id]?.sisaBon ??
+        (selectedBonToPay.sisaBon ?? (selectedBonToPay.sisa > 0 ? selectedBonToPay.sisa : selectedBonToPay.total))
+      : null;
   const payMax = selectedBonSisa !== null ? Math.min(saldoUtang, selectedBonSisa) : saldoUtang;
 
   const limitMax = member.batasKasbon > 0 ? member.batasKasbon : 1000000;
@@ -952,8 +1153,11 @@ export default function MemberDetailPage() {
               type="button"
               disabled={saldoUtang <= 0}
               onClick={() => {
+                setPayMode("semua");
                 setSelectedBonToPay(null);
-                setPayCatatan("");
+                setSelectedItemIds([]);
+                setPayCatatanEdited(false);
+                setPayCatatan("Pembayaran semua nota");
                 setPayAmount(saldoUtang);
                 setPayUangDiterima(saldoUtang);
                 setIsPayOpen(true);
@@ -1657,37 +1861,184 @@ export default function MemberDetailPage() {
 
             <form onSubmit={handlePayDebtSubmit} className="flex-1 flex flex-col min-h-0">
               <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-                {selectedBonToPay && (() => {
-                  const bonInfo = bonPaymentInfoMap[selectedBonToPay.id];
-                  const totalBon =
-                    bonInfo?.totalBon ??
-                    (selectedBonToPay.sisa > 0 ? selectedBonToPay.sisa : selectedBonToPay.total);
-                  const sudahBayar = bonInfo?.terbayar ?? 0;
-                  const sisaBon = bonInfo?.sisaBon ?? totalBon;
+                {/* 3 Mode Pembayaran */}
+                <div>
+                  <label className="text-caption font-medium text-slate-500 block mb-1.5">
+                    Mode pembayaran
+                  </label>
+                  <div className="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl">
+                    {(
+                      [
+                        { id: "semua", label: "Bayar semua" },
+                        { id: "nota", label: "Per nota" },
+                        { id: "item", label: "Pilih item" },
+                      ] as const
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => switchPayMode(m.id)}
+                        className={`h-8 rounded-lg text-caption font-semibold transition-all cursor-pointer ${
+                          payMode === m.id
+                            ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs"
+                            : "text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Panel Mode 1: Bayar Semua */}
+                {payMode === "semua" && (
+                  <div className="rounded-xl bg-slate-50/90 dark:bg-zinc-800/70 border border-slate-200/80 dark:border-zinc-700 p-3 space-y-1 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500 dark:text-zinc-400">
+                        Nota belum lunas
+                      </span>
+                      <span className="font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
+                        {unpaidNotas.length} nota
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500 dark:text-zinc-400">
+                        Total sisa utang
+                      </span>
+                      <span className="font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                        {formatRupiah(saldoUtang)}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 dark:text-zinc-500 pt-1">
+                      Dialokasikan otomatis mulai dari nota tertua (FIFO).
+                    </p>
+                  </div>
+                )}
+
+                {/* Panel Pilih Nota (Mode Per Nota & Mode Pilih Item) */}
+                {(payMode === "nota" || payMode === "item") && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-caption font-medium text-slate-500">
+                        Pilih nota belum lunas
+                      </label>
+                      <span className="text-caption text-slate-400 tabular-nums">
+                        {unpaidNotas.length} nota
+                      </span>
+                    </div>
+                    {unpaidNotas.length === 0 ? (
+                      <div className="rounded-xl border border-slate-200 dark:border-zinc-700 p-3 text-caption text-slate-400 text-center">
+                        Tidak ada nota yang belum lunas.
+                      </div>
+                    ) : (
+                      <div className="max-h-44 overflow-y-auto space-y-1.5 pr-0.5">
+                        {unpaidNotas.map((nota) => {
+                          const isSelected = selectedBonToPay?.id === nota.id;
+                          return (
+                            <button
+                              key={nota.id}
+                              type="button"
+                              onClick={() => selectNotaInDrawer(nota)}
+                              className={`w-full text-left rounded-xl border p-2.5 transition-colors cursor-pointer ${
+                                isSelected
+                                  ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 dark:border-emerald-700"
+                                  : "border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/60 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-caption font-semibold text-slate-800 dark:text-zinc-100 truncate">
+                                  {nota.dateStr} · {nota.notaTitle}
+                                </span>
+                                <span className="text-caption font-bold text-rose-600 dark:text-rose-400 tabular-nums shrink-0">
+                                  {formatRupiah(nota.sisaBon)}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 mt-1">
+                                <span className="text-[11px] text-slate-400 truncate">
+                                  {nota.label}
+                                </span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                    nota.status === "CICIL"
+                                      ? "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+                                      : "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+                                  }`}
+                                >
+                                  {nota.status === "CICIL" ? "Cicilan" : "Belum Lunas"}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Panel Pilih Item (Mode Item) */}
+                {payMode === "item" && selectedBonToPay && (() => {
+                  const items: any[] = selectedBonToPay.items || [];
+                  const selectable = items.filter((it) => !paidItemIds.has(String(it.id)));
+                  const allChecked =
+                    selectable.length > 0 &&
+                    selectable.every((it) => selectedItemIds.includes(String(it.id)));
                   return (
-                    <div className="rounded-xl bg-slate-50/90 dark:bg-zinc-800/70 border border-slate-200/80 dark:border-zinc-700 p-3 space-y-1.5 text-caption">
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-500">
-                          Membayar{" "}
-                          <strong className="text-slate-800 dark:text-zinc-200">{selectedBonToPay.label}</strong>
-                        </span>
-                        <span className="font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
-                          {formatRupiah(totalBon)}
+                    <div className="space-y-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/60 dark:bg-zinc-800/40 p-3">
+                      <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-zinc-700">
+                        <label className="flex items-center gap-2 text-caption font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={allChecked}
+                            disabled={selectable.length === 0}
+                            onChange={() => toggleAllItemsInDrawer(selectedBonToPay)}
+                            className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                          />
+                          <span>Pilih semua</span>
+                        </label>
+                        <span className="text-[11px] text-slate-500 tabular-nums">
+                          {selectedItemIds.length}/{selectable.length} dipilih
                         </span>
                       </div>
-                      {sudahBayar > 0 && (
-                        <>
-                          <div className="flex items-center justify-between text-caption text-emerald-600 dark:text-emerald-400">
-                            <span>Sudah dibayar (Cicilan)</span>
-                            <span className="font-semibold tabular-nums">-{formatRupiah(sudahBayar)}</span>
-                          </div>
-                          <div className="flex items-center justify-between pt-1 border-t border-slate-200/70 dark:border-zinc-700">
-                            <span className="font-semibold text-amber-700 dark:text-amber-400">Sisa tagihan bon</span>
-                            <span className="font-bold text-amber-700 dark:text-amber-400 tabular-nums">
-                              {formatRupiah(sisaBon)}
-                            </span>
-                          </div>
-                        </>
+                      <div className="max-h-44 overflow-y-auto space-y-1.5 pr-0.5">
+                        {items.map((it) => {
+                          const idStr = String(it.id);
+                          const isPaid = paidItemIds.has(idStr);
+                          const checked = selectedItemIds.includes(idStr);
+                          return (
+                            <label
+                              key={idStr}
+                              className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-caption ${
+                                isPaid
+                                  ? "opacity-50 cursor-not-allowed text-slate-400 dark:text-zinc-500"
+                                  : "cursor-pointer hover:bg-white dark:hover:bg-zinc-800 text-slate-800 dark:text-zinc-200"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 min-w-0">
+                                <input
+                                  type="checkbox"
+                                  checked={isPaid || checked}
+                                  disabled={isPaid}
+                                  onChange={() => toggleItemInDrawer(selectedBonToPay, idStr)}
+                                  className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0"
+                                />
+                                <span className={`truncate ${isPaid ? "line-through" : ""}`}>
+                                  {it.nama}{" "}
+                                  <span className="text-[11px] text-slate-400">
+                                    ({it.qty} {it.satuan})
+                                  </span>
+                                </span>
+                              </span>
+                              <span className="font-semibold tabular-nums shrink-0">
+                                {isPaid ? "Lunas" : formatRupiah(it.subtotal)}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      {selectedItemIds.length === 0 && (
+                        <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                          Pilih minimal 1 item untuk dibayar.
+                        </p>
                       )}
                     </div>
                   );
@@ -1696,7 +2047,9 @@ export default function MemberDetailPage() {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-caption font-medium text-slate-500">Jumlah bayar</label>
-                    <span className="text-caption text-slate-400">Bisa dicicil</span>
+                    <span className="text-caption text-slate-400">
+                      {payMode === "nota" ? "Bisa dicicil" : "Otomatis terkunci"}
+                    </span>
                   </div>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-caption font-semibold text-slate-400">
@@ -1706,20 +2059,24 @@ export default function MemberDetailPage() {
                       type="text"
                       inputMode="numeric"
                       required
+                      readOnly={payMode !== "nota"}
                       value={payAmount ? payAmount.toLocaleString("id-ID") : ""}
                       onChange={(e) => {
+                        if (payMode !== "nota") return;
                         const digits = e.target.value.replace(/\D/g, "");
                         const val = digits ? parseInt(digits, 10) : 0;
                         setPayAmount(val);
                         setPayUangDiterima(val);
                       }}
                       placeholder="0"
-                      className={`${inputBase} pl-10 pr-3.5 h-10 text-body font-bold text-right focus:border-emerald-500`}
+                      className={`${inputBase} pl-10 pr-3.5 h-10 text-body font-bold text-right tabular-nums focus:border-emerald-500 ${
+                        payMode !== "nota" ? "bg-slate-50 dark:bg-zinc-800/60 text-slate-700 dark:text-zinc-300 cursor-not-allowed" : ""
+                      }`}
                     />
                   </div>
 
-                  {/* Tombol cepat Cicilan / Lunas */}
-                  {(() => {
+                  {/* Tombol cepat Cicilan / Lunas (hanya mode Per Nota) */}
+                  {payMode === "nota" && (() => {
                     const presets = [
                       { label: "25%", amount: Math.max(1000, Math.round((payMax * 0.25) / 500) * 500) },
                       { label: "50%", amount: Math.max(1000, Math.round((payMax * 0.5) / 500) * 500) },
@@ -1743,7 +2100,7 @@ export default function MemberDetailPage() {
                                 setPayAmount(p.amount);
                                 setPayUangDiterima(p.amount);
                               }}
-                              className={`px-2.5 py-1 rounded-lg text-caption font-medium border transition-colors cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-lg text-caption font-medium border transition-colors cursor-pointer tabular-nums ${
                                 isSelected
                                   ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/60"
                                   : "bg-slate-50/70 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border-slate-200/80 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700"
@@ -1759,8 +2116,8 @@ export default function MemberDetailPage() {
 
                   {payAmount > payMax && (
                     <p className="text-caption font-medium text-rose-600 mt-1.5">
-                      {selectedBonToPay
-                        ? `Nominal melebihi sisa tagihan bon (${formatRupiah(payMax)})`
+                      {payMode !== "semua"
+                        ? `Nominal melebihi sisa tagihan nota (${formatRupiah(payMax)})`
                         : `Nominal melebihi total utang (${formatRupiah(payMax)})`}
                     </p>
                   )}
@@ -1925,7 +2282,10 @@ export default function MemberDetailPage() {
                     type="text"
                     placeholder="Contoh: Titip lewat tetangga"
                     value={payCatatan}
-                    onChange={(e) => setPayCatatan(e.target.value)}
+                    onChange={(e) => {
+                      setPayCatatan(e.target.value);
+                      setPayCatatanEdited(true);
+                    }}
                     className={`${inputBase} px-3.5 h-10 text-caption focus:border-emerald-500`}
                   />
                 </div>
@@ -2013,13 +2373,15 @@ export default function MemberDetailPage() {
                       submittingPay ||
                       payAmount <= 0 ||
                       payAmount > payMax ||
+                      (payMode !== "semua" && !selectedBonToPay) ||
+                      (payMode === "item" && selectedItemIds.length === 0) ||
                       (payMethod === "TRANSFER" && !payBuktiUrl)
                     }
                     className="w-1/2 h-10 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-caption shadow-xs transition-all cursor-pointer"
                   >
                     {submittingPay
                       ? "Menyimpan..."
-                      : payAmount > 0 && payAmount < saldoUtang
+                      : payAmount > 0 && payAmount < payMax
                       ? "Simpan Cicilan"
                       : "Simpan Bayar"}
                   </button>
