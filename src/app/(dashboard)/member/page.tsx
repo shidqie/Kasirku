@@ -538,10 +538,10 @@ export default function MemberListPage() {
             </p>
           </div>
         </div>
-        <div className="min-w-0 border-l border-slate-200 px-3">
-          <p className="truncate text-xs text-slate-500 sm:text-sm">Total saldo piutang</p>
+        <div className="min-w-0 border-l border-slate-200 px-2 sm:px-6">
+          <p className="truncate text-[11px] text-slate-500 sm:text-sm">Total saldo piutang</p>
           <div className="mt-1">
-            <p className="text-lg font-semibold text-rose-700 sm:text-2xl">
+            <p className="text-sm font-semibold text-rose-700 sm:text-2xl whitespace-nowrap tabular-nums">
               {formatRupiah(totalPiutang)}
             </p>
           </div>
