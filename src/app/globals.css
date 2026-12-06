@@ -11,12 +11,10 @@ html, body, *, ::before, ::after {
   --bg: #FFFFFF;
   --surface: #FFFFFF;
   --sidebar-bg: #FFFFFF;
-
-  /* Monokrom: semua status memakai skala abu-abu */
   --theme-primary: #0F172A;
-  --theme-success: #334155;
-  --theme-warning: #475569;
-  --theme-danger: #0F172A;
+  --theme-success: #047857;
+  --theme-warning: #955700;
+  --theme-danger: #E11D48;
 
   --canvas: #FFFFFF;
   --shell: #FFFFFF;
@@ -28,24 +26,24 @@ html, body, *, ::before, ::after {
   --text3: #64748B;
   --border: #E2E8F0;
   --soft: rgba(0, 0, 0, 0.04);
-  --green: #334155;
-  --gs: #334155;
-  --gbg: #F1F5F9;
-  --gb: #E2E8F0;
-  --red: #0F172A;
-  --rbg: #F1F5F9;
-  --rb: #CBD5E1;
+  --green: #0F9D78;
+  --gs: #0F9D78;
+  --gbg: #E8F7EE;
+  --gb: #CDEED9;
+  --red: #DC4545;
+  --rbg: #FDECEB;
+  --rb: #F8D4D1;
   --dark: #263445;
   --ondark: #FFFFFF;
 
-  /* Accent: monokrom slate */
+  /* Dynamic Accent Color System (Default: monokrom slate, mengikuti prototype) */
   --primary: #0F172A;
   --primary-hover: #334155;
   --primary-active: #020617;
   --primary-light: #F1F5F9;
   --primary-border: #CBD5E1;
 
-  /* Input & Control Global Tokens (monokrom) */
+  /* Input & Control Global Tokens (Design System v1.0) */
   --ctl-bg: #FFFFFF;
   --ctl-border: #E5EAF0;
   --ctl-border-hover: #CBD5E1;
@@ -53,8 +51,8 @@ html, body, *, ::before, ::after {
   --ctl-placeholder: #718096;
   --ctl-radius: 14px;
   --ctl-radius-sm: 10px;
-  --ctl-ring: rgba(15, 23, 42, 0.12);
-  --ctl-focus: #0F172A;
+  --ctl-ring: rgba(22, 117, 209, 0.18);
+  --ctl-focus: #1675D1;
 
   --sh-shell: 0 40px 80px -20px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.06);
   --sh-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 8px 24px rgba(0, 0, 0, 0.04);
@@ -82,19 +80,15 @@ html {
 }
 
 ::selection {
-  background: var(--primary-light, #F1F5F9);
-  color: var(--text, #0F172A);
+  background: var(--primary-light, #FEE2E2);
+  color: var(--text, #263445);
 }
 .dark ::selection {
-  background: rgba(226, 232, 240, 0.24);
+  background: rgba(241, 107, 107, 0.28);
   color: #F1F5F9;
 }
 input, textarea {
-  caret-color: var(--primary, #0F172A);
-}
-.dark input,
-.dark textarea {
-  caret-color: #F1F5F9;
+  caret-color: var(--primary, #F0090F);
 }
 
 *, ::before, ::after {
@@ -107,10 +101,10 @@ input, textarea {
   --bg: #151C27;
   --surface: #202B3A;
   --sidebar-bg: #202B3A;
-  --theme-primary: #E2E8F0;
-  --theme-success: #CBD5E1;
-  --theme-warning: #AAB7C8;
-  --theme-danger: #F1F5F9;
+  --theme-primary: #398FE5;
+  --theme-success: #34C99A;
+  --theme-warning: #F6BC51;
+  --theme-danger: #F16B6B;
 
   --canvas: #151C27;
   --shell: #151C27;
@@ -122,13 +116,13 @@ input, textarea {
   --text3: #7A8B9E;
   --border: #344256;
   --soft: rgba(255, 255, 255, 0.06);
-  --green: #CBD5E1;
-  --gs: #CBD5E1;
-  --gbg: rgba(255, 255, 255, 0.08);
-  --gb: rgba(255, 255, 255, 0.16);
-  --red: #F1F5F9;
-  --rbg: rgba(255, 255, 255, 0.08);
-  --rb: rgba(255, 255, 255, 0.2);
+  --green: #34C99A;
+  --gs: #34C99A;
+  --gbg: rgba(52, 201, 154, 0.16);
+  --gb: rgba(52, 201, 154, 0.3);
+  --red: #F16B6B;
+  --rbg: rgba(241, 107, 107, 0.16);
+  --rb: rgba(241, 107, 107, 0.3);
   --dark: #F1F5F9;
   --ondark: #151C27;
   --sh-card: 0 1px 3px rgba(0, 0, 0, 0.35);
@@ -139,8 +133,7 @@ input, textarea {
   --ctl-border-hover: #475870;
   --ctl-text: #F1F5F9;
   --ctl-placeholder: #AAB7C8;
-  --ctl-ring: rgba(226, 232, 240, 0.16);
-  --ctl-focus: #E2E8F0;
+  --ctl-focus: #398FE5;
 }
 
 body {
@@ -241,38 +234,27 @@ button, input, select, textarea {
   touch-action: manipulation;
 }
 
-/* Konsistensi Global Input, Select, Textarea (44px, radius 14px, ring fokus monokrom) */
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.border-b):not(.bare-input):not([aria-label="Nomor Halaman"]):hover:not(:focus):not(:disabled),
+/* Konsistensi Global Input, Select, Textarea (44px, radius 14px, 4px focus ring) */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.border-b):not([aria-label="Nomor Halaman"]):hover:not(:focus):not(:disabled),
 select:not(.border-b):hover:not(:focus):not(:disabled),
 textarea:hover:not(:focus):not(:disabled) {
   border-color: var(--ctl-border-hover, #CBD5E1) !important;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.border-b):not(.bare-input):not([aria-label="Nomor Halaman"]):focus,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.border-b):not([aria-label="Nomor Halaman"]):focus,
 select:not(.border-b):focus,
 textarea:focus {
   outline: none !important;
-  border-color: var(--ctl-focus, #0F172A) !important;
-  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.1) !important;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ctl-focus, #0F172A) 14%, transparent) !important;
+  border-color: var(--ctl-focus, #3B82F6) !important;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.16) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ctl-focus, #3B82F6) 22%, transparent) !important;
 }
 
-/* Border-bottom underline inputs: garis bawah gelap saat fokus */
+/* Border-bottom underline inputs juga biru saat fokus */
 input.border-b:focus {
   outline: none !important;
-  border-color: var(--ctl-focus, #0F172A) !important;
+  border-color: var(--ctl-focus, #3B82F6) !important;
   box-shadow: none !important;
-}
-
-/* Input polos tanpa gaya fokus (mis. kolom cari di dalam dropdown) */
-input.bare-input,
-input.bare-input:hover,
-input.bare-input:focus,
-input.bare-input:focus-visible {
-  outline: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  --tw-ring-shadow: 0 0 #0000 !important;
 }
 
 @layer components {
@@ -301,18 +283,11 @@ input.bare-input:focus-visible {
   }
 
   .btn-primary {
-    background-color: var(--primary, #0F172A);
+    background-color: var(--primary, #F0090F);
     @apply text-white shadow-sm;
   }
   .btn-primary:hover:not(:disabled) {
-    background-color: var(--primary-hover, #334155);
-  }
-  .dark .btn-primary {
-    background-color: #F1F5F9;
-    color: #0F172A;
-  }
-  .dark .btn-primary:hover:not(:disabled) {
-    background-color: #CBD5E1;
+    background-color: var(--primary-hover, #D6080E);
   }
 
   .btn-secondary {
@@ -320,8 +295,8 @@ input.bare-input:focus-visible {
   }
 
   .btn-soft {
-    background-color: var(--primary-light, #F1F5F9);
-    color: var(--primary, #0F172A);
+    background-color: var(--primary-light, #FEE2E2);
+    color: var(--primary, #F0090F);
   }
 
   .btn-ghost {
@@ -329,7 +304,7 @@ input.bare-input:focus-visible {
   }
 
   .btn-danger {
-    @apply bg-slate-900 hover:bg-slate-700 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300;
+    @apply bg-rose-600 hover:bg-rose-700 text-white;
   }
 }
 
@@ -357,42 +332,39 @@ input.bare-input:focus-visible {
   scrollbar-width: none;
 }
 
-/* Dynamic Accent Helper Utilities (monokrom) */
+/* Dynamic Accent Helper Utilities */
 .btn-accent {
-  background-color: #0F172A;
+  background-color: #F0090F;
   background-color: var(--primary);
   color: #FFFFFF;
   transition: all 0.2s ease;
 }
 .btn-accent:hover {
-  background-color: #334155;
+  background-color: #D6080E;
   background-color: var(--primary-hover);
 }
 .btn-accent:active {
-  background-color: #020617;
+  background-color: #B5070C;
   background-color: var(--primary-active);
 }
 
 .text-accent {
-  color: #0F172A;
+  color: #F0090F;
   color: var(--primary);
-}
-.dark .text-accent {
-  color: #F1F5F9;
 }
 
 .bg-accent {
-  background-color: #0F172A;
+  background-color: #F0090F;
   background-color: var(--primary);
 }
 
 .bg-accent-light {
-  background-color: #F1F5F9;
+  background-color: #FEE2E2;
   background-color: var(--primary-light);
 }
 
 .border-accent {
-  border-color: #0F172A;
+  border-color: #F0090F;
   border-color: var(--primary);
 }
 
@@ -402,10 +374,10 @@ input.bare-input:focus-visible {
 
 /* Fallback utilities for older mobile WebViews (Android 5 / Chromium 37) */
 .bg-\[\#F0090F\] {
-  background-color: #0F172A;
+  background-color: #F0090F;
 }
 .hover\:bg-\[\#D6080E\]:hover {
-  background-color: #334155;
+  background-color: #D6080E;
 }
 .text-white:not([class*="dark:text-"]) {
   color: #FFFFFF;
@@ -803,10 +775,8 @@ thead.produk-header {
   opacity: 0.45;
   cursor: not-allowed;
 }
-/* Monokrom: aksi berbahaya dibedakan lewat ketebalan, bukan warna */
 .produk-menu-danger {
-  color: #111827;
-  font-weight: 600;
+  color: #b42318;
 }
 
 /* Tablet: sembunyikan Kategori, tanpa scroll horizontal */

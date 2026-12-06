@@ -1231,17 +1231,7 @@ export default function KasirPOSPage() {
               }}
               placeholder="Cari barang atau scan barcode"
               aria-label="Cari barang"
-              name="cari-barang"
-              type="text"
-              inputMode="search"
-              enterKeyHint="search"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              data-lpignore="true"
-              data-form-type="other"
-              className="min-w-0 flex-1 appearance-none rounded-none border-0 bg-transparent text-sm shadow-none outline-none selection:bg-slate-200 placeholder:text-slate-400 [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#f8fafc] [&:-webkit-autofill]:[-webkit-text-fill-color:#0f172a]"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
             />
             {searchQuery && (
               <button
@@ -1334,6 +1324,12 @@ export default function KasirPOSPage() {
                 );
                 const line = lineIdx >= 0 ? cart[lineIdx] : null;
                 const fav = favoriteIds.includes(p.id);
+                const sub =
+                  p.variantName && p.nama && p.variantName !== p.nama
+                    ? p.variantName
+                    : p.group?.nama && p.group.nama !== p.nama
+                    ? p.group.nama
+                    : "";
 
                 return (
                   <div
@@ -1354,20 +1350,17 @@ export default function KasirPOSPage() {
                           handleQuickAdd({ stopPropagation: () => {} } as any, p);
                       }
                     }}
-                    className={`relative flex min-w-0 cursor-pointer flex-col rounded-2xl border p-3 transition-all duration-200 ease-out active:scale-[0.98] ${
-                      sel ? "border-slate-900" : "border-slate-100 hover:border-slate-300"
-                    } ${out ? "opacity-50" : ""}`}
+                    className={`relative flex min-w-0 cursor-pointer flex-col rounded-2xl border p-3 transition-colors active:bg-slate-50 ${
+                      sel ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-100 hover:border-slate-300"
+                    } ${out ? "opacity-60" : ""}`}
                   >
                     <div className="flex items-start justify-between">
-                      <span className="text-slate-300" title={p.kategori?.nama || "Lainnya"}>
-                        <Icon className="h-4 w-4" strokeWidth={1.5} />
+                      <span className="text-slate-400" title={p.kategori?.nama || "Lainnya"}>
+                        <Icon className="h-5 w-5" strokeWidth={1.6} />
                       </span>
                       <div className="flex items-center gap-1.5">
                         {sel && (
-                          <span
-                            key={formatDecimal(usedBase)}
-                            className="flex h-5 min-w-5 animate-in items-center justify-center rounded-full bg-slate-900 px-1 text-[11px] font-medium leading-none text-white duration-200 fade-in zoom-in-50"
-                          >
+                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1 text-[11px] font-medium leading-none text-white">
                             {formatDecimal(usedBase)}
                           </span>
                         )}
@@ -1379,7 +1372,7 @@ export default function KasirPOSPage() {
                             e.stopPropagation();
                             toggleFavorite(p.id);
                           }}
-                          className={`text-base leading-none transition-colors duration-200 ${
+                          className={`text-lg leading-none ${
                             fav ? "text-amber-400" : "text-slate-200 hover:text-amber-300"
                           }`}
                         >
@@ -1389,6 +1382,11 @@ export default function KasirPOSPage() {
                     </div>
 
                     <p className="mt-2 break-words text-sm leading-snug">{p.nama}</p>
+                    {sub && (
+                      <span className="mt-1.5 w-fit max-w-full truncate rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-500">
+                        {sub}
+                      </span>
+                    )}
                     <p
                       className={`mt-1.5 text-base font-semibold ${
                         harga ? "" : "text-slate-300"
@@ -1397,17 +1395,15 @@ export default function KasirPOSPage() {
                       {harga ? formatRupiah(harga) : "Harga belum diatur"}
                     </p>
                     <div className="mt-2 flex min-h-8 flex-wrap items-center justify-between gap-1">
-                      <div className="min-w-0">
-                        <p className={`text-xs ${stok > 0 ? "text-slate-400" : "text-rose-400"}`}>
-                          {stok > 0 ? `Stok ${formatDecimal(stok)}` : "Stok habis"}
-                        </p>
-                      </div>
+                      <p className={`text-xs ${stok > 0 ? "text-slate-400" : "text-rose-400"}`}>
+                        {stok > 0 ? `Stok ${formatDecimal(stok)}` : "Stok habis"}
+                      </p>
                       {!out &&
                         harga > 0 &&
                         (line && !multi ? (
                           <div
                             onClick={(e) => e.stopPropagation()}
-                            className="flex animate-in items-center rounded-full bg-slate-50 duration-150 fade-in zoom-in-95"
+                            className="flex items-center rounded-full bg-slate-50"
                           >
                             <button
                               type="button"
@@ -1463,25 +1459,23 @@ export default function KasirPOSPage() {
             </div>
           )}
 
+          {cart.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsMobileCartOpen(true)}
+              className="mb-6 mt-3 flex h-12 shrink-0 items-center justify-between rounded-xl bg-slate-900 px-4 text-sm font-medium text-white lg:hidden"
+            >
+              <span>Keranjang · {cart.length} item</span>
+              <span>{formatRupiah(grandTotal)}</span>
+            </button>
+          )}
         </div>
-
-        {/* Bar keranjang mobile: di luar area scroll supaya selalu terlihat */}
-        {cart.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setIsMobileCartOpen(true)}
-            className="mb-4 mt-3 flex h-12 w-full shrink-0 animate-in items-center justify-between gap-3 rounded-2xl bg-slate-900 px-4 text-sm font-medium text-white transition-transform duration-300 fade-in slide-in-from-bottom-2 active:scale-[0.98] lg:hidden"
-          >
-            <span className="min-w-0 truncate">Keranjang · {cart.length} item</span>
-            <span className="shrink-0 tabular-nums">{formatRupiah(grandTotal)}</span>
-          </button>
-        )}
       </div>
 
       <aside
-        className={`fixed inset-0 z-50 flex min-h-0 flex-col bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none lg:visible lg:static lg:w-[22rem] lg:shrink-0 lg:translate-y-0 lg:border-l lg:border-slate-100 lg:transition-none ${
-          isMobileCartOpen ? "visible translate-y-0" : "invisible translate-y-full"
-        }`}
+        className={`${
+          isMobileCartOpen ? "fixed inset-0 z-50 flex" : "hidden lg:flex"
+        } min-h-0 flex-col bg-white lg:static lg:w-[22rem] lg:shrink-0 lg:border-l lg:border-slate-100`}
       >
         <div className="flex shrink-0 items-center justify-between px-4 pt-4 lg:hidden">
           <p className="text-base font-semibold">Keranjang</p>
@@ -1635,7 +1629,7 @@ export default function KasirPOSPage() {
               const promo = promoEval.itemPromos[`${item.produkId}:${item.satuanProdukId}`];
 
               return (
-                <div key={idx} className="animate-in border-b border-slate-100 py-3 duration-200 fade-in slide-in-from-bottom-1">
+                <div key={idx} className="border-b border-slate-100 py-3">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm leading-snug">{item.nama}</p>
                     <p className="shrink-0 text-sm font-medium">
@@ -1771,8 +1765,14 @@ export default function KasirPOSPage() {
 
         return (
           <Sheet variant="sheet" onClose={() => setConfigProduct(null)} label="Pilih satuan">
-            <div className="flex min-h-0 flex-col overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6">
+            <div className="flex min-h-0 flex-col overflow-y-auto p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
               <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
+                  <CategoryIcon
+                    kategori={configProduct.kategori?.nama}
+                    className="h-5 w-5"
+                  />
+                </span>
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-base font-semibold leading-snug">
                     {configProduct.nama}
@@ -1791,7 +1791,7 @@ export default function KasirPOSPage() {
                 </button>
               </div>
 
-              <p className="mt-5 text-xs text-slate-400">
+              <p className="mt-5 text-xs font-medium uppercase tracking-wide text-slate-400">
                 Satuan
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -1800,7 +1800,7 @@ export default function KasirPOSPage() {
                     key={s.id}
                     type="button"
                     onClick={() => setConfigSatuanId(s.id)}
-                    className={`rounded-full border px-3.5 py-1.5 text-sm transition-all duration-150 active:scale-95 ${
+                    className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
                       configSatuanId === s.id
                         ? "border-slate-900 bg-slate-900 text-white"
                         : "border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -1819,7 +1819,7 @@ export default function KasirPOSPage() {
               )}
 
               <div className="mt-5 flex items-center justify-between gap-2">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
                   Jumlah
                 </p>
                 <span className="text-xs text-slate-400">
@@ -1872,7 +1872,7 @@ export default function KasirPOSPage() {
                         key={amt}
                         type="button"
                         onClick={() => setConfigQty(amt)}
-                        className={`rounded-lg border px-2.5 py-1 text-sm transition-all duration-150 active:scale-95 ${
+                        className={`rounded-lg border px-2.5 py-1 text-sm ${
                           configQty === amt
                             ? "border-slate-900 text-slate-900"
                             : "border-slate-200 text-slate-500 hover:bg-slate-50"
@@ -1884,7 +1884,7 @@ export default function KasirPOSPage() {
                 </div>
               </div>
 
-              <p className="mt-5 text-xs text-slate-400">
+              <p className="mt-5 text-xs font-medium uppercase tracking-wide text-slate-400">
                 Catatan (opsional)
               </p>
               <input
@@ -1911,7 +1911,7 @@ export default function KasirPOSPage() {
                 <button
                   type="button"
                   onClick={() => setConfigProduct(null)}
-                  className="h-11 rounded-xl px-5 text-sm text-slate-500 transition-colors hover:bg-slate-50"
+                  className="h-11 rounded-xl border border-slate-200 px-5 text-sm text-slate-600 hover:bg-slate-50"
                 >
                   Batal
                 </button>
@@ -1919,7 +1919,7 @@ export default function KasirPOSPage() {
                   type="button"
                   onClick={handleAddConfiguredProduct}
                   disabled={maxConfigAllowedQty <= 0 || configQty > maxConfigAllowedQty}
-                  className="h-11 flex-1 rounded-xl bg-slate-900 text-sm font-semibold text-white transition-all duration-150 hover:bg-slate-700 active:scale-[0.98] disabled:bg-slate-200 disabled:text-slate-400"
+                  className="h-11 flex-1 rounded-xl bg-slate-900 text-sm font-semibold text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   Tambah ke Keranjang
                 </button>
