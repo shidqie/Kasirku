@@ -1,14 +1,19 @@
 "use client";
 
-import { Fragment, useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef, useMemo, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+function Portal({ children }: { children: ReactNode }) {
+  if (typeof document === "undefined") return null;
+  return createPortal(children, document.body);
+}
 import { motion } from "motion/react";
 import { DetailPageSkeleton } from "@/components/shared/Skeleton";
 import { NumberInput } from "@/components/shared/NumberInput";
-import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  ArrowLeft,
+  ChevronLeft,
   Receipt,
   CheckCircle,
   AlertCircle,
@@ -19,19 +24,14 @@ import {
   X,
   ChevronDown,
   Lock,
-  Search,
-  Check,
   CreditCard,
   Upload,
   Image as ImageIcon,
   QrCode,
   Maximize2,
-  Barcode,
   History,
-  Clock,
   User as UserIcon,
 } from "lucide-react";
-import { BarcodeScannerModal } from "@/components/kasir/BarcodeScannerModal";
 import QRCode from "qrcode";
 import {
   convertStaticQrisToDynamic,
@@ -42,8 +42,7 @@ import { formatRupiah, formatDateTime, formatDecimal, formatDayDate } from "@/li
 import { generateBonMemberPDF } from "@/lib/pdf-bon-member";
 import { PinModal } from "@/components/shared/PinModal";
 import { Pagination } from "@/components/shared/Pagination";
-import { BayarKasbonModal } from "@/components/member/BayarKasbonModal";
-import { Button } from "@/components/ui";
+import { TambahKasbonDrawer } from "@/components/member/TambahKasbonDrawer";
 
 interface ManualItemRow {
   nama: string;
@@ -51,6 +50,65 @@ interface ManualItemRow {
   satuan: string;
   harga: number;
   subtotal: number;
+}
+
+type PayStatus = "LUNAS" | "CICIL" | "BELUM_LUNAS";
+
+interface NotaPaymentRow {
+  tanggal: Date | null;
+  metode: string;
+  jumlah: number;
+}
+
+interface PaymentInfo {
+  status: PayStatus;
+  totalBon: number;
+  terbayar: number;
+  sisaBon: number;
+  payments: NotaPaymentRow[];
+}
+
+const VISIBLE_STEP = 15;
+
+const formatLongDate = (d: Date) =>
+  d.toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+const formatJam = (d: Date) =>
+  d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+const metodeLabel = (m: string) => {
+  const up = String(m || "").toUpperCase();
+  if (up === "TUNAI") return "Tunai";
+  if (up === "TRANSFER") return "Transfer / QRIS";
+  if (up === "QRIS") return "QRIS";
+  return m || "-";
+};
+
+function StatusPill({ status }: { status: PayStatus }) {
+  if (status === "LUNAS") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-caption font-semibold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-400">
+        Lunas
+      </span>
+    );
+  }
+  if (status === "CICIL") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-0.5 text-caption font-semibold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-400">
+        Cicilan
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-0.5 text-caption font-semibold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-400">
+      Belum Lunas
+    </span>
+  );
 }
 
 export default function MemberDetailPage() {
@@ -76,17 +134,14 @@ export default function MemberDetailPage() {
   const [loadingLog, setLoadingLog] = useState(false);
   const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("ASC");
   const [expandedBonIds, setExpandedBonIds] = useState<Record<string, boolean>>({});
-  const [bonPage, setBonPage] = useState(1);
-  const [bonPageSize, setBonPageSize] = useState(10);
+  const [visibleBons, setVisibleBons] = useState(VISIBLE_STEP);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const [payPage, setPayPage] = useState(1);
   const [payPageSize, setPayPageSize] = useState(10);
-  const [showBayarFifoModal, setShowBayarFifoModal] = useState(false);
 
   const toggleExpandBon = (id: string) => {
     setExpandedBonIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
-
-  // Centralized Action Menu State
 
   // Auto-dismiss Toast Notifications
   useEffect(() => {
@@ -103,7 +158,7 @@ export default function MemberDetailPage() {
     }
   }, [error]);
 
-  // Modal Bayar Utang (User Story D4)
+  // Drawer Bayar Utang
   const [isPayOpen, setIsPayOpen] = useState(false);
   const [payAmount, setPayAmount] = useState<number>(0);
   const [payMethod, setPayMethod] = useState<"TUNAI" | "TRANSFER">("TUNAI");
@@ -116,6 +171,15 @@ export default function MemberDetailPage() {
   const [qrisMode, setQrisMode] = useState<"DINAMIS" | "STATIS">("DINAMIS");
   const [qrisDataUrl, setQrisDataUrl] = useState<string | null>(null);
   const [isQrisZoomed, setIsQrisZoomed] = useState(false);
+
+  const closePayDrawer = () => {
+    setIsPayOpen(false);
+    setIsQrisZoomed(false);
+    setSelectedBonToPay(null);
+    setPayCatatan("");
+    setPayBuktiUrl(null);
+    setPayMethod("TUNAI");
+  };
 
   const handleBuktiFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -155,7 +219,7 @@ export default function MemberDetailPage() {
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [bonToEdit, setBonToEdit] = useState<any>(null);
 
-  // Modal Edit Kasbon Manual
+  // Drawer Edit Kasbon Manual
   const [isEditBonOpen, setIsEditBonOpen] = useState(false);
   const [editMutasiId, setEditMutasiId] = useState<string>("");
   const [editTanggal, setEditTanggal] = useState<string>("");
@@ -167,46 +231,15 @@ export default function MemberDetailPage() {
   ]);
   const [submittingEdit, setSubmittingEdit] = useState(false);
 
-  // Modal Koreksi Saldo (User Story D7: Khusus Owner)
-  const [isAdjustOpen, setIsAdjustOpen] = useState(false);
-  const [adjustAmount, setAdjustAmount] = useState<number>(0);
-  const [adjustCatatan, setAdjustCatatan] = useState("");
-  const [submittingAdjust, setSubmittingAdjust] = useState(false);
-
-  // Modal Tambah Kasbon Manual
+  // Drawer Tambah Kasbon (komponen bersama)
   const [isManualKasbonOpen, setIsManualKasbonOpen] = useState(false);
-  const [manualTanggal, setManualTanggal] = useState<string>("");
-  const [manualJam, setManualJam] = useState<string>("");
-  const [isManualJamTouched, setIsManualJamTouched] = useState(false);
-  const [manualPengambil, setManualPengambil] = useState<string>("");
-  const [isPengambilDropdownOpen, setIsPengambilDropdownOpen] = useState(false);
-  const pengambilDropdownRef = useRef<HTMLDivElement>(null);
-  const [manualCatatan, setManualCatatan] = useState<string>("");
-  const [manualItems, setManualItems] = useState<ManualItemRow[]>([
-    { nama: "", qty: 1, satuan: "pcs", harga: 0, subtotal: 0 },
-  ]);
-  const [submittingManual, setSubmittingManual] = useState(false);
-
-  // Master Produk State untuk Pencarian di Kasbon Manual
-  const [masterProducts, setMasterProducts] = useState<any[]>([]);
-  const [quickProductSearch, setQuickProductSearch] = useState("");
-  const [isManualScannerOpen, setIsManualScannerOpen] = useState(false);
-  const quickSearchRef = useRef<HTMLDivElement>(null);
-
-  // Buat Produk Baru Cepat dari Kasbon Manual
-  const [showQuickCreateProduct, setShowQuickCreateProduct] = useState(false);
-  const [quickNewNama, setQuickNewNama] = useState("");
-  const [quickNewSatuan, setQuickNewSatuan] = useState("pcs");
-  const [quickNewHarga, setQuickNewHarga] = useState<number>(0);
-  const [creatingQuickProduct, setCreatingQuickProduct] = useState(false);
-  const [quickCreateError, setQuickCreateError] = useState<string | null>(null);
 
   // Modal Ubah Batas Limit Kasbon Member
   const [isEditLimitOpen, setIsEditLimitOpen] = useState(false);
   const [newLimitKasbon, setNewLimitKasbon] = useState<number>(1000000);
   const [submittingLimit, setSubmittingLimit] = useState(false);
 
-  // Modal Kelola Anggota Pengambil (subMembers)
+  // Drawer Kelola Anggota Pengambil (subMembers)
   const [isManageMembersOpen, setIsManageMembersOpen] = useState(false);
   const [editingSubMembers, setEditingSubMembers] = useState<string[]>([]);
   const [newSubMemberInput, setNewSubMemberInput] = useState("");
@@ -284,19 +317,10 @@ export default function MemberDetailPage() {
     }
   };
 
-  useEffect(() => {
-    const handleQuickSearchClickOutside = (e: MouseEvent) => {
-      if (pengambilDropdownRef.current && !pengambilDropdownRef.current.contains(e.target as Node)) {
-        setIsPengambilDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleQuickSearchClickOutside);
-    return () => document.removeEventListener("mousedown", handleQuickSearchClickOutside);
-  }, []);
-
+  // Skeleton hanya tampil pada muat pertama (state awal loading = true).
+  // Muat ulang setelah bayar/edit berjalan diam-diam supaya nota yang terbuka tidak menutup.
   const fetchMember = async () => {
     try {
-      setLoading(true);
       const [mRes, sRes, uRes] = await Promise.all([
         fetch(`/api/members/${memberId}`),
         fetch("/api/settings"),
@@ -389,7 +413,7 @@ export default function MemberDetailPage() {
     };
   }, [isPayOpen, payMethod, payAmount, qrisMode, storeInfo?.qrisPayload]);
 
-  // Gabungkan dan urutkan seluruh nota kasbon (Kasir POS + Kasbon Manual) sesuai tanggal
+  // Gabungkan dan urutkan seluruh nota kasbon (Kasir POS + Kasbon Manual) per tanggal.
   // HARUS diletakkan sebelum early return agar tidak melanggar aturan Hooks React!
   const allKasbonEntries = useMemo(() => {
     if (!member) return [];
@@ -481,8 +505,8 @@ export default function MemberDetailPage() {
       });
     }
 
-    // Kelompokkan kasbon pada tanggal yang sama menjadi 1 Bon (per tanggal),
-    // dengan setiap transaksi/pengambilan tampil per jam di dalam detail Bon.
+    // Kelompokkan kasbon pada tanggal yang sama menjadi 1 baris (per tanggal),
+    // setiap pengambilan tampil sebagai "Nota" di dalam detail.
     const getLocalDateKey = (d: Date) =>
       `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -528,50 +552,114 @@ export default function MemberDetailPage() {
     return groupedList;
   }, [member, sortOrder]);
 
-  // Hitung status & rincian cicilan tiap bon secara FIFO berdasarkan saldo utang member saat ini
-  const bonPaymentInfoMap = useMemo(() => {
-    const map: Record<
-      string,
-      { status: "LUNAS" | "CICIL" | "BELUM_LUNAS"; totalBon: number; terbayar: number; sisaBon: number }
-    > = {};
+  // Status & rincian pembayaran per NOTA (FIFO: pembayaran tertua melunasi nota tertua).
+  const notaInfoMap = useMemo(() => {
+    const map: Record<string, PaymentInfo> = {};
     if (!member || allKasbonEntries.length === 0) return map;
 
-    if (Number(member.saldoUtangCache || 0) <= 0) {
-      for (const b of allKasbonEntries) {
-        const totalBon = b.sisa > 0 ? b.sisa : b.total;
-        map[b.id] = { status: "LUNAS", totalBon, terbayar: totalBon, sisaBon: 0 };
-      }
-      return map;
-    }
+    const owed = (n: any) => (n.sisa > 0 ? n.sisa : n.total);
+    const notas: any[] = allKasbonEntries
+      .flatMap((g: any) => g.subEntries || [g])
+      .sort((a: any, b: any) => a.dibuatPada.getTime() - b.dibuatPada.getTime());
 
-    const chronological = [...allKasbonEntries].sort(
-      (a, b) => a.dibuatPada.getTime() - b.dibuatPada.getTime()
-    );
-    const totalAllBons = chronological.reduce(
-      (sum, b) => sum + (b.sisa > 0 ? b.sisa : b.total),
-      0
-    );
-    let remainingPaid = Math.max(0, totalAllBons - Number(member.saldoUtangCache || 0));
+    const saldo = Number(member.saldoUtangCache || 0);
+    const totalAll = notas.reduce((s: number, n: any) => s + owed(n), 0);
+    let pool = saldo <= 0 ? totalAll : Math.max(0, totalAll - saldo);
 
-    for (const b of chronological) {
-      const bonAmt = b.sisa > 0 ? b.sisa : b.total;
-      if (bonAmt <= 0 || remainingPaid >= bonAmt) {
-        map[b.id] = { status: "LUNAS", totalBon: bonAmt, terbayar: bonAmt, sisaBon: 0 };
-        remainingPaid = Math.max(0, remainingPaid - bonAmt);
-      } else if (remainingPaid > 0) {
-        map[b.id] = {
-          status: "CICIL",
-          totalBon: bonAmt,
-          terbayar: remainingPaid,
-          sisaBon: Math.max(0, bonAmt - remainingPaid),
-        };
-        remainingPaid = 0;
-      } else {
-        map[b.id] = { status: "BELUM_LUNAS", totalBon: bonAmt, terbayar: 0, sisaBon: bonAmt };
+    const pays = [...(member.kasbonPembayaran || [])]
+      .sort(
+        (a: any, b: any) =>
+          new Date(a.dibuatPada).getTime() - new Date(b.dibuatPada).getTime()
+      )
+      .map((p: any) => ({
+        tanggal: new Date(p.dibuatPada),
+        metode: String(p.metode || "TUNAI"),
+        sisa: Number(p.jumlah) || 0,
+      }));
+    let pi = 0;
+
+    for (const n of notas) {
+      const total = owed(n);
+      let need = total;
+      let paid = 0;
+      const rows: NotaPaymentRow[] = [];
+
+      while (need > 0 && pool > 0) {
+        while (pi < pays.length && pays[pi].sisa <= 0) pi++;
+        if (pi < pays.length) {
+          const take = Math.min(need, pool, pays[pi].sisa);
+          rows.push({ tanggal: pays[pi].tanggal, metode: pays[pi].metode, jumlah: take });
+          pays[pi].sisa -= take;
+          need -= take;
+          pool -= take;
+          paid += take;
+        } else {
+          const take = Math.min(need, pool);
+          rows.push({ tanggal: null, metode: "Penyesuaian", jumlah: take });
+          need -= take;
+          pool -= take;
+          paid += take;
+        }
       }
+
+      const sisaBon = Math.max(0, total - paid);
+      const status: PayStatus =
+        total <= 0 || sisaBon <= 0 ? "LUNAS" : paid > 0 ? "CICIL" : "BELUM_LUNAS";
+      map[n.id] = { status, totalBon: total, terbayar: paid, sisaBon, payments: rows };
     }
     return map;
   }, [member, allKasbonEntries]);
+
+  // Status per baris (per tanggal) + per nota, dalam satu peta.
+  const bonPaymentInfoMap = useMemo(() => {
+    const map: Record<string, PaymentInfo> = { ...notaInfoMap };
+    for (const g of allKasbonEntries as any[]) {
+      const infos = (g.subEntries || [g])
+        .map((s: any) => notaInfoMap[s.id])
+        .filter(Boolean) as PaymentInfo[];
+      const totalBon = infos.reduce((s, i) => s + i.totalBon, 0);
+      const terbayar = infos.reduce((s, i) => s + i.terbayar, 0);
+      const sisaBon = infos.reduce((s, i) => s + i.sisaBon, 0);
+      const status: PayStatus =
+        infos.length > 0 && infos.every((i) => i.status === "LUNAS")
+          ? "LUNAS"
+          : terbayar > 0
+          ? "CICIL"
+          : "BELUM_LUNAS";
+      map[g.id] = { status, totalBon, terbayar, sisaBon, payments: [] };
+    }
+    return map;
+  }, [notaInfoMap, allKasbonEntries]);
+
+  // Data member untuk drawer Tambah Kasbon (dimemo agar form tidak ter-reset saat render ulang)
+  const fixedMember = useMemo(() => {
+    if (!member) return null;
+    const batas = Number(member.batasKasbon || 0);
+    return {
+      id: memberId,
+      nama: member.nama as string,
+      subMembers: Array.isArray(member.subMembers) ? (member.subMembers as string[]) : [],
+      batasKasbon: batas,
+      sisaLimit: Number(
+        member.sisaLimit ?? Math.max(0, batas - Number(member.saldoUtangCache || 0))
+      ),
+    };
+  }, [member, memberId]);
+
+  // Muat lebih banyak bon saat menggulir ke bawah
+  useEffect(() => {
+    if (activeTab !== "KASBON" || loading) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) setVisibleBons((v) => v + VISIBLE_STEP);
+      },
+      { rootMargin: "240px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [activeTab, loading, allKasbonEntries.length, visibleBons]);
 
   const handlePayDebtSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -602,79 +690,16 @@ export default function MemberDetailPage() {
       if (!res.ok) throw new Error(data.error || "Gagal mencatat pembayaran");
 
       setSuccess(
-        `Pembayaran Rp ${formatRupiah(payAmount)} berhasil dicatat (No: ${
+        `Pembayaran ${formatRupiah(payAmount)} berhasil dicatat (No: ${
           data.result.bukti.nomorBukti
         }).`
       );
-      setIsPayOpen(false);
-      setSelectedBonToPay(null);
-      setPayCatatan("");
-      setPayBuktiUrl(null);
+      closePayDrawer();
       fetchMember();
     } catch (err: any) {
       setError(err.message);
     } finally {
       setSubmittingPay(false);
-    }
-  };
-
-  const handleAdjustDebtSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (adjustAmount === 0 || !adjustCatatan.trim()) return;
-
-    setSubmittingAdjust(true);
-    setError(null);
-    setSuccess(null);
-
-    try {
-      const res = await fetch(`/api/members/${memberId}/adjustments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jumlah: adjustAmount,
-          catatan: adjustCatatan,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal mengoreksi saldo");
-
-      setSuccess("Koreksi saldo kasbon berhasil disimpan.");
-      setIsAdjustOpen(false);
-      fetchMember();
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setSubmittingAdjust(false);
-    }
-  };
-
-  const [isReconcileOpen, setIsReconcileOpen] = useState(false);
-  const [reconciling, setReconciling] = useState(false);
-
-  const confirmReconcile = async () => {
-    setReconciling(true);
-    try {
-      const res = await fetch("/api/members/reconcile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ memberId }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal rekonsiliasi");
-
-      if (data.result.selisihDitemukan) {
-        setSuccess("Rekonsiliasi mendeteksi selisih dan berhasil memulihkan saldo cache!");
-      } else {
-        setSuccess("Saldo utang kasbon 100% konsisten dengan mutasi ledger.");
-      }
-      setIsReconcileOpen(false);
-      fetchMember();
-    } catch (err: any) {
-      setError(err.message);
-      setIsReconcileOpen(false);
-    } finally {
-      setReconciling(false);
     }
   };
 
@@ -689,259 +714,7 @@ export default function MemberDetailPage() {
     }
   };
 
-  // Helper Fetch Master Produk untuk Kasbon Manual
-  const fetchMasterProducts = async () => {
-    if (masterProducts.length > 0) return;
-    try {
-      const res = await fetch("/api/products");
-      const data = await res.json();
-      const list = Array.isArray(data) ? data : data?.products;
-      if (res.ok && Array.isArray(list)) {
-        setMasterProducts(list);
-      }
-    } catch (err) {
-      console.error("Gagal load master products:", err);
-    }
-  };
-
-  useEffect(() => {
-    if (!isManualKasbonOpen || isManualJamTouched) return;
-    const timer = setInterval(() => {
-      const now = new Date();
-      setManualJam(
-        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
-      );
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [isManualKasbonOpen, isManualJamTouched]);
-
-  // Helper Form Tambah Kasbon Manual
-  const handleOpenManualKasbon = () => {
-    const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    setManualTanggal(today);
-    setManualJam(currentTime);
-    setIsManualJamTouched(false);
-    setManualPengambil(member.nama);
-    setManualCatatan("");
-    setManualItems([{ nama: "", qty: 1, satuan: "pcs", harga: 0, subtotal: 0 }]);
-    setQuickProductSearch("");
-    setError(null);
-    fetchMasterProducts();
-    setIsManualKasbonOpen(true);
-  };
-
-  const handleSelectMasterProduct = (product: any, selectedSatuan?: any) => {
-    const chosenSatuan =
-      selectedSatuan ||
-      product.satuanProduk?.find((s: any) => s.isDefault) ||
-      product.satuanProduk?.[0] ||
-      { namaSatuan: product.satuanDasar || "pcs", hargaJual: 0 };
-
-    const newItem: ManualItemRow = {
-      nama: product.nama,
-      qty: 1,
-      satuan: chosenSatuan.namaSatuan || product.satuanDasar || "pcs",
-      harga: chosenSatuan.hargaJual || 0,
-      subtotal: (chosenSatuan.hargaJual || 0) * 1,
-    };
-
-    // Jika baris pertama masih kosong, ganti; jika sudah ada isinya, tambahkan baris baru
-    if (
-      manualItems.length === 1 &&
-      !manualItems[0].nama.trim() &&
-      manualItems[0].harga === 0
-    ) {
-      setManualItems([newItem]);
-    } else {
-      setManualItems([...manualItems, newItem]);
-    }
-
-    setQuickProductSearch("");
-  };
-
-  const handleQuickCreateProduct = async () => {
-    const namaTrimmed = quickNewNama.trim();
-    const satuanTrimmed = quickNewSatuan.trim() || "pcs";
-    if (namaTrimmed.length < 2) {
-      setQuickCreateError("Nama produk minimal 2 karakter.");
-      return;
-    }
-    if (quickNewHarga < 0) {
-      setQuickCreateError("Harga jual tidak boleh negatif.");
-      return;
-    }
-
-    setCreatingQuickProduct(true);
-    setQuickCreateError(null);
-    try {
-      const res = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nama: namaTrimmed,
-          satuanDasar: satuanTrimmed,
-          stokMinimum: 0,
-          satuanList: [
-            {
-              namaSatuan: satuanTrimmed,
-              faktorKeDasar: 1,
-              hargaJual: Math.round(quickNewHarga || 0),
-              hargaBeli: 0,
-              isDefault: true,
-            },
-          ],
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.error || "Gagal membuat produk baru");
-      }
-
-      const created = data.product;
-      if (created) {
-        setMasterProducts((prev) => [created, ...prev]);
-        handleSelectMasterProduct(created, created.satuanProduk?.[0]);
-      } else {
-        handleSelectMasterProduct({
-          nama: namaTrimmed,
-          satuanDasar: satuanTrimmed,
-          satuanProduk: [{ namaSatuan: satuanTrimmed, hargaJual: Math.round(quickNewHarga || 0), isDefault: true }],
-        });
-      }
-      setShowQuickCreateProduct(false);
-      setQuickNewNama("");
-      setQuickNewSatuan("pcs");
-      setQuickNewHarga(0);
-      setSuccess(`Produk "${namaTrimmed}" berhasil dibuat & ditambahkan`);
-    } catch (err: any) {
-      setQuickCreateError(err?.message || "Gagal membuat produk baru");
-    } finally {
-      setCreatingQuickProduct(false);
-    }
-  };
-
-  const handleAddManualItem = () => {
-    setManualItems([
-      ...manualItems,
-      { nama: "", qty: 1, satuan: "pcs", harga: 0, subtotal: 0 },
-    ]);
-  };
-
-  const handleRemoveManualItem = (index: number) => {
-    if (manualItems.length <= 1) return;
-    setManualItems(manualItems.filter((_, idx) => idx !== index));
-  };
-
-  const handleManualItemChange = (index: number, field: keyof ManualItemRow, val: any) => {
-    const updated = [...manualItems];
-    const row = { ...updated[index], [field]: val };
-
-    // Auto-fill harga dan satuan jika nama yang diketik cocok dengan data master produk
-    if (field === "nama" && masterProducts.length > 0) {
-      const matched = masterProducts.find(
-        (p) => p.nama.toLowerCase() === (val || "").toLowerCase().trim()
-      );
-      if (matched) {
-        const defSatuan =
-          matched.satuanProduk?.find((s: any) => s.isDefault) ||
-          matched.satuanProduk?.[0] ||
-          { namaSatuan: matched.satuanDasar || "pcs", hargaJual: 0 };
-        row.satuan = defSatuan.namaSatuan || row.satuan;
-        row.harga = defSatuan.hargaJual || row.harga;
-        row.subtotal = Math.round(row.qty * (row.harga || 0));
-      }
-    }
-
-    if (field === "qty" || field === "harga") {
-      const q = field === "qty" ? parseFloat(val || "0") : row.qty;
-      const h = field === "harga" ? parseInt(val || "0", 10) : row.harga;
-      row.subtotal = Math.round(q * h);
-    }
-
-    updated[index] = row;
-    setManualItems(updated);
-  };
-
-  const totalManualBelanja = manualItems.reduce((acc, curr) => acc + (curr.subtotal || 0), 0);
-
-  const handleSubmitManualKasbon = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!manualPengambil.trim()) {
-      setError("Nama pengambil belanja wajib diisi");
-      return;
-    }
-
-    for (const it of manualItems) {
-      if (!it.nama.trim()) {
-        setError("Nama barang tidak boleh kosong");
-        return;
-      }
-      if (it.qty <= 0) {
-        setError("Jumlah (qty) barang harus lebih dari 0");
-        return;
-      }
-    }
-
-    if (totalManualBelanja <= 0) {
-      setError("Total belanja kasbon harus lebih dari Rp 0");
-      return;
-    }
-
-    setSubmittingManual(true);
-    setError(null);
-    setSuccess(null);
-
-    try {
-      let tanggalIso = new Date().toISOString();
-      if (manualTanggal) {
-        const now = new Date();
-        const [yr, mo, dy] = manualTanggal.split("-").map(Number);
-        const [hr, mn] = (manualJam || "").split(":").map(Number);
-        const combined = new Date(
-          yr,
-          (mo || 1) - 1,
-          dy || 1,
-          isManualJamTouched && Number.isFinite(hr) ? hr : now.getHours(),
-          isManualJamTouched && Number.isFinite(mn) ? mn : now.getMinutes(),
-          isManualJamTouched ? 0 : now.getSeconds()
-        );
-        tanggalIso = combined.toISOString();
-      }
-
-      const res = await fetch(`/api/members/${memberId}/manual-kasbon`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tanggal: tanggalIso,
-          pengambil: manualPengambil.trim(),
-          catatan: manualCatatan.trim() || undefined,
-          items: manualItems.map((it) => ({
-            nama: it.nama.trim(),
-            qty: Number(it.qty),
-            satuan: it.satuan.trim() || "pcs",
-            harga: Number(it.harga),
-            subtotal: Number(it.subtotal),
-          })),
-          total: totalManualBelanja,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal mencatat kasbon manual");
-
-      setSuccess(`Kasbon manual sebesar ${formatRupiah(totalManualBelanja)} berhasil ditambahkan ke ${member.nama}!`);
-      setIsManualKasbonOpen(false);
-      fetchMember();
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setSubmittingManual(false);
-    }
-  };
-
-  // Aksi Pembayaran Bon Spesifik
+  // Aksi Pembayaran Bon Spesifik (per nota)
   const handleOpenPayForBon = (bon: any) => {
     const bonInfo = bonPaymentInfoMap[bon.id];
     const sisaBon = bonInfo ? bonInfo.sisaBon : bon.sisa > 0 ? bon.sisa : bon.total;
@@ -1100,77 +873,206 @@ export default function MemberDetailPage() {
     );
   }
 
+  const saldoUtang = Number(member.saldoUtangCache || 0);
+
   const payKembalian =
     payMethod === "TUNAI" && payUangDiterima >= payAmount ? payUangDiterima - payAmount : 0;
 
+  // Batas bayar: total utang member, atau sisa tagihan nota bila membayar nota tertentu.
+  const selectedBonSisa = selectedBonToPay
+    ? bonPaymentInfoMap[selectedBonToPay.id]?.sisaBon ??
+      (selectedBonToPay.sisa > 0 ? selectedBonToPay.sisa : selectedBonToPay.total)
+    : null;
+  const payMax = selectedBonSisa !== null ? Math.min(saldoUtang, selectedBonSisa) : saldoUtang;
+
   const limitMax = member.batasKasbon > 0 ? member.batasKasbon : 1000000;
-  const sisaLimit = Math.max(0, limitMax - member.saldoUtangCache);
-  const limitUsagePct = Math.min(100, Math.round((member.saldoUtangCache / limitMax) * 100));
+  const sisaLimit = Math.max(0, limitMax - saldoUtang);
+  const limitUsagePct = Math.min(100, Math.round((saldoUtang / limitMax) * 100));
+
+  const subMemberList: string[] = Array.isArray(member.subMembers) ? member.subMembers : [];
+  const visibleList = allKasbonEntries.slice(0, visibleBons);
+  const allShown = visibleBons >= allKasbonEntries.length;
+
+  const tabBtn = (id: "KASBON" | "PEMBAYARAN" | "LOG", label: string) => {
+    const on = activeTab === id;
+    return (
+      <button
+        key={id}
+        type="button"
+        role="tab"
+        aria-selected={on}
+        onClick={() => setActiveTab(id)}
+        className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 text-body transition-colors cursor-pointer ${
+          on
+            ? "border-slate-900 font-semibold text-slate-900 dark:border-white dark:text-white"
+            : "border-transparent text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+        }`}
+      >
+        {label}
+      </button>
+    );
+  };
+
+  const inputBase =
+    "w-full bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 focus:outline-none";
 
   return (
     <div className="w-full flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden select-none">
-      <div className="shrink-0 space-y-2">
-      {/* Tombol Kembali */}
-      <div className="pb-2">
-        <button
-          onClick={() => router.push("/member")}
-          className="inline-flex items-center gap-1.5 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white font-medium text-caption transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Kembali ke Daftar Pelanggan</span>
-        </button>
+      <datalist id="kasbon-units-suggestion">
+        {["pcs", "kg", "bks", "dus", "btl", "ltr", "pak", "renteng", "sak", "tabung", "ikat", "kaleng"].map(
+          (u) => (
+            <option key={u} value={u} />
+          )
+        )}
+      </datalist>
+
+      {/* ── Header: kembali, nama, aksi ── */}
+      <div className="shrink-0">
+        <div className="flex items-center gap-3 border-b border-slate-200 pb-4 dark:border-zinc-800">
+          <button
+            type="button"
+            aria-label="Kembali ke daftar pelanggan"
+            onClick={() => router.push("/member")}
+            className="-ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-title font-bold tracking-tight text-slate-900 dark:text-zinc-100">
+              {member.nama}
+            </h2>
+            <p className="truncate text-caption text-slate-500 dark:text-zinc-400">
+              No. HP: {member.telepon || "-"} · Alamat: {member.alamat || "-"}
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              disabled={saldoUtang <= 0}
+              onClick={() => {
+                setSelectedBonToPay(null);
+                setPayCatatan("");
+                setPayAmount(saldoUtang);
+                setPayUangDiterima(saldoUtang);
+                setIsPayOpen(true);
+              }}
+              className="h-9 rounded-lg bg-emerald-600 px-4 text-body font-semibold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              title="Terima pembayaran"
+            >
+              Bayar
+            </button>
+            <button
+              type="button"
+              aria-label="Tambah kasbon"
+              title="Tambah kasbon"
+              onClick={() => {
+                setError(null);
+                setIsManualKasbonOpen(true);
+              }}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-red-600 transition-colors hover:bg-slate-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-900 dark:text-red-400 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <Plus className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Unduh rincian bon (PDF)"
+              title="Unduh rincian bon (PDF)"
+              onClick={handleDownloadPDF}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-blue-600 transition-colors hover:bg-slate-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-900 dark:text-blue-400 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <FileText className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* ── Ringkasan: total hutang + limit ── */}
+        <div className="grid grid-cols-2 gap-x-6 pt-4">
+          <div className="min-w-0">
+            <p className="text-body text-slate-500 dark:text-zinc-400">Total hutang</p>
+            <p className="mt-0.5 whitespace-nowrap text-heading font-bold tabular-nums text-rose-600 dark:text-rose-500">
+              {formatRupiah(saldoUtang)}
+            </p>
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-body text-slate-500 dark:text-zinc-400">Limit kasbon</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewLimitKasbon(limitMax);
+                  setIsEditLimitOpen(true);
+                }}
+                className="text-body text-slate-600 underline underline-offset-4 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white cursor-pointer"
+              >
+                Ubah
+              </button>
+            </div>
+            <p className="mt-0.5 whitespace-nowrap text-heading font-bold tabular-nums text-slate-900 dark:text-zinc-100">
+              {formatRupiah(limitMax)}
+            </p>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
+              <div
+                className="h-full rounded-full bg-slate-900 transition-all duration-300 dark:bg-white"
+                style={{ width: `${limitUsagePct}%` }}
+              />
+            </div>
+            <p className="mt-1.5 text-body text-slate-500 dark:text-zinc-400 tabular-nums">
+              Sisa {formatRupiah(sisaLimit)}
+            </p>
+          </div>
+        </div>
+
+        {/* ── Anggota ── */}
+        <p className="mt-4 text-body text-slate-500 dark:text-zinc-400">
+          Anggota:{" "}
+          <span className="font-medium text-slate-900 dark:text-zinc-100">
+            {subMemberList.length > 0 ? subMemberList.join(", ") : "-"}
+          </span>{" "}
+          <button
+            type="button"
+            onClick={handleOpenManageMembers}
+            className="ml-1 text-slate-600 underline underline-offset-4 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white cursor-pointer"
+          >
+            {subMemberList.length > 0 ? "Kelola" : "Tambah"}
+          </button>
+        </p>
       </div>
 
-      {/* Header Profil Member (Flat Editorial Style) */}
-      <div className="pb-6 border-b border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-display font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-            {member.nama}
-          </h2>
-          <p className="text-caption font-sans text-slate-500 dark:text-zinc-400 mt-1">
-            No. HP: {member.telepon || "-"} · Alamat: {member.alamat || "-"}
-          </p>
+      {/* ── Tab + header kolom (menempel saat digulir) ── */}
+      <div className="sticky top-0 z-20 mt-4 shrink-0 bg-white dark:bg-[#202B3A] lg:static">
+        <div className="border-b border-slate-200 dark:border-zinc-800">
+          <div role="tablist" className="no-scrollbar flex gap-6 overflow-x-auto">
+            {tabBtn("KASBON", "Rincian nota")}
+            {tabBtn("PEMBAYARAN", "Pembayaran")}
+            {tabBtn("LOG", "Perubahan")}
+          </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Primary Action: Terima pembayaran utang */}
-          <button
-            type="button"
-            disabled={member.saldoUtangCache <= 0}
-            onClick={() => {
-              setPayAmount(member.saldoUtangCache);
-              setPayUangDiterima(member.saldoUtangCache);
-              setIsPayOpen(true);
-            }}
-            className="h-9 px-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-40 text-white font-semibold rounded-xl text-caption transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
-            title="Terima Pembayaran"
-          >
-            <span>Bayar</span>
-          </button>
-
-          {/* Tambah Kasbon Manual */}
-          <button
-            type="button"
-            onClick={handleOpenManualKasbon}
-            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-caption transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
-            title="Tambah Kasbon Manual"
-          >
-            <Plus className="w-3.5 h-3.5 text-[#F0090F]" />
-            <span>Kasbon</span>
-          </button>
-
-          {/* Unduh Rincian Bon (PDF) */}
-          <button
-            type="button"
-            onClick={handleDownloadPDF}
-            className="h-9 px-3 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold rounded-xl text-caption transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
-            title="Unduh Rincian Bon (PDF)"
-          >
-            <FileText className="w-3.5 h-3.5 text-blue-500" />
-            <span>PDF</span>
-          </button>
-        </div>
+        {activeTab === "KASBON" && allKasbonEntries.length > 0 && (
+          <div className="flex items-center justify-between gap-3 border-b border-slate-200 py-3 text-caption font-semibold text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+            <button
+              type="button"
+              onClick={() => {
+                setSortOrder((prev) => (prev === "ASC" ? "DESC" : "ASC"));
+                setVisibleBons(VISIBLE_STEP);
+              }}
+              className="inline-flex items-center gap-1 cursor-pointer hover:text-slate-900 dark:hover:text-white"
+              title="Ubah urutan tanggal"
+            >
+              Tanggal · Barang {sortOrder === "ASC" ? "↑" : "↓"}
+            </button>
+            <span>Total · Status</span>
+          </div>
+        )}
+        {activeTab === "PEMBAYARAN" && (member.kasbonPembayaran || []).length > 0 && (
+          <div className="flex items-center justify-between gap-3 border-b border-slate-200 py-3 text-caption font-semibold text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+            <span>Waktu · Metode</span>
+            <span>Nominal</span>
+          </div>
+        )}
       </div>
 
       {/* Toast Notification Popup di Pojok Kanan Atas */}
@@ -1214,747 +1116,353 @@ export default function MemberDetailPage() {
         )}
       </div>
 
-      {/* Ringkasan 3 Kolom (Flat Editorial Style + Hairline Dividers) */}
-      <div className="border-b border-slate-200 dark:border-zinc-800">
-        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 dark:divide-zinc-800 items-start">
-          {/* 1. Nama member */}
-          <div className="py-5 md:pr-6">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
-                Nama Pelanggan
-              </span>
-              <button
-                type="button"
-                onClick={handleOpenManageMembers}
-                className="text-caption text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white font-medium underline underline-offset-4 cursor-pointer"
-              >
-                {member.subMembers && member.subMembers.length > 0 ? "Kelola Anggota" : "+ Tambah Anggota"}
-              </button>
-            </div>
-            <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1">
-              {member.nama}
-            </p>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-              {member.telepon || "Tanpa No HP"} {member.alamat ? `· ${member.alamat}` : ""}
-            </p>
-            {member.subMembers && member.subMembers.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                <span className="text-caption text-slate-400">Anggota:</span>
-                {member.subMembers.map((subName: string) => (
-                  <span
-                    key={subName}
-                    className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-caption font-medium text-slate-700 dark:text-zinc-300"
-                  >
-                    {subName}
-                  </span>
-                ))}
+      {/* ── Isi tab (pb-28 di mobile agar tidak tertutup bottom nav) ── */}
+      <div className="flex flex-col pb-28 lg:flex-1 lg:min-h-0 lg:overflow-hidden lg:pb-0">
+        {/* TAB: Rincian nota */}
+        {activeTab === "KASBON" && (
+          <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
+            {allKasbonEntries.length === 0 ? (
+              <div className="py-12 text-center text-slate-400">
+                <Receipt className="mx-auto mb-2 h-8 w-8 text-slate-300" />
+                <p className="text-caption font-semibold">Belum ada transaksi kasbon yang tercatat.</p>
+                <p className="mt-1 text-caption text-slate-400">
+                  Catat kasbon dari Kasir (POS) atau tekan tombol + di atas.
+                </p>
               </div>
-            )}
-          </div>
+            ) : (
+              <>
+                <ul>
+                  {visibleList.map((bon: any) => {
+                    const isExpanded = !!expandedBonIds[bon.id];
+                    const totalBarang = Array.isArray(bon.items) ? bon.items.length : 0;
+                    const groupInfo = bonPaymentInfoMap[bon.id];
+                    const groupStatus: PayStatus = groupInfo?.status || "BELUM_LUNAS";
+                    const subs: any[] = bon.subEntries || [bon];
 
-          {/* 2. Limit semua maks + Progress Bar */}
-          <div className="py-5 md:px-6">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
-                Limit Kasbon
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewLimitKasbon(limitMax);
-                  setIsEditLimitOpen(true);
-                }}
-                className="text-caption text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white font-medium underline underline-offset-4 cursor-pointer"
-              >
-                Ubah Limit Kasbon
-              </button>
-            </div>
-            <p className="text-heading font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
-              {formatRupiah(limitMax)}
-            </p>
-            <div className="w-full h-1 bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden mt-2.5">
-              <div
-                className="h-full bg-slate-900 dark:bg-white rounded-full transition-all duration-300"
-                style={{ width: `${limitUsagePct}%` }}
-              />
-            </div>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1.5">
-              Sisa limit{" "}
-              <strong className="text-slate-800 dark:text-zinc-200 font-semibold tabular-nums">
-                {formatRupiah(sisaLimit)}
-              </strong>
-            </p>
-          </div>
-
-          {/* 3. Total hutang */}
-          <div className="py-5 md:pl-6">
-            <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 block">
-              Total hutang
-            </span>
-            <p className="text-heading font-bold text-rose-600 dark:text-rose-500 mt-1 tabular-nums">
-              {formatRupiah(member.saldoUtangCache)}
-            </p>
-            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-1">
-              {member.saldoUtangCache > 0 ? "Belum lunas" : "Lunas"}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Tabs Underline & Sort Toolbar */}
-      <div className="pt-2 shrink-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-zinc-800">
-          <div className="flex items-center gap-6">
-            <button
-              onClick={() => setActiveTab("KASBON")}
-              className={`pb-3 text-caption font-semibold border-b-2 transition-colors cursor-pointer ${
-                activeTab === "KASBON"
-                  ? "border-slate-900 text-slate-900 dark:border-white dark:text-white"
-                  : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
-              }`}
-            >
-              Rincian nota
-            </button>
-            <button
-              onClick={() => setActiveTab("PEMBAYARAN")}
-              className={`pb-3 text-caption font-semibold border-b-2 transition-colors cursor-pointer ${
-                activeTab === "PEMBAYARAN"
-                  ? "border-slate-900 text-slate-900 dark:border-white dark:text-white"
-                  : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
-              }`}
-            >
-              Riwayat pembayaran
-            </button>
-            <button
-              onClick={() => setActiveTab("LOG")}
-              className={`pb-3 text-caption font-semibold border-b-2 transition-colors cursor-pointer ${
-                activeTab === "LOG"
-                  ? "border-slate-900 text-slate-900 dark:border-white dark:text-white"
-                  : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
-              }`}
-            >
-              Riwayat perubahan
-            </button>
-            {Number(member?.saldoKasbon || 0) > 0 && (
-              <div className="ml-auto pb-2">
-                <Button
-                  size="sm"
-                  variant="primary"
-                  onClick={() => setShowBayarFifoModal(true)}
-                >
-                  Bayar Kasbon
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {activeTab === "KASBON" && allKasbonEntries.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setSortOrder((prev) => (prev === "ASC" ? "DESC" : "ASC"));
-                setBonPage(1);
-              }}
-              className="pb-3 inline-flex items-center gap-1 text-caption font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-              title="Klik untuk mengubah urutan tanggal nota"
-            >
-              <span>{sortOrder === "ASC" ? "Terlama dulu ↓" : "Terbaru dulu ↑"}</span>
-            </button>
-          )}
-        </div>
-      </div>
-      </div>
-
-        <div className="flex-1 min-h-0 flex flex-col overflow-hidden pt-1">
-          {activeTab === "KASBON" && (
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              {allKasbonEntries.length === 0 ? (
-                <div className="text-center py-12 text-slate-400">
-                  <Receipt className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                  <p className="text-caption font-semibold">Belum ada transaksi kasbon yang tercatat.</p>
-                  <p className="text-caption text-slate-400 mt-1">
-                    Catat kasbon dari Kasir (POS) atau klik tombol &quot;Tambah Kasbon Manual&quot; di atas.
-                  </p>
-                </div>
-              ) : (
-                <>
-                <div className="flex-1 min-h-0 overflow-auto">
-                  {/* Mobile Card List (< md) */}
-                  <div className="md:hidden space-y-2.5 py-2">
-                    {allKasbonEntries
-                      .slice((bonPage - 1) * bonPageSize, bonPage * bonPageSize)
-                      .map((bon: any, idx: number) => {
-                        const globalIdx = (bonPage - 1) * bonPageSize + idx;
-                        const bonNumber = sortOrder === "ASC" ? globalIdx + 1 : allKasbonEntries.length - globalIdx;
-                        const cleanLabel = String(bon.label || "").replace(/^ID Bon:\s*/i, "");
-                        const isExpanded = !!expandedBonIds[bon.id];
-                        const totalBarang = Array.isArray(bon.items) ? bon.items.length : 0;
-                        const payInfo = bonPaymentInfoMap[bon.id];
-                        const payStatus = payInfo?.status || "BELUM_LUNAS";
-
-                        const bonCode = `BON ${String(bonNumber).padStart(4, "0")}`;
-                        const totalSudahDibayar = (Number(bon.bayarDp) || 0) + (payInfo?.terbayar || 0);
-                        const sisaTagihan = payInfo ? payInfo.sisaBon : bon.sisa;
-
-                        return (
-                          <div
-                            key={bon.id}
-                            className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 overflow-hidden"
-                          >
+                    return (
+                      <li
+                        key={bon.id}
+                        className={`border-b border-slate-100 dark:border-zinc-800 ${
+                          isExpanded ? "rounded-xl bg-slate-50 px-3 dark:bg-white/[0.04]" : ""
+                        }`}
+                      >
+                        {/* Baris ringkas */}
+                        <div className="flex items-start justify-between gap-4 py-4">
+                          <div className="min-w-0">
+                            <p className="text-body-lg text-slate-500 dark:text-zinc-400">
+                              <span className="font-semibold text-slate-900 dark:text-zinc-100">
+                                {formatDayDate(bon.dibuatPada)}
+                              </span>
+                              {" · "}
+                              {totalBarang} barang
+                            </p>
                             <button
                               type="button"
+                              aria-expanded={isExpanded}
                               onClick={() => toggleExpandBon(bon.id)}
-                              className="w-full p-3.5 text-left flex items-center justify-between gap-3 cursor-pointer"
+                              className="mt-1.5 inline-flex items-center gap-1 text-body font-medium text-blue-600 transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 cursor-pointer"
                             >
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <span className="font-bold text-caption text-slate-900 dark:text-zinc-100">
-                                    {bonCode}
-                                  </span>
-                                  <span className="text-caption font-mono text-slate-400">
-                                    {cleanLabel}
-                                  </span>
-                                  {payStatus === "LUNAS" ? (
-                                    <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/80">
-                                      Lunas
-                                    </span>
-                                  ) : payStatus === "CICIL" ? (
-                                    <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-amber-50 text-amber-600 border border-amber-200/80">
-                                      Cicilan{payInfo && payInfo.terbayar > 0 ? ` · Sisa Tagihan ${formatRupiah(sisaTagihan)}` : ""}
-                                    </span>
-                                  ) : (
-                                    <span className="px-2 py-0.5 rounded-full text-micro font-semibold bg-rose-50 text-rose-600 border border-rose-200/80">
-                                      Belum Lunas
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-caption text-slate-500 mt-1">
-                                  {formatDayDate(bon.dibuatPada)} · {totalBarang} barang
-                                </p>
-                              </div>
-                              <div className="text-right shrink-0 flex items-center gap-2">
-                                <span className="font-bold text-body text-slate-900 dark:text-zinc-100 tabular-nums">
-                                  {formatRupiah(bon.sisa > 0 ? bon.sisa : bon.total)}
-                                </span>
-                                <ChevronDown
-                                  className={`w-4 h-4 text-slate-400 transition-transform ${
-                                    isExpanded ? "rotate-180" : ""
-                                  }`}
-                                />
-                              </div>
+                              <span>{isExpanded ? "Tutup" : "Detail"}</span>
+                              <ChevronDown
+                                className={`h-4 w-4 transition-transform duration-200 ${
+                                  isExpanded ? "rotate-180" : ""
+                                }`}
+                              />
                             </button>
+                          </div>
 
-                            {isExpanded && (
-                              <div className="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800 space-y-2.5 bg-slate-50/60 dark:bg-zinc-900/60">
-                                <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-3 space-y-2 text-caption">
-                                  <div className="flex items-center justify-between">
-                                    <span className="font-bold text-slate-900 dark:text-zinc-100">{bonCode}</span>
-                                    <span className="text-slate-600 dark:text-zinc-300 font-medium">{formatDayDate(bon.dibuatPada)}</span>
+                          <div className="flex shrink-0 flex-col items-end gap-1.5">
+                            <span className="whitespace-nowrap text-body-lg font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
+                              {formatRupiah(bon.sisa > 0 ? bon.sisa : bon.total)}
+                            </span>
+                            <StatusPill status={groupStatus} />
+                            {groupStatus === "CICIL" && groupInfo && (
+                              <span className="text-caption tabular-nums text-amber-600 dark:text-amber-400">
+                                Sisa {formatRupiah(groupInfo.sisaBon)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Detail: satu kartu per nota */}
+                        {isExpanded && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                            className="space-y-3 pb-4"
+                          >
+                            {subs.map((sub: any, sIdx: number) => {
+                              const info = bonPaymentInfoMap[sub.id];
+                              const subStatus: PayStatus = info?.status || "BELUM_LUNAS";
+                              const subDate = new Date(sub.dibuatPada);
+                              const subTerbayar = (Number(sub.bayarDp) || 0) + (info?.terbayar || 0);
+                              const subSisa = info ? info.sisaBon : sub.sisa;
+                              const payRows = info?.payments || [];
+                              const isManual = sub.tipe === "MANUAL";
+
+                              return (
+                                <div
+                                  key={sub.id || sIdx}
+                                  className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#182333] sm:p-5"
+                                >
+                                  {/* Judul nota + status */}
+                                  <h4 className="text-center text-title font-bold text-slate-900 dark:text-zinc-100">
+                                    Nota {sIdx + 1}
+                                  </h4>
+                                  <div className="mt-3 flex items-center justify-end gap-2 text-body text-slate-500 dark:text-zinc-400">
+                                    <span>Status :</span>
+                                    <StatusPill status={subStatus} />
                                   </div>
-                                </div>
+                                  <div className="mt-3 border-t border-slate-200 dark:border-zinc-800" />
 
-                                {(bon.subEntries || [bon]).map((sub: any, sIdx: number) => {
-                                  const subJam = new Date(sub.dibuatPada).toLocaleTimeString("id-ID", {
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  });
-                                  const subCode = String(sub.label || "").replace(/^ID Bon:\s*/i, "");
-                                  return (
-                                    <div
-                                      key={sub.id || sIdx}
-                                      className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-3 space-y-2 text-caption"
-                                    >
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="font-bold text-slate-900 dark:text-zinc-100">
-                                          Pengambilan {sIdx + 1}
-                                        </span>
-                                        <span className="text-caption font-medium text-slate-500 tabular-nums">
-                                          {subJam} WIB
-                                        </span>
-                                      </div>
-                                      <p className="text-caption text-slate-500 dark:text-zinc-400 pb-2 border-b border-slate-100 dark:border-zinc-800">
-                                        Diambil oleh{" "}
+                                  {/* Tanggal, pengambilan, pengambil, kasir */}
+                                  <div className="mt-4 space-y-1.5">
+                                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                                      <span className="text-body-lg font-semibold text-slate-900 dark:text-zinc-100">
+                                        {formatLongDate(subDate)}
+                                      </span>
+                                      <span className="text-body text-slate-500 dark:text-zinc-400 tabular-nums">
+                                        Pengambilan {sIdx + 1} · {formatJam(subDate)} WIB
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-body text-slate-500 dark:text-zinc-400">
+                                      <span>
+                                        Diambil oleh:{" "}
                                         <strong className="font-semibold text-slate-900 dark:text-zinc-100">
                                           {sub.pengambil}
                                         </strong>
-                                        {subCode ? ` · ${subCode}` : ""}
-                                        {" · Kasir "}
+                                      </span>
+                                      <span>
+                                        Kasir:{" "}
                                         <strong className="font-semibold text-slate-900 dark:text-zinc-100">
                                           {sub.kasir}
                                         </strong>
-                                        {sub.dikoreksiOleh && (
-                                          <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-medium">
-                                            Dikoreksi oleh :{" "}
-                                            <strong className="font-semibold ml-1">{sub.dikoreksiOleh}</strong>
-                                          </span>
-                                        )}
+                                      </span>
+                                    </div>
+                                    {sub.dikoreksiOleh && (
+                                      <p className="text-caption text-amber-700 dark:text-amber-300">
+                                        Dikoreksi oleh :{" "}
+                                        <strong className="font-semibold">{sub.dikoreksiOleh}</strong>
                                       </p>
-                                      <div className="overflow-x-auto">
-                                        <table className="w-full text-caption">
-                                          <thead>
-                                            <tr className="text-slate-400 border-b border-slate-100 dark:border-zinc-800">
-                                              <th className="py-1.5 text-left font-semibold">Barang</th>
-                                              <th className="py-1.5 text-right font-semibold">Qty</th>
-                                              <th className="py-1.5 text-right font-semibold">Harga Satuan</th>
-                                              <th className="py-1.5 text-right font-semibold">Subtotal</th>
+                                    )}
+                                  </div>
+
+                                  {/* Tabel barang */}
+                                  <div className="mt-4 overflow-x-auto">
+                                    <table className="w-full text-body">
+                                      <thead>
+                                        <tr className="border-b border-slate-200 text-caption text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+                                          <th className="py-2 pr-3 text-left font-medium">Nama Barang</th>
+                                          <th className="px-3 py-2 text-right font-medium">Qty</th>
+                                          <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
+                                            Harga satuan
+                                          </th>
+                                          <th className="py-2 pl-3 text-right font-medium">Subtotal</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                                        {sub.items && sub.items.length > 0 ? (
+                                          sub.items.map((it: any, iIdx: number) => (
+                                            <tr key={it.id || iIdx}>
+                                              <td className="py-3 pr-3 text-slate-900 dark:text-zinc-100">
+                                                {it.nama}
+                                              </td>
+                                              <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-slate-500 dark:text-zinc-400">
+                                                {formatDecimal(it.qty)} {it.satuan}
+                                              </td>
+                                              <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-slate-500 dark:text-zinc-400">
+                                                {formatRupiah(it.harga)}
+                                              </td>
+                                              <td className="whitespace-nowrap py-3 pl-3 text-right font-semibold tabular-nums text-slate-900 dark:text-zinc-100">
+                                                {formatRupiah(it.subtotal)}
+                                              </td>
                                             </tr>
-                                          </thead>
-                                          <tbody className="divide-y divide-slate-100/80 dark:divide-zinc-800/80">
-                                            {(sub.items || []).map((it: any, iIdx: number) => (
-                                              <tr key={it.id || iIdx}>
-                                                <td className="py-1.5 pr-2 font-medium text-slate-900 dark:text-zinc-100">{it.nama}</td>
-                                                <td className="py-1.5 px-1.5 text-right text-slate-600 dark:text-zinc-300 whitespace-nowrap tabular-nums">
-                                                  {formatDecimal(it.qty)} {it.satuan}
-                                                </td>
-                                                <td className="py-1.5 px-1.5 text-right text-slate-600 dark:text-zinc-300 whitespace-nowrap tabular-nums">
-                                                  {formatRupiah(it.harga)}
-                                                </td>
-                                                <td className="py-1.5 pl-1.5 text-right font-semibold text-slate-900 dark:text-zinc-100 whitespace-nowrap tabular-nums">
-                                                  {formatRupiah(it.subtotal)}
-                                                </td>
-                                              </tr>
-                                            ))}
-                                          </tbody>
-                                        </table>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                                <div className="flex items-center justify-between pt-1">
-                                  <div className="text-caption text-slate-500 space-y-0.5">
-                                    <div>
-                                      Total Bon: <strong className="text-slate-900 dark:text-zinc-100 tabular-nums">{formatRupiah(bon.total)}</strong>
-                                    </div>
-                                    <div>
-                                      Sudah Dibayar: <strong className="text-emerald-600 tabular-nums">{formatRupiah(totalSudahDibayar)}</strong>
-                                    </div>
-                                    <div>
-                                      Sisa Tagihan:{" "}
-                                      <strong className={`tabular-nums ${sisaTagihan <= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                                        {formatRupiah(sisaTagihan)}
-                                      </strong>
-                                    </div>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    disabled={member.saldoUtangCache <= 0}
-                                    onClick={() => handleOpenPayForBon(bon)}
-                                    className="h-9 px-3.5 rounded-xl bg-emerald-600 text-white text-caption font-semibold disabled:opacity-40"
-                                  >
-                                    Bayar bon ini
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                  </div>
-
-                  <table className="hidden md:table w-full text-left text-caption text-slate-600 dark:text-zinc-300">
-                    <thead className="sticky top-0 z-10 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 text-caption font-medium text-slate-500 dark:text-zinc-400">
-                      <tr>
-                        <th className="py-3 pr-4">ID Bon</th>
-                        <th className="py-3 px-4">Tanggal</th>
-                        <th className="py-3 px-4 text-center">Total List Barang</th>
-                        <th className="py-3 px-4 text-right">Total</th>
-                        <th className="py-3 px-4 text-center">Status</th>
-                        <th className="py-3 pl-4 text-center whitespace-nowrap">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 font-sans">
-                      {allKasbonEntries
-                        .slice((bonPage - 1) * bonPageSize, bonPage * bonPageSize)
-                        .map((bon: any, idx: number) => {
-                        const globalIdx = (bonPage - 1) * bonPageSize + idx;
-                        const bonNumber = sortOrder === "ASC" ? globalIdx + 1 : allKasbonEntries.length - globalIdx;
-                        const isManual = bon.tipe === "MANUAL";
-                        const cleanLabel = String(bon.label || "").replace(/^ID Bon:\s*/i, "");
-                        const isExpanded = !!expandedBonIds[bon.id];
-                        const totalBarang = Array.isArray(bon.items) ? bon.items.length : 0;
-                        const payInfo = bonPaymentInfoMap[bon.id];
-                        const payStatus = payInfo?.status || "BELUM_LUNAS";
-
-                        const bonCode = `BON ${String(bonNumber).padStart(4, "0")}`;
-                        const totalSudahDibayar = (Number(bon.bayarDp) || 0) + (payInfo?.terbayar || 0);
-                        const sisaTagihan = payInfo ? payInfo.sisaBon : bon.sisa;
-
-                        return (
-                          <Fragment key={bon.id}>
-                            <tr
-                              onClick={() => toggleExpandBon(bon.id)}
-                              className={`hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150 cursor-pointer ${
-                                isExpanded ? "bg-slate-50/80 dark:bg-zinc-800/50" : ""
-                              }`}
-                            >
-                              <td className="py-3.5 pr-4">
-                                <span className="font-semibold text-slate-900 dark:text-zinc-100">
-                                  {bonCode}
-                                </span>
-                                <span className="text-caption font-mono text-slate-400 dark:text-zinc-500 ml-1.5">
-                                  {cleanLabel}
-                                </span>
-                              </td>
-                              <td className="py-3.5 px-4 text-slate-600 dark:text-zinc-300 whitespace-nowrap">
-                                <span>{formatDayDate(bon.dibuatPada)}</span>
-                              </td>
-                              <td className="py-3.5 px-4 text-center text-slate-600 dark:text-zinc-300 tabular-nums">
-                                {totalBarang > 0 ? `${totalBarang} barang` : "-"}
-                              </td>
-                              <td className="py-3.5 px-4 text-right font-bold text-slate-900 dark:text-zinc-100 tabular-nums whitespace-nowrap">
-                                <div>{formatRupiah(bon.sisa > 0 ? bon.sisa : bon.total)}</div>
-                                {payStatus === "CICIL" && payInfo && payInfo.terbayar > 0 && (
-                                  <div className="text-micro font-medium text-amber-600 dark:text-amber-400 mt-0.5">
-                                    Sudah Dibayar {formatRupiah(totalSudahDibayar)} · Sisa Tagihan {formatRupiah(sisaTagihan)}
-                                  </div>
-                                )}
-                              </td>
-                              <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                                {payStatus === "LUNAS" ? (
-                                  <span className="px-2 py-0.5 rounded-full text-caption font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/80">
-                                    Lunas
-                                  </span>
-                                ) : payStatus === "CICIL" ? (
-                                  <span className="px-2 py-0.5 rounded-full text-caption font-semibold bg-amber-50 text-amber-600 border border-amber-200/80">
-                                    Cicilan
-                                  </span>
-                                ) : (
-                                  <span className="px-2 py-0.5 rounded-full text-caption font-semibold bg-rose-50 text-rose-600 border border-rose-200/80">
-                                    Belum Lunas
-                                  </span>
-                                )}
-                              </td>
-                              <td className="py-3.5 pl-4 text-center whitespace-nowrap">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    toggleExpandBon(bon.id);
-                                  }}
-                                  className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
-                                >
-                                  <span>{isExpanded ? "Tutup" : "Detail"}</span>
-                                  <ChevronDown
-                                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                      isExpanded ? "rotate-180" : ""
-                                    }`}
-                                  />
-                                </button>
-                              </td>
-                            </tr>
-
-                            {isExpanded && (
-                              <tr className="bg-slate-50/70 dark:bg-zinc-900/60">
-                                <td colSpan={6} className="px-3 sm:px-4 py-4">
-                                  <motion.div
-                                    initial={{ opacity: 0, y: -6 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                                    className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-4 sm:p-5 space-y-4"
-                                  >
-                                    {/* Header Standar Format Bon */}
-                                    <div className="space-y-2 pb-3 border-b border-slate-200 dark:border-zinc-800">
-                                      <div className="flex items-center justify-between gap-3">
-                                        <span className="text-body font-extrabold text-slate-900 dark:text-zinc-100 tracking-wide">
-                                          {bonCode}
-                                        </span>
-                                        {payStatus === "LUNAS" ? (
-                                          <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/80">
-                                            Lunas
-                                          </span>
-                                        ) : payStatus === "CICIL" ? (
-                                          <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-amber-50 text-amber-600 border border-amber-200/80">
-                                            Cicilan
-                                          </span>
+                                          ))
                                         ) : (
-                                          <span className="px-2.5 py-0.5 rounded-full text-caption font-semibold bg-rose-50 text-rose-600 border border-rose-200/80">
-                                            Belum Lunas
-                                          </span>
+                                          <tr>
+                                            <td colSpan={4} className="py-3 italic text-slate-400">
+                                              - Tidak ada rincian item
+                                            </td>
+                                          </tr>
                                         )}
-                                      </div>
-                                      <div className="flex items-center justify-between text-caption">
-                                        <span className="text-slate-500 dark:text-zinc-400">Tanggal</span>
-                                        <span className="font-semibold text-slate-900 dark:text-zinc-100">
-                                          {formatDayDate(bon.dibuatPada)}
-                                        </span>
-                                      </div>
-                                    </div>
+                                      </tbody>
+                                    </table>
+                                  </div>
 
-                                    {/* Daftar Pengambilan */}
-                                    <div className="divide-y divide-slate-200/80 dark:divide-zinc-800">
-                                      {(bon.subEntries || [bon]).map((sub: any, sIdx: number) => {
-                                        const subJam = new Date(sub.dibuatPada).toLocaleTimeString("id-ID", {
-                                          hour: "2-digit",
-                                          minute: "2-digit",
-                                        });
-                                        const subCode = String(sub.label || "").replace(/^ID Bon:\s*/i, "");
+                                  {sub.keterangan && (
+                                    <p className="mt-2 text-caption italic text-slate-500 dark:text-zinc-400">
+                                      Catatan: &quot;{sub.keterangan}&quot;
+                                    </p>
+                                  )}
 
-                                        return (
-                                          <div
-                                            key={sub.id || sIdx}
-                                            className="py-3.5 first:pt-0 last:pb-0 space-y-2.5"
-                                          >
-                                            <div className="flex items-center justify-between gap-2">
-                                              <span className="text-caption font-bold text-slate-900 dark:text-zinc-100">
-                                                Pengambilan {sIdx + 1}
+                                  {/* Pembayaran */}
+                                  <h5 className="mt-6 text-body-lg font-bold text-slate-900 dark:text-zinc-100">
+                                    Pembayaran
+                                  </h5>
+                                  <div className="mt-2 divide-y divide-slate-100 border-y border-slate-100 dark:divide-zinc-800 dark:border-zinc-800">
+                                    {payRows.length === 0 ? (
+                                      <p className="py-3 text-body text-slate-400 dark:text-zinc-500">
+                                        Belum ada pembayaran
+                                      </p>
+                                    ) : (
+                                      payRows.map((r, rIdx) => (
+                                        <div
+                                          key={rIdx}
+                                          className="flex items-center justify-between gap-3 py-3 text-body"
+                                        >
+                                          <span className="min-w-0 text-slate-900 dark:text-zinc-100">
+                                            {r.tanggal ? formatDayDate(r.tanggal) : "Penyesuaian saldo"}
+                                            {r.tanggal && (
+                                              <span className="text-slate-400 dark:text-zinc-500">
+                                                {" · "}
+                                                {metodeLabel(r.metode)}
                                               </span>
-                                              <div className="flex items-center gap-2.5">
-                                                {sub.tipe === "MANUAL" && bon.subEntries && bon.subEntries.length > 1 && (
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => handleRequestEditBon(sub)}
-                                                    className="inline-flex items-center gap-1 text-caption font-medium text-amber-600 hover:text-amber-700 underline underline-offset-2 cursor-pointer"
-                                                  >
-                                                    <Pencil className="w-3 h-3" />
-                                                    <span>Edit</span>
-                                                  </button>
-                                                )}
-                                                <span className="text-caption font-medium text-slate-500 dark:text-zinc-400 tabular-nums">
-                                                  {subJam} WIB
-                                                </span>
-                                              </div>
-                                            </div>
-
-                                            <p className="text-caption text-slate-500 dark:text-zinc-400">
-                                              Diambil oleh{" "}
-                                              <strong className="font-semibold text-slate-900 dark:text-zinc-100">
-                                                {sub.pengambil}
-                                              </strong>
-                                              {subCode ? ` · ${subCode}` : ""}
-                                              {" · Kasir "}
-                                              <strong className="font-semibold text-slate-900 dark:text-zinc-100">
-                                                {sub.kasir}
-                                              </strong>
-                                              {sub.dikoreksiOleh && (
-                                                <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-medium">
-                                                  Dikoreksi oleh :{" "}
-                                                  <strong className="font-semibold ml-1">{sub.dikoreksiOleh}</strong>
-                                                </span>
-                                              )}
-                                            </p>
-
-                                            {/* Tabel Barang, Qty, Harga Satuan, Subtotal */}
-                                            <div className="overflow-x-auto">
-                                              <table className="w-full text-caption">
-                                                <thead>
-                                                  <tr className="text-slate-500 dark:text-zinc-400 border-b border-slate-100 dark:border-zinc-800">
-                                                    <th className="py-2 text-left font-semibold">Barang</th>
-                                                    <th className="py-2 px-3 text-right font-semibold">Qty</th>
-                                                    <th className="py-2 px-3 text-right font-semibold">Harga Satuan</th>
-                                                    <th className="py-2 pl-3 text-right font-semibold">Subtotal</th>
-                                                  </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-slate-100/80 dark:divide-zinc-800/80">
-                                                  {sub.items && sub.items.length > 0 ? (
-                                                    sub.items.map((it: any, iIdx: number) => (
-                                                      <tr key={it.id || iIdx}>
-                                                        <td className="py-2 pr-3 font-medium text-slate-900 dark:text-zinc-100">
-                                                          {it.nama}
-                                                        </td>
-                                                        <td className="py-2 px-3 text-right text-slate-600 dark:text-zinc-300 whitespace-nowrap tabular-nums">
-                                                          {formatDecimal(it.qty)} {it.satuan}
-                                                        </td>
-                                                        <td className="py-2 px-3 text-right text-slate-600 dark:text-zinc-300 whitespace-nowrap tabular-nums">
-                                                          {formatRupiah(it.harga)}
-                                                        </td>
-                                                        <td className="py-2 pl-3 text-right font-semibold text-slate-900 dark:text-zinc-100 whitespace-nowrap tabular-nums">
-                                                          {formatRupiah(it.subtotal)}
-                                                        </td>
-                                                      </tr>
-                                                    ))
-                                                  ) : (
-                                                    <tr>
-                                                      <td colSpan={4} className="py-2 text-slate-400 italic">
-                                                        - Tidak ada rincian item
-                                                      </td>
-                                                    </tr>
-                                                  )}
-                                                </tbody>
-                                              </table>
-                                            </div>
-
-                                            {(sub.keterangan || (bon.subEntries?.length > 1)) && (
-                                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-caption">
-                                                <div className="text-slate-500 dark:text-zinc-400 italic">
-                                                  {sub.keterangan ? `Catatan: "${sub.keterangan}"` : ""}
-                                                </div>
-                                                {bon.subEntries?.length > 1 && (
-                                                  <div className="text-slate-500 dark:text-zinc-400 tabular-nums">
-                                                    Subtotal:{" "}
-                                                    <strong className="text-slate-800 dark:text-zinc-200">
-                                                      {formatRupiah(sub.sisa > 0 ? sub.sisa : sub.total)}
-                                                    </strong>
-                                                  </div>
-                                                )}
-                                              </div>
                                             )}
-                                          </div>
-                                        );
-                                      })}
-                                    </div>
-
-                                    {/* Ringkasan Perhitungan Konsisten */}
-                                    <div className="pt-3 border-t border-slate-200 dark:border-zinc-800 space-y-1.5 text-caption max-w-xs ml-auto">
-                                      <div className="flex justify-between text-slate-500 dark:text-zinc-400">
-                                        <span>Subtotal</span>
-                                        <span className="font-medium text-slate-800 dark:text-zinc-200 tabular-nums">
-                                          {formatRupiah(bon.subtotal)}
-                                        </span>
-                                      </div>
-                                      <div className="flex justify-between text-slate-500 dark:text-zinc-400">
-                                        <span>Total Bon</span>
-                                        <span className="font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
-                                          {formatRupiah(bon.total)}
-                                        </span>
-                                      </div>
-                                      <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                                        <span>Sudah Dibayar</span>
-                                        <span className="font-medium tabular-nums">
-                                          {formatRupiah(totalSudahDibayar)}
-                                        </span>
-                                      </div>
-                                      <div className="flex justify-between items-baseline pt-2 mt-2 border-t border-slate-200 dark:border-zinc-800">
-                                        <span
-                                          className={`text-caption font-semibold ${
-                                            sisaTagihan <= 0
-                                              ? "text-emerald-600 dark:text-emerald-400"
-                                              : "text-rose-600 dark:text-rose-500"
-                                          }`}
-                                        >
-                                          Sisa Tagihan
-                                        </span>
-                                        <span
-                                          className={`text-body font-bold tabular-nums ${
-                                            sisaTagihan <= 0
-                                              ? "text-emerald-600 dark:text-emerald-400"
-                                              : "text-rose-600 dark:text-rose-500"
-                                          }`}
-                                        >
-                                          {formatRupiah(sisaTagihan)}
-                                        </span>
-                                      </div>
-                                    </div>
-
-                                    {/* Footer Aksi Bon */}
-                                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-caption">
-                                      <div>
-                                        {isManual ? (
-                                          <button
-                                            type="button"
-                                            onClick={() => handleRequestEditBon(bon)}
-                                            className="inline-flex items-center gap-1 text-caption font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white underline underline-offset-4 cursor-pointer"
-                                          >
-                                            <Lock className="w-3 h-3 text-amber-500" />
-                                            <span>Edit Bon (PIN Owner)</span>
-                                          </button>
-                                        ) : (
-                                          <span className="text-slate-500 dark:text-zinc-400">
-                                            Transaksi POS Kasir
                                           </span>
-                                        )}
-                                      </div>
+                                          <span className="shrink-0 font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                                            {formatRupiah(r.jumlah)}
+                                          </span>
+                                        </div>
+                                      ))
+                                    )}
+                                  </div>
 
+                                  {/* Ringkasan */}
+                                  <div className="mt-4 space-y-2 text-body">
+                                    <div className="flex justify-between text-slate-500 dark:text-zinc-400">
+                                      <span>Subtotal</span>
+                                      <span className="tabular-nums text-slate-900 dark:text-zinc-100">
+                                        {formatRupiah(sub.subtotal)}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between text-slate-500 dark:text-zinc-400">
+                                      <span>Total bon</span>
+                                      <span className="font-bold tabular-nums text-slate-900 dark:text-zinc-100">
+                                        {formatRupiah(sub.total)}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                                      <span>Sudah dibayar</span>
+                                      <span className="tabular-nums">{formatRupiah(subTerbayar)}</span>
+                                    </div>
+                                    <div
+                                      className={`flex justify-between border-t border-slate-200 pt-3 font-semibold dark:border-zinc-800 ${
+                                        subSisa <= 0
+                                          ? "text-emerald-600 dark:text-emerald-400"
+                                          : "text-rose-600 dark:text-rose-500"
+                                      }`}
+                                    >
+                                      <span>Sisa tagihan</span>
+                                      <span className="tabular-nums">{formatRupiah(subSisa)}</span>
+                                    </div>
+                                  </div>
+
+                                  {/* Aksi nota */}
+                                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-body">
+                                    {isManual ? (
                                       <button
                                         type="button"
-                                        disabled={member.saldoUtangCache <= 0}
-                                        onClick={() => handleOpenPayForBon(bon)}
-                                        className="text-caption font-semibold text-emerald-600 hover:text-emerald-700 underline underline-offset-4 disabled:opacity-40 disabled:no-underline cursor-pointer"
+                                        onClick={() => handleRequestEditBon(sub)}
+                                        className="inline-flex items-center gap-1.5 text-slate-600 underline underline-offset-4 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white cursor-pointer"
                                       >
-                                        Bayar bon ini
+                                        <Lock className="h-4 w-4 text-amber-500" />
+                                        <span>Edit bon (PIN owner)</span>
                                       </button>
-                                    </div>
-                                  </motion.div>
-                                </td>
-                              </tr>
-                            )}
-                          </Fragment>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="shrink-0">
-                  <Pagination
-                    currentPage={bonPage}
-                    totalItems={allKasbonEntries.length}
-                    pageSize={bonPageSize}
-                    onPageChange={setBonPage}
-                    onPageSizeChange={setBonPageSize}
-                  />
-                </div>
-                </>
-              )}
-            </div>
-          )}
+                                    ) : (
+                                      <span className="text-slate-500 dark:text-zinc-400">
+                                        Transaksi POS Kasir
+                                      </span>
+                                    )}
 
-          {activeTab === "PEMBAYARAN" && (
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-            <div className="flex-1 min-h-0 overflow-auto">
-              <table className="w-full text-left text-caption text-slate-600 dark:text-zinc-300">
-                <thead className="sticky top-0 z-10 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 text-caption font-medium text-slate-500 dark:text-zinc-400">
-                  <tr>
-                    <th className="py-3 pr-4">No. Bukti</th>
-                    <th className="py-3 px-4">Waktu</th>
-                    <th className="py-3 px-4">Metode</th>
-                    <th className="py-3 px-4 text-right">Nominal Bayar</th>
-                    <th className="py-3 px-4">Diterima Kasir</th>
-                    <th className="py-3 px-4">Catatan</th>
-                    <th className="py-3 pl-4 text-center whitespace-nowrap">Bukti</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 font-sans">
-                  {(member.kasbonPembayaran || []).length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="text-center py-12 text-slate-400 font-sans">
-                        Belum ada riwayat pembayaran utang.
-                      </td>
-                    </tr>
-                  ) : (
-                    (member.kasbonPembayaran || [])
-                      .slice((payPage - 1) * payPageSize, payPage * payPageSize)
-                      .map((p: any) => (
-                      <tr key={p.id} className="hover:bg-slate-100/80 dark:hover:bg-zinc-800/70 transition-colors duration-150">
-                        <td className="py-3.5 pr-4 font-semibold text-slate-900 dark:text-zinc-100 font-mono">
-                          {p.nomorBukti}
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-600 dark:text-zinc-300 whitespace-nowrap">
-                          {formatDateTime(p.dibuatPada)}
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-600 dark:text-zinc-300">
-                          {p.metode}
-                        </td>
-                        <td className="py-3.5 px-4 text-right font-bold text-emerald-600 tabular-nums whitespace-nowrap">
-                          {formatRupiah(p.jumlah)}
-                        </td>
-                        <td className="py-3.5 px-4 font-medium text-slate-800 dark:text-zinc-200">
-                          {p.kasir?.nama || "Kasir"}
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-500 dark:text-zinc-400 max-w-[220px]">
-                          {p.catatan ? (
-                            <span className="line-clamp-2" title={p.catatan}>{p.catatan}</span>
-                          ) : (
-                            <span className="text-slate-300 dark:text-zinc-600">-</span>
+                                    <button
+                                      type="button"
+                                      disabled={saldoUtang <= 0 || subSisa <= 0}
+                                      onClick={() =>
+                                        handleOpenPayForBon({
+                                          ...sub,
+                                          label: `${formatDayDate(bon.dibuatPada)} · Nota ${sIdx + 1}`,
+                                        })
+                                      }
+                                      className="font-semibold text-emerald-600 underline underline-offset-4 hover:text-emerald-700 disabled:no-underline disabled:opacity-40 dark:text-emerald-400 cursor-pointer disabled:cursor-not-allowed"
+                                    >
+                                      Bayar bon ini
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </motion.div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {allShown ? (
+                  <p className="py-8 text-center text-body text-slate-400 dark:text-zinc-500">
+                    Semua {allKasbonEntries.length} bon sudah ditampilkan
+                  </p>
+                ) : (
+                  <div ref={sentinelRef} className="py-8 text-center text-body text-slate-400 dark:text-zinc-500">
+                    Memuat bon lainnya…
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        {/* TAB: Pembayaran */}
+        {activeTab === "PEMBAYARAN" && (
+          <div className="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden">
+            <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
+              {(member.kasbonPembayaran || []).length === 0 ? (
+                <p className="py-12 text-center text-body text-slate-400">
+                  Belum ada riwayat pembayaran utang.
+                </p>
+              ) : (
+                <ul className="divide-y divide-slate-100 dark:divide-zinc-800">
+                  {(member.kasbonPembayaran || [])
+                    .slice((payPage - 1) * payPageSize, payPage * payPageSize)
+                    .map((p: any) => (
+                      <li key={p.id} className="flex items-start justify-between gap-4 py-4">
+                        <div className="min-w-0">
+                          <p className="text-body-lg font-semibold text-slate-900 dark:text-zinc-100">
+                            {formatDateTime(p.dibuatPada)}
+                          </p>
+                          <p className="mt-0.5 text-body text-slate-500 dark:text-zinc-400">
+                            {metodeLabel(p.metode)} · Kasir {p.kasir?.nama || "Kasir"}
+                          </p>
+                          <p className="mt-0.5 font-mono text-caption text-slate-400 dark:text-zinc-500">
+                            {p.nomorBukti}
+                          </p>
+                          {p.catatan && (
+                            <p
+                              className="mt-1 line-clamp-2 text-caption italic text-slate-500 dark:text-zinc-400"
+                              title={p.catatan}
+                            >
+                              {p.catatan}
+                            </p>
                           )}
-                        </td>
-                        <td className="py-3.5 pl-4 text-center whitespace-nowrap">
-                          {p.buktiUrl ? (
+                          {p.buktiUrl && (
                             <button
                               type="button"
                               onClick={() => setPreviewBuktiUrl(p.buktiUrl)}
-                              className="h-7 px-2.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-caption font-semibold transition-colors inline-flex items-center gap-1 active:scale-95 cursor-pointer"
+                              className="mt-1.5 inline-flex items-center gap-1 text-body font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer"
                             >
-                              <ImageIcon className="w-3.5 h-3.5" />
-                              <span>Lihat</span>
+                              <ImageIcon className="h-4 w-4" />
+                              <span>Lihat bukti</span>
                             </button>
-                          ) : (
-                            <span className="text-slate-300 dark:text-zinc-600">-</span>
                           )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                        </div>
+                        <span className="shrink-0 whitespace-nowrap text-body-lg font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                          {formatRupiah(p.jumlah)}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              )}
             </div>
             {(member.kasbonPembayaran || []).length > 0 && (
               <div className="shrink-0">
@@ -1967,102 +1475,120 @@ export default function MemberDetailPage() {
                 />
               </div>
             )}
-            </div>
-          )}
+          </div>
+        )}
 
-          {/* ── Tab: Riwayat Perubahan ── */}
-          {activeTab === "LOG" && (
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              <div className="flex-1 min-h-0 overflow-auto">
-                {loadingLog ? (
-                  <div className="flex items-center justify-center py-16 text-slate-400 dark:text-zinc-500">
-                    <div className="animate-spin w-5 h-5 border-2 border-current border-t-transparent rounded-full mr-2" />
-                    <span className="text-body">Memuat riwayat...</span>
-                  </div>
-                ) : activityLogs.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-400 dark:text-zinc-500">
-                    <History className="w-10 h-10 opacity-30" />
-                    <p className="text-body">Belum ada riwayat perubahan tercatat.</p>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-slate-100 dark:divide-zinc-800">
-                    {activityLogs.map((log) => {
-                      const aksiLabel: Record<string, string> = {
-                        TAMBAH_KASBON_MANUAL: "Tambah Kasbon",
-                        EDIT_KASBON_MANUAL: "Edit Kasbon",
-                        HAPUS_KASBON: "Hapus Kasbon",
-                        BAYAR_KASBON: "Pembayaran Utang",
-                        BUAT_MEMBER: "Buat Pelanggan",
-                        UBAH_MEMBER: "Edit Data Pelanggan",
-                        NONAKTIFKAN_MEMBER: "Nonaktifkan Pelanggan",
-                        HAPUS_MEMBER: "Hapus Pelanggan",
-                        UPDATE_LIMIT_KASBON: "Ubah Limit Kasbon",
-                        KOREKSI_KASBON: "Koreksi Saldo Kasbon",
-                        REKONSILIASI_KASBON_SELISIH: "Rekonsiliasi Kasbon",
-                      };
-                      const label = aksiLabel[log.aksi] || log.aksi.replace(/_/g, " ");
-                      const waktu = new Date(log.dibuatPada);
-                      const waktuStr = waktu.toLocaleDateString("id-ID", {
+        {/* TAB: Perubahan */}
+        {activeTab === "LOG" && (
+          <div className="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden">
+            <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
+              {loadingLog ? (
+                <div className="flex items-center justify-center py-16 text-slate-400 dark:text-zinc-500">
+                  <div className="animate-spin w-5 h-5 border-2 border-current border-t-transparent rounded-full mr-2" />
+                  <span className="text-body">Memuat riwayat...</span>
+                </div>
+              ) : activityLogs.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-400 dark:text-zinc-500">
+                  <History className="w-10 h-10 opacity-30" />
+                  <p className="text-body">Belum ada riwayat perubahan tercatat.</p>
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 dark:divide-zinc-800">
+                  {activityLogs.map((log) => {
+                    const aksiLabel: Record<string, string> = {
+                      TAMBAH_KASBON_MANUAL: "Tambah Kasbon",
+                      EDIT_KASBON_MANUAL: "Edit Kasbon",
+                      HAPUS_KASBON: "Hapus Kasbon",
+                      BAYAR_KASBON: "Pembayaran Utang",
+                      BUAT_MEMBER: "Buat Pelanggan",
+                      UBAH_MEMBER: "Edit Data Pelanggan",
+                      NONAKTIFKAN_MEMBER: "Nonaktifkan Pelanggan",
+                      HAPUS_MEMBER: "Hapus Pelanggan",
+                      UPDATE_LIMIT_KASBON: "Ubah Limit Kasbon",
+                      KOREKSI_KASBON: "Koreksi Saldo Kasbon",
+                      REKONSILIASI_KASBON_SELISIH: "Rekonsiliasi Kasbon",
+                    };
+                    const label = aksiLabel[log.aksi] || log.aksi.replace(/_/g, " ");
+                    const waktu = new Date(log.dibuatPada);
+                    const waktuStr =
+                      waktu.toLocaleDateString("id-ID", {
                         weekday: "short",
                         day: "numeric",
                         month: "short",
                         year: "numeric",
-                      }) + ", " + waktu.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+                      }) +
+                      ", " +
+                      waktu.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 
-                      const isDestructive = ["HAPUS_KASBON", "HAPUS_MEMBER", "NONAKTIFKAN_MEMBER"].includes(log.aksi);
-                      const isCreate = ["TAMBAH_KASBON_MANUAL", "BUAT_MEMBER", "BAYAR_KASBON"].includes(log.aksi);
+                    const isDestructive = ["HAPUS_KASBON", "HAPUS_MEMBER", "NONAKTIFKAN_MEMBER"].includes(log.aksi);
+                    const isCreate = ["TAMBAH_KASBON_MANUAL", "BUAT_MEMBER", "BAYAR_KASBON"].includes(log.aksi);
 
-                      return (
-                        <div key={log.id} className="px-1 py-3.5 flex items-start gap-3">
-                          {/* Icon */}
-                          <div className={`mt-0.5 w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                    return (
+                      <div key={log.id} className="px-1 py-3.5 flex items-start gap-3">
+                        <div
+                          className={`mt-0.5 w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
                             isDestructive
                               ? "bg-rose-50 dark:bg-rose-950/30 text-rose-500"
                               : isCreate
                               ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600"
                               : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
-                          }`}>
-                            <History className="w-3.5 h-3.5" />
+                          }`}
+                        >
+                          <History className="w-3.5 h-3.5" />
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <span
+                              className={`text-caption font-semibold ${
+                                isDestructive
+                                  ? "text-rose-600 dark:text-rose-400"
+                                  : isCreate
+                                  ? "text-emerald-700 dark:text-emerald-400"
+                                  : "text-slate-800 dark:text-zinc-200"
+                              }`}
+                            >
+                              {label}
+                            </span>
+                            <span className="text-caption text-slate-400 dark:text-zinc-500 whitespace-nowrap shrink-0">
+                              {waktuStr}
+                            </span>
                           </div>
 
-                          <div className="flex-1 min-w-0">
-                            {/* Aksi + waktu */}
-                            <div className="flex items-start justify-between gap-2">
-                              <span className={`text-caption font-semibold ${
-                                isDestructive ? "text-rose-600 dark:text-rose-400"
-                                : isCreate ? "text-emerald-700 dark:text-emerald-400"
-                                : "text-slate-800 dark:text-zinc-200"
-                              }`}>{label}</span>
-                              <span className="text-caption text-slate-400 dark:text-zinc-500 whitespace-nowrap shrink-0">{waktuStr}</span>
-                            </div>
+                          <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5 flex items-center gap-1">
+                            <UserIcon className="w-3 h-3" />
+                            <span>{log.user?.nama || "Sistem"}</span>
+                            {log.role && (
+                              <span className="ml-1 px-1.5 py-px rounded bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-micro font-medium">
+                                {log.role}
+                              </span>
+                            )}
+                          </p>
 
-                            {/* Oleh siapa */}
-                            <p className="text-caption text-slate-500 dark:text-zinc-400 mt-0.5 flex items-center gap-1">
-                              <UserIcon className="w-3 h-3" />
-                              <span>{log.user?.nama || "Sistem"}</span>
-                              {log.role && (
-                                <span className="ml-1 px-1.5 py-px rounded bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-micro font-medium">
-                                  {log.role}
-                                </span>
-                              )}
-                            </p>
-
-                            {/* Detail perubahan jika ada sesudahJson */}
-                            {log.sesudahJson && typeof log.sesudahJson === "object" && Object.keys(log.sesudahJson).length > 0 && (
+                          {log.sesudahJson &&
+                            typeof log.sesudahJson === "object" &&
+                            Object.keys(log.sesudahJson).length > 0 && (
                               <div className="mt-1.5 p-2 rounded-lg bg-slate-50 dark:bg-zinc-800/60 text-caption text-slate-600 dark:text-zinc-300 space-y-0.5">
                                 {Object.entries(log.sesudahJson as Record<string, unknown>).map(([k, v]) => {
-                                  const before = log.sebelumJson && typeof log.sebelumJson === "object"
-                                    ? (log.sebelumJson as Record<string, unknown>)[k]
-                                    : undefined;
+                                  const before =
+                                    log.sebelumJson && typeof log.sebelumJson === "object"
+                                      ? (log.sebelumJson as Record<string, unknown>)[k]
+                                      : undefined;
                                   const changed = before !== undefined && before !== v;
                                   return (
                                     <div key={k} className="flex items-start gap-1.5">
-                                      <span className="text-slate-400 dark:text-zinc-500 font-medium min-w-[80px]">{k}:</span>
+                                      <span className="text-slate-400 dark:text-zinc-500 font-medium min-w-[80px]">
+                                        {k}:
+                                      </span>
                                       {changed ? (
                                         <span>
-                                          <span className="line-through text-slate-400 dark:text-zinc-500">{String(before)}</span>
+                                          <span className="line-through text-slate-400 dark:text-zinc-500">
+                                            {String(before)}
+                                          </span>
                                           {" → "}
-                                          <span className="font-medium text-slate-800 dark:text-zinc-200">{String(v)}</span>
+                                          <span className="font-medium text-slate-800 dark:text-zinc-200">
+                                            {String(v)}
+                                          </span>
                                         </span>
                                       ) : (
                                         <span className="font-medium">{String(v)}</span>
@@ -2072,40 +1598,35 @@ export default function MemberDetailPage() {
                                 })}
                               </div>
                             )}
-                          </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Pagination log */}
-              {activityLogsTotal > activityLogPageSize && (
-                <div className="shrink-0">
-                  <Pagination
-                    currentPage={activityLogPage}
-                    totalItems={activityLogsTotal}
-                    pageSize={activityLogPageSize}
-                    onPageChange={(p) => setActivityLogPage(p)}
-                    onPageSizeChange={() => {}}
-                  />
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
-          )}
-        </div>
 
-      {/* SLIDE DRAWER BAYAR UTANG (User Story D4) */}
+            {activityLogsTotal > activityLogPageSize && (
+              <div className="shrink-0">
+                <Pagination
+                  currentPage={activityLogPage}
+                  totalItems={activityLogsTotal}
+                  pageSize={activityLogPageSize}
+                  onPageChange={(p) => setActivityLogPage(p)}
+                  onPageSizeChange={() => {}}
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <Portal>
+      {/* SLIDE DRAWER BAYAR UTANG */}
       {isPayOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
-          onClick={() => {
-            setIsPayOpen(false);
-            setSelectedBonToPay(null);
-            setPayCatatan("");
-            setPayBuktiUrl(null);
-          }}
+          className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
+          onClick={closePayDrawer}
         >
           <div
             className="bg-white dark:bg-zinc-900 h-full w-full max-w-md shadow-2xl border-l border-slate-200 dark:border-zinc-800 flex flex-col font-sans drawer-panel"
@@ -2120,17 +1641,14 @@ export default function MemberDetailPage() {
                 <p className="text-caption text-slate-500 mt-0.5">
                   <span className="font-medium text-slate-700 dark:text-zinc-300">{member.nama}</span>
                   {" · "}
-                  <span>Total Utang: <strong className="text-rose-600">{formatRupiah(member.saldoUtangCache)}</strong></span>
+                  <span>
+                    Total Utang: <strong className="text-rose-600">{formatRupiah(saldoUtang)}</strong>
+                  </span>
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setIsPayOpen(false);
-                  setSelectedBonToPay(null);
-                  setPayCatatan("");
-                  setPayBuktiUrl(null);
-                }}
+                onClick={closePayDrawer}
                 className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -2141,14 +1659,17 @@ export default function MemberDetailPage() {
               <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
                 {selectedBonToPay && (() => {
                   const bonInfo = bonPaymentInfoMap[selectedBonToPay.id];
-                  const totalBon = bonInfo?.totalBon ?? (selectedBonToPay.sisa > 0 ? selectedBonToPay.sisa : selectedBonToPay.total);
+                  const totalBon =
+                    bonInfo?.totalBon ??
+                    (selectedBonToPay.sisa > 0 ? selectedBonToPay.sisa : selectedBonToPay.total);
                   const sudahBayar = bonInfo?.terbayar ?? 0;
                   const sisaBon = bonInfo?.sisaBon ?? totalBon;
                   return (
                     <div className="rounded-xl bg-slate-50/90 dark:bg-zinc-800/70 border border-slate-200/80 dark:border-zinc-700 p-3 space-y-1.5 text-caption">
                       <div className="flex items-center justify-between">
                         <span className="text-slate-500">
-                          Membayar <strong className="text-slate-800 dark:text-zinc-200">{selectedBonToPay.label}</strong>
+                          Membayar{" "}
+                          <strong className="text-slate-800 dark:text-zinc-200">{selectedBonToPay.label}</strong>
                         </span>
                         <span className="font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
                           {formatRupiah(totalBon)}
@@ -2174,9 +1695,7 @@ export default function MemberDetailPage() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-caption font-medium text-slate-500">
-                      Jumlah bayar
-                    </label>
+                    <label className="text-caption font-medium text-slate-500">Jumlah bayar</label>
                     <span className="text-caption text-slate-400">Bisa dicicil</span>
                   </div>
                   <div className="relative">
@@ -2195,24 +1714,22 @@ export default function MemberDetailPage() {
                         setPayUangDiterima(val);
                       }}
                       placeholder="0"
-                      className="w-full pl-10 pr-3.5 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-body font-bold text-right focus:outline-none focus:border-emerald-500"
+                      className={`${inputBase} pl-10 pr-3.5 h-10 text-body font-bold text-right focus:border-emerald-500`}
                     />
                   </div>
 
                   {/* Tombol cepat Cicilan / Lunas */}
                   {(() => {
-                    const selectedBonSisa = selectedBonToPay
-                      ? bonPaymentInfoMap[selectedBonToPay.id]?.sisaBon ??
-                        (selectedBonToPay.sisa > 0 ? selectedBonToPay.sisa : selectedBonToPay.total)
-                      : member.saldoUtangCache;
-                    const baseTarget = selectedBonToPay
-                      ? Math.min(member.saldoUtangCache, selectedBonSisa)
-                      : member.saldoUtangCache;
                     const presets = [
-                      { label: "25%", amount: Math.max(1000, Math.round((baseTarget * 0.25) / 500) * 500) },
-                      { label: "50%", amount: Math.max(1000, Math.round((baseTarget * 0.5) / 500) * 500) },
-                      { label: "Lunas", amount: member.saldoUtangCache },
-                    ].filter((p, i, arr) => p.amount > 0 && p.amount <= member.saldoUtangCache && arr.findIndex((x) => x.amount === p.amount) === i);
+                      { label: "25%", amount: Math.max(1000, Math.round((payMax * 0.25) / 500) * 500) },
+                      { label: "50%", amount: Math.max(1000, Math.round((payMax * 0.5) / 500) * 500) },
+                      { label: "Lunas", amount: payMax },
+                    ].filter(
+                      (p, i, arr) =>
+                        p.amount > 0 &&
+                        p.amount <= payMax &&
+                        arr.findIndex((x) => x.amount === p.amount) === i
+                    );
 
                     return (
                       <div className="flex flex-wrap gap-1.5 mt-2">
@@ -2228,8 +1745,8 @@ export default function MemberDetailPage() {
                               }}
                               className={`px-2.5 py-1 rounded-lg text-caption font-medium border transition-colors cursor-pointer ${
                                 isSelected
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold"
-                                  : "bg-slate-50/70 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border-slate-200/80 dark:border-zinc-700 hover:bg-slate-100"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/60"
+                                  : "bg-slate-50/70 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border-slate-200/80 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700"
                               }`}
                             >
                               {p.label} · {formatRupiah(p.amount)}
@@ -2240,9 +1757,11 @@ export default function MemberDetailPage() {
                     );
                   })()}
 
-                  {payAmount > member.saldoUtangCache && (
+                  {payAmount > payMax && (
                     <p className="text-caption font-medium text-rose-600 mt-1.5">
-                      Nominal melebihi total utang ({formatRupiah(member.saldoUtangCache)})
+                      {selectedBonToPay
+                        ? `Nominal melebihi sisa tagihan bon (${formatRupiah(payMax)})`
+                        : `Nominal melebihi total utang (${formatRupiah(payMax)})`}
                     </p>
                   )}
                 </div>
@@ -2280,9 +1799,7 @@ export default function MemberDetailPage() {
                 {payMethod === "TUNAI" && (
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-caption font-medium text-slate-500">
-                        Uang diterima
-                      </label>
+                      <label className="text-caption font-medium text-slate-500">Uang diterima</label>
                       <span className="text-caption text-slate-400">
                         Kembalian:{" "}
                         <strong className="text-emerald-600">{formatRupiah(payKembalian)}</strong>
@@ -2302,7 +1819,7 @@ export default function MemberDetailPage() {
                           setPayUangDiterima(digits ? parseInt(digits, 10) : 0);
                         }}
                         placeholder="0"
-                        className="w-full pl-10 pr-3.5 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-caption font-bold text-right focus:outline-none focus:border-emerald-500"
+                        className={`${inputBase} pl-10 pr-3.5 h-10 text-body font-bold text-right focus:border-emerald-500`}
                       />
                     </div>
                   </div>
@@ -2364,7 +1881,7 @@ export default function MemberDetailPage() {
                             <button
                               type="button"
                               onClick={() => setIsQrisZoomed(true)}
-                              className="h-8 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 text-caption font-semibold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="h-8 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-caption font-semibold text-slate-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <Maximize2 className="w-3.5 h-3.5" />
                               <span>Perbesar QRIS untuk Konsumen</span>
@@ -2409,7 +1926,7 @@ export default function MemberDetailPage() {
                     placeholder="Contoh: Titip lewat tetangga"
                     value={payCatatan}
                     onChange={(e) => setPayCatatan(e.target.value)}
-                    className="w-full px-3.5 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl text-slate-900 dark:text-zinc-100 text-caption focus:outline-none focus:border-emerald-500"
+                    className={`${inputBase} px-3.5 h-10 text-caption focus:border-emerald-500`}
                   />
                 </div>
 
@@ -2417,11 +1934,7 @@ export default function MemberDetailPage() {
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-caption font-medium text-slate-500">
                       Bukti pembayaran{" "}
-                      {payMethod === "TRANSFER" ? (
-                        <span className="text-rose-500">*</span>
-                      ) : (
-                        "(opsional)"
-                      )}
+                      {payMethod === "TRANSFER" ? <span className="text-rose-500">*</span> : "(opsional)"}
                     </label>
                     {payMethod === "TRANSFER" && !payBuktiUrl && (
                       <span className="text-caption text-rose-500 font-medium">
@@ -2444,7 +1957,7 @@ export default function MemberDetailPage() {
                       <button
                         type="button"
                         onClick={() => setPayBuktiUrl(null)}
-                        className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
                         title="Hapus bukti"
                       >
                         <X className="w-4 h-4" />
@@ -2458,7 +1971,9 @@ export default function MemberDetailPage() {
                           : "border-slate-300 dark:border-zinc-700 hover:border-slate-400 bg-slate-50/40 dark:bg-zinc-800/60 hover:bg-slate-50 text-slate-500 dark:text-zinc-300"
                       }`}
                     >
-                      <Upload className={`w-3.5 h-3.5 ${payMethod === "TRANSFER" ? "text-rose-400" : "text-slate-400"}`} />
+                      <Upload
+                        className={`w-3.5 h-3.5 ${payMethod === "TRANSFER" ? "text-rose-400" : "text-slate-400"}`}
+                      />
                       <span>Upload foto bukti</span>
                       <input
                         type="file"
@@ -2477,42 +1992,37 @@ export default function MemberDetailPage() {
                   <span className="text-slate-500">Sisa utang setelah bayar</span>
                   <span
                     className={`font-bold tabular-nums ${
-                      member.saldoUtangCache - payAmount <= 0 ? "text-emerald-600" : "text-amber-600"
+                      saldoUtang - payAmount <= 0 ? "text-emerald-600" : "text-amber-600"
                     }`}
                   >
-                    {formatRupiah(Math.max(0, member.saldoUtangCache - payAmount))}
-                    {payAmount > 0 && member.saldoUtangCache - payAmount > 0 ? " (Cicilan)" : ""}
+                    {formatRupiah(Math.max(0, saldoUtang - payAmount))}
+                    {payAmount > 0 && saldoUtang - payAmount > 0 ? " (Cicilan)" : ""}
                   </span>
                 </div>
                 <div className="flex gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsPayOpen(false);
-                    setSelectedBonToPay(null);
-                    setPayCatatan("");
-                    setPayBuktiUrl(null);
-                  }}
-                  className="w-1/2 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={
-                    submittingPay ||
-                    payAmount <= 0 ||
-                    payAmount > member.saldoUtangCache ||
-                    (payMethod === "TRANSFER" && !payBuktiUrl)
-                  }
-                  className="w-1/2 h-10 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-caption shadow-xs transition-all cursor-pointer"
-                >
-                  {submittingPay
-                    ? "Menyimpan..."
-                    : payAmount > 0 && payAmount < member.saldoUtangCache
-                    ? "Simpan Cicilan"
-                    : "Simpan Bayar"}
-                </button>
+                  <button
+                    type="button"
+                    onClick={closePayDrawer}
+                    className="w-1/2 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 font-semibold rounded-xl text-caption transition-colors cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      submittingPay ||
+                      payAmount <= 0 ||
+                      payAmount > payMax ||
+                      (payMethod === "TRANSFER" && !payBuktiUrl)
+                    }
+                    className="w-1/2 h-10 bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-caption shadow-xs transition-all cursor-pointer"
+                  >
+                    {submittingPay
+                      ? "Menyimpan..."
+                      : payAmount > 0 && payAmount < saldoUtang
+                      ? "Simpan Cicilan"
+                      : "Simpan Bayar"}
+                  </button>
                 </div>
               </div>
             </form>
@@ -2523,7 +2033,7 @@ export default function MemberDetailPage() {
       {/* MODAL PERBESAR QRIS UNTUK PELANGGAN */}
       {isQrisZoomed && isPayOpen && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
           onClick={() => setIsQrisZoomed(false)}
         >
           <div
@@ -2535,8 +2045,8 @@ export default function MemberDetailPage() {
                 <span
                   className="inline-flex items-center px-2.5 py-0.5 rounded-full text-caption font-bold mb-1.5"
                   style={{
-                    backgroundColor: "var(--primary-light, #FEE2E2)",
-                    color: "var(--primary, #F0090F)",
+                    backgroundColor: "var(--primary-light, #F1F5F9)",
+                    color: "var(--primary, #0F172A)",
                   }}
                 >
                   {qrisMode === "DINAMIS"
@@ -2602,19 +2112,19 @@ export default function MemberDetailPage() {
       {/* MODAL PREVIEW BUKTI PEMBAYARAN */}
       {previewBuktiUrl && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setPreviewBuktiUrl(null)}
         >
           <div
-            className="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3"
+            className="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 border border-transparent dark:border-zinc-800"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h4 className="font-bold text-body text-slate-800">Bukti Pembayaran</h4>
+              <h4 className="font-bold text-body text-slate-800 dark:text-zinc-100">Bukti Pembayaran</h4>
               <button
                 type="button"
                 onClick={() => setPreviewBuktiUrl(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2622,766 +2132,29 @@ export default function MemberDetailPage() {
             <img
               src={previewBuktiUrl}
               alt="Bukti pembayaran"
-              className="w-full max-h-[70vh] object-contain rounded-xl border border-slate-100 bg-slate-50"
+              className="w-full max-h-[70vh] object-contain rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800"
             />
           </div>
         </div>
       )}
 
-
-      {/* MODAL KOREKSI SALDO (User Story D7: Khusus Owner) */}
-      {isAdjustOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 space-y-4 font-sans">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-title text-slate-800">Koreksi Saldo Piutang</h3>
-              <button
-                type="button"
-                onClick={() => setIsAdjustOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <p className="text-caption text-slate-500">
-              Gunakan angka positif (+) untuk menambah utang, atau angka minus (-) untuk memotong utang.
-            </p>
-
-            <form onSubmit={handleAdjustDebtSubmit} className="space-y-4">
-              <div>
-                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
-                  Nilai Penyesuaian (+ / -) Rp
-                </label>
-                <div className="relative mt-1.5">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-body font-bold text-slate-400">
-                    Rp
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    value={
-                      adjustAmount === 0
-                        ? ""
-                        : adjustAmount < 0
-                        ? `-${Math.abs(adjustAmount).toLocaleString("id-ID")}`
-                        : adjustAmount.toLocaleString("id-ID")
-                    }
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      const isNeg = val.includes("-");
-                      const digits = val.replace(/\D/g, "");
-                      const num = digits ? parseInt(digits, 10) : 0;
-                      setAdjustAmount(isNeg ? -num : num);
-                    }}
-                    placeholder="0 (ketik - untuk mengurangi)"
-                    className="w-full pl-11 pr-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-body font-sans font-bold"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-caption font-semibold text-slate-700 uppercase tracking-wider font-sans">
-                  Alasan Koreksi (Wajib)
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={adjustCatatan}
-                  onChange={(e) => setAdjustCatatan(e.target.value)}
-                  placeholder="Contoh: Kesalahan catat bon fisik"
-                  className="w-full mt-1.5 px-3.5 h-11 bg-slate-50 border border-slate-200 rounded-xl text-body"
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAdjustOpen(false)}
-                  className="w-1/2 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-body"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingAdjust || adjustAmount === 0 || !adjustCatatan.trim()}
-                  className="w-1/2 h-11 bg-primary-600 hover:bg-primary-700 active:scale-95 disabled:opacity-50 text-white font-bold rounded-xl text-body shadow-md"
-                >
-                  {submittingAdjust ? "Menyimpan..." : "Simpan Koreksi"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* SLIDE DRAWER TAMBAH KASBON MANUAL DENGAN RINCIAN */}
-      {isManualKasbonOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
-          onClick={() => setIsManualKasbonOpen(false)}
-        >
-          <datalist id="kasbon-units-suggestion">
-            <option value="pcs" />
-            <option value="kg" />
-            <option value="bks" />
-            <option value="dus" />
-            <option value="btl" />
-            <option value="ltr" />
-            <option value="pak" />
-            <option value="renteng" />
-            <option value="sak" />
-            <option value="tabung" />
-            <option value="ikat" />
-            <option value="kaleng" />
-          </datalist>
-
-          <div
-            className="bg-white dark:bg-zinc-900 h-full w-full max-w-2xl shadow-2xl border-l border-slate-200 dark:border-zinc-800 flex flex-col font-sans drawer-panel"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header Drawer */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-zinc-800 shrink-0">
-              <div>
-                <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
-                  Tambah Kasbon Manual
-                </h3>
-                <p className="text-caption text-slate-500 mt-0.5">
-                  <span className="font-medium text-slate-700 dark:text-zinc-300">{member.nama}</span>
-                  {" · "}
-                  {member.batasKasbon > 0 ? (
-                    <span>Sisa limit {formatRupiah(member.sisaLimit)}</span>
-                  ) : (
-                    <span className="text-emerald-600 font-medium">Tanpa batas limit</span>
-                  )}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsManualKasbonOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitManualKasbon} className="flex-1 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-                {/* Info Transaksi */}
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                  <div>
-                    <label className="text-caption font-medium text-slate-500 block mb-1">
-                      Tanggal <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={manualTanggal}
-                      onChange={(e) => setManualTanggal(e.target.value)}
-                      className="ctl-sm font-medium"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-caption font-medium text-slate-500">
-                        Jam <span className="text-rose-500">*</span>
-                      </label>
-                      {isManualJamTouched ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const now = new Date();
-                            setIsManualJamTouched(false);
-                            setManualJam(
-                              `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
-                            );
-                          }}
-                          className="text-micro font-semibold text-blue-600 hover:underline cursor-pointer"
-                          title="Kembalikan ke waktu real-time"
-                        >
-                          Real-time
-                        </button>
-                      ) : (
-                        <span className="text-micro font-medium text-emerald-600">
-                          Live
-                        </span>
-                      )}
-                    </div>
-                    <input
-                      type="time"
-                      required
-                      value={manualJam}
-                      onChange={(e) => {
-                        setIsManualJamTouched(true);
-                        setManualJam(e.target.value);
-                      }}
-                      className="ctl-sm font-medium"
-                    />
-                  </div>
-
-                  <div ref={pengambilDropdownRef} className="relative">
-                    <label className="text-caption font-medium text-slate-500 block mb-1">
-                      Nama yang mengambil : <span className="text-rose-500">*</span>
-                    </label>
-                    {[member.nama, ...(member.subMembers || [])].includes(manualPengambil) ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setIsPengambilDropdownOpen((prev) => !prev)}
-                          className="ctl-sm flex items-center justify-between text-left font-medium cursor-pointer"
-                        >
-                          <span className="truncate">{manualPengambil}</span>
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-150 ${
-                              isPengambilDropdownOpen ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
-
-                        {isPengambilDropdownOpen && (
-                          <div className="absolute top-full mt-1.5 left-0 right-0 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl shadow-xl z-50 p-1 animate-in fade-in zoom-in-95 duration-100 max-h-52 overflow-y-auto">
-                            {[member.nama, ...(member.subMembers || [])].map((nameOption: string) => {
-                              const isSelected = manualPengambil === nameOption;
-                              return (
-                                <button
-                                  key={nameOption}
-                                  type="button"
-                                  onClick={() => {
-                                    setManualPengambil(nameOption);
-                                    setIsPengambilDropdownOpen(false);
-                                  }}
-                                  className={`w-full text-left px-2.5 py-2 rounded-lg text-caption flex items-center justify-between transition-colors cursor-pointer ${
-                                    isSelected
-                                      ? "bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 font-semibold"
-                                      : "text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60"
-                                  }`}
-                                >
-                                  <span className="truncate">{nameOption}</span>
-                                  {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
-                                </button>
-                              );
-                            })}
-                            <div className="border-t border-slate-100 dark:border-zinc-800 my-1" />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setManualPengambil("");
-                                setIsPengambilDropdownOpen(false);
-                              }}
-                              className="w-full text-left px-2.5 py-2 rounded-lg text-caption text-slate-500 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 transition-colors cursor-pointer"
-                            >
-                              Ketik nama lain...
-                            </button>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <div className="relative">
-                        <input
-                          type="text"
-                          required
-                          placeholder="Contoh: Pak Joko"
-                          value={manualPengambil}
-                          onChange={(e) => setManualPengambil(e.target.value)}
-                          className="ctl-sm pr-8 font-medium"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setManualPengambil(member.nama);
-                            setIsPengambilDropdownOpen(true);
-                          }}
-                          title="Pilih dari daftar anggota"
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-                        >
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="text-caption font-medium text-slate-500 block mb-1">
-                      Kasir
-                    </label>
-                    <input
-                      type="text"
-                      disabled
-                      value={currentUserName}
-                      className="ctl-sm bg-slate-50 dark:bg-zinc-800/60 text-slate-500"
-                    />
-                  </div>
-                </div>
-
-                {/* Catatan Tambahan (dipindahkan ke atas) */}
-                <div>
-                  <label className="text-caption font-medium text-slate-500 block mb-1">
-                    Catatan (Opsional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Contoh: Titip ke anaknya, diambil sore hari"
-                    value={manualCatatan}
-                    onChange={(e) => setManualCatatan(e.target.value)}
-                    className="ctl-sm"
-                  />
-                </div>
-
-                {/* Masukan Produk & Daftar Produk */}
-                <div ref={quickSearchRef} className="space-y-2.5">
-                  <div>
-                    <label className="text-caption font-medium text-slate-500 block mb-1">
-                      Masukan Produk
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <div className="relative flex-1">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          placeholder="Cari nama produk"
-                          value={quickProductSearch}
-                          onFocus={() => {
-                            fetchMasterProducts();
-                          }}
-                          onChange={(e) => {
-                            setQuickProductSearch(e.target.value);
-                          }}
-                          className="w-full pl-9 pr-8 h-9 bg-slate-50/80 dark:bg-zinc-800 focus:bg-white border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
-                        />
-                        {quickProductSearch && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setQuickProductSearch("");
-                            }}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-full"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          fetchMasterProducts();
-                          setIsManualScannerOpen(true);
-                        }}
-                        className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-caption font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-                        title="Scan barcode produk"
-                      >
-                        <Barcode className="w-4 h-4 text-[#F0090F]" />
-                        <span>Scan</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Daftar Produk (tampil saat mengetik di search bar) */}
-                  {quickProductSearch.trim() && (
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
-                        Daftar Produk
-                      </span>
-                      <span className="text-caption text-slate-400">
-                        Klik produk untuk menambahkan
-                      </span>
-                    </div>
-                    {(() => {
-                      const q = quickProductSearch.toLowerCase().trim();
-                      const filteredMaster = masterProducts
-                        .filter((p) => {
-                          if (!q) return true;
-                          return (
-                            p.nama?.toLowerCase().includes(q) ||
-                            p.barcode?.toLowerCase().includes(q) ||
-                            p.kategori?.nama?.toLowerCase().includes(q)
-                          );
-                        })
-                        .slice(0, 30);
-
-                      return (
-                        <div className="border border-slate-200/90 dark:border-zinc-800 rounded-xl bg-slate-50/40 dark:bg-zinc-900/40 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
-                          {filteredMaster.length === 0 ? (
-                            <div className="p-3.5 text-caption space-y-2.5">
-                              {masterProducts.length === 0 ? (
-                                <p className="text-center text-slate-400 py-2">Memuat daftar produk...</p>
-                              ) : !showQuickCreateProduct ? (
-                                <div className="text-center space-y-2.5 py-1">
-                                  <p className="text-slate-500 dark:text-zinc-400">
-                                    Produk <span className="font-semibold text-slate-700 dark:text-zinc-200">&ldquo;{quickProductSearch.trim()}&rdquo;</span> tidak ditemukan di daftar.
-                                  </p>
-                                  <div className="flex flex-wrap items-center justify-center gap-2">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setQuickNewNama(quickProductSearch.trim());
-                                        setQuickNewSatuan("pcs");
-                                        setQuickNewHarga(0);
-                                        setQuickCreateError(null);
-                                        setShowQuickCreateProduct(true);
-                                      }}
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white font-semibold text-caption shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
-                                      style={{ backgroundColor: "var(--primary, #F0090F)" }}
-                                    >
-                                      <Plus className="w-3.5 h-3.5" />
-                                      <span>Buat Data Produk &ldquo;{quickProductSearch.trim()}&rdquo;</span>
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        handleSelectMasterProduct({
-                                          nama: quickProductSearch.trim(),
-                                          satuanDasar: "pcs",
-                                          satuanProduk: [{ namaSatuan: "pcs", hargaJual: 0, isDefault: true }],
-                                        });
-                                      }}
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-medium text-caption hover:bg-slate-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
-                                    >
-                                      <span>Masukkan ke Daftar Barang Saja</span>
-                                    </button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl p-3 space-y-2.5">
-                                  <div className="flex items-center justify-between">
-                                    <span className="font-bold text-slate-800 dark:text-zinc-100">
-                                      Buat Data Produk Baru
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setShowQuickCreateProduct(false);
-                                        setQuickCreateError(null);
-                                      }}
-                                      className="text-slate-400 hover:text-slate-600 p-0.5"
-                                    >
-                                      <X className="w-3.5 h-3.5" />
-                                    </button>
-                                  </div>
-
-                                  {quickCreateError && (
-                                    <p className="text-caption text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg px-2.5 py-1.5">
-                                      {quickCreateError}
-                                    </p>
-                                  )}
-
-                                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                                    <div className="sm:col-span-6">
-                                      <label className="text-micro font-medium text-slate-500 block mb-0.5">
-                                        Nama Produk *
-                                      </label>
-                                      <input
-                                        type="text"
-                                        value={quickNewNama}
-                                        onChange={(e) => setQuickNewNama(e.target.value)}
-                                        placeholder="Nama produk"
-                                        className="ctl-sm w-full"
-                                      />
-                                    </div>
-                                    <div className="sm:col-span-3">
-                                      <label className="text-micro font-medium text-slate-500 block mb-0.5">
-                                        Satuan *
-                                      </label>
-                                      <input
-                                        type="text"
-                                        value={quickNewSatuan}
-                                        onChange={(e) => setQuickNewSatuan(e.target.value)}
-                                        placeholder="pcs / kg"
-                                        className="ctl-sm w-full"
-                                      />
-                                    </div>
-                                    <div className="sm:col-span-3">
-                                      <label className="text-micro font-medium text-slate-500 block mb-0.5">
-                                        Harga Jual (Rp)
-                                      </label>
-                                      <div className="relative">
-                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-caption font-medium text-slate-400 pointer-events-none">
-                                          Rp
-                                        </span>
-                                        <input
-                                          type="text"
-                                          inputMode="numeric"
-                                          value={quickNewHarga ? quickNewHarga.toLocaleString("id-ID") : ""}
-                                          onChange={(e) => {
-                                            const digits = e.target.value.replace(/\D/g, "");
-                                            setQuickNewHarga(digits ? parseInt(digits, 10) : 0);
-                                          }}
-                                          placeholder="0"
-                                          className="ctl-sm w-full pl-8 text-right font-semibold tabular-nums"
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center justify-end gap-2 pt-1">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setShowQuickCreateProduct(false);
-                                        setQuickCreateError(null);
-                                      }}
-                                      disabled={creatingQuickProduct}
-                                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 text-caption font-medium hover:bg-slate-50 dark:hover:bg-zinc-800"
-                                    >
-                                      Batal
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={handleQuickCreateProduct}
-                                      disabled={creatingQuickProduct}
-                                      className="px-3 py-1.5 rounded-lg text-white text-caption font-semibold hover:opacity-95 disabled:opacity-50"
-                                      style={{ backgroundColor: "var(--primary, #F0090F)" }}
-                                    >
-                                      {creatingQuickProduct ? "Menyimpan..." : "Simpan & Tambahkan"}
-                                    </button>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            filteredMaster.map((p, index) => {
-                              const satuanList =
-                                Array.isArray(p.satuanProduk) && p.satuanProduk.length > 0
-                                  ? p.satuanProduk
-                                  : [{ id: "default", namaSatuan: p.satuanDasar || "pcs", hargaJual: 0 }];
-
-                              if (satuanList.length === 1) {
-                                const s = satuanList[0];
-                                return (
-                                  <button
-                                    key={p.id}
-                                    type="button"
-                                    onClick={() => handleSelectMasterProduct(p, s)}
-                                    className="w-full text-left px-3 py-2 hover:bg-white dark:hover:bg-zinc-800 flex items-center justify-between text-caption transition-colors group cursor-pointer"
-                                  >
-                                    <div className="min-w-0 flex items-center gap-2">
-                                      <span className="text-caption font-semibold text-slate-400 w-5 shrink-0">
-                                        {index + 1}.
-                                      </span>
-                                      <div className="min-w-0">
-                                        <p className="font-semibold text-slate-800 dark:text-zinc-100 group-hover:text-blue-600 truncate">
-                                          {p.nama}
-                                        </p>
-                                        <p className="text-caption text-slate-400">
-                                          {s.namaSatuan || p.satuanDasar}
-                                          {p.barcode ? ` · ${p.barcode}` : ""}
-                                        </p>
-                                      </div>
-                                    </div>
-                                    <span className="font-bold text-slate-800 dark:text-zinc-200 group-hover:text-blue-600 shrink-0 pl-3">
-                                      {formatRupiah(s.hargaJual)}
-                                    </span>
-                                  </button>
-                                );
-                              }
-
-                              return (
-                                <div
-                                  key={p.id}
-                                  className="px-3 py-2 hover:bg-white/80 dark:hover:bg-zinc-800/60 text-caption transition-colors"
-                                >
-                                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                                    <div className="min-w-0 flex items-center gap-2">
-                                      <span className="text-caption font-semibold text-slate-400 w-5 shrink-0">
-                                        {index + 1}.
-                                      </span>
-                                      <p className="font-semibold text-slate-800 dark:text-zinc-100 truncate">
-                                        {p.nama}
-                                      </p>
-                                    </div>
-                                    {p.barcode && (
-                                      <span className="text-micro text-slate-400 font-mono shrink-0">
-                                        {p.barcode}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="flex flex-wrap gap-1.5 pl-7">
-                                    {satuanList.map((s: any, sIdx: number) => (
-                                      <button
-                                        key={s.id || sIdx}
-                                        type="button"
-                                        onClick={() => handleSelectMasterProduct(p, s)}
-                                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 dark:bg-zinc-800 dark:hover:bg-blue-950/50 text-slate-700 hover:text-blue-600 dark:text-zinc-300 border border-slate-200/80 hover:border-blue-200 text-caption font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
-                                      >
-                                        <span>{s.namaSatuan || p.satuanDasar}</span>
-                                        <span className="font-bold text-slate-900 dark:text-zinc-100">
-                                          {formatRupiah(s.hargaJual)}
-                                        </span>
-                                      </button>
-                                    ))}
-                                  </div>
-                                </div>
-                              );
-                            })
-                          )}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                  )}
-                </div>
-
-                {/* Daftar Barang Belanja */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
-                      Daftar Barang ({manualItems.length})
-                    </span>
-                    <span className="text-caption text-slate-400 hidden sm:inline">
-                      Tekan Enter di kolom harga untuk tambah baris
-                    </span>
-                  </div>
-
-                  <div className="border border-slate-200/90 dark:border-zinc-800 rounded-xl overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-caption min-w-[500px]">
-                        <thead className="border-b border-slate-100 dark:border-zinc-800 text-caption font-medium text-slate-400">
-                          <tr>
-                            <th className="py-2 px-3 font-medium">Barang</th>
-                            <th className="py-2 px-1.5 w-16 text-center font-medium">Qty</th>
-                            <th className="py-2 px-1.5 w-20 text-center font-medium">Satuan</th>
-                            <th className="py-2 px-2 w-28 text-right font-medium">Harga</th>
-                            <th className="py-2 px-3 w-24 text-right font-medium">Subtotal</th>
-                            <th className="py-2 px-1.5 w-8"></th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                          {manualItems.map((item, idx) => {
-                            const isLast = idx === manualItems.length - 1;
-                            return (
-                              <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/40 transition-colors">
-                                <td className="py-2 px-2.5">
-                                  <input
-                                    type="text"
-                                    required
-                                    placeholder="Nama barang..."
-                                    value={item.nama}
-                                    onChange={(e) => handleManualItemChange(idx, "nama", e.target.value)}
-                                    className="w-full px-2.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption font-medium text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none transition-colors"
-                                  />
-                                </td>
-                                <td className="py-2 px-1">
-                                  <NumberInput
-                                    min={0.1}
-                                    emptyFallback={1}
-                                    required
-                                    value={item.qty}
-                                    onChange={(val) => handleManualItemChange(idx, "qty", String(val))}
-                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption font-semibold text-center text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
-                                  />
-                                </td>
-                                <td className="py-2 px-1">
-                                  <input
-                                    type="text"
-                                    required
-                                    list="kasbon-units-suggestion"
-                                    value={item.satuan}
-                                    onChange={(e) => handleManualItemChange(idx, "satuan", e.target.value)}
-                                    className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption text-center text-slate-600 dark:text-zinc-300 focus:outline-none transition-colors"
-                                  />
-                                </td>
-                                <td className="py-2 px-1.5">
-                                  <div className="relative">
-                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-micro text-slate-400 pointer-events-none">
-                                      Rp
-                                    </span>
-                                    <input
-                                      type="text"
-                                      inputMode="numeric"
-                                      required
-                                      placeholder="0"
-                                      value={item.harga ? item.harga.toLocaleString("id-ID") : ""}
-                                      onKeyDown={(e) => {
-                                        if (e.key === "Enter") {
-                                          e.preventDefault();
-                                          if (isLast) handleAddManualItem();
-                                        }
-                                      }}
-                                      onChange={(e) => {
-                                        const digits = e.target.value.replace(/\D/g, "");
-                                        handleManualItemChange(idx, "harga", digits ? parseInt(digits, 10) : 0);
-                                      }}
-                                      className="w-full pl-6 pr-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption text-right font-semibold text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
-                                    />
-                                  </div>
-                                </td>
-                                <td className="py-2 px-3 text-right tabular-nums font-semibold text-slate-800 dark:text-zinc-200 text-caption">
-                                  {formatRupiah(item.subtotal)}
-                                </td>
-                                <td className="py-2 px-1.5 text-center">
-                                  {manualItems.length > 1 && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleRemoveManualItem(idx)}
-                                      className="w-7 h-7 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors mx-auto cursor-pointer"
-                                      title="Hapus baris"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    <div className="px-3 py-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={handleAddManualItem}
-                        className="h-7 px-2.5 text-blue-600 hover:bg-blue-50 text-caption font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Tambah Baris</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sticky Footer */}
-              <div className="px-6 py-4 border-t border-slate-100 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900 shrink-0 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-caption font-medium text-slate-500">Total Belanja Kasbon</span>
-                    <span className="text-caption text-slate-400 ml-1.5">
-                      ({manualItems.filter((i) => i.nama.trim()).length} barang)
-                    </span>
-                  </div>
-                  <span className="text-title font-black text-slate-900 dark:text-zinc-100 tabular-nums">
-                    {formatRupiah(totalManualBelanja)}
-                  </span>
-                </div>
-
-                <div className="flex gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setIsManualKasbonOpen(false)}
-                    className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submittingManual || totalManualBelanja <= 0}
-                    className="w-2/3 h-10 bg-slate-900 hover:bg-blue-600 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold rounded-xl text-caption transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    {submittingManual ? "Menyimpan..." : "Simpan Kasbon Manual"}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* DRAWER TAMBAH KASBON (komponen bersama, pelanggan sudah terkunci) */}
+      <TambahKasbonDrawer
+        isOpen={isManualKasbonOpen}
+        onClose={() => setIsManualKasbonOpen(false)}
+        fixedMember={fixedMember}
+        kasirName={currentUserName}
+        onSuccess={(msg) => {
+          setSuccess(msg);
+          fetchMember();
+        }}
+        onError={(msg) => setError(msg)}
+      />
 
       {/* SLIDE DRAWER KELOLA ANGGOTA PENGAMBIL */}
       {isManageMembersOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
+          className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
           onClick={() => setIsManageMembersOpen(false)}
         >
           <div
@@ -3476,7 +2249,7 @@ export default function MemberDetailPage() {
                   <button
                     type="button"
                     onClick={() => setIsManageMembersOpen(false)}
-                    className="w-1/2 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
+                    className="w-1/2 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
                   >
                     Batal
                   </button>
@@ -3496,28 +2269,37 @@ export default function MemberDetailPage() {
 
       {/* MODAL UBAH LIMIT KASBON MEMBER */}
       {isEditLimitOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 space-y-4 font-sans">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-body-lg text-slate-900 flex items-center gap-2">
+        <div
+          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => !submittingLimit && setIsEditLimitOpen(false)}
+        >
+          <div
+            className="bg-white dark:bg-zinc-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 dark:border-zinc-800 animate-in fade-in zoom-in-95 space-y-4 font-sans"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-blue-600" />
                 <span>Ubah Batas Limit Kasbon</span>
               </h3>
               <button
+                type="button"
                 onClick={() => setIsEditLimitOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-caption text-slate-500 leading-relaxed">
-              Atur plafon maksimal kasbon belanja untuk <strong>{member.nama}</strong>. Standar toko adalah <strong>Rp 1.000.000</strong>.
+            <p className="text-caption text-slate-500 dark:text-zinc-400 leading-relaxed">
+              Atur plafon maksimal kasbon belanja untuk{" "}
+              <strong className="text-slate-700 dark:text-zinc-200">{member.nama}</strong>. Standar toko adalah{" "}
+              <strong className="text-slate-700 dark:text-zinc-200">Rp 1.000.000</strong>.
             </p>
 
             <form onSubmit={handleUpdateLimit} className="space-y-3.5">
               <div>
-                <label className="text-caption font-semibold text-slate-600 uppercase tracking-wider block mb-1">
+                <label className="text-caption font-semibold text-slate-600 dark:text-zinc-300 block mb-1">
                   Plafon Batas Kasbon (Rp)
                 </label>
                 <div className="relative">
@@ -3534,38 +2316,38 @@ export default function MemberDetailPage() {
                       setNewLimitKasbon(digits ? parseInt(digits, 10) : 0);
                     }}
                     placeholder="1.000.000"
-                    className="w-full pl-10 pr-3.5 h-10 bg-slate-50 border border-slate-200 rounded-xl text-caption font-bold text-slate-900 text-right focus:bg-white focus:outline-none focus:border-blue-500"
+                    className={`${inputBase} pl-10 pr-3.5 h-10 text-body font-bold text-right focus:border-blue-500`}
                   />
                 </div>
               </div>
 
               {/* Tombol preset cepat */}
-              <div className="flex items-center gap-1.5 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 <span className="text-micro text-slate-400">Pilihan cepat:</span>
                 {[500000, 1000000, 2000000].map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => setNewLimitKasbon(preset)}
-                    className="px-2 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded-md text-micro font-medium text-slate-600 transition-colors"
+                    className="px-2 py-0.5 bg-slate-100 dark:bg-zinc-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-600 rounded-md text-micro font-medium text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer"
                   >
                     {formatRupiah(preset)}
                   </button>
                 ))}
               </div>
 
-              <div className="flex gap-2 pt-2">
+              <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsEditLimitOpen(false)}
-                  className="w-1/2 h-9 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-caption transition-colors"
+                  className="w-1/2 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingLimit}
-                  className="w-1/2 h-9 bg-slate-900 hover:bg-blue-600 active:scale-95 disabled:opacity-50 text-white font-medium rounded-xl text-caption shadow-2xs transition-all"
+                  disabled={submittingLimit || newLimitKasbon <= 0}
+                  className="w-1/2 h-10 bg-slate-900 dark:bg-white hover:opacity-90 active:scale-95 disabled:opacity-50 text-white dark:text-zinc-900 font-semibold rounded-xl text-caption shadow-2xs transition-all cursor-pointer"
                 >
                   {submittingLimit ? "Menyimpan..." : "Simpan Limit"}
                 </button>
@@ -3589,7 +2371,7 @@ export default function MemberDetailPage() {
       {/* SLIDE DRAWER EDIT KASBON MANUAL (DENGAN PIN OWNER) */}
       {isEditBonOpen && bonToEdit && (
         <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
+          className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
           onClick={() => {
             setIsEditBonOpen(false);
             setBonToEdit(null);
@@ -3718,7 +2500,6 @@ export default function MemberDetailPage() {
                                   <input
                                     type="text"
                                     required
-                                    list="kasbon-items-suggestion"
                                     placeholder="Nama barang..."
                                     value={item.nama}
                                     onChange={(e) => handleEditItemChange(idx, "nama", e.target.value)}
@@ -3834,7 +2615,7 @@ export default function MemberDetailPage() {
                       setIsEditBonOpen(false);
                       setBonToEdit(null);
                     }}
-                    className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
+                    className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
                   >
                     Batal
                   </button>
@@ -3851,49 +2632,7 @@ export default function MemberDetailPage() {
           </div>
         </div>
       )}
-
-      <ConfirmModal
-        isOpen={isReconcileOpen}
-        title="Audit Rekonsiliasi Kasbon?"
-        description="Sistem akan membandingkan saldo kasbon pelanggan dengan seluruh mutasi ledger."
-        confirmText="Ya, Jalankan Audit"
-        variant="default"
-        loading={reconciling}
-        onConfirm={confirmReconcile}
-        onCancel={() => !reconciling && setIsReconcileOpen(false)}
-      />
-
-      <BarcodeScannerModal
-        isOpen={isManualScannerOpen}
-        onClose={() => setIsManualScannerOpen(false)}
-        onScanSuccess={(code) => {
-          const clean = code.trim().toLowerCase();
-          const matched = masterProducts.find(
-            (p) => p.barcode && String(p.barcode).trim().toLowerCase() === clean
-          );
-          if (matched) {
-            handleSelectMasterProduct(matched);
-          } else {
-            setQuickProductSearch(code.trim());
-          }
-          setIsManualScannerOpen(false);
-        }}
-      />
-
-      {member && (
-        <BayarKasbonModal
-          open={showBayarFifoModal}
-          onClose={() => setShowBayarFifoModal(false)}
-          memberId={memberId}
-          memberName={member.nama || "Member"}
-          saldoKasbon={Number(member.saldoKasbon || 0)}
-          debts={(member.kasbonMutasi || []).filter((m: any) => m.tipe === "DEBIT" || Number(m.jumlah) > 0)}
-          payments={member.kasbonPembayaran || []}
-          onSuccess={() => {
-            window.location.reload();
-          }}
-        />
-      )}
+      </Portal>
     </div>
   );
 }
