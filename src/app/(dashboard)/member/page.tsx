@@ -538,12 +538,12 @@ export default function MemberListPage() {
       </header>
 
       <div className="mt-4 grid shrink-0 grid-cols-3 border-y border-slate-200 py-4">
-        <div className="min-w-0 px-3 pl-0">
-          <p className="truncate text-xs text-slate-500 sm:text-sm">Total pelanggan</p>
+        <div className="min-w-0 px-2 pl-0 sm:px-6 sm:pl-0">
+          <p className="truncate text-[11px] text-slate-500 sm:text-sm">Total pelanggan</p>
           <div className="mt-1">
             <p>
-              <span className="text-lg font-semibold sm:text-2xl">{members.length}</span>{" "}
-              <span className="text-xs text-slate-500 sm:text-base">orang</span>
+              <span className="text-sm font-semibold sm:text-2xl">{members.length}</span>{" "}
+              <span className="text-[11px] text-slate-500 sm:text-base">orang</span>
             </p>
           </div>
         </div>
@@ -555,14 +555,14 @@ export default function MemberListPage() {
             </p>
           </div>
         </div>
-        <div className="min-w-0 border-l border-slate-200 px-3">
-          <p className="truncate text-xs text-slate-500 sm:text-sm">Pelanggan berutang</p>
+        <div className="min-w-0 border-l border-slate-200 px-2 sm:px-6">
+          <p className="truncate text-[11px] text-slate-500 sm:text-sm">Berutang</p>
           <div className="mt-1">
-            <p>
-              <span className="text-lg font-semibold text-amber-800 sm:text-2xl">
+            <p className="whitespace-nowrap">
+              <span className="text-sm font-semibold text-amber-800 sm:text-2xl">
                 {memberBerutang}
               </span>{" "}
-              <span className="text-xs text-slate-500 sm:text-base">
+              <span className="text-[11px] text-slate-500 sm:text-base">
                 dari {members.length} orang
               </span>
             </p>
