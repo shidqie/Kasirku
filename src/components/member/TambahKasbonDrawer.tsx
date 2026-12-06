@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
-  Barcode,
+  ScanLine,
   Check,
   ChevronDown,
   Plus,
   Search,
-  Trash2,
   X,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/formatters";
@@ -244,6 +244,47 @@ export function TambahKasbonDrawer({
     }
   };
 
+  // Dropdown baris barang (saran produk & satuan)
+  const [openField, setOpenField] = useState<{ idx: number; field: "nama" | "satuan" } | null>(null);
+  const itemsRef = useRef<HTMLDivElement>(null);
+  const DEFAULT_UNITS = ["pcs", "kg", "bks", "dus", "btl", "ltr", "pak", "renteng", "sak", "tabung", "ikat", "kaleng"];
+
+  useEffect(() => {
+    if (!openField) return;
+    const onDown = (e: MouseEvent) => {
+      if (itemsRef.current && !itemsRef.current.contains(e.target as Node)) setOpenField(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [openField]);
+
+  const findProduct = (nama: string) =>
+    masterProducts.find((p) => p.nama?.toLowerCase() === (nama || "").toLowerCase().trim());
+
+  const applyToRow = (idx: number, patch: Partial<ManualItemRow>) => {
+    setManualItems((prev) =>
+      prev.map((r, i) => {
+        if (i !== idx) return r;
+        const row = { ...r, ...patch };
+        row.subtotal = Math.round((row.qty || 0) * (row.harga || 0));
+        return row;
+      })
+    );
+  };
+
+  const pickProductForRow = (idx: number, product: any, s?: any) => {
+    const sat =
+      s ||
+      product.satuanProduk?.find((x: any) => x.isDefault) ||
+      product.satuanProduk?.[0] || { namaSatuan: product.satuanDasar || "pcs", hargaJual: 0 };
+    applyToRow(idx, {
+      nama: product.nama,
+      satuan: sat.namaSatuan || product.satuanDasar || "pcs",
+      harga: sat.hargaJual || 0,
+    });
+    setOpenField(null);
+  };
+
   const handleAddManualItem = () => {
     setManualItems([
       ...manualItems,
@@ -376,44 +417,37 @@ export function TambahKasbonDrawer({
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const pengambilOptions = activeMember
     ? [activeMember.nama, ...(activeMember.subMembers || [])]
     : [];
 
-  return (
+  const filledCount = manualItems.filter((i) => i.nama.trim()).length;
+
+  const underline =
+    "h-10 w-full rounded-none border-0 border-b border-slate-200 bg-transparent px-0 text-sm text-slate-900 outline-none placeholder:text-slate-300 focus:border-slate-900 disabled:text-slate-500 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-zinc-200";
+  const labelCls = "mb-0.5 block text-xs text-slate-400";
+  const cellInput =
+    "h-9 w-full rounded-lg border border-transparent bg-transparent px-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-300 hover:bg-slate-50 focus:border-slate-300 focus:bg-white dark:text-zinc-100";
+
+  return createPortal(
     <>
       <div
-        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end drawer-backdrop"
+        className="drawer-backdrop fixed inset-0 z-50 flex justify-end bg-black/40"
         onClick={onClose}
       >
-        <datalist id="kasbon-units-suggestion">
-          <option value="pcs" />
-          <option value="kg" />
-          <option value="bks" />
-          <option value="dus" />
-          <option value="btl" />
-          <option value="ltr" />
-          <option value="pak" />
-          <option value="renteng" />
-          <option value="sak" />
-          <option value="tabung" />
-          <option value="ikat" />
-          <option value="kaleng" />
-        </datalist>
-
         <div
-          className="bg-white dark:bg-zinc-900 h-full w-full max-w-2xl shadow-2xl border-l border-slate-200 dark:border-zinc-800 flex flex-col font-sans drawer-panel"
+          className="drawer-panel flex h-full max-h-full w-full max-w-2xl flex-col bg-white font-sans shadow-2xl sm:border-l sm:border-slate-200 dark:bg-zinc-900 dark:sm:border-zinc-800"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header Drawer */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-zinc-800 shrink-0">
-            <div>
-              <h3 className="font-bold text-body-lg text-slate-900 dark:text-zinc-100">
-                Tambah Kasbon Manual
+          {/* Header */}
+          <div className="flex shrink-0 items-start justify-between gap-3 px-5 pb-3 pt-5">
+            <div className="min-w-0">
+              <h3 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
+                Tambahkan Kasbon
               </h3>
-              <p className="text-caption text-slate-500 mt-0.5">
+              <p className="mt-0.5 truncate text-xs text-slate-500">
                 {activeMember ? (
                   <>
                     <span className="font-medium text-slate-700 dark:text-zinc-300">{activeMember.nama}</span>
@@ -421,7 +455,7 @@ export function TambahKasbonDrawer({
                     {activeMember.batasKasbon > 0 ? (
                       <span>Sisa limit {formatRupiah(activeMember.sisaLimit)}</span>
                     ) : (
-                      <span className="text-emerald-600 font-medium">Tanpa batas limit</span>
+                      <span className="font-medium text-emerald-600">Tanpa batas limit</span>
                     )}
                   </>
                 ) : (
@@ -431,24 +465,25 @@ export function TambahKasbonDrawer({
             </div>
             <button
               type="button"
+              aria-label="Tutup"
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-zinc-800"
             >
-              <X className="w-4 h-4" />
+              <X className="h-5 w-5" />
             </button>
           </div>
 
-          <form onSubmit={handleSubmitManualKasbon} className="flex-1 flex flex-col min-h-0">
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          <form onSubmit={handleSubmitManualKasbon} className="flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-4 pt-2">
               {localError && (
-                <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-caption text-rose-700 font-medium">
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
                   {localError}
                 </div>
               )}
 
               {!fixedMember && (
                 <div>
-                  <label className="text-caption font-medium text-slate-500 block mb-1">
+                  <label className={labelCls}>
                     Pelanggan <span className="text-rose-500">*</span>
                   </label>
                   <Dropdown
@@ -474,10 +509,10 @@ export function TambahKasbonDrawer({
                 </div>
               )}
 
-              {/* Info Transaksi */}
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div>
-                  <label className="text-caption font-medium text-slate-500 block mb-1">
+              {/* Tanggal, jam, pengambil, kasir */}
+              <div className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
+                <div className="min-w-0">
+                  <label className={labelCls}>
                     Tanggal <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -485,13 +520,13 @@ export function TambahKasbonDrawer({
                     required
                     value={manualTanggal}
                     onChange={(e) => setManualTanggal(e.target.value)}
-                    className="ctl-sm font-medium"
+                    className={underline}
                   />
                 </div>
 
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-caption font-medium text-slate-500">
+                <div className="min-w-0">
+                  <div className="mb-0.5 flex items-center justify-between gap-1">
+                    <label className="text-xs text-slate-400">
                       Jam <span className="text-rose-500">*</span>
                     </label>
                     {isManualJamTouched ? (
@@ -504,15 +539,13 @@ export function TambahKasbonDrawer({
                             `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
                           );
                         }}
-                        className="text-micro font-semibold text-blue-600 hover:underline cursor-pointer"
+                        className="cursor-pointer text-[11px] font-semibold text-blue-600 hover:underline"
                         title="Kembalikan ke waktu real-time"
                       >
                         Real-time
                       </button>
                     ) : (
-                      <span className="text-micro font-medium text-emerald-600">
-                        Live
-                      </span>
+                      <span className="text-[11px] font-medium text-emerald-600">Live</span>
                     )}
                   </div>
                   <input
@@ -523,31 +556,31 @@ export function TambahKasbonDrawer({
                       setIsManualJamTouched(true);
                       setManualJam(e.target.value);
                     }}
-                    className="ctl-sm font-medium"
+                    className={underline}
                   />
                 </div>
 
-                <div ref={pengambilDropdownRef} className="relative">
-                  <label className="text-caption font-medium text-slate-500 block mb-1">
-                    Nama yang mengambil : <span className="text-rose-500">*</span>
+                <div ref={pengambilDropdownRef} className="relative min-w-0">
+                  <label className={labelCls}>
+                    Nama yang mengambil <span className="text-rose-500">*</span>
                   </label>
                   {pengambilOptions.length > 0 && pengambilOptions.includes(manualPengambil) ? (
                     <>
                       <button
                         type="button"
                         onClick={() => setIsPengambilDropdownOpen((prev) => !prev)}
-                        className="ctl-sm flex items-center justify-between text-left font-medium cursor-pointer"
+                        className={`${underline} flex cursor-pointer items-center justify-between text-left`}
                       >
                         <span className="truncate">{manualPengambil}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-150 ${
+                          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ${
                             isPengambilDropdownOpen ? "rotate-180" : ""
                           }`}
                         />
                       </button>
 
                       {isPengambilDropdownOpen && (
-                        <div className="absolute top-full mt-1.5 left-0 right-0 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl shadow-xl z-50 p-1 animate-in fade-in zoom-in-95 duration-100 max-h-52 overflow-y-auto">
+                        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
                           {pengambilOptions.map((nameOption) => {
                             const isSelected = manualPengambil === nameOption;
                             return (
@@ -558,25 +591,25 @@ export function TambahKasbonDrawer({
                                   setManualPengambil(nameOption);
                                   setIsPengambilDropdownOpen(false);
                                 }}
-                                className={`w-full text-left px-2.5 py-2 rounded-lg text-caption flex items-center justify-between transition-colors cursor-pointer ${
+                                className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
                                   isSelected
-                                    ? "bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 font-semibold"
-                                    : "text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60"
+                                    ? "bg-slate-100 font-semibold text-slate-900 dark:bg-zinc-800 dark:text-zinc-100"
+                                    : "text-slate-700 hover:bg-slate-50 dark:text-zinc-300 dark:hover:bg-zinc-800/60"
                                 }`}
                               >
                                 <span className="truncate">{nameOption}</span>
-                                {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
+                                {isSelected && <Check className="h-4 w-4 shrink-0 text-emerald-600" />}
                               </button>
                             );
                           })}
-                          <div className="border-t border-slate-100 dark:border-zinc-800 my-1" />
+                          <div className="my-1 border-t border-slate-100 dark:border-zinc-800" />
                           <button
                             type="button"
                             onClick={() => {
                               setManualPengambil("");
                               setIsPengambilDropdownOpen(false);
                             }}
-                            className="w-full text-left px-2.5 py-2 rounded-lg text-caption text-slate-500 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 transition-colors cursor-pointer"
+                            className="w-full cursor-pointer rounded-lg px-2.5 py-2 text-left text-sm text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:hover:bg-zinc-800/60"
                           >
                             Ketik nama lain...
                           </button>
@@ -591,7 +624,7 @@ export function TambahKasbonDrawer({
                         placeholder="Contoh: Pak Joko"
                         value={manualPengambil}
                         onChange={(e) => setManualPengambil(e.target.value)}
-                        className="ctl-sm pr-8 font-medium"
+                        className={`${underline} ${activeMember ? "pr-7" : ""}`}
                       />
                       {activeMember && (
                         <button
@@ -601,80 +634,70 @@ export function TambahKasbonDrawer({
                             setIsPengambilDropdownOpen(true);
                           }}
                           title="Pilih dari daftar anggota"
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                          className="absolute right-0 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-slate-400 hover:text-slate-600"
                         >
-                          <ChevronDown className="w-3.5 h-3.5" />
+                          <ChevronDown className="h-4 w-4" />
                         </button>
                       )}
                     </div>
                   )}
                 </div>
 
-                <div>
-                  <label className="text-caption font-medium text-slate-500 block mb-1">
-                    Kasir
-                  </label>
-                  <input
-                    type="text"
-                    disabled
-                    value={currentUserName}
-                    className="ctl-sm bg-slate-50 dark:bg-zinc-800/60 text-slate-500"
-                  />
+                <div className="min-w-0">
+                  <label className={labelCls}>Kasir</label>
+                  <input type="text" disabled value={currentUserName} className={underline} />
                 </div>
               </div>
 
-              {/* Catatan Tambahan */}
+              {/* Catatan */}
               <div>
-                <label className="text-caption font-medium text-slate-500 block mb-1">
-                  Catatan (Opsional)
-                </label>
+                <label className={labelCls}>Catatan (Opsional)</label>
                 <input
                   type="text"
                   placeholder="Contoh: Titip ke anaknya, diambil sore hari"
                   value={manualCatatan}
                   onChange={(e) => setManualCatatan(e.target.value)}
-                  className="ctl-sm"
+                  className={underline}
                 />
               </div>
 
-              {/* Masukan Produk & Daftar Produk */}
+              {/* Cari produk + scan */}
               <div className="space-y-2.5">
-                <div>
-                  <label className="text-caption font-medium text-slate-500 block mb-1">
-                    Masukan Produk
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="text"
-                        placeholder="Cari nama produk"
-                        value={quickProductSearch}
-                        onFocus={() => fetchMasterProducts()}
-                        onChange={(e) => setQuickProductSearch(e.target.value)}
-                        className="w-full pl-9 pr-8 h-9 bg-slate-50/80 dark:bg-zinc-800 focus:bg-white border border-slate-200 dark:border-zinc-700 rounded-xl text-caption text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
-                      />
-                      {quickProductSearch && (
-                        <button
-                          type="button"
-                          onClick={() => setQuickProductSearch("")}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-full"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Cari nama produk atau scan barcode"
+                    aria-label="Cari produk"
+                    value={quickProductSearch}
+                    onFocus={() => fetchMasterProducts()}
+                    onChange={(e) => setQuickProductSearch(e.target.value)}
+                    className={`h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 ${
+                      quickProductSearch ? "pr-[4.5rem]" : "pr-11"
+                    }`}
+                  />
+                  <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center">
+                    {quickProductSearch && (
+                      <button
+                        type="button"
+                        aria-label="Hapus pencarian"
+                        onClick={() => setQuickProductSearch("")}
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
                     <button
                       type="button"
+                      aria-label="Scan barcode produk"
+                      title="Scan barcode produk"
                       onClick={() => {
                         fetchMasterProducts();
                         setIsManualScannerOpen(true);
                       }}
-                      className="h-9 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-caption font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-                      title="Scan barcode produk"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
                     >
-                      <Barcode className="w-4 h-4 text-[#F0090F]" />
-                      <span>Scan</span>
+                      <ScanLine className="h-5 w-5" />
                     </button>
                   </div>
                 </div>
@@ -924,152 +947,268 @@ export function TambahKasbonDrawer({
                 )}
               </div>
 
-              {/* Daftar Barang Belanja */}
+              {/* Daftar barang */}
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-caption font-semibold text-slate-700 dark:text-zinc-300">
-                    Daftar Barang ({manualItems.length})
+                <div className="mb-2 flex items-start justify-between gap-3">
+                  <span className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+                    Daftar Barang ({filledCount})
                   </span>
-                  <span className="text-caption text-slate-400 hidden sm:inline">
-                    Tekan Enter di kolom harga untuk tambah baris
+                  <span className="hidden max-w-[48%] text-right text-xs leading-snug text-slate-400 sm:block">
+                    Enter di kolom harga untuk tambah baris
                   </span>
                 </div>
 
-                <div className="border border-slate-200/90 dark:border-zinc-800 rounded-xl overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-caption min-w-[500px]">
-                      <thead className="border-b border-slate-100 dark:border-zinc-800 text-caption font-medium text-slate-400">
-                        <tr>
-                          <th className="py-2 px-3 font-medium">Barang</th>
-                          <th className="py-2 px-1.5 w-16 text-center font-medium">Qty</th>
-                          <th className="py-2 px-1.5 w-20 text-center font-medium">Satuan</th>
-                          <th className="py-2 px-2 w-28 text-right font-medium">Harga</th>
-                          <th className="py-2 px-3 w-24 text-right font-medium">Subtotal</th>
-                          <th className="py-2 px-1.5 w-8"></th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                        {manualItems.map((item, idx) => {
-                          const isLast = idx === manualItems.length - 1;
-                          return (
-                            <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/40 transition-colors">
-                              <td className="py-2 px-2.5">
-                                <input
-                                  type="text"
-                                  required
-                                  placeholder="Nama barang..."
-                                  value={item.nama}
-                                  onChange={(e) => handleManualItemChange(idx, "nama", e.target.value)}
-                                  className="w-full px-2.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption font-medium text-slate-800 dark:text-zinc-100 placeholder-slate-400 focus:outline-none transition-colors"
-                                />
-                              </td>
-                              <td className="py-2 px-1">
-                                <NumberInput
-                                  min={0.1}
-                                  emptyFallback={1}
-                                  required
-                                  value={item.qty}
-                                  onChange={(val) => handleManualItemChange(idx, "qty", String(val))}
-                                  className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption font-semibold text-center text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
-                                />
-                              </td>
-                              <td className="py-2 px-1">
-                                <input
-                                  type="text"
-                                  required
-                                  list="kasbon-units-suggestion"
-                                  value={item.satuan}
-                                  onChange={(e) => handleManualItemChange(idx, "satuan", e.target.value)}
-                                  className="w-full px-1.5 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption text-center text-slate-600 dark:text-zinc-300 focus:outline-none transition-colors"
-                                />
-                              </td>
-                              <td className="py-2 px-1.5">
-                                <div className="relative">
-                                  <span className="absolute left-2 top-1/2 -translate-y-1/2 text-micro text-slate-400 pointer-events-none">
-                                    Rp
-                                  </span>
-                                  <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    required
-                                    placeholder="0"
-                                    value={item.harga ? item.harga.toLocaleString("id-ID") : ""}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter") {
-                                        e.preventDefault();
-                                        if (isLast) handleAddManualItem();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      const digits = e.target.value.replace(/\D/g, "");
-                                      handleManualItemChange(idx, "harga", digits ? parseInt(digits, 10) : 0);
-                                    }}
-                                    className="w-full pl-6 pr-2 h-8 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-200 focus:border-blue-500 rounded-lg text-caption text-right font-semibold text-slate-800 dark:text-zinc-100 focus:outline-none transition-colors"
-                                  />
+                {(() => {
+                  const cols =
+                    "grid-cols-[4rem_6rem_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_4rem_5.5rem_6.5rem_6rem_1.75rem]";
+                  const popover =
+                    "absolute left-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900";
+                  const optBtn =
+                    "flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm text-slate-700 hover:bg-slate-50 dark:text-zinc-300 dark:hover:bg-zinc-800";
+                  const miniLabel = "mb-0.5 block text-[11px] text-slate-400 sm:hidden";
+                  return (
+                    <div ref={itemsRef}>
+                      <div
+                        className={`hidden gap-x-2 border-y border-slate-200 px-0.5 py-2 text-xs text-slate-400 sm:grid dark:border-zinc-800 ${cols}`}
+                      >
+                        <span>Nama Barang</span>
+                        <span className="text-center">Qty</span>
+                        <span className="text-center">Satuan</span>
+                        <span className="text-right">Harga</span>
+                        <span className="text-right">Subtotal</span>
+                        <span />
+                      </div>
+
+                      {manualItems.map((item, idx) => {
+                        const isLast = idx === manualItems.length - 1;
+                        const q = item.nama.trim().toLowerCase();
+                        const suggestions =
+                          openField?.idx === idx && openField.field === "nama" && q
+                            ? masterProducts
+                                .filter(
+                                  (p) =>
+                                    p.nama?.toLowerCase().includes(q) ||
+                                    String(p.barcode || "").toLowerCase().includes(q)
+                                )
+                                .slice(0, 6)
+                            : [];
+                        const prod = findProduct(item.nama);
+                        const unitOpts: { label: string; harga?: number; s?: any }[] =
+                          Array.isArray(prod?.satuanProduk) && prod.satuanProduk.length > 0
+                            ? prod.satuanProduk.map((s: any) => ({
+                                label: s.namaSatuan,
+                                harga: s.hargaJual,
+                                s,
+                              }))
+                            : DEFAULT_UNITS.map((u) => ({ label: u }));
+
+                        return (
+                          <div
+                            key={idx}
+                            className={`grid items-end gap-x-3 gap-y-3 border-b border-slate-100 px-0.5 py-3 sm:items-center sm:gap-x-2 dark:border-zinc-800 ${cols}`}
+                          >
+                            {/* Nama barang + saran */}
+                            <div className="relative col-span-3 min-w-0 sm:col-span-1">
+                              <input
+                                type="text"
+                                required
+                                autoComplete="off"
+                                placeholder="Nama barang"
+                                aria-label="Nama barang"
+                                value={item.nama}
+                                onFocus={() => {
+                                  fetchMasterProducts();
+                                  setOpenField({ idx, field: "nama" });
+                                }}
+                                onChange={(e) => {
+                                  handleManualItemChange(idx, "nama", e.target.value);
+                                  setOpenField({ idx, field: "nama" });
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Escape") setOpenField(null);
+                                }}
+                                className={`${underline} font-medium ${manualItems.length > 1 ? "pr-8 sm:pr-0" : ""}`}
+                              />
+                              {manualItems.length > 1 && (
+                                <button
+                                  type="button"
+                                  aria-label="Hapus baris"
+                                  onClick={() => handleRemoveManualItem(idx)}
+                                  className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-500 sm:hidden"
+                                >
+                                  <X className="h-4 w-4" />
+                                </button>
+                              )}
+                              {suggestions.length > 0 && (
+                                <div className={`${popover} w-[min(22rem,calc(100vw-2.5rem))]`}>
+                                  {suggestions.map((p) => {
+                                    const def =
+                                      p.satuanProduk?.find((x: any) => x.isDefault) || p.satuanProduk?.[0];
+                                    return (
+                                      <button
+                                        key={p.id}
+                                        type="button"
+                                        onClick={() => pickProductForRow(idx, p)}
+                                        className={optBtn}
+                                      >
+                                        <span className="min-w-0 truncate font-medium">{p.nama}</span>
+                                        <span className="shrink-0 text-xs text-slate-400">
+                                          {def?.namaSatuan || p.satuanDasar || "pcs"}
+                                          {def?.hargaJual ? ` · ${formatRupiah(def.hargaJual)}` : ""}
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
                                 </div>
-                              </td>
-                              <td className="py-2 px-3 text-right tabular-nums font-semibold text-slate-800 dark:text-zinc-200 text-caption">
-                                {formatRupiah(item.subtotal)}
-                              </td>
-                              <td className="py-2 px-1.5 text-center">
-                                {manualItems.length > 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveManualItem(idx)}
-                                    className="w-7 h-7 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors mx-auto cursor-pointer"
-                                    title="Hapus baris"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                              )}
+                            </div>
 
-                  <div className="px-3 py-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={handleAddManualItem}
-                      className="h-7 px-2.5 text-blue-600 hover:bg-blue-50 text-caption font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Tambah Baris</span>
-                    </button>
-                  </div>
-                </div>
+                            {/* Qty */}
+                            <div className="min-w-0 sm:order-none">
+                              <span className={miniLabel}>Qty</span>
+                              <NumberInput
+                                min={0.1}
+                                emptyFallback={1}
+                                required
+                                value={item.qty}
+                                onChange={(val) => handleManualItemChange(idx, "qty", String(val))}
+                                className={`${underline} text-center font-semibold`}
+                              />
+                            </div>
+
+                            {/* Satuan + dropdown */}
+                            <div className="relative min-w-0">
+                              <span className={miniLabel}>Satuan</span>
+                              <input
+                                type="text"
+                                required
+                                autoComplete="off"
+                                aria-label="Satuan"
+                                value={item.satuan}
+                                onFocus={() => setOpenField({ idx, field: "satuan" })}
+                                onClick={() => setOpenField({ idx, field: "satuan" })}
+                                onChange={(e) => handleManualItemChange(idx, "satuan", e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Escape") setOpenField(null);
+                                }}
+                                className={`${underline} pr-5 text-center`}
+                              />
+                              <ChevronDown className="pointer-events-none absolute bottom-3 right-0 h-3.5 w-3.5 text-slate-300 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2" />
+                              {openField?.idx === idx && openField.field === "satuan" && (
+                                <div className={`${popover} w-48`}>
+                                  {unitOpts.map((o) => (
+                                    <button
+                                      key={o.label}
+                                      type="button"
+                                      onClick={() => {
+                                        if (o.s && prod) pickProductForRow(idx, prod, o.s);
+                                        else {
+                                          applyToRow(idx, { satuan: o.label });
+                                          setOpenField(null);
+                                        }
+                                      }}
+                                      className={optBtn}
+                                    >
+                                      <span className="flex items-center gap-1.5">
+                                        {o.label}
+                                        {item.satuan === o.label && (
+                                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                        )}
+                                      </span>
+                                      {o.harga ? (
+                                        <span className="text-xs text-slate-400">{formatRupiah(o.harga)}</span>
+                                      ) : null}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Harga */}
+                            <div className="min-w-0">
+                              <span className={`${miniLabel} text-right`}>Harga</span>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                required
+                                placeholder="Harga"
+                                aria-label="Harga"
+                                value={item.harga ? item.harga.toLocaleString("id-ID") : ""}
+                                onFocus={() => setOpenField(null)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    if (isLast) handleAddManualItem();
+                                  }
+                                }}
+                                onChange={(e) => {
+                                  const digits = e.target.value.replace(/\D/g, "");
+                                  handleManualItemChange(idx, "harga", digits ? parseInt(digits, 10) : 0);
+                                }}
+                                className={`${underline} text-right font-semibold tabular-nums`}
+                              />
+                            </div>
+
+                            {/* Subtotal (layar lebar) */}
+                            <span className="hidden whitespace-nowrap text-right text-sm font-semibold tabular-nums text-slate-800 sm:block dark:text-zinc-200">
+                              {formatRupiah(item.subtotal)}
+                            </span>
+
+                            {/* Hapus */}
+                            <div className="hidden h-10 items-center justify-center sm:flex">
+                              {manualItems.length > 1 && (
+                                <button
+                                  type="button"
+                                  aria-label="Hapus baris"
+                                  onClick={() => handleRemoveManualItem(idx)}
+                                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-500"
+                                >
+                                  <X className="h-4 w-4" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+
+                <button
+                  type="button"
+                  onClick={handleAddManualItem}
+                  className="mt-1 inline-flex h-9 cursor-pointer items-center gap-1.5 px-0.5 text-sm text-slate-500 transition-colors hover:text-slate-900"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Tambah Baris</span>
+                </button>
               </div>
             </div>
 
-            {/* Sticky Footer */}
-            <div className="px-6 py-4 border-t border-slate-100 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900 shrink-0 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-caption font-medium text-slate-500">Total Belanja Kasbon</span>
-                  <span className="text-caption text-slate-400 ml-1.5">
-                    ({manualItems.filter((i) => i.nama.trim()).length} barang)
-                  </span>
+            {/* Footer menempel di bawah */}
+            <div className="shrink-0 border-t border-slate-100 bg-white px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <div className="min-w-0 text-sm text-slate-500">
+                  Total Belanja Kasbon{" "}
+                  <span className="text-slate-400">({filledCount} barang)</span>
                 </div>
-                <span className="text-title font-black text-slate-900 dark:text-zinc-100 tabular-nums">
+                <span className="shrink-0 whitespace-nowrap text-xl font-bold tabular-nums text-slate-900 dark:text-zinc-100">
                   {formatRupiah(totalManualBelanja)}
                 </span>
               </div>
 
-              <div className="flex gap-2.5">
+              <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-1/3 h-10 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 text-slate-700 dark:text-zinc-300 font-medium rounded-xl text-caption transition-colors cursor-pointer"
+                  className="h-12 flex-1 cursor-pointer rounded-xl text-sm text-slate-500 transition-colors hover:bg-slate-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submittingManual || totalManualBelanja <= 0 || !activeMember}
-                  className="w-2/3 h-10 bg-slate-900 hover:bg-blue-600 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold rounded-xl text-caption transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5"
+                  className="h-12 flex-[2] cursor-pointer rounded-xl bg-slate-900 text-sm font-semibold text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   {submittingManual ? "Menyimpan..." : "Simpan Kasbon Manual"}
                 </button>
@@ -1095,6 +1234,7 @@ export function TambahKasbonDrawer({
           setIsManualScannerOpen(false);
         }}
       />
-    </>
+    </>,
+    document.body
   );
 }
